@@ -908,6 +908,8 @@ export const en: Perkthimet = {
     light: "Light",
     dark: "Dark",
     porositeTeksti: "See my orders",
+    porositeStafi: "Client orders from the shop",
+    studio: "Studio Burimi",
     fjalekalimi: "Change password",
     fjalekalimiTeksti: "Save password",
     fjalekalimiShenim: "Choose a new password with at least 8 characters.",

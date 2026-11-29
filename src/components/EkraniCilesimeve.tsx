@@ -3,6 +3,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useLokaliIm } from "../api/lokalet";
 import { useAuth } from "../context/AuthContext";
 import { useStilet, useTema } from "../context/TemaContext";
 import { gjuhaAktuale, gjuhet, ndryshoGjuhen, type Gjuha } from "../i18n";
@@ -13,14 +14,17 @@ import { GabimiIFormes } from "./KornizaAuth";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
 import LogoStudio from "./LogoStudio";
 
-// Cilësimet e klientit: logoja, emri, gjuha, tema, porositë, fjalëkalimi, njoftimet, fshirja e
-// llogarisë dhe dalja. Çdo pjesë në kartën e vet, e palëvizshme.
+// Cilësimet, njësoj për klientin dhe stafin: logoja, emri, gjuha, tema, porositë, fjalëkalimi,
+// njoftimet, fshirja e llogarisë dhe dalja. Stafi sheh rolin e vet dhe porositë e Studios; pronari
+// nuk e fshin llogarinë nga këtu, sepse me të do të fshihej edhe Studio.
 export default function EkraniCilesimeve() {
   const { t } = useTranslation();
   const { ngjyrat, eshteErret, ndryshoZgjedhjen } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const { emriIShfaqur, dil, fshijLlogarine } = useAuth();
+  const roli = useLokaliIm().data?.roli ?? null;
+  const eshteStaf = roli !== null;
   const [gjuha, setGjuha] = useState<Gjuha>(gjuhaAktuale);
   const [njoftimet, setNjoftimet] = useState<GjendjaELejes | null>(null);
   const [dukeFshire, setDukeFshire] = useState(false);
@@ -111,6 +115,11 @@ export default function EkraniCilesimeve() {
         </Text>
         <Ikona emri={ikonat.laps} madhesia={16} ngjyra={ngjyrat.tekstiDyte} />
       </Pressable>
+      {roli ? (
+        <Text style={styles.roli}>
+          {t(roli === "pronar" ? "stafi.pronar" : "stafi.berber")} · {t("cilesimetKlient.studio")}
+        </Text>
+      ) : null}
 
       <GabimiIFormes mesazhi={gabimi} />
 
@@ -141,9 +150,9 @@ export default function EkraniCilesimeve() {
 
       <Karta
         ikona={ikonat.fatura}
-        titulli={t("dyqani.porositeEMia")}
-        pershkrimi={t("cilesimetKlient.porositeTeksti")}
-        onPress={() => router.push("/porosite")}
+        titulli={eshteStaf ? t("dyqani.porosite") : t("dyqani.porositeEMia")}
+        pershkrimi={eshteStaf ? t("cilesimetKlient.porositeStafi") : t("cilesimetKlient.porositeTeksti")}
+        onPress={() => router.push(eshteStaf ? "/menaxho/porosite" : "/porosite")}
       />
 
       <Karta
@@ -162,14 +171,16 @@ export default function EkraniCilesimeve() {
         <Text style={styles.shenim}>{t("cilesimetKlient.njoftimetTeksti")}</Text>
       </Karta>
 
-      <Karta
-        ikona={ikonat.fshi}
-        titulli={dukeFshire ? t("cilesimet.fshirjaNeVazhdim") : t("cilesimet.fshiLlogarine")}
-        pershkrimi={t("cilesimetKlient.fshiTeksti")}
-        rrezik
-      >
-        <ButoniIKartes titulli={t("cilesimet.fshiLlogarine")} joAktiv={dukeFshire} onPress={pyetPerFshirjen} />
-      </Karta>
+      {roli === "pronar" ? null : (
+        <Karta
+          ikona={ikonat.fshi}
+          titulli={dukeFshire ? t("cilesimet.fshirjaNeVazhdim") : t("cilesimet.fshiLlogarine")}
+          pershkrimi={t("cilesimetKlient.fshiTeksti")}
+          rrezik
+        >
+          <ButoniIKartes titulli={t("cilesimet.fshiLlogarine")} joAktiv={dukeFshire} onPress={pyetPerFshirjen} />
+        </Karta>
+      )}
 
       <Karta ikona={ikonat.dil} titulli={t("profili.dil")}>
         <ButoniIKartes titulli={t("profili.dil")} onPress={pyetPerDaljen} />
@@ -289,6 +300,13 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       backgroundColor: ngjyrat.ariIErret,
       alignItems: "center",
       justifyContent: "center",
+    },
+    roli: {
+      ...shkronjat.etiketeBold,
+      alignSelf: "center",
+      color: ngjyrat.ari,
+      fontSize: 14,
+      marginTop: -hapesira.sm,
     },
     emriTeksti: {
       ...shkronjat.titullBold,

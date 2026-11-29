@@ -1,3 +1,6 @@
-import EkraniProfilit from "../../components/EkraniProfilit";
+import EkraniCilesimeve from "../../components/EkraniCilesimeve";
 
-export default EkraniProfilit;
+// Tab-i i fundit i stafit: Cilësimet, njësoj si te klienti.
+export default function Llogaria() {
+  return <EkraniCilesimeve />;
+}

@@ -16,6 +16,7 @@ import { usePushimet, useTerminetEPeriudhes } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import { useOrari } from "../../api/orari";
 import { useStafi } from "../../api/stafi";
+import KalendariIMuajit from "../../components/KalendariIMuajit";
 import KokaEBiznesit from "../../components/KokaEBiznesit";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
@@ -58,6 +59,7 @@ export default function Kalendari() {
   const sot = dataISO(new Date());
   const [pamja, setPamja] = useState<Pamja>("dita");
   const [data, setData] = useState(sot);
+  const [kalendariIMuajit, setKalendariIMuajit] = useState(false);
   const [berberiIJaves, setBerberiIJaves] = useState<string | null>(null);
 
   const nga = pamja === "dita" ? data : fillimiIJaves(data);
@@ -174,9 +176,19 @@ export default function Kalendari() {
         <Pressable accessibilityRole="button" onPress={() => levizDiten(-1)} hitSlop={10} style={styles.shigjeta}>
           <Ikona emri={ikonat.majtas} madhesia={18} ngjyra={ngjyrat.teksti} />
         </Pressable>
-        <Text style={styles.periudha}>
-          {pamja === "dita" ? formatoDaten(data, t) : `${formatoDaten(nga, t)} – ${formatoDaten(deri, t)}`}
-        </Text>
+        {/* Data hap kalendarin e muajit, për të kaluar shpejt në çdo ditë. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("kalendari.hapKalendarin")}
+          onPress={() => setKalendariIMuajit(true)}
+          hitSlop={6}
+          style={styles.periudhaButoni}
+        >
+          <Ikona emri={ikonat.kalendar} madhesia={15} ngjyra={ngjyrat.ari} />
+          <Text style={styles.periudha}>
+            {pamja === "dita" ? formatoDaten(data, t) : `${formatoDaten(nga, t)} – ${formatoDaten(deri, t)}`}
+          </Text>
+        </Pressable>
         <Pressable accessibilityRole="button" onPress={() => levizDiten(1)} hitSlop={10} style={styles.shigjeta}>
           <Ikona emri={ikonat.djathtas} madhesia={18} ngjyra={ngjyrat.teksti} />
         </Pressable>
@@ -278,6 +290,20 @@ export default function Kalendari() {
           </ScrollView>
         </Animated.View>
       </ScrollView>
+      {kalendariIMuajit ? (
+        <KalendariIMuajit
+          key={data}
+          iDukshem
+          data={data}
+          min={shtoDite(sot, -365)}
+          max={shtoDite(sot, 365)}
+          onMbyll={() => setKalendariIMuajit(false)}
+          onZgjidh={(d) => {
+            setKalendariIMuajit(false);
+            setData(d);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -417,6 +443,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderColor: ngjyrat.kufiri,
       alignItems: "center",
       justifyContent: "center",
+    },
+    periudhaButoni: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
     },
     periudha: {
       ...shkronjat.titullBold,

@@ -908,6 +908,8 @@ export const sq = {
     light: "Light",
     dark: "Dark",
     porositeTeksti: "Shiko porositë e mia",
+    porositeStafi: "Porositë e klientëve nga dyqani",
+    studio: "Studio Burimi",
     fjalekalimi: "Ndrysho fjalëkalimin",
     fjalekalimiTeksti: "Ruaj fjalëkalimin",
     fjalekalimiShenim: "Zgjidh një fjalëkalim të ri me të paktën 8 karaktere.",

@@ -28,7 +28,7 @@ export default function BiznesLayout() {
           { emri: "kalendari", titulli: t("tabs.kalendari"), ikona: ikonat.kalendar },
           { emri: "klientet", titulli: t("tabs.klientet"), ikona: ikonat.klientet },
           { emri: "lokali", titulli: t("tabs.lokali"), ikona: ikonat.lokali },
-          { emri: "llogaria", titulli: t("tabs.profili"), ikona: ikonat.personi },
+          { emri: "llogaria", titulli: t("tabs.cilesimet"), ikona: ikonat.cilesimet },
         ]}
       />
     );
@@ -74,11 +74,11 @@ export default function BiznesLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="llogaria">
         <NativeTabs.Trigger.Icon
-          sf={{ default: "person.crop.circle", selected: "person.crop.circle.fill" }}
-          md={ikonat.personi.android}
+          sf={{ default: "gearshape", selected: "gearshape.fill" }}
+          md={ikonat.cilesimet.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>{t("tabs.profili")}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>{t("tabs.cilesimet")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
