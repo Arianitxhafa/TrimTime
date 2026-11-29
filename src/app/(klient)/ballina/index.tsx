@@ -15,7 +15,6 @@ import LogoStudio from "../../../components/LogoStudio";
 import ShiritiIBerberit from "../../../components/ShiritiIBerberit";
 import { IkonaEInstagramit, IkonaETelefonit, IkonaEVendit } from "../../../components/IkonatEKontaktit";
 import KartaSiIshte from "../../../components/KartaSiIshte";
-import KartaEVleresimeveTeStudios from "../../../components/KartaEVleresimeveTeStudios";
 import TerminiIRadhes from "../../../components/TerminiIRadhes";
 import { sinkronizoKujtesat } from "../../../lib/kujtesat";
 import { useAuth } from "../../../context/AuthContext";
@@ -150,8 +149,6 @@ export default function Ballina() {
           />
           <Butoni titulli={t("ballina.rruga")} ikona={ikonat.harta} varianti="dytesor" onPress={() => studio && hapUdhezimet(studio)} />
         </Karta>
-
-        <KartaEVleresimeveTeStudios />
 
         <Animated.View style={styles.kontaktet}>
           {studio?.telefoni ? (
