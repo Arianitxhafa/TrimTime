@@ -71,7 +71,7 @@ export function useVleresimetNgaGoogle(lokaliId: string | undefined) {
   return useQuery({
     queryKey: ["vleresimet-google", lokaliId],
     enabled: Boolean(lokaliId),
-    staleTime: 60 * 60_000,
+    staleTime: 5 * 60_000,
     retry: false,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -79,8 +79,9 @@ export function useVleresimetNgaGoogle(lokaliId: string | undefined) {
         .select("id, emri, yjet, teksti, data")
         .eq("lokali_id", lokaliId!)
         .order("data", { ascending: false });
-      // Para migrimit tabela mungon: seksioni thjesht nuk shfaqet.
-      if (error) return [] as VleresimiNgaGoogle[];
+      // Pa tabelën (para migrimit) ose pa internet: gabim, që lista bosh të mos ruhet si e saktë;
+      // ekranet përdorin `data ?? []`, ndaj seksioni thjesht nuk shfaqet.
+      if (error) throw error;
       return (data ?? []) as VleresimiNgaGoogle[];
     },
   });
