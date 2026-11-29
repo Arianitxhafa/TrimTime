@@ -1,6 +1,6 @@
 // Studio Burimi · Asistenti AI (Supabase Edge Function, Deno)
 //
-// Veprimet, të gjitha me Claude:
+// Veprimet, të gjitha me Google Gemini (plani falas), përmes Interactions API:
 //   Klienti
 //   * "rezervo": "dua fade nesër pas 17:00 me Bujarin" → shërbimi, berberi, dita dhe intervali i orëve,
 //     vetëm nga shërbimet dhe berberët e Studios që dërgon aplikacioni;
@@ -9,14 +9,17 @@
 //   * "stafi_termin": "Arben, 044 123 456, nesër në 3 fade te Bujari" → formulari i terminit i plotësuar;
 //   * "brifingu":     terminet e ditës (pa emra klientësh) → përmbledhja, kujdeset dhe sugjerimet;
 //   * "pergjigje":    një vlerësim i klientit → përgjigje e sjellshme e pronarit (vetëm pronari).
-// Çelësi ANTHROPIC_API_KEY ruhet si secret i Supabase, kurrë në aplikacion. Funksioni thirret vetëm
-// nga përdorues të kyçur (JWT) dhe çdo përdorues ka një kufi ditor (rrit_perdorimin_e_asistentit).
-// Kur Claude dështon, aplikacioni kthehet te rezervimi me dorë (dhe te lexuesi falas në telefon).
+// Çelësi GEMINI_API_KEY (falas, nga Google AI Studio) ruhet si secret i Supabase, kurrë në aplikacion.
+// Funksioni thirret vetëm nga përdorues të kyçur (JWT) dhe çdo përdorues ka një kufi ditor
+// (rrit_perdorimin_e_asistentit). Kur AI dështon, aplikacioni kthehet te puna me dorë (dhe te
+// lexuesi falas në telefon për "Rezervo me fjalë").
 
-import Anthropic from "npm:@anthropic-ai/sdk@1.8.0";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
-const MODELI = "claude-opus-5-5";
+// Gemini 3.5 Flash-Lite: falas në planin falas, i shpejtë, kupton tekst dhe foto.
+const MODELI = "gemini-3.5-flash-lite";
+const API = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const REVIZIONI_I_API = "2026-05-20";
 const KUFIRI_DITOR = 20;
 const KUFIRI_DITOR_STAFI = 80;
 const FOTO_MAX_BAJT = 5 * 1024 * 1024;
@@ -62,7 +65,6 @@ const skemaERezervimit = (sherbimet: Zgjedhje[], berberet: Zgjedhje[]) => ({
     kuptova: { type: "string" },
   },
   required: ["e_qarte", "sherbimi_id", "berberi_id", "data", "ora_nga", "ora_deri", "kuptova"],
-  additionalProperties: false,
 });
 
 const skemaEStilit = (sherbimet: Zgjedhje[]) => ({
@@ -82,12 +84,10 @@ const skemaEStilit = (sherbimet: Zgjedhje[]) => ({
           si_ta_kerkosh: { type: "string" },
         },
         required: ["emri", "pse", "sherbimi_id", "si_ta_kerkosh"],
-        additionalProperties: false,
       },
     },
   },
   required: ["eshte_fytyre", "forma_e_fytyres", "pershkrimi", "stilet"],
-  additionalProperties: false,
 });
 
 const listaETekstit = (l: Zgjedhje[]) => l.map((x) => `- ${x.id}: ${x.emri}`).join("\n");
@@ -106,7 +106,6 @@ const skemaETerminitTeStafit = (sherbimet: Zgjedhje[], berberet: Zgjedhje[]) => 
     kuptova: { type: "string" },
   },
   required: ["e_qarte", "emri_klientit", "telefoni", "sherbimi_id", "berberi_id", "data", "ora", "shenime", "kuptova"],
-  additionalProperties: false,
 });
 
 const SKEMA_BRIFINGU = {
@@ -117,14 +116,12 @@ const SKEMA_BRIFINGU = {
     sugjerimet: { type: "array", items: { type: "string" } },
   },
   required: ["permbledhja", "kujdes", "sugjerimet"],
-  additionalProperties: false,
 };
 
 const SKEMA_PERGJIGJES = {
   type: "object",
   properties: { pergjigjja: { type: "string" } },
   required: ["pergjigjja"],
-  additionalProperties: false,
 };
 
 const SISTEMI_STAFI_TERMIN = (g: string, sherbimet: Zgjedhje[], berberet: Zgjedhje[]) =>
@@ -175,28 +172,57 @@ For each haircut give: its common name (keep well-known English names like "Skin
 Be kind and specific; never comment on attractiveness, weight, age or ethnicity. If the photo does not clearly show a face, set eshte_fytyre to false and return an empty list.
 Write every text field in ${g}.`;
 
-// Claude me përgjigje JSON sipas skemës. Nëse modeli refuzon, fallback-u i serverit e provon me një
-// model tjetër; nëse refuzon i gjithë zinxhiri, kthehet null.
-async function pyetClaude(
-  anthropic: Anthropic,
+// Pjesët e kërkesës: tekst, ose foto JPEG në base64.
+type Pjesa = { type: "text"; text: string } | { type: "image"; data: string; mime_type: "image/jpeg" };
+
+// Gabim nga Gemini me kodin për aplikacionin: "i_zene" (limiti), "pa_konfigurim" (çelësi), "ai".
+class GabimIAI extends Error {
+  constructor(public kodi: "i_zene" | "pa_konfigurim" | "ai") {
+    super(kodi);
+  }
+}
+
+// Gemini me përgjigje JSON sipas skemës. Kthen null kur modeli nuk jep përgjigje të plotë
+// (bllokim sigurie, dështim ose përgjigje e paplotë).
+async function pyetAI(
+  celesi: string,
   sistemi: string,
-  permbajtja: Anthropic.Beta.BetaContentBlockParam[],
+  pjeset: Pjesa[],
   skema: Record<string, unknown>,
-  effort: "low" | "medium",
 ): Promise<unknown | null> {
-  const pergjigja = await anthropic.beta.messages.create({
-    model: MODELI,
-    max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    system: sistemi,
-    output_config: { effort, format: { type: "json_schema", schema: skema } },
-    messages: [{ role: "user", content: permbajtja }],
+  const pergjigja = await fetch(API, {
+    method: "POST",
+    headers: {
+      "x-goog-api-key": celesi,
+      "Content-Type": "application/json",
+      "Api-Revision": REVIZIONI_I_API,
+    },
+    body: JSON.stringify({
+      model: MODELI,
+      system_instruction: sistemi,
+      input: pjeset,
+      response_format: { type: "text", mime_type: "application/json", schema: skema },
+    }),
   });
-  if (pergjigja.stop_reason === "refusal") return null;
-  const teksti = pergjigja.content.find((b) => b.type === "text");
-  if (!teksti || teksti.type !== "text") return null;
-  return JSON.parse(teksti.text);
+  if (pergjigja.status === 429) throw new GabimIAI("i_zene");
+  if (pergjigja.status === 401 || pergjigja.status === 403) throw new GabimIAI("pa_konfigurim");
+  if (!pergjigja.ok) {
+    console.error("Gemini", pergjigja.status, (await pergjigja.text()).slice(0, 300));
+    throw new GabimIAI("ai");
+  }
+  const trupi = (await pergjigja.json()) as {
+    status?: string;
+    steps?: { type?: string; content?: { type?: string; text?: string }[] }[];
+  };
+  if (trupi.status !== "completed") return null;
+  const teksti = (trupi.steps ?? [])
+    .filter((h) => h.type === "model_output")
+    .flatMap((h) => h.content ?? [])
+    .filter((c) => c.type === "text" && typeof c.text === "string")
+    .map((c) => c.text)
+    .join("");
+  if (!teksti) return null;
+  return JSON.parse(teksti);
 }
 
 function tani(): { data: string; ora: string; dita: string } {
@@ -218,7 +244,7 @@ Deno.serve(async (req) => {
   const autorizimi = req.headers.get("Authorization");
   if (!autorizimi) return pergjigje({ gabim: "pa_llogari" }, 401);
 
-  const celesi = Deno.env.get("ANTHROPIC_API_KEY");
+  const celesi = Deno.env.get("GEMINI_API_KEY");
   if (!celesi) return pergjigje({ gabim: "pa_konfigurim" }, 503);
 
   // Klienti i Supabase me JWT-në e përdoruesit: kufiri ditor numërohet për atë përdorues.
@@ -233,7 +259,6 @@ Deno.serve(async (req) => {
     return pergjigje({ gabim: "kerkese" }, 400);
   }
 
-  const anthropic = new Anthropic({ apiKey: celesi });
   const g = gjuha(trupi.gjuha);
   const sherbimet = lexoListen(trupi.sherbimet);
   const berberet = lexoListen(trupi.berberet);
@@ -260,15 +285,14 @@ Deno.serve(async (req) => {
     if (trupi.veprimi === "stili") {
       const foto = typeof trupi.foto === "string" ? trupi.foto : "";
       if (!foto || foto.length * 0.75 > FOTO_MAX_BAJT) return pergjigje({ gabim: "foto" }, 400);
-      const rezultati = (await pyetClaude(
-        anthropic,
+      const rezultati = (await pyetAI(
+        celesi,
         SISTEMI_STILI(g, sherbimet),
         [
-          { type: "image", source: { type: "base64", media_type: "image/jpeg", data: foto } },
+          { type: "image", data: foto, mime_type: "image/jpeg" },
           { type: "text", text: "Which haircuts would suit me?" },
         ],
         skemaEStilit(sherbimet),
-        "medium",
       )) as { stilet?: { sherbimi_id?: string }[] } | null;
       if (!rezultati) return pergjigje({ gabim: "refuzim" }, 422);
       return pergjigje(rezultati);
@@ -278,12 +302,11 @@ Deno.serve(async (req) => {
       const teksti = typeof trupi.teksti === "string" ? trupi.teksti.trim().slice(0, 300) : "";
       if (!teksti) return pergjigje({ gabim: "kerkese" }, 400);
       const t = tani();
-      const rezultati = (await pyetClaude(
-        anthropic,
+      const rezultati = (await pyetAI(
+        celesi,
         SISTEMI_REZERVO(g, sherbimet, berberet),
         [{ type: "text", text: `Now in Kosovo: ${t.dita} ${t.data} ${t.ora}.\nRequest: ${teksti}` }],
         skemaERezervimit(sherbimet, berberet),
-        "low",
       )) as Record<string, unknown> | null;
       if (!rezultati) return pergjigje({ gabim: "refuzim" }, 422);
       // Vlerat që shkojnë te SQL kontrollohen këtu, pavarësisht skemës.
@@ -306,12 +329,11 @@ Deno.serve(async (req) => {
       const teksti = typeof trupi.teksti === "string" ? trupi.teksti.trim().slice(0, 400) : "";
       if (!teksti || sherbimet.length === 0) return pergjigje({ gabim: "kerkese" }, 400);
       const t = tani();
-      const r = (await pyetClaude(
-        anthropic,
+      const r = (await pyetAI(
+        celesi,
         SISTEMI_STAFI_TERMIN(g, sherbimet, berberet),
         [{ type: "text", text: `Now in Kosovo: ${t.dita} ${t.data} ${t.ora}.\nNote: ${teksti}` }],
         skemaETerminitTeStafit(sherbimet, berberet),
-        "low",
       )) as Record<string, unknown> | null;
       if (!r) return pergjigje({ gabim: "refuzim" }, 422);
       return pergjigje({
@@ -337,8 +359,8 @@ Deno.serve(async (req) => {
         )
         .join("\n");
       const berberetEDites = berberet.map((b) => b.emri).join(", ");
-      const r = await pyetClaude(
-        anthropic,
+      const r = await pyetAI(
+        celesi,
         SISTEMI_BRIFINGU(g),
         [
           {
@@ -347,7 +369,6 @@ Deno.serve(async (req) => {
           },
         ],
         SKEMA_BRIFINGU,
-        "low",
       );
       if (!r) return pergjigje({ gabim: "refuzim" }, 422);
       return pergjigje(r);
@@ -357,12 +378,11 @@ Deno.serve(async (req) => {
       const yjet = Math.min(5, Math.max(1, Number(trupi.yjet) || 5));
       const komenti = typeof trupi.komenti === "string" ? trupi.komenti.trim().slice(0, 1000) : "";
       const sherbimi = typeof trupi.sherbimi === "string" ? trupi.sherbimi.slice(0, 80) : "";
-      const r = await pyetClaude(
-        anthropic,
+      const r = await pyetAI(
+        celesi,
         SISTEMI_PERGJIGJE(g),
         [{ type: "text", text: `Rating: ${yjet}/5. Service: ${sherbimi || "-"}.\nReview: ${komenti || "(no comment)"}` }],
         SKEMA_PERGJIGJES,
-        "low",
       );
       if (!r) return pergjigje({ gabim: "refuzim" }, 422);
       return pergjigje(r);
@@ -370,10 +390,10 @@ Deno.serve(async (req) => {
 
     return pergjigje({ gabim: "veprimi" }, 400);
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return pergjigje({ gabim: "i_zene" }, 503);
-    if (e instanceof Anthropic.AuthenticationError) return pergjigje({ gabim: "pa_konfigurim" }, 503);
-    if (e instanceof Anthropic.APIError) return pergjigje({ gabim: "claude" }, 502);
-    if (e instanceof SyntaxError) return pergjigje({ gabim: "claude" }, 502);
+    if (e instanceof GabimIAI && e.kodi === "i_zene") return pergjigje({ gabim: "i_zene" }, 503);
+    if (e instanceof GabimIAI && e.kodi === "pa_konfigurim") return pergjigje({ gabim: "pa_konfigurim" }, 503);
+    if (e instanceof GabimIAI) return pergjigje({ gabim: "ai" }, 502);
+    if (e instanceof SyntaxError) return pergjigje({ gabim: "ai" }, 502);
     throw e;
   }
 });

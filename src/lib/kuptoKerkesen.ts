@@ -1,6 +1,6 @@
 // Lexuesi falas i kërkesave për termin, pa AI: "Dua fade nesër pas 17:00" → shërbimi, dita dhe
 // intervali i orëve. Kupton shqipen (me ose pa ë/ç) dhe anglishten e thjeshtë. Punon në telefon,
-// pa internet dhe pa kosto; kur aktivizohet Claude, përdoret ai në vend të këtij.
+// pa internet dhe pa kosto; kur aktivizohet AI (Gemini), përdoret ai në vend të këtij.
 
 export type KategoriaELexuar = "qethje" | "fade" | "mjeker" | "femije" | "ngjyrosje" | "asnje";
 

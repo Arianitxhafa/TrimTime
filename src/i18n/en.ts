@@ -154,7 +154,7 @@ export const en: Perkthimet = {
     fshirjaTeksti:
       "You can delete your account any time in Settings → Delete account. Your data is deleted permanently; past appointments stay with the shop only as \"Deleted account\".",
     aiTitulli: "AI assistant",
-    aiTeksti: "“Book in your own words” understands your request on your phone. Only when the AI assistant is on are your text or selfie sent to Claude (Anthropic), just for the answer, and Studio Burimi doesn't store them. Staff use AI to add bookings in their own words, for the daily briefing (without client names) and to suggest replies to reviews.",
+    aiTeksti: "“Book in your own words” understands your request on your phone. Only when the AI assistant is on are your text or selfie sent to Google Gemini, just for the answer, and Studio Burimi doesn't store them; on the free plan Google may use them to improve its services. Staff use AI to add bookings in their own words, for the daily briefing (without client names) and to suggest replies to reviews.",
     osmTitulli: "Shops",
     osmTeksti: "Data for shops that haven't signed up themselves comes from © OpenStreetMap contributors (ODbL) and the public Numrat.com directory.",
     emailTitulli: "Email and notifications",
@@ -954,7 +954,7 @@ export const en: Perkthimet = {
     stiliTeksti: "Take a selfie and AI suggests 3 haircuts for your face shape.",
     bejSelfie: "Take a selfie",
     ngaGaleria: "From gallery",
-    privatesia: "The photo is sent to Claude (Anthropic) only for this answer and isn't stored.",
+    privatesia: "The photo is sent to Google Gemini only for this answer and the studio doesn't store it. On the free plan Google may use it to improve its services.",
     paLejeKamere: "Without camera access there's no selfie. Pick a photo from the gallery, or allow the camera in the phone's Settings.",
     paFytyre: "The face isn't clearly visible. Try a front selfie in good light.",
     formaEFytyres: "Face shape:",

@@ -9,8 +9,8 @@ import { supabase } from "../lib/supabase";
 import type { AnetariIStafit, Sherbimi } from "../lib/tipet";
 import type { OraEBerberit } from "./rezervimi";
 
-// Claude (Edge Function "asistenti") përdoret kur aktivizohet me EXPO_PUBLIC_ASISTENTI_AI=po, pasi
-// të shtohet çelësi i Anthropic në Supabase. Pa të, kërkesa kuptohet falas në telefon dhe
+// Google Gemini (Edge Function "asistenti", plani falas) përdoret kur aktivizohet me
+// EXPO_PUBLIC_ASISTENTI_AI=po, pasi të shtohet çelësi GEMINI_API_KEY në Supabase. Pa të, kërkesa kuptohet falas në telefon dhe
 // këshilltari i stilit (që ka nevojë për AI) nuk shfaqet.
 export const aiAktiv = process.env.EXPO_PUBLIC_ASISTENTI_AI === "po";
 

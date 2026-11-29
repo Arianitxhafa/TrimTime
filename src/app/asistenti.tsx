@@ -29,8 +29,8 @@ import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 
 const SHEMBUJT = ["asistenti.shembull1", "asistenti.shembull2", "asistenti.shembull3"] as const;
 
-// Asistenti: "Rezervo me fjalë" (Claude në server, ose lexuesi falas në telefon) dhe këshilltari i
-// stilit me selfie (vetëm me Claude). Çdo rezultat çon te orari i rezervimit, i gatshëm.
+// Asistenti: "Rezervo me fjalë" (Gemini në server, ose lexuesi falas në telefon) dhe këshilltari i
+// stilit me selfie (vetëm me AI). Çdo rezultat çon te orari i rezervimit, i gatshëm.
 export default function Asistenti() {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
@@ -166,7 +166,7 @@ export default function Asistenti() {
           ) : null}
         </View>
 
-        {/* Këshilltari i stilit: vetëm me Claude */}
+        {/* Këshilltari i stilit: vetëm me AI */}
         {aiAktiv ? (
           <View style={styles.karta}>
             <View style={styles.koka}>

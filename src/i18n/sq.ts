@@ -153,7 +153,7 @@ export const sq = {
     fshirjaTeksti:
       "Mund ta fshish llogarinë kurdo te Cilësimet → Fshi llogarinë. Të dhënat e tua fshihen përgjithmonë; terminet e kaluara mbeten te lokali vetëm si \"Llogari e fshirë\".",
     aiTitulli: "Asistenti AI",
-    aiTeksti: "“Rezervo me fjalë” e kupton kërkesën në telefon. Vetëm kur asistenti AI është aktiv, teksti ose selfie dërgohen te Claude (Anthropic) vetëm për përgjigjen dhe nuk ruhen nga Studio Burimi. Stafi e përdor AI për të shtuar termine me fjalë, për brifingun e ditës (pa emra klientësh) dhe për të sugjeruar përgjigje te vlerësimet.",
+    aiTeksti: "“Rezervo me fjalë” e kupton kërkesën në telefon. Vetëm kur asistenti AI është aktiv, teksti ose selfie dërgohen te Google Gemini vetëm për përgjigjen dhe nuk ruhen nga Studio Burimi; në planin falas Google mund t'i përdorë për të përmirësuar shërbimet e veta. Stafi e përdor AI për të shtuar termine me fjalë, për brifingun e ditës (pa emra klientësh) dhe për të sugjeruar përgjigje te vlerësimet.",
     osmTitulli: "Lokalet",
     osmTeksti: "Të dhënat e lokaleve që nuk janë regjistruar vetë vijnë nga © OpenStreetMap contributors (ODbL) dhe nga katalogu publik Numrat.com.",
     emailTitulli: "Email-i dhe njoftimet",
@@ -954,7 +954,7 @@ export const sq = {
     stiliTeksti: "Bëj një selfie dhe AI të sugjeron 3 qethje sipas formës së fytyrës.",
     bejSelfie: "Bëj selfie",
     ngaGaleria: "Nga galeria",
-    privatesia: "Fotoja dërgohet vetëm për këtë përgjigje te Claude (Anthropic) dhe nuk ruhet.",
+    privatesia: "Fotoja dërgohet te Google Gemini vetëm për këtë përgjigje dhe Studio nuk e ruan. Në planin falas Google mund ta përdorë për të përmirësuar shërbimet e veta.",
     paLejeKamere: "Pa lejen e kamerës nuk bëhet selfie. Zgjidh një foto nga galeria, ose lejoje kamerën te Cilësimet e telefonit.",
     paFytyre: "Në foto nuk duket qartë fytyra. Provo një selfie nga përpara, me dritë.",
     formaEFytyres: "Forma e fytyrës:",

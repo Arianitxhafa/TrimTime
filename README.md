@@ -49,7 +49,7 @@ Projekt i lëndës **Zhvillimi i aplikacioneve mobile** (Universiteti "Isa Bolet
 | Aplikacioni | Expo SDK 58, React Native, TypeScript, Expo Router |
 | Të dhënat | TanStack Query (cache i ruajtur në AsyncStorage), Supabase JS |
 | Backend | Supabase: Postgres, Auth, Row Level Security, Storage, Realtime, Edge Functions |
-| AI | Claude (Anthropic) përmes Edge Function `asistenti` |
+| AI | Google Gemini 3.5 Flash-Lite (plani falas) përmes Edge Function `asistenti` |
 | Email | Edge Functions `dergo-kodin` dhe `dergo-konfirmimin` (Gmail SMTP) |
 | Harta | react-native-maps, expo-location, OSRM (OpenStreetMap) për rrugën |
 | Telefoni | expo-notifications, expo-image-picker, expo-camera, expo-network |
@@ -77,7 +77,7 @@ npm test                    # testet e funksioneve kryesore
 1. **Migrimet** janë në `supabase/migrations/` dhe ekzekutohen me dorë, me radhë sipas emrit, te Supabase → SQL Editor. Çdo tabelë ka RLS dhe grant-e të qarta.
 2. **Edge Functions** në `supabase/functions/` (`asistenti`, `dergo-kodin`, `dergo-konfirmimin`) vendosen te Supabase → Edge Functions.
 3. **Sekretet** (Edge Functions → Secrets), kurrë në aplikacion ose në repository:
-   - `ANTHROPIC_API_KEY`: asistenti AI;
+   - `GEMINI_API_KEY`: asistenti AI (falas, nga [Google AI Studio](https://aistudio.google.com));
    - `GMAIL_USER`, `GMAIL_APP_PASSWORD`: email-et.
 4. Asistenti AI aktivizohet në aplikacion me `EXPO_PUBLIC_ASISTENTI_AI=po` te `.env`. Pa të, “Rezervo me fjalë” punon falas në telefon dhe këshilltari i stilit nuk shfaqet.
 
@@ -105,7 +105,7 @@ Emrat në kod, skedarët dhe commit-et janë në shqip.
 
 Gjatë zhvillimit kemi përdorur **Claude Code (Anthropic)** si asistent programimi: për të shkruar dhe rishikuar kodin, migrimet SQL, tekstet dhe këtë README, sipas kërkesave tona. Çdo ndryshim e kemi provuar në telefon (Expo Go) dhe e kemi kontrolluar me TypeScript dhe lint para commit-it. Vendimet për produktin (çka bën aplikacioni, dizajni, rrjedha e rezervimit) janë tonat, në bazë të bisedave me Studio Burimin.
 
-Brenda aplikacionit, AI përdoret vetëm te **Asistenti** (Claude, përmes Edge Function, me kufi ditor për çdo përdorues). Teksti ose fotoja dërgohen vetëm për përgjigjen dhe nuk ruhen.
+Brenda aplikacionit, AI përdoret te **Asistenti** i klientit dhe te ndihmësit e stafit (Google Gemini, përmes Edge Function, me kufi ditor për çdo përdorues). Teksti ose fotoja dërgohen vetëm për përgjigjen dhe Studio nuk i ruan; emrat e klientëve nuk i dërgohen kurrë AI-së.
 
 ---
 
