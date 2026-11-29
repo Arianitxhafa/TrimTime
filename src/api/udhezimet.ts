@@ -7,10 +7,27 @@ import type { Koordinata } from "../lib/tipet";
 
 export type MenyraEUdhetimit = "makine" | "kembe";
 
+// Një hap i rrugës, si te navigimi: manovra (kthehu majtas, rrethrrotullim...), rruga dhe distanca
+// deri te hapi tjetër. Teksti ndërtohet në ekran, në gjuhën e klientit.
+export type HapiIRruges = {
+  lloji: string;
+  drejtimi: string | null;
+  rruga: string;
+  dalja: number | null;
+  distanca_m: number;
+};
+
 export type Rruga = {
   koordinatat: { latitude: number; longitude: number }[];
   distanca_m: number;
   kohezgjatja_s: number;
+  hapat: HapiIRruges[];
+};
+
+type HapiOSRM = {
+  distance: number;
+  name?: string;
+  maneuver: { type: string; modifier?: string; exit?: number };
 };
 
 // Serverët falas të OSRM nga FOSSGIS (OpenStreetMap). Kushtet: pa çelës, më së shumti një kërkesë në
@@ -22,12 +39,17 @@ const PROFILI: Record<MenyraEUdhetimit, string> = {
 };
 
 async function merrRrugen(nga: Koordinata, deri: Koordinata, menyra: MenyraEUdhetimit): Promise<Rruga> {
-  const url = `${SERVERI}/${PROFILI[menyra]}/${nga.lng},${nga.lat};${deri.lng},${deri.lat}?overview=full&geometries=geojson`;
+  const url = `${SERVERI}/${PROFILI[menyra]}/${nga.lng},${nga.lat};${deri.lng},${deri.lat}?overview=full&geometries=geojson&steps=true`;
   const pergjigja = await fetch(url, { headers: { "User-Agent": "StudioBurimi/1.0" } });
   if (!pergjigja.ok) throw new Error(`OSRM ${pergjigja.status}`);
   const trupi = (await pergjigja.json()) as {
     code: string;
-    routes?: { distance: number; duration: number; geometry: { coordinates: [number, number][] } }[];
+    routes?: {
+      distance: number;
+      duration: number;
+      geometry: { coordinates: [number, number][] };
+      legs?: { steps?: HapiOSRM[] }[];
+    }[];
   };
   const rruga = trupi.routes?.[0];
   if (trupi.code !== "Ok" || !rruga) throw new Error(`OSRM ${trupi.code}`);
@@ -35,10 +57,31 @@ async function merrRrugen(nga: Koordinata, deri: Koordinata, menyra: MenyraEUdhe
     koordinatat: rruga.geometry.coordinates.map(([lng, lat]) => ({ latitude: lat, longitude: lng })),
     distanca_m: rruga.distance,
     kohezgjatja_s: rruga.duration,
+    hapat: lexoHapat(rruga.legs?.[0]?.steps ?? []),
   };
 }
 
-export function useRruga(nga: Koordinata | null, deri: Koordinata | null, menyra: MenyraEUdhetimit) {
+// Hapat pa njoftimet dhe pa hapat bosh në mes. Dalja nga rrethrrotullimi mbetet: mban emrin e
+// rrugës ku del klienti (ekrani e trajton si hap rrethrrotullimi).
+function lexoHapat(hapat: HapiOSRM[]): HapiIRruges[] {
+  return hapat
+    .filter((h) => {
+      const lloji = h.maneuver.type;
+      if (lloji === "notification") return false;
+      return lloji === "arrive" || lloji === "depart" || h.distance > 0;
+    })
+    .map((h) => ({
+      lloji: h.maneuver.type,
+      drejtimi: h.maneuver.modifier ?? null,
+      rruga: h.name ?? "",
+      dalja: h.maneuver.exit ?? null,
+      distanca_m: h.distance,
+    }));
+}
+
+// `aktive: false` e shtyn kërkesën (p.sh. mënyra tjetër pret derisa të vijë e para, që serveri falas
+// të mos marrë dy kërkesa njëherësh).
+export function useRruga(nga: Koordinata | null, deri: Koordinata | null, menyra: MenyraEUdhetimit, aktive = true) {
   return useQuery({
     // E rrumbullakosur në ~10 m, që lëvizjet e vogla të GPS-it të mos e kërkojnë rrugën sërish.
     queryKey: [
@@ -49,7 +92,7 @@ export function useRruga(nga: Koordinata | null, deri: Koordinata | null, menyra
       deri && Math.round(deri.lat * 1e4),
       deri && Math.round(deri.lng * 1e4),
     ],
-    enabled: Boolean(nga && deri),
+    enabled: aktive && Boolean(nga && deri),
     staleTime: 5 * 60_000,
     retry: 1,
     queryFn: () => merrRrugen(nga!, deri!, menyra),

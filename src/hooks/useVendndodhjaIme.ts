@@ -1,5 +1,6 @@
 import * as Location from "expo-location";
 import { useCallback, useEffect, useState } from "react";
+import { Linking } from "react-native";
 import type { Koordinata } from "../lib/tipet";
 import { merrVendndodhjen } from "../lib/vendndodhja";
 
@@ -10,7 +11,7 @@ type Gjendja = {
 };
 
 // Pa leje, harta qendrohet te Studio Burimi (Mitrovicë).
-const PIKA_PA_LEJE: Koordinata = { lat: 42.8874375, lng: 20.8705625 };
+const PIKA_PA_LEJE: Koordinata = { lat: 42.8874874, lng: 20.8706086 };
 
 // Vendndodhja e përdoruesit për hartën. Leja kërkohet vetëm kur hapet harta, jo më pas hyrjes.
 export function useVendndodhjaIme() {
@@ -48,7 +49,13 @@ export function useVendndodhjaIme() {
     };
   }, []);
 
+  // Kur sistemi s'e pyet më (leja u refuzua njëherë), hapen Cilësimet e telefonit.
   const kerkoLeje = useCallback(async () => {
+    const leja = await Location.getForegroundPermissionsAsync().catch(() => null);
+    if (leja && !leja.granted && !leja.canAskAgain) {
+      void Linking.openSettings();
+      return;
+    }
     const pika = await merrVendndodhjen().catch(() => null);
     if (pika) setGjendja({ pika, kaLeje: true });
   }, []);
