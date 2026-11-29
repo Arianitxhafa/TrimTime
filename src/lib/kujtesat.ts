@@ -4,12 +4,14 @@ import type { TFunction } from "i18next";
 import { Platform } from "react-native";
 import type { TerminiIKlientit } from "./tipet";
 
-// Kujtesa lokale në telefon: 24 orë dhe 2 orë para terminit. Nuk kërkojnë server,
-// prandaj punojnë edhe në Expo Go.
+// Kujtesa lokale në telefon: 24 orë dhe 2 orë para terminit, dhe një orë pas tij "Si ishte
+// qethja?" për vlerësim. Nuk kërkojnë server, prandaj punojnë edhe në Expo Go.
 
 const KANALI = "kujtesat";
 const PARASHTESA = "trimtime.kujtesat.";
 const ORET_PARA = [24, 2];
+// Njoftimi për vlerësim: një orë pasi mbaron termini.
+const VLERESIMI_PAS_MIN = 60;
 
 type KujtesatERuajtura = { fillon_me: string; idte: string[] };
 
@@ -17,7 +19,7 @@ type KujtesatERuajtura = { fillon_me: string; idte: string[] };
 export type TerminiPerKujtese = Pick<
   TerminiIKlientit,
   "id" | "fillon_me" | "ora_lokale" | "lokali_emri" | "sherbimi_emri" | "statusi"
->;
+> & { kohezgjatja_min?: number; vleresimi_yjet?: number | null };
 
 if (Platform.OS !== "web") {
   Notifications.setNotificationHandler({
@@ -70,6 +72,20 @@ async function planifiko(termini: TerminiPerKujtese, t: TFunction) {
           data: { terminiId: termini.id, url: "/terminet-e-mia" },
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(kur), channelId: KANALI },
+      }),
+    );
+  }
+  // "Si ishte qethja?": prekja hap vlerësimin e këtij termini.
+  const pasVleresimit = fillimi + ((termini.kohezgjatja_min ?? 30) + VLERESIMI_PAS_MIN) * 60_000;
+  if (pasVleresimit > Date.now() + 60_000) {
+    idte.push(
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: t("vleresimet.njoftimiTitulli"),
+          body: t("vleresimet.njoftimiTeksti", { sherbimi: termini.sherbimi_emri, lokali: termini.lokali_emri }),
+          data: { terminiId: termini.id, url: `/vlereso/${termini.id}` },
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(pasVleresimit), channelId: KANALI },
       }),
     );
   }
@@ -144,10 +160,15 @@ export async function sinkronizoKujtesat(terminet: TerminiPerKujtese[], t: TFunc
       const aktiv = termini.statusi === "ne_pritje" || termini.statusi === "konfirmuar";
       const teRuajtura = await AsyncStorage.getItem(PARASHTESA + termini.id);
       const fillon = teRuajtura ? (JSON.parse(teRuajtura) as KujtesatERuajtura).fillon_me : null;
+      const kaKaluar = new Date(termini.fillon_me).getTime() < Date.now();
+      // Pas terminit mbetet vetëm njoftimi i vlerësimit; hiqet kur termini anulohet, klienti
+      // nuk erdhi ose e ka vlerësuar tashmë.
+      const paVleresim =
+        termini.statusi === "anuluar" || termini.statusi === "nuk_erdhi" || termini.vleresimi_yjet != null;
 
-      if (!aktiv || new Date(termini.fillon_me).getTime() < Date.now()) {
+      if (paVleresim || (!aktiv && !kaKaluar)) {
         if (teRuajtura) await anuloTeRuajturat(termini.id);
-      } else if (fillon !== termini.fillon_me) {
+      } else if (!kaKaluar && fillon !== termini.fillon_me) {
         await anuloTeRuajturat(termini.id);
         await planifiko(termini, t);
       }

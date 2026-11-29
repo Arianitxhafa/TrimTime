@@ -18,23 +18,24 @@ import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 
 export default function Vlereso() {
-  const { terminiId } = useLocalSearchParams<{ terminiId: string }>();
+  const { terminiId, yjet } = useLocalSearchParams<{ terminiId: string; yjet?: string }>();
   const terminet = useTerminetEMia();
   const termini = terminet.data?.find((x) => x.id === terminiId);
 
   if (!termini) {
     return <EkraniINgarkimit pyetjet={[terminet]} mungon={terminet.isSuccess} />;
   }
-  return <Forma termini={termini} />;
+  return <Forma termini={termini} yjetFillestare={Number(yjet) || 0} />;
 }
 
-function Forma({ termini }: { termini: TerminiIKlientit }) {
+function Forma({ termini, yjetFillestare }: { termini: TerminiIKlientit; yjetFillestare: number }) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const vlereso = useVleresoTerminin();
-  const [yjet, setYjet] = useState(termini.vleresimi_yjet ?? 0);
+  // Yjet e prekur te karta "Si ishte qethja?" vijnë të zgjedhur.
+  const [yjet, setYjet] = useState(termini.vleresimi_yjet ?? (yjetFillestare >= 1 && yjetFillestare <= 5 ? yjetFillestare : 0));
   const [komenti, setKomenti] = useState("");
 
   if (vlereso.isSuccess) {

@@ -158,6 +158,7 @@ export default function Rezervo() {
               lokali_emri: lokali.data!.emri,
               sherbimi_emri: sherbimi.emri,
               statusi: konfirmuar ? "konfirmuar" : "ne_pritje",
+              kohezgjatja_min: sherbimi.kohezgjatja_min,
             },
             t,
           );

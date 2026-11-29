@@ -18,6 +18,7 @@ import Butoni from "../../../components/Butoni";
 import DialogKonfirmimi from "../../../components/DialogKonfirmimi";
 import Ikona, { ikonat, type EmriIkones } from "../../../components/Ikona";
 import { GabimiIFormes } from "../../../components/KornizaAuth";
+import KartaSiIshte from "../../../components/KartaSiIshte";
 import TerminiIRadhes from "../../../components/TerminiIRadhes";
 import Yjet from "../../../components/Yjet";
 import Animated from "react-native-reanimated";
@@ -82,6 +83,9 @@ export default function TerminetEMia() {
           <TerminiIRadhes termini={teArdhshme[0]} />
         </View>
       ) : null}
+      <View style={styles.iRadhes}>
+        <KartaSiIshte terminet={terminet.data} />
+      </View>
       <View style={styles.skedat}>
         {(["teArdhshme", "teKaluara"] as const).map((s) => (
           <Pressable

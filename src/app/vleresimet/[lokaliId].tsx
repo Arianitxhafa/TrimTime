@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali, useLokaliIm } from "../../api/lokalet";
-import { useVleresimetELokalit } from "../../api/vleresimet";
+import { useVleresimetELokalit, useVleresimetNgaGoogle } from "../../api/vleresimet";
 import Butoni from "../../components/Butoni";
 import Ikona, { ikonat } from "../../components/Ikona";
-import KartaEVleresimit from "../../components/KartaEVleresimit";
+import KartaEVleresimit, { VleresimetNgaGoogle } from "../../components/KartaEVleresimit";
 import Yjet from "../../components/Yjet";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
@@ -21,6 +21,7 @@ export default function Vleresimet() {
   const lokali = useLokali(lokaliId);
   const lokaliIm = useLokaliIm();
   const vleresimet = useVleresimetELokalit(lokaliId);
+  const ngaGoogle = useVleresimetNgaGoogle(lokaliId).data ?? [];
   const eshtePronar = lokaliIm.data?.roli === "pronar" && lokaliIm.data.lokali.id === lokaliId;
   const lista = vleresimet.data?.pages.flat() ?? [];
   const mesatarja = lokali.data?.vleresimi_mesatar;
@@ -62,7 +63,13 @@ export default function Vleresimet() {
         if (vleresimet.hasNextPage && !vleresimet.isFetchingNextPage) vleresimet.fetchNextPage();
       }}
       ListFooterComponent={
-        vleresimet.isFetchingNextPage ? <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} /> : undefined
+        vleresimet.isFetchingNextPage ? (
+          <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+        ) : ngaGoogle.length > 0 ? (
+          <View style={{ marginTop: hapesira.xl }}>
+            <VleresimetNgaGoogle vleresimet={ngaGoogle} />
+          </View>
+        ) : undefined
       }
       ListEmptyComponent={
         vleresimet.isPending ? (

@@ -624,6 +624,10 @@ export const en: Perkthimet = {
   },
   vleresimet: {
     titulli: "Reviews",
+    ngaGoogle: "From Google",
+    siIshte: "How was your haircut?",
+    njoftimiTitulli: "How was your haircut?",
+    njoftimiTeksti: "Rate {{sherbimi}} at {{lokali}}: just one tap.",
     vlereso: "Rate",
     vleresoTitulli: "How was your visit?",
     vleresoTeksti: "{{sherbimi}} at {{lokali}}",

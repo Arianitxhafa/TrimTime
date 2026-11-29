@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -14,7 +14,9 @@ import Ikona, { ikonat } from "../../../components/Ikona";
 import LogoStudio from "../../../components/LogoStudio";
 import ShiritiIBerberit from "../../../components/ShiritiIBerberit";
 import { IkonaEInstagramit, IkonaETelefonit, IkonaEVendit } from "../../../components/IkonatEKontaktit";
+import KartaSiIshte from "../../../components/KartaSiIshte";
 import TerminiIRadhes from "../../../components/TerminiIRadhes";
+import { sinkronizoKujtesat } from "../../../lib/kujtesat";
 import { useAuth } from "../../../context/AuthContext";
 import { useStilet, useTema } from "../../../context/TemaContext";
 import { EMRI_I_STUDIOS, INSTAGRAMI, STUDIO_ID } from "../../../lib/studio";
@@ -32,6 +34,10 @@ export default function Ballina() {
   const hapUdhezimet = useHapUdhezimet();
   const orari = useOrari(STUDIO_ID).data ?? [];
   const terminet = useTerminetEMia();
+  // Kujtesat dhe njoftimi "Si ishte qethja?" ndjekin terminet, edhe ato të rezervuara sipas berberit.
+  useEffect(() => {
+    if (terminet.data) void sinkronizoKujtesat(terminet.data, t);
+  }, [terminet.data, t]);
   const klientet = useNumriIKlienteve();
 
   const tani = terminet.dataUpdatedAt;
@@ -64,6 +70,7 @@ export default function Ballina() {
 
       <View style={styles.permbajtja}>
         {iRadhes ? <TerminiIRadhes termini={iRadhes} /> : null}
+        <KartaSiIshte terminet={terminet.data} />
 
         <Karta vonesa={100}>
           <View style={styles.kartaKoka}>

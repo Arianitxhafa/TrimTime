@@ -1,0 +1,81 @@
+import { router } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useStilet, useTema } from "../context/TemaContext";
+import { formatoDaten } from "../lib/datat";
+import type { TerminiIKlientit } from "../lib/tipet";
+import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
+import Ikona, { ikonat } from "./Ikona";
+
+// "Si ishte qethja?": termini i fundit i përfunduar që s'është vlerësuar ende. Prekja e një ylli
+// hap vlerësimin me ato yje të zgjedhur.
+export default function KartaSiIshte({ terminet }: { terminet: TerminiIKlientit[] | undefined }) {
+  const { t } = useTranslation();
+  const { ngjyrat } = useTema();
+  const styles = useStilet(krijoStilet);
+  const termini = (terminet ?? [])
+    .filter((x) => x.mund_te_vleresohet)
+    .sort((a, b) => b.fillon_me.localeCompare(a.fillon_me))[0];
+  if (!termini) return null;
+
+  return (
+    <View style={styles.karta}>
+      <Text style={styles.titulli}>{t("vleresimet.siIshte")}</Text>
+      <Text style={styles.teksti} numberOfLines={2}>
+        {termini.sherbimi_emri} · {termini.berberi_emri} · {formatoDaten(termini.data_lokale, t)}
+      </Text>
+      <View style={styles.yjet} accessibilityRole="radiogroup">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Pressable
+            key={n}
+            accessibilityRole="button"
+            accessibilityLabel={t(`vleresimet.yjet${n}` as "vleresimet.yjet1")}
+            hitSlop={6}
+            onPress={() =>
+              router.push({ pathname: "/vlereso/[terminiId]", params: { terminiId: termini.id, yjet: String(n) } })
+            }
+            style={({ pressed }) => [styles.ylli, pressed && { opacity: 0.6 }]}
+          >
+            <Ikona emri={ikonat.yll} madhesia={30} ngjyra={ngjyrat.ari} />
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const krijoStilet = (ngjyrat: Ngjyrat) =>
+  StyleSheet.create({
+    karta: {
+      backgroundColor: ngjyrat.siperfaqja,
+      borderRadius: rrezja.lg,
+      borderCurve: "continuous",
+      borderWidth: 1,
+      borderColor: ngjyrat.ari,
+      padding: hapesira.lg,
+      gap: 4,
+    },
+    titulli: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 20,
+    },
+    teksti: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 14,
+    },
+    yjet: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginTop: hapesira.md,
+      paddingHorizontal: hapesira.sm,
+    },
+    ylli: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: ngjyrat.ariIErret,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+  });
