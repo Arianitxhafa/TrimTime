@@ -624,7 +624,6 @@ export const sq = {
   },
   vleresimet: {
     titulli: "Vlerësimet",
-    ngaGoogle: "Nga Google",
     siIshte: "Si ishte qethja?",
     njoftimiTitulli: "Si ishte qethja?",
     njoftimiTeksti: "Vlerëso {{sherbimi}} te {{lokali}}: vetëm një prekje.",
