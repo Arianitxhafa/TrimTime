@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStilet, useTema } from "../context/TemaContext";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
@@ -24,7 +24,8 @@ export default function KornizaAuth({ titulli, nentitulli, children, fundi }: Pr
   const insets = useSafeAreaInsets();
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    // Pa KeyboardAvoidingView: kur hapet tastiera, teksti dhe fushat qëndrojnë në vend.
+    <View style={styles.container}>
       {/* Një punim i Studios sipër, që zbehet te sfondi. */}
       <View style={styles.foto} pointerEvents="none">
         <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -54,7 +55,7 @@ export default function KornizaAuth({ titulli, nentitulli, children, fundi }: Pr
 
         {fundi ? <View style={styles.fundi}>{fundi}</View> : null}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
