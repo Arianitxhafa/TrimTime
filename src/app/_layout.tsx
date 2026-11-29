@@ -15,7 +15,7 @@ import { ShportaProvider } from "../context/ShportaContext";
 import { TemaProvider, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { useNjoftimetEPrekura } from "../hooks/useNjoftimetEPrekura";
-import { kerkoLejenENjoftimeve } from "../lib/kujtesat";
+import { gjendjaENjoftimeve, kerkoLejenENjoftimeve } from "../lib/kujtesat";
 import { shkronjat } from "../theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -49,7 +49,7 @@ function Navigimi() {
   const { t } = useTranslation();
   const { ngjyrat, eshteErret } = useTema();
   const { sesioni, ngarkohet, profiliNgarkohet } = useAuth();
-  const { onboardingIPare, lejetEPara, perfundoLejet } = usePreferencat();
+  const { onboardingIPare } = usePreferencat();
   const modi = useModiAktiv();
   // Pas hyrjes duhet ditur nëse llogaria është staf i Studio Burimit, para se të zgjidhen tab-et.
   const lokaliIm = useLokaliIm();
@@ -61,18 +61,19 @@ function Navigimi() {
     if (gati) SplashScreen.hideAsync().catch(() => {});
   }, [gati]);
 
-  // Menjëherë pas hyrjes së parë në këtë telefon, iOS/Android pyet vetë për njoftimet
-  // (dritarja e sistemit, mbi Ballinën). Pyetet vetëm një herë.
-  const pyetNjoftimet = gati && sesioni !== null && !lejetEPara;
+  // Pas çdo hyrjeje (dhe kur hapet aplikacioni me llogari brenda) pyetet për njoftimet, nëse
+  // telefoni s'ka vendosur ende. iOS/Android e tregojnë dritaren e sistemit vetëm një herë për
+  // aplikacion; pas "Allow" ose "Don't Allow" leja ndryshohet te Cilësimet e telefonit.
+  const perdoruesiPerNjoftime = gati ? sesioni?.user.id : undefined;
   useEffect(() => {
-    if (!pyetNjoftimet) return;
-    kerkoLejenENjoftimeve()
-      .catch(() => {})
-      .finally(perfundoLejet);
-  }, [pyetNjoftimet, perfundoLejet]);
+    if (!perdoruesiPerNjoftime) return;
+    gjendjaENjoftimeve()
+      .then((gjendja) => (gjendja === "pa_pyetur" ? kerkoLejenENjoftimeve() : gjendja))
+      .catch(() => {});
+  }, [perdoruesiPerNjoftime]);
 
   // Njoftimet e prekura hapin ekranin e tyre pasi përdoruesi ka hyrë.
-  useNjoftimetEPrekura(!ngarkohet && sesioni !== null && lejetEPara);
+  useNjoftimetEPrekura(!ngarkohet && sesioni !== null);
 
   // Të dhënat e një llogarie nuk duhet t'i shohë llogaria tjetër. Cache-i pastrohet vetëm kur
   // largohet një përdorues që ishte brenda; pas hyrjes do të fshiheshin query-t që sapo kanë nisur.
