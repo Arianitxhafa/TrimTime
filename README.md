@@ -28,6 +28,10 @@ Projekt i lëndës **Zhvillimi i aplikacioneve mobile** (Universiteti "Isa Bolet
 - **Kalendari:** dita (kolonë për berber) dhe java, kalendari i muajit, pushimet, zhvendosja e termineve.
 - **Klientët (CRM):** vizitat, shpenzimet, mosardhjet, VIP, shënimet.
 - **Lokali:** informacioni, orari, shërbimet, stafi (me kod ftese), promocionet, besnikëria, portofoli, produktet, porositë, vlerësimet dhe analitika.
+- **AI për stafin:**
+  - *Shto me fjalë*: stafi shkruan ose dikton *“Arben, 044 123 456, nesër në 3 fade te Bujari”* dhe AI plotëson formularin e terminit;
+  - *Brifingu i ditës*: AI lexon terminet e ditës (pa emra klientësh) dhe tregon sa e mbushur është dita, çka duhet kujdes dhe si të mbushen orët e lira;
+  - *Përgjigje te vlerësimet*: pronari merr një përgjigje të sugjeruar, e ndryshon dhe e ruan vetë.
 
 ### Cilësia
 

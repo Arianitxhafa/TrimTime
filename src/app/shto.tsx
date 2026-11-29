@@ -14,16 +14,19 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../api/lokalet";
 import { useSherbimet } from "../api/sherbimet";
 import { useStafi } from "../api/stafi";
+import { mesazhiIAsistentit, usePlotesoTerminin } from "../api/asistenti";
 import { mesazhiIGabimitTeRezervimit, useOraretELira, useShtoTerminNgaStafi } from "../api/terminet";
 import Butoni from "../components/Butoni";
 import EkraniINgarkimit from "../components/EkraniINgarkimit";
 import FushaTekstit from "../components/FushaTekstit";
+import KartaEAI from "../components/KartaEAI";
 import { ikonat } from "../components/Ikona";
 import { GabimiIFormes } from "../components/KornizaAuth";
 import RrjetaEOrareve from "../components/RrjetaEOrareve";
 import ZgjedhesiIDites from "../components/ZgjedhesiIDites";
 import { useStilet } from "../context/TemaContext";
 import { ditetEArdhshme } from "../lib/datat";
+import { eshteOnline } from "../lib/lidhja";
 import { formatoCmimin, formatoKohezgjatjen } from "../lib/formatimi";
 import type { OraELire } from "../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../theme";
@@ -54,11 +57,41 @@ export default function ShtoTermin() {
   const [sherbimiId, setSherbimiId] = useState<string | null>(null);
   const [berberiId, setBerberiId] = useState<string | null>(null);
   const [data, setData] = useState(dataNgaParametri && ditet.includes(dataNgaParametri) ? dataNgaParametri : ditet[0]);
-  const [ora, setOra] = useState<OraELire | null>(null);
+  const [oraEZgjedhur, setOra] = useState<OraELire | null>(null);
+  const [oraNgaAI, setOraNgaAI] = useState<string | null>(null);
+  const [fjalet, setFjalet] = useState("");
+  const plotesoMeAI = usePlotesoTerminin();
   const [shenime, setShenime] = useState("");
   const [provuar, setProvuar] = useState(false);
 
   const oraret = useOraretELira({ lokaliId: lokaliId ?? "", sherbimiId, data, berberiId, perStafin: true });
+  const ora = oraEZgjedhur ?? (oraNgaAI ? ((oraret.data ?? []).find((o) => o.ora === oraNgaAI) ?? null) : null);
+
+  // "Arben, 044 123 456, nesër në 3 fade te Bujari" → AI plotëson fushat; stafi i kontrollon dhe ruan.
+  function plotesoNgaFjalet() {
+    if (!lokaliId || !fjalet.trim() || !sherbimet.data || !stafi.data) return;
+    plotesoMeAI.mutate(
+      {
+        teksti: fjalet.trim(),
+        lokaliId,
+        sherbimet: sherbimet.data.filter((s) => s.aktiv),
+        berberet: stafi.data.filter((a) => a.aktiv),
+      },
+      {
+        onSuccess: (r) => {
+          if (!r.e_qarte) return;
+          if (r.emri_klientit) setKlienti(r.emri_klientit);
+          if (r.telefoni) setTelefoni(r.telefoni);
+          if (r.sherbimi_id !== "asnje") setSherbimiId(r.sherbimi_id);
+          setBerberiId(r.berberi_id === "kushdo" ? null : r.berberi_id);
+          if (ditet.includes(r.data)) setData(r.data);
+          if (r.shenime) setShenime(r.shenime);
+          setOra(null);
+          setOraNgaAI(r.ora || null);
+        },
+      },
+    );
+  }
 
   const gabimet = {
     klienti: klienti.trim().length >= 2 ? null : t("terminIRi.gabimEmri"),
@@ -95,6 +128,33 @@ export default function ShtoTermin() {
         <HyrjaMeRadhe>
         {shto.isError && <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(shto.error, t)} />}
 
+        <KartaEAI titulli={t("asistenti.stafiTerminTitulli")} pershkrimi={t("asistenti.stafiTerminTeksti")}>
+          <FushaTekstit
+            etiketa={t("asistenti.kerkesa")}
+            value={fjalet}
+            onChangeText={setFjalet}
+            placeholder={t("asistenti.stafiTerminShembull")}
+            maxLength={400}
+            shumeRreshta
+          />
+          <Butoni
+            titulli={t("asistenti.ploteso")}
+            ikona={ikonat.asistenti}
+            varianti="dytesor"
+            ngarkohet={plotesoMeAI.isPending}
+            joAktiv={!fjalet.trim()}
+            onPress={plotesoNgaFjalet}
+          />
+          {plotesoMeAI.isError ? <GabimiIFormes mesazhi={mesazhiIAsistentit(plotesoMeAI.error, t, eshteOnline())} /> : null}
+          {plotesoMeAI.data ? (
+            <Text style={styles.kuptova}>
+              {plotesoMeAI.data.e_qarte
+                ? `${t("asistenti.kuptova")} ${plotesoMeAI.data.kuptova} ${t("asistenti.kontrollo")}`
+                : t("asistenti.paKuptova")}
+            </Text>
+          ) : null}
+        </KartaEAI>
+
         <FushaTekstit
           etiketa={t("terminIRi.klienti")}
           ikona={ikonat.personi}
@@ -129,6 +189,7 @@ export default function ShtoTermin() {
                   onPress={() => {
                     setSherbimiId(s.id);
                     setOra(null);
+                    setOraNgaAI(null);
                   }}
                   style={[styles.zgjedhja, aktiv && styles.zgjedhjaAktive]}
                 >
@@ -154,6 +215,7 @@ export default function ShtoTermin() {
                 onPress={() => {
                   setBerberiId(b.profili_id);
                   setOra(null);
+                  setOraNgaAI(null);
                 }}
                 style={[styles.zgjedhja, aktiv && styles.zgjedhjaAktive]}
               >
@@ -173,6 +235,7 @@ export default function ShtoTermin() {
             onZgjidh={(d) => {
               setData(d);
               setOra(null);
+              setOraNgaAI(null);
             }}
           />
         </View>
@@ -218,6 +281,11 @@ export default function ShtoTermin() {
 
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
+    kuptova: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 14,
+      lineHeight: 20,
+    },
     container: {
       flex: 1,
       backgroundColor: ngjyrat.sfondi,

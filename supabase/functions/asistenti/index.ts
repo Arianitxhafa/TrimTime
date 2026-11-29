@@ -1,10 +1,14 @@
 // Studio Burimi · Asistenti AI (Supabase Edge Function, Deno)
 //
-// Dy veprime, të dyja me Claude:
+// Veprimet, të gjitha me Claude:
+//   Klienti
 //   * "rezervo": "dua fade nesër pas 17:00 me Bujarin" → shërbimi, berberi, dita dhe intervali i orëve,
 //     vetëm nga shërbimet dhe berberët e Studios që dërgon aplikacioni;
-//   * "stili":   selfie → forma e fytyrës dhe 3 qethje që i shkojnë, secila e lidhur me një shërbim
-//     të Studios.
+//   * "stili":   selfie → forma e fytyrës dhe 3 qethje që i shkojnë, secila e lidhur me një shërbim.
+//   Stafi (vetëm anëtarët e Studios)
+//   * "stafi_termin": "Arben, 044 123 456, nesër në 3 fade te Bujari" → formulari i terminit i plotësuar;
+//   * "brifingu":     terminet e ditës (pa emra klientësh) → përmbledhja, kujdeset dhe sugjerimet;
+//   * "pergjigje":    një vlerësim i klientit → përgjigje e sjellshme e pronarit (vetëm pronari).
 // Çelësi ANTHROPIC_API_KEY ruhet si secret i Supabase, kurrë në aplikacion. Funksioni thirret vetëm
 // nga përdorues të kyçur (JWT) dhe çdo përdorues ka një kufi ditor (rrit_perdorimin_e_asistentit).
 // Kur Claude dështon, aplikacioni kthehet te rezervimi me dorë (dhe te lexuesi falas në telefon).
@@ -14,6 +18,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const MODELI = "claude-opus-5-5";
 const KUFIRI_DITOR = 20;
+const KUFIRI_DITOR_STAFI = 80;
 const FOTO_MAX_BAJT = 5 * 1024 * 1024;
 
 const CORS = {
@@ -87,6 +92,68 @@ const skemaEStilit = (sherbimet: Zgjedhje[]) => ({
 
 const listaETekstit = (l: Zgjedhje[]) => l.map((x) => `- ${x.id}: ${x.emri}`).join("\n");
 
+const skemaETerminitTeStafit = (sherbimet: Zgjedhje[], berberet: Zgjedhje[]) => ({
+  type: "object",
+  properties: {
+    e_qarte: { type: "boolean" },
+    emri_klientit: { type: "string" },
+    telefoni: { type: "string" },
+    sherbimi_id: { type: "string", enum: [...sherbimet.map((s) => s.id), "asnje"] },
+    berberi_id: { type: "string", enum: [...berberet.map((b) => b.id), "kushdo"] },
+    data: { type: "string" },
+    ora: { type: "string" },
+    shenime: { type: "string" },
+    kuptova: { type: "string" },
+  },
+  required: ["e_qarte", "emri_klientit", "telefoni", "sherbimi_id", "berberi_id", "data", "ora", "shenime", "kuptova"],
+  additionalProperties: false,
+});
+
+const SKEMA_BRIFINGU = {
+  type: "object",
+  properties: {
+    permbledhja: { type: "string" },
+    kujdes: { type: "array", items: { type: "string" } },
+    sugjerimet: { type: "array", items: { type: "string" } },
+  },
+  required: ["permbledhja", "kujdes", "sugjerimet"],
+  additionalProperties: false,
+};
+
+const SKEMA_PERGJIGJES = {
+  type: "object",
+  properties: { pergjigjja: { type: "string" } },
+  required: ["pergjigjja"],
+  additionalProperties: false,
+};
+
+const SISTEMI_STAFI_TERMIN = (g: string, sherbimet: Zgjedhje[], berberet: Zgjedhje[]) =>
+  `You help the staff of Studio Burimi, a men's barbershop in Mitrovica, Kosovo, add an appointment that a client asked for by phone or in person.
+The staff member types or dictates one short note. Extract the booking.
+Services (id: name):
+${listaETekstit(sherbimet)}
+Barbers (id: name):
+${listaETekstit(berberet)}
+emri_klientit: the client's name as written ("" if none). telefoni: the phone number exactly as written ("" if none).
+sherbimi_id: the best matching service ("asnje" if none is named). berberi_id: the barber named ("kushdo" if none or no match; "unë"/"mua" cannot be resolved, use "kushdo").
+Resolve relative dates and times against the current date and time you are given, in Kosovo time. data is YYYY-MM-DD; ora is HH:MM (24h) or "" if no time is given. A bare hour from 1 to 7 means the afternoon (3 = 15:00). The studio is open Monday-Saturday 09:00-19:30.
+shenime: any extra request in the note, in ${g} ("" if none).
+If the note is not an appointment at all, set e_qarte to false.
+kuptova is one short phrase in ${g} that restates the booking (for example "Arben, fade, nesër 15:00, te Bujari").`;
+
+const SISTEMI_BRIFINGU = (g: string) =>
+  `You are the assistant of the staff of Studio Burimi, a men's barbershop in Mitrovica, Kosovo (open Monday-Saturday 09:00-19:30).
+You get the appointments of one day: time, service, minutes, barber, status, and whether the client is new, a regular or has missed visits before. Clients are anonymous.
+Write a short briefing for the barbers, in ${g}:
+- permbledhja: 1-2 sentences: how full the day is, the busiest stretch and the expected revenue when prices are given.
+- kujdes: up to 3 short points that need attention today (bookings still waiting for confirmation, clients who missed visits before, back-to-back stretches, a barber with nothing booked).
+- sugjerimet: up to 3 short, practical actions (for example which free hours to fill and how, or a reminder to call a client).
+Use only the data given; never invent numbers or clients. Keep every point under 20 words. If there are no appointments, say so plainly and suggest how to fill the day.`;
+
+const SISTEMI_PERGJIGJE = (g: string) =>
+  `You write the owner's public reply to a client's review of Studio Burimi, a men's barbershop in Mitrovica, Kosovo.
+Write 1-3 short sentences in ${g}, warm and professional, in the owner's voice. Thank the client; for a low rating, apologise without excuses and invite them back to make it right. Do not promise discounts or anything the owner has not offered. Do not repeat the client's name. No emoji, no hashtags.`;
+
 const SISTEMI_REZERVO = (g: string, sherbimet: Zgjedhje[], berberet: Zgjedhje[]) =>
   `You turn a short booking request for Studio Burimi, a men's barbershop in Mitrovica, Kosovo, into booking parameters.
 Services (id: name):
@@ -158,11 +225,6 @@ Deno.serve(async (req) => {
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: autorizimi } },
   });
-  const { data: brendaKufirit, error: gabimiKufirit } = await supabase.rpc("rrit_perdorimin_e_asistentit", {
-    p_kufiri: KUFIRI_DITOR,
-  });
-  if (gabimiKufirit) return pergjigje({ gabim: "pa_llogari" }, 401);
-  if (!brendaKufirit) return pergjigje({ gabim: "kufiri" }, 429);
 
   let trupi: Record<string, unknown>;
   try {
@@ -175,7 +237,24 @@ Deno.serve(async (req) => {
   const g = gjuha(trupi.gjuha);
   const sherbimet = lexoListen(trupi.sherbimet);
   const berberet = lexoListen(trupi.berberet);
-  if (sherbimet.length === 0) return pergjigje({ gabim: "kerkese" }, 400);
+  const lokaliId = typeof trupi.lokali_id === "string" && /^[0-9a-f-]{36}$/i.test(trupi.lokali_id) ? trupi.lokali_id : null;
+  const perStafin = ["stafi_termin", "brifingu", "pergjigje"].includes(String(trupi.veprimi));
+  if (!perStafin && sherbimet.length === 0) return pergjigje({ gabim: "kerkese" }, 400);
+
+  // Veprimet e stafit: vetëm anëtarët e Studios (përgjigjja e vlerësimit vetëm pronari).
+  if (perStafin) {
+    if (!lokaliId) return pergjigje({ gabim: "kerkese" }, 400);
+    const funksioni = trupi.veprimi === "pergjigje" ? "eshte_pronar" : "eshte_anetar";
+    const { data: lejohet } = await supabase.rpc(funksioni, { p_lokali_id: lokaliId });
+    if (lejohet !== true) return pergjigje({ gabim: "pa_llogari" }, 403);
+  }
+
+  // Kufiri ditor: stafi e përdor gjatë gjithë ditës, ndaj ka më shumë thirrje.
+  const { data: brendaKufirit, error: gabimiKufirit } = await supabase.rpc("rrit_perdorimin_e_asistentit", {
+    p_kufiri: perStafin ? KUFIRI_DITOR_STAFI : KUFIRI_DITOR,
+  });
+  if (gabimiKufirit) return pergjigje({ gabim: "pa_llogari" }, 401);
+  if (!brendaKufirit) return pergjigje({ gabim: "kufiri" }, 429);
 
   try {
     if (trupi.veprimi === "stili") {
@@ -221,6 +300,72 @@ Deno.serve(async (req) => {
         sherbimi_id: sherbimiId,
         berberi_id: berberiId,
       });
+    }
+
+    if (trupi.veprimi === "stafi_termin") {
+      const teksti = typeof trupi.teksti === "string" ? trupi.teksti.trim().slice(0, 400) : "";
+      if (!teksti || sherbimet.length === 0) return pergjigje({ gabim: "kerkese" }, 400);
+      const t = tani();
+      const r = (await pyetClaude(
+        anthropic,
+        SISTEMI_STAFI_TERMIN(g, sherbimet, berberet),
+        [{ type: "text", text: `Now in Kosovo: ${t.dita} ${t.data} ${t.ora}.\nNote: ${teksti}` }],
+        skemaETerminitTeStafit(sherbimet, berberet),
+        "low",
+      )) as Record<string, unknown> | null;
+      if (!r) return pergjigje({ gabim: "refuzim" }, 422);
+      return pergjigje({
+        e_qarte: r.e_qarte === true,
+        emri_klientit: String(r.emri_klientit ?? "").slice(0, 80),
+        telefoni: String(r.telefoni ?? "").replace(/[^\d+ ]/g, "").slice(0, 20),
+        sherbimi_id: sherbimet.some((x) => x.id === r.sherbimi_id) ? r.sherbimi_id : "asnje",
+        berberi_id: berberet.some((x) => x.id === r.berberi_id) ? r.berberi_id : "kushdo",
+        data: typeof r.data === "string" && DATA.test(r.data) ? r.data : t.data,
+        ora: typeof r.ora === "string" && ORA.test(r.ora) ? r.ora : "",
+        shenime: String(r.shenime ?? "").slice(0, 300),
+        kuptova: String(r.kuptova ?? "").slice(0, 160),
+      });
+    }
+
+    if (trupi.veprimi === "brifingu") {
+      // Terminet vijnë pa emra: ora, shërbimi, minutat, berberi, statusi, çmimi dhe lloji i klientit.
+      const terminet = Array.isArray(trupi.terminet) ? trupi.terminet.slice(0, 80) : [];
+      const data = typeof trupi.data === "string" && DATA.test(trupi.data) ? trupi.data : tani().data;
+      const rreshtat = terminet
+        .map((x: Record<string, unknown>) =>
+          [x.ora, x.sherbimi, `${x.minuta} min`, x.berberi, x.statusi, x.cmimi, x.klienti].map((v) => String(v ?? "").slice(0, 40)).join(" | "),
+        )
+        .join("\n");
+      const berberetEDites = berberet.map((b) => b.emri).join(", ");
+      const r = await pyetClaude(
+        anthropic,
+        SISTEMI_BRIFINGU(g),
+        [
+          {
+            type: "text",
+            text: `Day: ${data}. Barbers working: ${berberetEDites || "unknown"}.\nAppointments (time | service | minutes | barber | status | price | client):\n${rreshtat || "(none)"}`,
+          },
+        ],
+        SKEMA_BRIFINGU,
+        "low",
+      );
+      if (!r) return pergjigje({ gabim: "refuzim" }, 422);
+      return pergjigje(r);
+    }
+
+    if (trupi.veprimi === "pergjigje") {
+      const yjet = Math.min(5, Math.max(1, Number(trupi.yjet) || 5));
+      const komenti = typeof trupi.komenti === "string" ? trupi.komenti.trim().slice(0, 1000) : "";
+      const sherbimi = typeof trupi.sherbimi === "string" ? trupi.sherbimi.slice(0, 80) : "";
+      const r = await pyetClaude(
+        anthropic,
+        SISTEMI_PERGJIGJE(g),
+        [{ type: "text", text: `Rating: ${yjet}/5. Service: ${sherbimi || "-"}.\nReview: ${komenti || "(no comment)"}` }],
+        SKEMA_PERGJIGJES,
+        "low",
+      );
+      if (!r) return pergjigje({ gabim: "refuzim" }, 422);
+      return pergjigje(r);
     }
 
     return pergjigje({ gabim: "veprimi" }, 400);

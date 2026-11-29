@@ -1,5 +1,6 @@
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { useMutation } from "@tanstack/react-query";
+import type { TFunction } from "i18next";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { gjuhaAktuale } from "../i18n";
@@ -159,4 +160,76 @@ export function useKeshillaEStilit() {
         sherbimet: p.sherbimet.map((s) => ({ id: s.id, emri: s.emri })),
       }),
   });
+}
+
+// ── Stafi ────────────────────────────────────────────────────────────
+
+export type TerminiNgaFjalet = {
+  e_qarte: boolean;
+  emri_klientit: string;
+  telefoni: string;
+  sherbimi_id: string;
+  berberi_id: string;
+  data: string;
+  ora: string;
+  shenime: string;
+  kuptova: string;
+};
+
+// "Arben, 044 123 456, nesër në 3 fade te Bujari" → formulari i terminit i plotësuar.
+export function usePlotesoTerminin() {
+  return useMutation({
+    mutationFn: (p: { teksti: string; lokaliId: string; sherbimet: Sherbimi[]; berberet: AnetariIStafit[] }) =>
+      thirrAsistentin<TerminiNgaFjalet>({
+        veprimi: "stafi_termin",
+        lokali_id: p.lokaliId,
+        teksti: p.teksti,
+        sherbimet: p.sherbimet.map((s) => ({ id: s.id, emri: s.emri })),
+        berberet: p.berberet.map((b) => ({ id: b.profili_id, emri: b.emri })),
+      }),
+  });
+}
+
+export type Brifingu = { permbledhja: string; kujdes: string[]; sugjerimet: string[] };
+
+// Terminet e ditës dërgohen pa emra klientësh: vetëm ora, shërbimi, berberi, statusi, çmimi.
+export function useBrifingu() {
+  return useMutation({
+    mutationFn: (p: {
+      lokaliId: string;
+      data: string;
+      berberet: string[];
+      terminet: { ora: string; sherbimi: string; minuta: number; berberi: string; statusi: string; cmimi: string; klienti: string }[];
+    }) =>
+      thirrAsistentin<Brifingu>({
+        veprimi: "brifingu",
+        lokali_id: p.lokaliId,
+        data: p.data,
+        terminet: p.terminet,
+        berberet: p.berberet.map((emri, i) => ({ id: `00000000-0000-0000-0000-${String(i).padStart(12, "0")}`, emri })),
+      }),
+  });
+}
+
+// Përgjigje e sugjeruar e pronarit për një vlerësim (vetëm pronari).
+export function useSugjeroPergjigje() {
+  return useMutation({
+    mutationFn: async (p: { lokaliId: string; yjet: number; komenti: string | null; sherbimi: string }) => {
+      const r = await thirrAsistentin<{ pergjigjja: string }>({
+        veprimi: "pergjigje",
+        lokali_id: p.lokaliId,
+        yjet: p.yjet,
+        komenti: p.komenti ?? "",
+        sherbimi: p.sherbimi,
+      });
+      return r.pergjigjja;
+    },
+  });
+}
+
+// Mesazhi për përdoruesin kur asistenti dështon (pa internet, pa çelës, kufiri ditor ...).
+export function mesazhiIAsistentit(gabimi: unknown, t: TFunction, online: boolean): string {
+  if (!online) return t("offline.duhetInterneti");
+  const kodi = gabimi instanceof GabimIAsistentit ? gabimi.kodi : "rrjeti";
+  return t(`asistenti.gabim_${kodi}` as "asistenti.gabim_rrjeti");
 }

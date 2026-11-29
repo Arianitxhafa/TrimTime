@@ -18,6 +18,7 @@ import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../../api/lokalet";
 import { useTerminetELokalit } from "../../api/terminet";
+import BrifinguIDites from "../../components/BrifinguIDites";
 import Butoni from "../../components/Butoni";
 import Ikona, { ikonat } from "../../components/Ikona";
 import KartaTerminit from "../../components/KartaTerminit";
@@ -192,6 +193,11 @@ export default function Sot() {
           onPress={() => setFiltri(filtri === "perfunduar" ? "te_gjitha" : "perfunduar")}
         />
       </Animated.View>
+
+      {/* AI: përmbledhja e ditës, kujdeset dhe sugjerimet për stafin. */}
+      <View style={styles.brifingu}>
+        <BrifinguIDites key={data} lokaliId={lokali.id} data={data} terminet={lista} />
+      </View>
 
       <View style={styles.kerkimi}>
         <Ikona emri={ikonat.kerko} madhesia={18} ngjyra={ngjyrat.tekstiZbehte} />
@@ -448,6 +454,9 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.tekstiDyte,
       fontSize: 15,
       fontWeight: "600",
+    },
+    brifingu: {
+      marginBottom: hapesira.md,
     },
     statistikat: {
       flexDirection: "row",

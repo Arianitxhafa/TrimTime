@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { mesazhiIAsistentit, useSugjeroPergjigje } from "../api/asistenti";
 import { usePergjigjuVleresimit } from "../api/vleresimet";
+import { eshteOnline } from "../lib/lidhja";
+import { STUDIO_ID } from "../lib/studio";
 import { useStilet, useTema } from "../context/TemaContext";
 import { dataISO, formatoDaten } from "../lib/datat";
 import type { Vleresimi } from "../lib/tipet";
@@ -24,6 +27,7 @@ export default function KartaEVleresimit({ vleresimi, mundTePergjigjet = false }
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const pergjigju = usePergjigjuVleresimit();
+  const sugjero = useSugjeroPergjigje();
   const [duke, setDuke] = useState(false);
   const [teksti, setTeksti] = useState(vleresimi.pergjigjja ?? "");
 
@@ -68,7 +72,28 @@ export default function KartaEVleresimit({ vleresimi, mundTePergjigjet = false }
               shumeRreshta
               autoFocus
             />
-            <GabimiIFormes mesazhi={pergjigju.isError ? t("pergjithshme.gabimPapritur") : null} />
+            {/* AI shkruan një përgjigje të sjellshme; pronari e lexon, e ndryshon dhe e ruan vetë. */}
+            <Butoni
+              titulli={t("asistenti.sugjeroPergjigje")}
+              ikona={ikonat.asistenti}
+              varianti="dytesor"
+              ngarkohet={sugjero.isPending}
+              onPress={() =>
+                sugjero.mutate(
+                  { lokaliId: STUDIO_ID, yjet: vleresimi.yjet, komenti: vleresimi.komenti, sherbimi: vleresimi.sherbimi_emri },
+                  { onSuccess: setTeksti },
+                )
+              }
+            />
+            <GabimiIFormes
+              mesazhi={
+                pergjigju.isError
+                  ? t("pergjithshme.gabimPapritur")
+                  : sugjero.isError
+                    ? mesazhiIAsistentit(sugjero.error, t, eshteOnline())
+                    : null
+              }
+            />
             <View style={styles.butonat}>
               <View style={styles.butoni}>
                 <Butoni titulli={t("pergjithshme.anulo")} varianti="dytesor" onPress={() => setDuke(false)} />
