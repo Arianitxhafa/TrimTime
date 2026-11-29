@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNumriIKlienteve } from "../../../api/klientet";
 import { useLokali } from "../../../api/lokalet";
@@ -10,13 +10,13 @@ import { useOrari } from "../../../api/orari";
 import { useHapUdhezimet } from "../../../api/udhezimet";
 import { useTerminetEMia } from "../../../api/terminet";
 import Butoni from "../../../components/Butoni";
-import Ikona, { ikonat, type EmriIkones } from "../../../components/Ikona";
+import Ikona, { ikonat } from "../../../components/Ikona";
 import LogoStudio from "../../../components/LogoStudio";
 import ShiritiIBerberit from "../../../components/ShiritiIBerberit";
+import { IkonaEInstagramit, IkonaETelefonit, IkonaEVendit } from "../../../components/IkonatEKontaktit";
 import TerminiIRadhes from "../../../components/TerminiIRadhes";
 import { useAuth } from "../../../context/AuthContext";
 import { useStilet, useTema } from "../../../context/TemaContext";
-import { useShtypja } from "../../../hooks/useShtypja";
 import { EMRI_I_STUDIOS, INSTAGRAMI, STUDIO_ID } from "../../../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
 
@@ -46,6 +46,8 @@ export default function Ballina() {
 
   return (
     <ScrollView
+      bounces={false}
+      overScrollMode="never"
       style={styles.container}
       contentContainerStyle={{ paddingTop: insets.top + hapesira.md, paddingBottom: insets.bottom + 110 }}
     >
@@ -69,7 +71,7 @@ export default function Ballina() {
               <Ikona emri={ikonat.kalendar} madhesia={22} ngjyra={ngjyrat.ari} />
             </View>
             {klientet.data ? (
-              <Animated.View entering={ZoomIn.delay(350).springify()} style={styles.distinktivi}>
+              <Animated.View style={styles.distinktivi}>
                 <Ikona emri={ikonat.klientet} madhesia={16} ngjyra={ngjyrat.mbiAri} />
                 <View>
                   <Text style={styles.distinktiviNumri}>{klientet.data}</Text>
@@ -123,16 +125,16 @@ export default function Ballina() {
           <Butoni titulli={t("ballina.rruga")} ikona={ikonat.harta} varianti="dytesor" onPress={() => studio && hapUdhezimet(studio)} />
         </Karta>
 
-        <Animated.View entering={FadeInDown.delay(260).duration(420)} style={styles.kontaktet}>
+        <Animated.View style={styles.kontaktet}>
           {studio?.telefoni ? (
             <Kontakti
-              ikona={ikonat.telefoni}
+              Ikona={IkonaETelefonit}
               etiketa={t("profiliLokalit.thirr")}
               onPress={() => void Linking.openURL(`tel:${studio.telefoni?.replace(/\s/g, "")}`)}
             />
           ) : null}
-          <Kontakti ikona={ikonat.kamera} etiketa="Instagram" onPress={() => void Linking.openURL(INSTAGRAMI)} />
-          <Kontakti ikona={ikonat.harta} etiketa={t("profiliLokalit.udhezimet")} onPress={() => studio && hapUdhezimet(studio)} />
+          <Kontakti Ikona={IkonaEInstagramit} etiketa="Instagram" onPress={() => void Linking.openURL(INSTAGRAMI)} />
+          <Kontakti Ikona={IkonaEVendit} etiketa={t("profiliLokalit.udhezimet")} onPress={() => studio && hapUdhezimet(studio)} />
         </Animated.View>
       </View>
     </ScrollView>
@@ -142,29 +144,32 @@ export default function Ballina() {
 function Karta({ children, vonesa }: { children: ReactNode; vonesa: number }) {
   const styles = useStilet(krijoStilet);
   return (
-    <Animated.View entering={FadeInDown.delay(vonesa).springify().damping(18)} style={styles.karta}>
+    <Animated.View style={styles.karta}>
       {children}
     </Animated.View>
   );
 }
 
-function Kontakti({ ikona, etiketa, onPress }: { ikona: EmriIkones; etiketa: string; onPress: () => void }) {
+function Kontakti({
+  Ikona: IkonaEKontaktit,
+  etiketa,
+  onPress,
+}: {
+  Ikona: (p: { madhesia?: number; ngjyra: string }) => ReactNode;
+  etiketa: string;
+  onPress: () => void;
+}) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
-  const shtypja = useShtypja(0.9);
   return (
-    <Animated.View style={shtypja.stili}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={etiketa}
-        onPressIn={shtypja.onPressIn}
-        onPressOut={shtypja.onPressOut}
-        onPress={onPress}
-        style={styles.kontakti}
-      >
-        <Ikona emri={ikona} madhesia={24} ngjyra={ngjyrat.ari} />
-      </Pressable>
-    </Animated.View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={etiketa}
+      onPress={onPress}
+      style={({ pressed }) => [styles.kontakti, pressed && { opacity: 0.7 }]}
+    >
+      <IkonaEKontaktit madhesia={26} ngjyra={ngjyrat.ari} />
+    </Pressable>
   );
 }
 

@@ -27,6 +27,8 @@ export default function Vleresimet() {
 
   return (
     <FlatList
+      bounces={false}
+      overScrollMode="never"
       style={styles.container}
       contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}
       data={lista}

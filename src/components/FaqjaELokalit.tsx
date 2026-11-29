@@ -105,6 +105,8 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
         options={{ title: "", headerTransparent: true, headerStyle: { backgroundColor: "transparent" }, headerTintColor: "#FFFFFF" }}
       />
       <ScrollView
+        bounces={false}
+        overScrollMode="never"
         contentContainerStyle={{ paddingBottom: hapesira.xxl + insets.bottom + mbiTabet }}
       >
         {l.id === STUDIO_ID ? (
@@ -224,6 +226,8 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
             <>
               <Text style={styles.seksioni}>{t("profiliLokalit.berberet")}</Text>
               <ScrollView
+                bounces={false}
+                overScrollMode="never"
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 style={styles.berberetScroll}
@@ -389,6 +393,8 @@ function Punimet({ lokaliId }: { lokaliId: string }) {
       <>
         <Text style={styles.seksioni}>{t("portofoli.punimet")}</Text>
         <ScrollView
+          bounces={false}
+          overScrollMode="never"
           horizontal
           showsHorizontalScrollIndicator={false}
           snapToInterval={196}
@@ -408,6 +414,8 @@ function Punimet({ lokaliId }: { lokaliId: string }) {
     <>
       <Text style={styles.seksioni}>{t("portofoli.punimet")}</Text>
       <ScrollView
+        bounces={false}
+        overScrollMode="never"
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.punimetScroll}

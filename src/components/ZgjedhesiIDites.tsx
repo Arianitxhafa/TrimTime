@@ -17,6 +17,8 @@ export default function ZgjedhesiIDites({ ditet, zgjedhur, onZgjidh }: Props) {
 
   return (
     <ScrollView
+      bounces={false}
+      overScrollMode="never"
       horizontal
       showsHorizontalScrollIndicator={false}
       style={styles.scroll}

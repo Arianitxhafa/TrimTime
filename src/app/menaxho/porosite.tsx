@@ -21,6 +21,8 @@ export default function PorositeEStudios() {
 
   return (
     <FlatList
+      bounces={false}
+      overScrollMode="never"
       style={styles.container}
       contentContainerStyle={styles.lista}
       data={lista}

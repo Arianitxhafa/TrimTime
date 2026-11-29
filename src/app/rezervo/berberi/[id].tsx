@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown, LinearTransition, SlideInDown, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSherbimet } from "../../../api/sherbimet";
 import { useStafi } from "../../../api/stafi";
@@ -56,9 +56,9 @@ export default function ProfiliIBerberit() {
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: t("rezervimi.profiliIBerberit") }} />
-      <ScrollView contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 150 }]}>
-        <Animated.View entering={FadeInDown.duration(400)} style={styles.koka}>
-          <Animated.View entering={ZoomIn.springify().damping(13)}>
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 150 }]}>
+        <Animated.View style={styles.koka}>
+          <Animated.View>
             {berberi?.foto_url ? (
               <Image source={{ uri: berberi.foto_url }} style={styles.foto} contentFit="cover" />
             ) : (
@@ -80,7 +80,7 @@ export default function ProfiliIBerberit() {
               const aktiv = zgjedhur.includes(s.id);
               const radha = zgjedhur.indexOf(s.id) + 1;
               return (
-                <Animated.View key={s.id} entering={FadeInDown.delay(100 + Math.min(i, 10) * 50).duration(380)} layout={LinearTransition}>
+                <Animated.View key={s.id}>
                   <Pressable
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: aktiv }}
@@ -100,7 +100,7 @@ export default function ProfiliIBerberit() {
                     <Text style={[styles.sherbimiCmimi, aktiv && styles.tekstiAktiv]}>{formatoCmimin(s.cmimi_centa)}</Text>
                     <View style={[styles.plus, aktiv && styles.plusAktiv]}>
                       {aktiv ? (
-                        <Animated.Text key={radha} entering={ZoomIn.springify()} style={styles.plusNumri}>
+                        <Animated.Text key={radha} style={styles.plusNumri}>
                           {radha}
                         </Animated.Text>
                       ) : (
@@ -116,11 +116,10 @@ export default function ProfiliIBerberit() {
       </ScrollView>
 
       <Animated.View
-        entering={SlideInDown.springify().damping(18).delay(250)}
         style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
       >
         {teZgjedhurat.length > 0 ? (
-          <Animated.Text key={`${totali}-${kohezgjatja}`} entering={FadeInDown.duration(220)} style={styles.permbledhja}>
+          <Animated.Text key={`${totali}-${kohezgjatja}`} style={styles.permbledhja}>
             {t("rezervimi.permbledhja", {
               numri: teZgjedhurat.length,
               kohezgjatja: formatoKohezgjatjen(kohezgjatja),

@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown, FadeOut, LinearTransition, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePorosit } from "../api/dyqani";
 import Butoni from "../components/Butoni";
@@ -60,16 +60,16 @@ export default function Shporta() {
   if (uPorosit) {
     return (
       <View style={[styles.container, styles.suksesi, { paddingBottom: insets.bottom + hapesira.xl }]}>
-        <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.suksesiRrethi}>
+        <Animated.View style={styles.suksesiRrethi}>
           <Ikona emri={ikonat.konfirmo} madhesia={46} ngjyra={ngjyrat.mbiAri} />
         </Animated.View>
-        <Animated.Text entering={FadeInDown.delay(150)} style={styles.suksesiTitulli}>
+        <Animated.Text style={styles.suksesiTitulli}>
           {t("dyqani.uPorosit")}
         </Animated.Text>
-        <Animated.Text entering={FadeInDown.delay(220)} style={styles.suksesiTeksti}>
+        <Animated.Text style={styles.suksesiTeksti}>
           {t("dyqani.uPorositTeksti")}
         </Animated.Text>
-        <Animated.View entering={FadeInDown.delay(300)} style={styles.suksesiButonat}>
+        <Animated.View style={styles.suksesiButonat}>
           <Butoni
             titulli={t("dyqani.porositeEMia")}
             ikona={ikonat.shenime}
@@ -86,7 +86,7 @@ export default function Shporta() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 160 }]} keyboardShouldPersistTaps="handled">
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 160 }]} keyboardShouldPersistTaps="handled">
         {shporta.artikujt.length === 0 ? (
           <View style={styles.bosh}>
             <Ikona emri={ikonat.dhurate} madhesia={32} ngjyra={ngjyrat.ari} />
@@ -96,9 +96,6 @@ export default function Shporta() {
           shporta.artikujt.map((a, i) => (
             <Animated.View
               key={a.produkti.id}
-              entering={FadeInDown.delay(i * 50).duration(350)}
-              exiting={FadeOut.duration(200)}
-              layout={LinearTransition}
               style={styles.artikulli}
             >
               <View style={styles.fotoKutia}>
@@ -163,7 +160,7 @@ export default function Shporta() {
           <GabimiIFormes mesazhi={gabimi} />
           <View style={styles.totaliRreshti}>
             <Text style={styles.totaliEtiketa}>{t("rezervimi.totali")}</Text>
-            <Animated.Text key={shporta.totali} entering={ZoomIn.springify()} style={styles.totali}>
+            <Animated.Text key={shporta.totali} style={styles.totali}>
               {formatoCmimin(shporta.totali)}
             </Animated.Text>
           </View>

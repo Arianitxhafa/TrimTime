@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useLokaliIm } from "../../api/lokalet";
 import { usePromocionet } from "../../api/promocionet";
 import { useSherbimet } from "../../api/sherbimet";
@@ -26,7 +26,7 @@ export default function Promocionet() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.permbajtja}>
+    <ScrollView bounces={false} overScrollMode="never" style={styles.container} contentContainerStyle={styles.permbajtja}>
       {promocionet.data.length === 0 ? (
         <View style={styles.bosh}>
           <View style={styles.boshIkona}>
@@ -38,7 +38,7 @@ export default function Promocionet() {
       ) : (
         <View style={styles.grupi}>
           {promocionet.data.map((p, i) => (
-            <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 10) * 50).duration(380)}>
+            <Animated.View key={p.id}>
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push({ pathname: "/menaxho/promocioni", params: { id: p.id } })}

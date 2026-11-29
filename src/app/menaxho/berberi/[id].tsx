@@ -45,7 +45,7 @@ export default function EkraniIOraritTeBerberit() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.permbajtja}>
+    <ScrollView bounces={false} overScrollMode="never" style={styles.container} contentContainerStyle={styles.permbajtja}>
       {berberi && <Stack.Screen options={{ title: berberi.emri }} />}
       <SeksioniIOrarit
         lokaliId={lokaliId}
@@ -255,7 +255,7 @@ function RreshtiIPushimit({ pushimi, meKufi, onFshi }: { pushimi: Pushimi; meKuf
 function ZgjedhesiIOres({ oret, zgjedhur, onZgjidh }: { oret: string[]; zgjedhur: string; onZgjidh: (o: string) => void }) {
   const styles = useStilet(krijoStilet);
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.oret}>
+    <ScrollView bounces={false} overScrollMode="never" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.oret}>
       {oret.map((o) => (
         <Pressable
           key={o}

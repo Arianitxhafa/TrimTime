@@ -28,6 +28,8 @@ export default function GaleriaEPlote({ fotot, indeksi, onMbyll, veprimi }: Prop
     <Modal visible={indeksi !== null} animationType="fade" onRequestClose={onMbyll} statusBarTranslucent>
       <View style={styles.sfondi}>
         <FlatList
+          bounces={false}
+          overScrollMode="never"
           data={fotot}
           keyExtractor={(f) => f.id}
           horizontal

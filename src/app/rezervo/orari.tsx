@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeIn, FadeInDown, SlideInDown, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali } from "../../api/lokalet";
 import { useOraretEBerberit, useRezervoMeSherbime, type OraEBerberit, type StatusiIOres } from "../../api/rezervimi";
@@ -11,6 +11,7 @@ import { mesazhiIGabimitTeRezervimit } from "../../api/terminet";
 import Butoni from "../../components/Butoni";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { GabimiIFormes } from "../../components/KornizaAuth";
+import KalendariIMuajit from "../../components/KalendariIMuajit";
 import ShiritiIBerberit from "../../components/ShiritiIBerberit";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { dataISO, formatoDaten, shtoDite } from "../../lib/datat";
@@ -48,6 +49,8 @@ export default function OrariIRezervimit() {
   const oret = useOraretEBerberit(berberiId, data, kohezgjatja);
   const rezervo = useRezervoMeSherbime();
   const [uRezervua, setURezervua] = useState(false);
+  const [kalendari, setKalendari] = useState(false);
+  const dataEFundit = shtoDite(sot, DITE_PERPARA);
 
   function ndryshoDiten(dite: number) {
     prekja.zgjedhje();
@@ -77,18 +80,18 @@ export default function OrariIRezervimit() {
     return (
       <View style={[styles.container, styles.suksesi, { paddingBottom: insets.bottom + hapesira.xl }]}>
         <Stack.Screen options={{ title: "", headerBackVisible: false, gestureEnabled: false }} />
-        <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.suksesiRrethi}>
+        <Animated.View style={styles.suksesiRrethi}>
           <Ikona emri={ikonat.konfirmo} madhesia={46} ngjyra={ngjyrat.mbiAri} />
         </Animated.View>
-        <Animated.Text entering={FadeInDown.delay(150)} style={styles.suksesiTitulli}>
+        <Animated.Text style={styles.suksesiTitulli}>
           {t("rezervimi.suksesTitulli")}
         </Animated.Text>
-        <Animated.Text entering={FadeInDown.delay(220)} style={styles.suksesiTeksti}>
+        <Animated.Text style={styles.suksesiTeksti}>
           {studio?.pranimi_automatik
             ? t("rezervimi.suksesKonfirmuar", { data: formatoDaten(data, t).toLowerCase(), ora: ora.ora })
             : t("rezervimi.suksesPritje", { data: formatoDaten(data, t).toLowerCase(), ora: ora.ora })}
         </Animated.Text>
-        <Animated.View entering={FadeInDown.delay(300)} style={styles.bileta}>
+        <Animated.View style={styles.bileta}>
           <Text style={styles.biletaOra}>{ora.ora}</Text>
           <Text style={styles.biletaTeksti}>
             {formatoDaten(data, t)} · {emri}
@@ -98,7 +101,7 @@ export default function OrariIRezervimit() {
           </Text>
           <ShiritiIBerberit gjeresia={56} lartesia={6} style={styles.biletaShtylla} />
         </Animated.View>
-        <Animated.View entering={FadeInDown.delay(380)} style={styles.suksesiButonat}>
+        <Animated.View style={styles.suksesiButonat}>
           <Butoni
             titulli={t("rezervimi.shikoTerminet")}
             ikona={ikonat.kalendar}
@@ -125,8 +128,8 @@ export default function OrariIRezervimit() {
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: t("rezervimi.orariTitulli") }} />
-      <ScrollView contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 170 }]}>
-        <Animated.View entering={FadeInDown.duration(380)} style={styles.ditet}>
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 170 }]}>
+        <Animated.View style={styles.ditet}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("rezervimi.ditaEMeparshme")}
@@ -136,15 +139,22 @@ export default function OrariIRezervimit() {
           >
             <Ikona emri={ikonat.majtas} madhesia={18} ngjyra={ngjyrat.teksti} />
           </Pressable>
-          <View style={styles.data}>
-            <Animated.Text key={data} entering={FadeIn.duration(250)} style={styles.dataTeksti} numberOfLines={1}>
+          {/* Data hap kalendarin e muajit. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${formatoDaten(data, t)}. ${t("kalendari.hapKalendarin")}`}
+            onPress={() => setKalendari(true)}
+            style={({ pressed }) => [styles.data, pressed && styles.oraShtypur]}
+          >
+            <Ikona emri={ikonat.kalendar} madhesia={15} ngjyra={ngjyrat.ari} />
+            <Text style={styles.dataTeksti} numberOfLines={1}>
               {formatoDaten(data, t)}
-            </Animated.Text>
-          </View>
+            </Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("rezervimi.ditaETjeter")}
-            disabled={data >= shtoDite(sot, DITE_PERPARA)}
+            disabled={data >= dataEFundit}
             onPress={() => ndryshoDiten(1)}
             style={styles.shigjeta}
           >
@@ -164,21 +174,22 @@ export default function OrariIRezervimit() {
           </Pressable>
         </Animated.View>
 
+        <Text style={styles.ditaETitulli}>{t("tabs.terminet")}</Text>
         <Text style={styles.kohezgjatja}>
-          {emri} · {formatoKohezgjatjen(kohezgjatja)}
+          {formatoDaten(data, t)} · {emri} · {formatoKohezgjatjen(kohezgjatja)}
         </Text>
 
         {oret.isPending ? (
           <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
         ) : lista.length === 0 ? (
-          <Animated.View entering={FadeIn} style={styles.bosh}>
+          <Animated.View style={styles.bosh}>
             <Ikona emri={ikonat.ora} madhesia={26} ngjyra={ngjyrat.tekstiDyte} />
             <Text style={styles.boshTeksti}>{t("rezervimi.nukPunon")}</Text>
           </Animated.View>
         ) : (
           <View key={data} style={styles.rrjeta}>
             {lista.map((o, i) => (
-              <Animated.View key={o.fillon_me} entering={FadeIn.delay(Math.min(i, 24) * 18).duration(220)} style={styles.qeliza}>
+              <Animated.View key={o.fillon_me} style={styles.qeliza}>
                 <Ora
                   ora={o}
                   zgjedhur={ora?.fillon_me === o.fillon_me}
@@ -201,10 +212,28 @@ export default function OrariIRezervimit() {
         <Text style={styles.shenimi}>{t("rezervimi.shenimiPritjes")}</Text>
       </ScrollView>
 
-      <Animated.View entering={SlideInDown.springify().damping(18)} style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
+      {kalendari ? (
+        <KalendariIMuajit
+          key={data}
+          iDukshem
+          data={data}
+          min={sot}
+          max={dataEFundit}
+          onMbyll={() => setKalendari(false)}
+          onZgjidh={(d) => {
+            setKalendari(false);
+            if (d === data) return;
+            setOra(null);
+            rezervo.reset();
+            setData(d);
+          }}
+        />
+      ) : null}
+
+      <Animated.View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
         {rezervo.isError ? <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(rezervo.error, t)} /> : null}
         {ora ? (
-          <Animated.Text key={ora.fillon_me} entering={FadeInDown.duration(220)} style={styles.permbledhja}>
+          <Animated.Text key={ora.fillon_me} style={styles.permbledhja}>
             {formatoDaten(data, t)} · {ora.ora} · {formatoCmimin(totali)}
           </Animated.Text>
         ) : null}
@@ -220,8 +249,17 @@ export default function OrariIRezervimit() {
 }
 
 function Ora({ ora, zgjedhur, onZgjidh }: { ora: OraEBerberit; zgjedhur: boolean; onZgjidh: () => void }) {
+  const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const eLire = ora.statusi === "e_lire";
+  const etiketa =
+    ora.statusi === "e_lire"
+      ? t("rezervimi.eLire")
+      : ora.statusi === "ne_pritje"
+        ? t("rezervimi.nePritje")
+        : ora.statusi === "e_rezervuar"
+          ? t("rezervimi.eRezervuar")
+          : null;
   return (
     <Pressable
       accessibilityRole="radio"
@@ -239,6 +277,11 @@ function Ora({ ora, zgjedhur, onZgjidh }: { ora: OraEBerberit; zgjedhur: boolean
       <Text style={[styles.oraTeksti, tekstiIStatusit(styles, ora.statusi), zgjedhur && styles.oraTekstiZgjedhur]}>
         {ora.ora}
       </Text>
+      {etiketa ? (
+        <Text style={[styles.oraStatusi, zgjedhur && styles.oraTekstiZgjedhur]} numberOfLines={1}>
+          {etiketa}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -312,9 +355,17 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       backgroundColor: ngjyrat.siperfaqja,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
+      gap: 6,
       paddingHorizontal: hapesira.sm,
+    },
+    ditaETitulli: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 24,
+      marginTop: hapesira.xl,
     },
     dataTeksti: {
       ...shkronjat.titullBold,
@@ -339,9 +390,9 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     kohezgjatja: {
       color: ngjyrat.tekstiDyte,
-      fontSize: 14,
-      marginTop: hapesira.md,
-      marginBottom: hapesira.md,
+      fontSize: 15,
+      marginTop: 4,
+      marginBottom: hapesira.lg,
     },
     ngarkimi: {
       marginTop: hapesira.xxl,
@@ -366,7 +417,8 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       width: "31.5%",
     },
     ora: {
-      height: 64,
+      height: 72,
+      gap: 2,
       borderRadius: 20,
       borderCurve: "continuous",
       alignItems: "center",
@@ -393,7 +445,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     oraZgjedhur: {
       backgroundColor: ngjyrat.ari,
       borderColor: ngjyrat.ari,
-      transform: [{ scale: 1.05 }],
+    },
+    oraStatusi: {
+      ...shkronjat.etiketeBold,
+      color: ngjyrat.ari,
+      fontSize: 13,
     },
     oraShtypur: {
       opacity: 0.8,

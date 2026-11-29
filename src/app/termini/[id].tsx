@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, { FadeInDown, LinearTransition, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../../api/lokalet";
 import { useFotoEStilit } from "../../api/stili";
@@ -70,8 +70,8 @@ export default function DetajetTerminit() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}>
-        <Animated.View entering={FadeInDown.springify().damping(16)} style={styles.hero}>
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}>
+        <Animated.View style={styles.hero}>
           <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
           <LinearGradient colors={["rgba(0,0,0,0.3)", "rgba(0,0,0,0.9)"]} style={StyleSheet.absoluteFill} />
           <View style={styles.heroKoka}>
@@ -82,7 +82,7 @@ export default function DetajetTerminit() {
               </Text>
             </View>
             {/* `key` e rinis animacionin sa herë ndryshon statusi. */}
-            <Animated.View key={statusi} entering={ZoomIn.springify().damping(12)}>
+            <Animated.View key={statusi}>
               <BadgeStatusi statusi={statusi} />
             </Animated.View>
           </View>
@@ -111,7 +111,7 @@ export default function DetajetTerminit() {
 
         {ndrysho.isError && <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(ndrysho.error, t)} />}
 
-        <Animated.View entering={FadeInDown.delay(120).duration(420)} style={styles.rrjeta}>
+        <Animated.View style={styles.rrjeta}>
           <Info ikona={ikonat.kalendar} etiketa={formatoDaten(data, t)} vlera={termini.ora_lokale} />
           <Info
             ikona={ikonat.kohezgjatja}
@@ -146,14 +146,14 @@ export default function DetajetTerminit() {
         ) : null}
 
         {statusi !== "anuluar" && statusi !== "nuk_erdhi" && (
-          <Animated.View entering={FadeInDown.delay(200).duration(420)}>
+          <Animated.View>
             <Pagesa termini={termini} />
           </Animated.View>
         )}
 
-        <Animated.View entering={FadeInDown.delay(260).duration(420)}>
+        <Animated.View>
         <Text style={styles.seksioni}>{t("termini.veprimet")}</Text>
-        <Animated.View layout={LinearTransition.springify().damping(18)} style={styles.veprimet}>
+        <Animated.View style={styles.veprimet}>
           {statusi === "ne_pritje" && (
             <Butoni
               titulli={t("termini.konfirmo")}
@@ -255,7 +255,6 @@ function Rrugetimi({ statusi }: { statusi: StatusiTerminit }) {
         <View key={h} style={styles.rrugetimiHapi}>
           <View style={styles.rrugetimiVija}>
             <Animated.View
-              layout={LinearTransition.springify().damping(18)}
               style={[
                 styles.rrugetimiMbushja,
                 {

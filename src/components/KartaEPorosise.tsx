@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown, LinearTransition, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useNdryshoStatusinEPorosise, type Porosia, type StatusiIPorosise } from "../api/dyqani";
 import { useStilet, useTema } from "../context/TemaContext";
 import { dataISO, formatoDaten } from "../lib/datat";
@@ -37,7 +37,7 @@ export default function KartaEPorosise({ porosia: p, perStafin = false, vonesa =
   }
 
   return (
-    <Animated.View entering={FadeInDown.delay(vonesa).duration(380)} layout={LinearTransition} style={styles.karta}>
+    <Animated.View style={styles.karta}>
       <View style={styles.koka}>
         <View style={styles.kokaTeksti}>
           <Text style={styles.numri}>#{p.id.slice(0, 6).toUpperCase()}</Text>
@@ -47,7 +47,6 @@ export default function KartaEPorosise({ porosia: p, perStafin = false, vonesa =
         </View>
         <Animated.View
           key={p.statusi}
-          entering={ZoomIn.springify()}
           style={[styles.statusi, { borderColor: ngjyraEStatusit[p.statusi] }]}
         >
           <View style={[styles.pika, { backgroundColor: ngjyraEStatusit[p.statusi] }]} />

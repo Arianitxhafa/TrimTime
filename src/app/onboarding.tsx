@@ -3,17 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import Animated, {
-  Extrapolation,
-  FadeInDown,
-  interpolate,
-  useAnimatedReaction,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-  ZoomIn,
-  type SharedValue,
-} from "react-native-reanimated";
+import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import Butoni from "../components/Butoni";
@@ -79,7 +69,7 @@ export default function Onboarding() {
       />
 
       <View style={[styles.koka, { paddingTop: insets.top + hapesira.sm }]}>
-        <Animated.View entering={ZoomIn.springify().damping(13)}>
+        <Animated.View>
           <LogoStudio madhesia={64} />
         </Animated.View>
         {!eFundit && (
@@ -90,6 +80,8 @@ export default function Onboarding() {
       </View>
 
       <Animated.ScrollView
+        bounces={false}
+        overScrollMode="never"
         ref={scrollRef}
         horizontal
         pagingEnabled
@@ -119,7 +111,7 @@ export default function Onboarding() {
           </View>
           <ShiritiIBerberit gjeresia={72} lartesia={8} />
         </View>
-        <Animated.View entering={FadeInDown.delay(300).duration(500)}>
+        <Animated.View>
           <Butoni titulli={t(eFundit ? "onboarding.fillo" : "onboarding.tjetra")} onPress={tjetra} />
         </Animated.View>
       </View>
@@ -134,16 +126,10 @@ type Faqe = {
 };
 
 function Sfondi({ foto, indeksi, gjeresia, pozicioni }: Faqe & { foto: number }) {
-  const stili = useAnimatedStyle(() => {
-    const zhvendosja = pozicioni.get() / gjeresia - indeksi;
-    return {
-      opacity: interpolate(Math.abs(zhvendosja), [0, 1], [1, 0], Extrapolation.CLAMP),
-      transform: [
-        { translateX: -zhvendosja * gjeresia * 0.35 },
-        { scale: interpolate(Math.abs(zhvendosja), [0, 1], [1.04, 1.18], Extrapolation.CLAMP) },
-      ],
-    };
-  });
+  // Fotoja e faqes shfaqet e plotë, pa zbehje apo zmadhim gjatë rrëshqitjes.
+  const stili = useAnimatedStyle(() => ({
+    opacity: Math.abs(pozicioni.get() / gjeresia - indeksi) < 0.5 ? 1 : 0,
+  }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, stili]} pointerEvents="none">
       <Image source={foto} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -151,25 +137,16 @@ function Sfondi({ foto, indeksi, gjeresia, pozicioni }: Faqe & { foto: number })
   );
 }
 
-function Faqja({ titulli, teksti, indeksi, gjeresia, pozicioni }: Faqe & { titulli: string; teksti: string }) {
+function Faqja({ titulli, teksti, indeksi, gjeresia }: Faqe & { titulli: string; teksti: string }) {
   const styles = useStilet(krijoStilet);
-
-  // Teksti ngrihet pak dhe zbehet ndërsa faqja rrëshqet jashtë ekranit.
-  const stili = useAnimatedStyle(() => {
-    const largesia = Math.abs(pozicioni.get() / gjeresia - indeksi);
-    return {
-      opacity: interpolate(largesia, [0, 0.6], [1, 0], Extrapolation.CLAMP),
-      transform: [{ translateY: interpolate(largesia, [0, 1], [0, 28], Extrapolation.CLAMP) }],
-    };
-  });
 
   return (
     <View style={[styles.faqja, { width: gjeresia }]}>
-      <Animated.View style={stili}>
+      <View>
         <Text style={styles.numri}>0{indeksi + 1}</Text>
         <Text style={styles.titulli}>{titulli}</Text>
         <Text style={styles.teksti}>{teksti}</Text>
-      </Animated.View>
+      </View>
     </View>
   );
 }
@@ -177,8 +154,8 @@ function Faqja({ titulli, teksti, indeksi, gjeresia, pozicioni }: Faqe & { titul
 function Pika({ indeksi, gjeresia, pozicioni }: Faqe) {
   const styles = useStilet(krijoStilet);
   const stili = useAnimatedStyle(() => {
-    const afersia = interpolate(Math.abs(pozicioni.get() / gjeresia - indeksi), [0, 1], [1, 0], Extrapolation.CLAMP);
-    return { width: 8 + 22 * afersia, opacity: 0.35 + 0.65 * afersia };
+    const aktive = Math.round(pozicioni.get() / gjeresia) === indeksi;
+    return { width: aktive ? 30 : 8, opacity: aktive ? 1 : 0.35 };
   });
   return <Animated.View style={[styles.pika, stili]} />;
 }

@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProduktet } from "../../api/dyqani";
 import Butoni from "../../components/Butoni";
@@ -34,8 +34,8 @@ export default function ProduktiDetaje() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}>
-        <Animated.View entering={ZoomIn.springify().damping(16)} style={styles.fotoKutia}>
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}>
+        <Animated.View style={styles.fotoKutia}>
           {p.foto_url ? (
             <Image source={{ uri: p.foto_url }} style={styles.foto} contentFit="contain" transition={250} />
           ) : (
@@ -43,13 +43,13 @@ export default function ProduktiDetaje() {
           )}
         </Animated.View>
         <View style={styles.permbajtja}>
-          <Animated.Text entering={FadeInDown.delay(80)} style={styles.kategoria}>
+          <Animated.Text style={styles.kategoria}>
             {t(`dyqani.kategoria_${p.kategoria}`)}
           </Animated.Text>
-          <Animated.Text entering={FadeInDown.delay(120)} style={styles.emri}>
+          <Animated.Text style={styles.emri}>
             {p.emri}
           </Animated.Text>
-          <Animated.Text entering={FadeInDown.delay(160)} style={styles.cmimi}>
+          <Animated.Text style={styles.cmimi}>
             {formatoCmimin(p.cmimi_centa)}
           </Animated.Text>
           {p.ne_stok !== null ? (
@@ -58,7 +58,7 @@ export default function ProduktiDetaje() {
             </Text>
           ) : null}
           {p.pershkrimi ? (
-            <Animated.Text entering={FadeInDown.delay(200)} style={styles.pershkrimi}>
+            <Animated.Text style={styles.pershkrimi}>
               {p.pershkrimi}
             </Animated.Text>
           ) : null}
@@ -80,7 +80,7 @@ export default function ProduktiDetaje() {
           >
             <Text style={styles.sasiaShenja}>−</Text>
           </Pressable>
-          <Animated.Text key={sasia} entering={ZoomIn.duration(180)} style={styles.sasiaNumri}>
+          <Animated.Text key={sasia} style={styles.sasiaNumri}>
             {sasia}
           </Animated.Text>
           <Pressable

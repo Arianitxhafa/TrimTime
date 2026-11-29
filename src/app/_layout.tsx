@@ -15,6 +15,7 @@ import { ShportaProvider } from "../context/ShportaContext";
 import { TemaProvider, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { useNjoftimetEPrekura } from "../hooks/useNjoftimetEPrekura";
+import { kerkoLejenENjoftimeve } from "../lib/kujtesat";
 import { shkronjat } from "../theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -48,7 +49,7 @@ function Navigimi() {
   const { t } = useTranslation();
   const { ngjyrat, eshteErret } = useTema();
   const { sesioni, ngarkohet, profiliNgarkohet } = useAuth();
-  const { onboardingIPare, lejetEPara } = usePreferencat();
+  const { onboardingIPare, lejetEPara, perfundoLejet } = usePreferencat();
   const modi = useModiAktiv();
   // Pas hyrjes duhet ditur nëse llogaria është staf i Studio Burimit, para se të zgjidhen tab-et.
   const lokaliIm = useLokaliIm();
@@ -60,7 +61,17 @@ function Navigimi() {
     if (gati) SplashScreen.hideAsync().catch(() => {});
   }, [gati]);
 
-  // Njoftimet hapin ekranin e tyre vetëm pasi përdoruesi ka hyrë dhe ka kaluar lejet.
+  // Menjëherë pas hyrjes së parë në këtë telefon, iOS/Android pyet vetë për njoftimet
+  // (dritarja e sistemit, mbi Ballinën). Pyetet vetëm një herë.
+  const pyetNjoftimet = gati && sesioni !== null && !lejetEPara;
+  useEffect(() => {
+    if (!pyetNjoftimet) return;
+    kerkoLejenENjoftimeve()
+      .catch(() => {})
+      .finally(perfundoLejet);
+  }, [pyetNjoftimet, perfundoLejet]);
+
+  // Njoftimet e prekura hapin ekranin e tyre pasi përdoruesi ka hyrë.
   useNjoftimetEPrekura(!ngarkohet && sesioni !== null && lejetEPara);
 
   // Të dhënat e një llogarie nuk duhet t'i shohë llogaria tjetër. Cache-i pastrohet vetëm kur
@@ -80,7 +91,7 @@ function Navigimi() {
 
   // Stack.Protected ridrejton nga ekranet që nuk lejohen. Që nga SDK 58, pa `redirectTo` Expo Router
   // shkon te route-i i parë i lejuar; për ekranet e hyrjes ai duhet të jetë "/hyrja".
-  const hyrjaPerTeLejuarit = !onboardingIPare ? "/onboarding" : !kaHyre ? "/hyrja" : "/lejet";
+  const hyrjaPerTeLejuarit = !onboardingIPare ? "/onboarding" : "/hyrja";
   return (
     <KycjaBiometrike aktive={kaHyre}>
       <StatusBar style={eshteErret ? "light" : "dark"} />
@@ -109,12 +120,7 @@ function Navigimi() {
           <Stack.Screen name="rivendos-me-kod" options={{ headerShown: false, animation: "fade" }} />
         </Stack.Protected>
 
-        {/* Pas hyrjes së parë: lejo njoftimet, një herë në këtë telefon. */}
-        <Stack.Protected guard={onboardingIPare && kaHyre && !lejetEPara} redirectTo={hyrjaPerTeLejuarit === "/lejet" ? "/" : hyrjaPerTeLejuarit}>
-          <Stack.Screen name="lejet" options={{ headerShown: false, animation: "fade" }} />
-        </Stack.Protected>
-
-        <Stack.Protected guard={onboardingIPare && kaHyre && lejetEPara} redirectTo={hyrjaPerTeLejuarit}>
+        <Stack.Protected guard={onboardingIPare && kaHyre} redirectTo={hyrjaPerTeLejuarit}>
           <Stack.Screen name="index" options={{ headerShown: false }} />
 
           <Stack.Protected guard={modi === "klient"} redirectTo="/sot">
@@ -163,6 +169,7 @@ function Navigimi() {
 
           <Stack.Screen name="cilesimet" options={{ title: t("cilesimet.titulli") }} />
           <Stack.Screen name="profili-im" options={{ title: t("profili.teDhenat") }} />
+          <Stack.Screen name="ndrysho-fjalekalimin" options={{ title: t("cilesimetKlient.fjalekalimi") }} />
         </Stack.Protected>
 
         {/* Lidhja e rivendosjes së fjalëkalimit hapet nga email-i, me ose pa sesion. */}

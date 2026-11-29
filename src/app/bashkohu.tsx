@@ -22,7 +22,7 @@ export default function Bashkohu() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
         <HyrjaMeRadhe>
         <Text style={styles.titulli}>{t("stafi.bashkohuTitulli")}</Text>
         <Text style={styles.teksti}>{t("stafi.bashkohuTeksti")}</Text>

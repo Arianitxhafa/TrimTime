@@ -69,7 +69,7 @@ function Zgjedhja({ lokaliId, termini, berberet, dataEMeParshme }: Props) {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.permbajtja}>
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja}>
         <HyrjaMeRadhe>
         <Text style={styles.teksti}>{t("zhvendos.teksti", { klienti: termini.klienti_emri })}</Text>
 

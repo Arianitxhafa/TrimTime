@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import Butoni from "../components/Butoni";
 import KornizaAuth, { GabimiIFormes } from "../components/KornizaAuth";
 import { useStilet } from "../context/TemaContext";
@@ -115,7 +115,6 @@ export default function Verifiko() {
           return (
             <Animated.View
               key={i}
-              entering={FadeInDown.delay(i * 45).duration(320)}
               style={[styles.kutia, aktive && styles.kutiaAktive, shifra ? styles.kutiaEPlote : null]}
             >
               <Text style={styles.shifra}>{shifra ?? ""}</Text>

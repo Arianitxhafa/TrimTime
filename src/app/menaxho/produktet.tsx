@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProduktet } from "../../api/dyqani";
 import Butoni from "../../components/Butoni";
@@ -22,11 +22,13 @@ export default function ProduktetEStudios() {
   return (
     <View style={styles.container}>
       <FlatList
+        bounces={false}
+        overScrollMode="never"
         data={produktet.data ?? []}
         keyExtractor={(p) => p.id}
         contentContainerStyle={[styles.lista, { paddingBottom: insets.bottom + 110 }]}
         renderItem={({ item: p, index }) => (
-          <Animated.View entering={FadeInDown.delay(Math.min(index, 10) * 45).duration(360)}>
+          <Animated.View>
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push({ pathname: "/menaxho/produkti", params: { id: p.id } })}

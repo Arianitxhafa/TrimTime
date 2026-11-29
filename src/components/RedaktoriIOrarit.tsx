@@ -120,6 +120,8 @@ export default function RedaktoriIOrarit({ oraret, onNdrysho }: Props) {
           <View style={styles.dritarja}>
             <Text style={styles.dritarjaTitulli}>{t("orari.zgjidhOren")}</Text>
             <FlatList
+              bounces={false}
+              overScrollMode="never"
               data={ORET}
               keyExtractor={(o) => o}
               numColumns={4}

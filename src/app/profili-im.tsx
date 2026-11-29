@@ -61,7 +61,7 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
         <HyrjaMeRadhe>
         <Text style={styles.email}>
           {meTelefon && sesioni?.user.email ? telefoniNgaEmaili(sesioni.user.email) : sesioni?.user.email}

@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -12,15 +12,7 @@ import {
   Text,
   View,
 } from "react-native";
-import Animated, {
-  FadeInDown,
-  SlideInDown,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-  ZoomIn,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali } from "../../api/lokalet";
@@ -193,18 +185,18 @@ export default function Rezervo() {
         <Stack.Screen options={{ title: "", headerBackVisible: false, gestureEnabled: false }} />
         <View style={styles.suksesiQendra}>
           <Unaza />
-          <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.suksesiRrethi}>
+          <Animated.View style={styles.suksesiRrethi}>
             <Ikona emri={ikonat.konfirmo} madhesia={46} ngjyra={ngjyrat.mbiAri} />
           </Animated.View>
         </View>
-        <Animated.View entering={FadeInDown.delay(150)} style={styles.suksesiTeksti}>
+        <Animated.View style={styles.suksesiTeksti}>
           <Text style={styles.suksesiTitulli}>{t("rezervimi.suksesTitulli")}</Text>
           <Text style={styles.suksesiPershkrimi}>
             {suksesi.konfirmuar
               ? t("rezervimi.suksesKonfirmuar", { data: dataTekst, ora: suksesi.ora })
               : t("rezervimi.suksesPritje", { data: dataTekst, ora: suksesi.ora })}
           </Text>
-          <Animated.View entering={FadeInDown.delay(260).springify().damping(16)} style={styles.bileta}>
+          <Animated.View style={styles.bileta}>
             <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
             <LinearGradient colors={["rgba(0,0,0,0.15)", "rgba(0,0,0,0.85)"]} style={StyleSheet.absoluteFill} />
             <Text style={styles.biletaOra}>{suksesi.ora}</Text>
@@ -217,7 +209,7 @@ export default function Rezervo() {
           {fotoNgarkohet ? <ActivityIndicator color={ngjyrat.ari} /> : null}
           {gabimiFotos ? <Text style={styles.suksesiGabim}>{t("stili.gabimNgarkimi")}</Text> : null}
         </Animated.View>
-        <Animated.View entering={FadeInDown.delay(300)} style={styles.suksesiButonat}>
+        <Animated.View style={styles.suksesiButonat}>
           <Butoni
             titulli={t("rezervimi.shikoTerminet")}
             ikona={ikonat.kalendar}
@@ -251,7 +243,7 @@ export default function Rezervo() {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Stack.Screen options={{ title: lokali.data.emri }} />
-      <ScrollView contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
         <KokaERezervimit
           emri={lokali.data.emri}
           adresa={`${lokali.data.adresa}, ${lokali.data.qyteti}`}
@@ -262,7 +254,7 @@ export default function Rezervo() {
           {sherbimetAktive.map((s, i) => {
             const aktiv = s.id === sherbimiId;
             return (
-              <Animated.View key={s.id} entering={FadeInDown.delay(80 + i * 45).duration(380)}>
+              <Animated.View key={s.id}>
               <Pressable
                 accessibilityRole="radio"
                 accessibilityState={{ selected: aktiv }}
@@ -284,9 +276,11 @@ export default function Rezervo() {
         </View>
 
         {sherbimi && (
-          <Animated.View entering={FadeInDown}>
+          <Animated.View>
             <Text style={styles.seksioni}>{t("rezervimi.berberi")}</Text>
             <ScrollView
+              bounces={false}
+              overScrollMode="never"
               horizontal
               showsHorizontalScrollIndicator={false}
               style={styles.berberetScroll}
@@ -387,7 +381,6 @@ export default function Rezervo() {
       </ScrollView>
 
       <Animated.View
-        entering={SlideInDown.springify().damping(18).delay(250)}
         style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
       >
         <View style={styles.fundiTeksti}>
@@ -407,7 +400,7 @@ export default function Rezervo() {
                   ? formatoCmimin(sherbimi.cmimi_centa)
                   : "—";
               return (
-                <Animated.Text key={teksti} entering={ZoomIn.springify().damping(14)} style={styles.fundiCmimi}>
+                <Animated.Text key={teksti} style={styles.fundiCmimi}>
                   {teksti}
                 </Animated.Text>
               );
@@ -431,18 +424,10 @@ export default function Rezervo() {
   );
 }
 
-// Valë që zgjerohet pa fund pas shenjës së suksesit.
+// Unazë e palëvizshme rreth shenjës së suksesit.
 function Unaza() {
   const { ngjyrat } = useTema();
-  const vala = useSharedValue(0);
-  useEffect(() => {
-    vala.set(withRepeat(withTiming(1, { duration: 1600 }), -1, false));
-  }, [vala]);
-  const stili = useAnimatedStyle(() => ({
-    opacity: 0.45 * (1 - vala.get()),
-    transform: [{ scale: 1 + vala.get() * 0.9 }],
-  }));
-  return <Animated.View pointerEvents="none" style={[unaza.rrethi, { borderColor: ngjyrat.ari }, stili]} />;
+  return <View pointerEvents="none" style={[unaza.rrethi, { borderColor: ngjyrat.ari, opacity: 0.35 }]} />;
 }
 
 const unaza = StyleSheet.create({

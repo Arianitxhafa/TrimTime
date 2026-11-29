@@ -110,7 +110,7 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Stack.Screen options={{ title: t(promocioni ? "promocionet.ndrysho" : "promocionet.ri") }} />
-      <ScrollView contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
         <HyrjaMeRadhe>
         <GabimiIFormes mesazhi={ruaj.isError || fshi.isError ? t("pergjithshme.gabimPapritur") : null} />
 

@@ -14,7 +14,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import Animated, { ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../../api/lokalet";
 import { useFshiNgaPortofoli, usePortofoli, useShtoNePortofol } from "../../api/portofoli";
@@ -91,6 +91,8 @@ export default function Portofoli() {
   return (
     <View style={styles.container}>
       <FlatList
+        bounces={false}
+        overScrollMode="never"
         data={fotot}
         keyExtractor={(f) => f.id}
         numColumns={KOLONAT}
@@ -110,7 +112,7 @@ export default function Portofoli() {
           </View>
         }
         renderItem={({ item, index }) => (
-          <Animated.View entering={ZoomIn.delay(Math.min(index, 12) * 40).springify().damping(16)}>
+          <Animated.View>
           <Pressable
             accessibilityRole="imagebutton"
             accessibilityLabel={item.pershkrimi ?? t("portofoli.titulli")}
@@ -171,7 +173,7 @@ export default function Portofoli() {
       {/* Parapamja para publikimit, me përshkrimin. */}
       <Modal visible={eRe !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setERe(null)}>
         <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <ScrollView contentContainerStyle={styles.parapamja} keyboardShouldPersistTaps="handled">
+          <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.parapamja} keyboardShouldPersistTaps="handled">
             {eRe ? <Image source={{ uri: eRe.uri }} style={styles.fotoEMadhe} contentFit="cover" /> : null}
             <FushaTekstit
               etiketa={t("portofoli.pershkrimi")}

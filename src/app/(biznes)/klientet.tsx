@@ -18,7 +18,7 @@ import { useLokaliIm } from "../../api/lokalet";
 import Avatar from "../../components/Avatar";
 import Butoni from "../../components/Butoni";
 import KokaEBiznesit from "../../components/KokaEBiznesit";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { dataISO, formatoDaten } from "../../lib/datat";
@@ -80,7 +80,7 @@ export default function Klientet() {
         )}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtratScroll} contentContainerStyle={styles.filtrat}>
+      <ScrollView bounces={false} overScrollMode="never" horizontal showsHorizontalScrollIndicator={false} style={styles.filtratScroll} contentContainerStyle={styles.filtrat}>
         {(["teGjithe", "vip", "meMosardhje"] as const).map((f) => (
           <Pressable
             key={f}
@@ -95,6 +95,8 @@ export default function Klientet() {
       </ScrollView>
 
       <FlatList
+        bounces={false}
+        overScrollMode="never"
         data={teFiltruar}
         keyExtractor={(x) => x.celesi}
         contentContainerStyle={styles.lista}
@@ -104,7 +106,7 @@ export default function Klientet() {
           <RefreshControl refreshing={klientet.isRefetching} onRefresh={() => void klientet.refetch()} tintColor={ngjyrat.ari} />
         }
         renderItem={({ item, index }) => (
-          <Animated.View entering={FadeInDown.delay(Math.min(index, 10) * 40).duration(360)}>
+          <Animated.View>
             <Rreshti klienti={item} />
           </Animated.View>
         )}

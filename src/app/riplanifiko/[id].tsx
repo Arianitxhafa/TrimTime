@@ -66,7 +66,7 @@ function Zgjedhja({ termini }: { termini: TerminiIKlientit }) {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.permbajtja}>
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja}>
         <HyrjaMeRadhe>
         <Text style={styles.teksti}>
           {t("terminetEMia.ndryshoTeksti", {

@@ -3,14 +3,7 @@ import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, {
-  Extrapolation,
-  FadeInDown,
-  interpolate,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useShtypja } from "../../hooks/useShtypja";
 import { usePorositeEStudios, useProduktet } from "../../api/dyqani";
@@ -88,34 +81,19 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
   const produktet = useProduktet();
   const porositeEHapura = porosite.data?.filter((p) => p.statusi === "e_re" || p.statusi === "gati").length;
 
-  const scrollY = useSharedValue(0);
-  const neScroll = useAnimatedScrollHandler((e) => {
-    scrollY.set(e.contentOffset.y);
-  });
-  // Kopertina ngrihet më ngadalë se lista dhe zmadhohet kur tërhiqet poshtë.
-  const stiliIKopertines = useAnimatedStyle(() => {
-    const y = scrollY.get();
-    return {
-      transform: [
-        { translateY: y > 0 ? y * 0.45 : y / 2 },
-        { scale: interpolate(y, [-200, 0], [1.4, 1], Extrapolation.CLAMP) },
-      ],
-    };
-  });
-
   const kaSherbime = (sherbimet.data ?? []).some((s) => s.aktiv);
   const kaOrar = (orari.data ?? []).length > 0;
   const mundTePublikohet = kaSherbime && kaOrar;
 
   return (
     <Animated.ScrollView
+      bounces={false}
+      overScrollMode="never"
       style={styles.container}
-      onScroll={neScroll}
-      scrollEventThrottle={16}
       contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}
     >
       <View style={[styles.kopertina, { height: 240 + insets.top }]}>
-        <Animated.View style={[StyleSheet.absoluteFill, stiliIKopertines]}>
+        <Animated.View style={StyleSheet.absoluteFill}>
         {lokali.kopertina_url ? (
           <Image source={{ uri: lokali.kopertina_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
         ) : lokali.id === STUDIO_ID ? (
@@ -151,7 +129,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
         </View>
 
         {eshtePronar ? (
-          <Animated.View entering={FadeInDown.delay(120).duration(420)} style={styles.karta}>
+          <Animated.View style={styles.karta}>
             <View style={styles.publikimi}>
               <View style={[styles.pika, { backgroundColor: lokali.i_publikuar ? "#3DD68C" : ngjyrat.tekstiZbehte }]} />
               <View style={styles.publikimiTeksti}>
@@ -295,7 +273,7 @@ function Pllaka({ ikona, titulli, href, vlera, vonesa }: PllakaProps) {
   const styles = useStilet(krijoStilet);
   const shtypja = useShtypja(0.95);
   return (
-    <Animated.View entering={FadeInDown.delay(vonesa).duration(400)} style={styles.pllakaVendi}>
+    <Animated.View style={styles.pllakaVendi}>
       <Animated.View style={shtypja.stili}>
         <Pressable
           accessibilityRole="button"

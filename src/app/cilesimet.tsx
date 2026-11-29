@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import Constants from "expo-constants";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import DialogKonfirmimi from "../components/DialogKonfirmimi";
 import LogoStudio from "../components/LogoStudio";
 import ShiritiIBerberit from "../components/ShiritiIBerberit";
@@ -75,8 +75,8 @@ export default function Cilesimet() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.permbajtja}>
-      <Animated.View entering={FadeInDown.duration(380)}>
+    <ScrollView bounces={false} overScrollMode="never" style={styles.container} contentContainerStyle={styles.permbajtja}>
+      <Animated.View>
       <Text style={styles.seksioni}>{t("cilesimet.pamja")}</Text>
       <View accessibilityRole="radiogroup" style={styles.grupi}>
         {opsionetETemes.map((opsioni, i) => (
@@ -94,7 +94,7 @@ export default function Cilesimet() {
       </Animated.View>
 
       {Platform.OS !== "web" && (
-        <Animated.View entering={FadeInDown.delay(70).duration(380)}>
+        <Animated.View>
           <Text style={[styles.seksioni, styles.seksioniTjeter]}>{t("biometria.titulli")}</Text>
           <View style={styles.grupi}>
             <View style={styles.rreshti}>
@@ -117,7 +117,7 @@ export default function Cilesimet() {
         </Animated.View>
       )}
 
-      <Animated.View entering={FadeInDown.delay(140).duration(380)}>
+      <Animated.View>
       <Text style={[styles.seksioni, styles.seksioniTjeter]}>{t("cilesimet.gjuha")}</Text>
       <View accessibilityRole="radiogroup" style={styles.grupi}>
         {gjuhet.map((g, i) => (
@@ -133,7 +133,7 @@ export default function Cilesimet() {
       </View>
       </Animated.View>
 
-      <Animated.View entering={FadeInDown.delay(210).duration(380)}>
+      <Animated.View>
       <Text style={[styles.seksioni, styles.seksioniTjeter]}>{t("cilesimet.llogaria")}</Text>
       <GabimiIFormes mesazhi={gabimiFshirjes} />
       <View style={styles.grupi}>

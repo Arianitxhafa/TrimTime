@@ -31,7 +31,7 @@ export default function MenaxhoStafin() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.permbajtja}>
+    <ScrollView bounces={false} overScrollMode="never" style={styles.container} contentContainerStyle={styles.permbajtja}>
       <HyrjaMeRadhe>
       <GabimiIFormes
         mesazhi={fto.isError || ndrysho.isError ? t("pergjithshme.gabimPapritur") : null}

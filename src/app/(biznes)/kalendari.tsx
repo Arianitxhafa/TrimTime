@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -10,7 +10,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePushimet, useTerminetEPeriudhes } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
@@ -184,6 +184,8 @@ export default function Kalendari() {
 
       {pamja === "java" && (
         <ScrollView
+          bounces={false}
+          overScrollMode="never"
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.filtratScroll}
@@ -206,8 +208,8 @@ export default function Kalendari() {
         </ScrollView>
       )}
 
-      <ScrollView style={styles.trupi} contentContainerStyle={{ paddingBottom: hapesira.xxl }}>
-        <Animated.View key={`${pamja}-${nga}-${berberiIJaves ?? ""}`} entering={FadeIn.duration(300)} style={styles.rreshti}>
+      <ScrollView bounces={false} overScrollMode="never" style={styles.trupi} contentContainerStyle={{ paddingBottom: hapesira.xxl }}>
+        <Animated.View key={`${pamja}-${nga}-${berberiIJaves ?? ""}`} style={styles.rreshti}>
           <View style={{ width: GJERESIA_E_ORES, paddingTop: 36 }}>
             {oret.map((o) => (
               <Text key={o} style={[styles.ora, { top: (o * 60 - fillimi) * PX_PER_MINUTE + 36 - 7 }]}>
@@ -216,7 +218,7 @@ export default function Kalendari() {
             ))}
           </View>
 
-          <ScrollView horizontal scrollEnabled={pamja === "dita"} showsHorizontalScrollIndicator={false}>
+          <ScrollView bounces={false} overScrollMode="never" horizontal scrollEnabled={pamja === "dita"} showsHorizontalScrollIndicator={false}>
             {kolonat.map((k) => {
               const eSotme = k.data === sot;
               const terminetEKolones = (terminet.data ?? []).filter(
@@ -280,17 +282,12 @@ export default function Kalendari() {
   );
 }
 
-// Vija e kuqe e "tani", me një pikë që pulson në fillim, si te Kalendari i Apple.
+// Vija e kuqe e "tani", me një pikë në fillim, si te Kalendari i Apple.
 function VijaETanishme({ top }: { top: number }) {
   const styles = useStilet(krijoStilet);
-  const pulsi = useSharedValue(1);
-  useEffect(() => {
-    pulsi.set(withRepeat(withTiming(1.8, { duration: 900 }), -1, true));
-  }, [pulsi]);
-  const stili = useAnimatedStyle(() => ({ transform: [{ scale: pulsi.get() }], opacity: 2 - pulsi.get() }));
   return (
     <View pointerEvents="none" style={[styles.vijaETanishme, { top }]}>
-      <Animated.View style={[styles.pikaETanishme, stili]} />
+      <View style={styles.pikaETanishme} />
     </View>
   );
 }
@@ -313,7 +310,6 @@ function Blloku({
 
   return (
     <AnimatedPressable
-      entering={ZoomIn.delay(vonesa).springify().damping(16)}
       accessibilityRole="button"
       accessibilityLabel={`${termini.klienti_emri}, ${termini.ora_lokale}`}
       onPress={() => router.push({ pathname: "/termini/[id]", params: { id: termini.id, data: termini.data_lokale } })}

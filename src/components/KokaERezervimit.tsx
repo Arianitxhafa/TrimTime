@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown, LinearTransition } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useTema } from "../context/TemaContext";
 import { FOTO_E_LOKALIT } from "../lib/studio";
 import { hapesira, rrezja, shkronjat } from "../theme";
@@ -23,7 +23,7 @@ export default function KokaERezervimit({ emri, adresa, hapi }: Props) {
   const { ngjyrat } = useTema();
 
   return (
-    <Animated.View entering={FadeInDown.duration(450)} style={styles.karta}>
+    <Animated.View style={styles.karta}>
       <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
       <LinearGradient colors={["rgba(0,0,0,0.2)", "rgba(0,0,0,0.85)"]} style={StyleSheet.absoluteFill} />
       <View style={styles.rreshti}>
@@ -43,7 +43,6 @@ export default function KokaERezervimit({ emri, adresa, hapi }: Props) {
           <View key={h} style={styles.hapi}>
             <View style={styles.vija}>
               <Animated.View
-                layout={LinearTransition.springify().damping(18)}
                 style={[styles.mbushja, { width: i <= hapi ? "100%" : "0%", backgroundColor: i === hapi ? ngjyrat.theksi : "#FFFFFF" }]}
               />
             </View>

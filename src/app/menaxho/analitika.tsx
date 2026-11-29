@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { withDelay, withSpring, withTiming } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
 import { useAnalitika } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
@@ -13,20 +13,6 @@ import { dataISO, ngaISO, shtoDite } from "../../lib/datat";
 import { formatoCmimin } from "../../lib/formatimi";
 import type { Analitika } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
-
-// Shtylla e grafikut rritet nga poshtë, njëra pas tjetrës.
-function rritet(vonesa: number) {
-  return () => {
-    "worklet";
-    return {
-      initialValues: { opacity: 0, transform: [{ scaleY: 0 }] },
-      animations: {
-        opacity: withDelay(vonesa, withTiming(1, { duration: 250 })),
-        transform: [{ scaleY: withDelay(vonesa, withSpring(1, { damping: 14 })) }],
-      },
-    };
-  };
-}
 
 type Periudha = "d7" | "d30" | "muaji";
 
@@ -48,7 +34,7 @@ export default function EkraniIAnalitikes() {
   const analitika = useAnalitika(lokaliIm.data?.lokali.id, nga, deri);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.permbajtja}>
+    <ScrollView bounces={false} overScrollMode="never" style={styles.container} contentContainerStyle={styles.permbajtja}>
       <View style={styles.periudhat}>
         {(["d7", "d30", "muaji"] as const).map((p) => (
           <Pressable
@@ -135,7 +121,6 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
         {ditet.map((d, i) => (
           <View key={d.data} style={styles.kolonaEGrafikut}>
             <Animated.View
-              entering={rritet(Math.min(i, 30) * 25)}
               style={[
                 styles.shtylla,
                 { height: `${Math.max(2, (d.te_ardhura / maxDite) * 100)}%`, opacity: d.te_ardhura ? 1 : 0.25, transformOrigin: "bottom" },

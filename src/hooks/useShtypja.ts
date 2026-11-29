@@ -1,13 +1,8 @@
-import { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+// Shtypja e butonave: aplikacioni është statik, ndaj elementi nuk zvogëlohet nën gisht.
+// Hook-u mbetet që komponentët ta përdorin pa ndryshime.
+const STILI_BOSH = {};
+const ASGJE = () => {};
 
-// Animacioni i "shtypjes": elementi zvogëlohet pak nën gisht dhe kthehet me sustë.
-// Përdor .set()/.get() (jo .value), që React Compiler të mos e shohë si ndryshim të gabuar.
-export function useShtypja(shkallaEShtypur = 0.97) {
-  const shkalla = useSharedValue(1);
-  const stili = useAnimatedStyle(() => ({ transform: [{ scale: shkalla.get() }] }));
-  return {
-    stili,
-    onPressIn: () => shkalla.set(withSpring(shkallaEShtypur, { damping: 18, stiffness: 400 })),
-    onPressOut: () => shkalla.set(withSpring(1, { damping: 14, stiffness: 300 })),
-  };
+export function useShtypja(_shkallaEShtypur = 0.97) {
+  return { stili: STILI_BOSH, onPressIn: ASGJE, onPressOut: ASGJE };
 }

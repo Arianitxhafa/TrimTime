@@ -1,6 +1,6 @@
-import EkraniProfilit from "../../../components/EkraniProfilit";
+import EkraniCilesimeve from "../../../components/EkraniCilesimeve";
 
-// Brenda stack-ut me titull të madh: lista rregullon vetë hapësirën sipër.
+// Tab-i "Cilësimet" i klientit.
 export default function Profili() {
-  return <EkraniProfilit meTitullNative />;
+  return <EkraniCilesimeve />;
 }

@@ -3,7 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { formatoDaten } from "../lib/datat";
 import { FOTO_E_LOKALIT } from "../lib/studio";
 import type { TerminiIKlientit } from "../lib/tipet";
@@ -38,19 +38,13 @@ export default function TerminiIRadhes({ termini }: Props) {
   const larg = saLarg(termini.fillon_me, tani);
   const eSotme = larg !== null && larg.celesi !== "terminetEMia.pasDitesh";
 
-  const pulsi = useSharedValue(1);
-  useEffect(() => {
-    pulsi.set(withRepeat(withTiming(0.25, { duration: 900 }), -1, true));
-  }, [pulsi]);
-  const stiliIPikes = useAnimatedStyle(() => ({ opacity: pulsi.get() }));
-
   return (
-    <Animated.View entering={FadeInDown.springify().damping(16)} style={styles.karta}>
+    <Animated.View style={styles.karta}>
       <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
       <LinearGradient colors={["rgba(0,0,0,0.25)", "rgba(0,0,0,0.88)"]} style={StyleSheet.absoluteFill} />
 
       <View style={styles.koka}>
-        {eSotme ? <Animated.View style={[styles.pika, stiliIPikes]} /> : null}
+        {eSotme ? <View style={styles.pika} /> : null}
         <Text style={styles.etiketa}>{t("terminetEMia.iRadhes")}</Text>
       </View>
 

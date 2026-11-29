@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBejCheckIn, type CheckIn } from "../api/checkIn";
 import { mesazhiIGabimitTeRezervimit } from "../api/terminet";
@@ -112,7 +112,6 @@ export default function Skano() {
       {rezultati ? (
         <View style={styles.qendra}>
           <Animated.View
-            entering={ZoomIn.springify().damping(12)}
             style={[styles.rrethi, rezultati.lloji === "gabim" && styles.rrethiGabim]}
           >
             <Ikona
@@ -121,7 +120,7 @@ export default function Skano() {
               ngjyra={rezultati.lloji === "checkin" ? ngjyrat.mbiAri : ngjyrat.rrezik}
             />
           </Animated.View>
-          <Animated.View entering={FadeIn.delay(150)} style={styles.rezultatiTeksti}>
+          <Animated.View style={styles.rezultatiTeksti}>
             <Text style={styles.titulli}>
               {rezultati.lloji === "checkin" ? t("qr.checkInTitulli") : rezultati.mesazhi}
             </Text>

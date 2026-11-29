@@ -20,7 +20,7 @@ import Ikona, { ikonat, type EmriIkones } from "../../../components/Ikona";
 import { GabimiIFormes } from "../../../components/KornizaAuth";
 import TerminiIRadhes from "../../../components/TerminiIRadhes";
 import Yjet from "../../../components/Yjet";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useStilet, useTema } from "../../../context/TemaContext";
 import { formatoDaten } from "../../../lib/datat";
 import { formatoCmimin } from "../../../lib/formatimi";
@@ -65,6 +65,8 @@ export default function TerminetEMia() {
   return (
     <View style={styles.container}>
       <FlatList
+        bounces={false}
+        overScrollMode="never"
         data={lista}
         keyExtractor={(x) => x.id}
         contentInsetAdjustmentBehavior="automatic"
@@ -106,7 +108,7 @@ export default function TerminetEMia() {
           </>
         }
         renderItem={({ item, index }) => (
-          <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 50).duration(380)}>
+          <Animated.View>
             <KartaETerminit termini={item} iArdhshem={skeda === "teArdhshme"} onAnulo={() => setPerTeAnuluar(item)} />
           </Animated.View>
         )}

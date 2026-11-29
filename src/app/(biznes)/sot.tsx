@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../../api/lokalet";
 import { useTerminetELokalit } from "../../api/terminet";
@@ -141,7 +141,7 @@ export default function Sot() {
       </View>
 
       {iRadhes ? (
-        <Animated.View entering={FadeInUp.delay(120).springify().damping(16)}>
+        <Animated.View>
         <Pressable
           accessibilityRole="button"
           onPress={() => hapTerminin(iRadhes.id, data)}
@@ -169,7 +169,7 @@ export default function Sot() {
         </View>
       )}
 
-      <Animated.View entering={FadeInDown.delay(220).duration(450)} style={styles.statistikat}>
+      <Animated.View style={styles.statistikat}>
         <Statistika
           etiketa={t("statuset.ne_pritje")}
           vlera={String(numri("ne_pritje"))}
@@ -213,6 +213,8 @@ export default function Sot() {
       </View>
 
       <ScrollView
+        bounces={false}
+        overScrollMode="never"
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.filtrat}
@@ -246,6 +248,8 @@ export default function Sot() {
 
   return (
     <FlatList
+      bounces={false}
+      overScrollMode="never"
       style={styles.container}
       contentContainerStyle={[styles.lista, { paddingTop: insets.top + hapesira.lg, paddingBottom: hapesira.xxl }]}
       data={teFiltruara}
@@ -256,7 +260,7 @@ export default function Sot() {
         <RefreshControl refreshing={terminet.isRefetching} onRefresh={() => void terminet.refetch()} tintColor={ngjyrat.ari} />
       }
       renderItem={({ item, index }) => (
-        <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 50).duration(380)}>
+        <Animated.View>
           <KartaTerminit termini={item} onPress={() => hapTerminin(item.id, data)} />
         </Animated.View>
       )}

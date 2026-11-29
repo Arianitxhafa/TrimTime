@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useStilet } from "../context/TemaContext";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import LogoStudio from "./LogoStudio";
@@ -28,7 +28,7 @@ export default function KokaEBiznesit({ titulli, shifrat }: Props) {
       </View>
       <View style={styles.shifrat}>
         {shifrat.map((s, i) => (
-          <Animated.View key={s.etiketa} entering={FadeInDown.delay(90 + i * 70).duration(420)} style={styles.shifra}>
+          <Animated.View key={s.etiketa} style={styles.shifra}>
             <Text style={styles.vlera} numberOfLines={1} adjustsFontSizeToFit>
               {s.vlera}
             </Text>

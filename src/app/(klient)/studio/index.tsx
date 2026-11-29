@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStafi } from "../../../api/stafi";
 import Ikona, { ikonat } from "../../../components/Ikona";
@@ -27,17 +27,19 @@ export default function Berberet() {
 
   return (
     <ScrollView
+      bounces={false}
+      overScrollMode="never"
       style={styles.container}
       contentContainerStyle={{ paddingTop: insets.top + hapesira.lg, paddingBottom: insets.bottom + 110, paddingHorizontal: hapesira.xl }}
     >
-      <Animated.Text entering={FadeInDown.duration(380)} style={styles.etiketa}>
+      <Animated.Text style={styles.etiketa}>
         {t("rezervimi.berberet")}
       </Animated.Text>
-      <Animated.Text entering={FadeInDown.delay(60).duration(380)} style={styles.titulli}>
+      <Animated.Text style={styles.titulli}>
         {t("rezervimi.zgjidhBerberin")}
       </Animated.Text>
 
-      <Animated.View entering={FadeInDown.delay(120).duration(420)}>
+      <Animated.View>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push({ pathname: "/lokali/[id]", params: { id: STUDIO_ID } })}
@@ -72,7 +74,7 @@ function KartaEBerberit({ berberi, vonesa }: { berberi: AnetariIStafit; vonesa: 
   const styles = useStilet(krijoStilet);
   const shtypja = useShtypja(0.97);
   return (
-    <Animated.View entering={FadeInDown.delay(vonesa).springify().damping(18)}>
+    <Animated.View>
       <Animated.View style={shtypja.stili}>
         <Pressable
           accessibilityRole="button"

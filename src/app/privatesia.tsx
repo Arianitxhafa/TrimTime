@@ -18,7 +18,7 @@ export default function Privatesia() {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   return (
-    <ScrollView style={styles.container} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.permbajtja}>
+    <ScrollView bounces={false} overScrollMode="never" style={styles.container} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.permbajtja}>
       <HyrjaMeRadhe>
       <Text style={styles.data}>{t("privatesia.perditesuar")}</Text>
       <Text style={styles.hyrja}>{t("privatesia.hyrja")}</Text>

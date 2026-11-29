@@ -79,6 +79,9 @@ export const ikonat = {
   vendi: { ios: "location.fill", android: "my_location" },
   shtepia: { ios: "house.fill", android: "home" },
   cante: { ios: "bag.fill", android: "shopping_bag" },
+  paleta: { ios: "paintpalette", android: "palette" },
+  fatura: { ios: "doc.text", android: "receipt_long" },
+  laps: { ios: "pencil", android: "edit" },
   mesazh: { ios: "message.fill", android: "chat" },
   sms: { ios: "text.bubble.fill", android: "sms" },
 } satisfies Record<string, EmriIkones>;

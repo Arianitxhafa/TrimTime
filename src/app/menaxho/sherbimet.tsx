@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../../api/lokalet";
 import { useSherbimet } from "../../api/sherbimet";
@@ -27,6 +27,8 @@ export default function MenaxhoSherbimet() {
   return (
     <View style={styles.container}>
       <FlatList
+        bounces={false}
+        overScrollMode="never"
         data={sherbimet.data}
         keyExtractor={(s) => s.id}
         contentContainerStyle={styles.lista}
@@ -38,7 +40,7 @@ export default function MenaxhoSherbimet() {
           </View>
         }
         renderItem={({ item, index }) => (
-          <Animated.View entering={FadeInDown.delay(Math.min(index, 10) * 45).duration(380)}>
+          <Animated.View>
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push({ pathname: "/menaxho/sherbimi", params: { id: item.id } })}

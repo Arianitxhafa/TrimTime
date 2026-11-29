@@ -55,6 +55,8 @@ function Forma({ termini }: { termini: TerminiIKlientit }) {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView
+        bounces={false}
+        overScrollMode="never"
         contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}
         keyboardShouldPersistTaps="handled"
       >

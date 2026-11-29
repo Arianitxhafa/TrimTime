@@ -36,7 +36,7 @@ function Redaktori({ lokaliId, fillestar }: { lokaliId: string; fillestar: Inter
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.permbajtja}>
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja}>
         <HyrjaMeRadhe>
         {ruaj.isError && <GabimiIFormes mesazhi={t("pergjithshme.gabimPapritur")} />}
         <RedaktoriIOrarit oraret={oraret} onNdrysho={setOraret} />

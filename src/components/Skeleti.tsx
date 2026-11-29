@@ -1,6 +1,4 @@
-import { useEffect } from "react";
 import { StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing } from "react-native-reanimated";
 import { useTema } from "../context/TemaContext";
 import { hapesira, rrezja } from "../theme";
 
@@ -11,22 +9,14 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-// Vend-mbajtës që "pulson" ndërsa ngarkohen të dhënat, në vend të një spinner-i.
+// Vend-mbajtës i palëvizshëm ndërsa ngarkohen të dhënat, në vend të një spinner-i.
 export default function Skeleti({ gjeresia = "100%", lartesia, rrezja: r = rrezja.sm, style }: Props) {
   const { ngjyrat } = useTema();
-  const dukshmeria = useSharedValue(0.45);
-
-  useEffect(() => {
-    dukshmeria.set(withRepeat(withTiming(1, { duration: 850, easing: Easing.inOut(Easing.quad) }), -1, true));
-  }, [dukshmeria]);
-
-  const stili = useAnimatedStyle(() => ({ opacity: dukshmeria.get() }));
-
   return (
-    <Animated.View
+    <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[{ width: gjeresia, height: lartesia, borderRadius: r, backgroundColor: ngjyrat.siperfaqja2 }, stili, style]}
+      style={[{ width: gjeresia, height: lartesia, borderRadius: r, backgroundColor: ngjyrat.siperfaqja2, opacity: 0.7 }, style]}
     />
   );
 }

@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBesnikeria } from "../api/besnikeria";
 import { useLokali } from "../api/lokalet";
@@ -60,7 +60,7 @@ export default function EkraniProfilit(_props: { meTitullNative?: boolean }) {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}>
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}>
         {/* Baneri me brendësinë e Studios vetëm te stafi; klienti e sheh profilin pa foto sipër. */}
         {eshteKlient ? null : (
           <View style={[styles.baneri, { height: LARTESIA_E_BANERIT + insets.top }]}>
@@ -74,10 +74,10 @@ export default function EkraniProfilit(_props: { meTitullNative?: boolean }) {
         )}
 
         <View style={[styles.koka, eshteKlient && { marginTop: insets.top + hapesira.xl }]}>
-          <Animated.View entering={ZoomIn.springify().damping(13)} style={styles.avatari}>
+          <Animated.View style={styles.avatari}>
             <Avatar emri={emri} madhesia={96} />
           </Animated.View>
-          <Animated.Text entering={FadeInDown.delay(120).duration(420)} style={styles.emri}>
+          <Animated.Text style={styles.emri}>
             {emri}
           </Animated.Text>
           {sesioni?.user.email ? (
@@ -87,7 +87,7 @@ export default function EkraniProfilit(_props: { meTitullNative?: boolean }) {
                 : sesioni.user.email}
             </Text>
           ) : null}
-          <Animated.View entering={FadeInDown.delay(180).duration(420)} style={styles.roli}>
+          <Animated.View style={styles.roli}>
             <Ikona emri={eshteKlient ? ikonat.gershere : ikonat.lokali} madhesia={13} ngjyra={ngjyrat.ari} />
             <Text style={styles.roliTeksti}>
               {eshteKlient ? t("roli.etiketaKlient") : `${t("roli.etiketaBiznes")} · ${EMRI_I_STUDIOS}`}
@@ -97,7 +97,7 @@ export default function EkraniProfilit(_props: { meTitullNative?: boolean }) {
 
         <View style={styles.permbajtja}>
           {eshteKlient ? (
-            <Animated.View entering={FadeInDown.delay(240).duration(450)} style={styles.shifrat}>
+            <Animated.View style={styles.shifrat}>
               <Shifra vlera={String(teKryera.length)} etiketa={t("profili.vizita")} />
               <Shifra vlera={formatoCmimin(shpenzuar)} etiketa={t("profili.shpenzuar")} />
               <Shifra
@@ -109,7 +109,7 @@ export default function EkraniProfilit(_props: { meTitullNative?: boolean }) {
           ) : null}
 
           {eshteKlient && studio?.besnikeria_aktive && studio.besnikeria_shperblimi ? (
-            <Animated.View entering={FadeInDown.delay(300).duration(450)} style={styles.besnikeria}>
+            <Animated.View style={styles.besnikeria}>
               <KartaEBesnikerise
                 besnikeria={
                   besnikeria.data ?? {
@@ -125,7 +125,7 @@ export default function EkraniProfilit(_props: { meTitullNative?: boolean }) {
             </Animated.View>
           ) : null}
 
-          <Animated.View entering={FadeInDown.delay(340).duration(450)}>
+          <Animated.View>
             <View style={styles.seksioniRreshti}>
               <Text style={styles.seksioni}>{EMRI_I_STUDIOS}</Text>
               <ShiritiIBerberit gjeresia={40} lartesia={5} />
@@ -153,7 +153,7 @@ export default function EkraniProfilit(_props: { meTitullNative?: boolean }) {
             </View>
           </Animated.View>
 
-          <Animated.View entering={FadeInDown.delay(400).duration(450)}>
+          <Animated.View>
             <Text style={[styles.seksioni, styles.seksioniTjeter]}>{t("profili.llogaria")}</Text>
             <View style={styles.grupi}>
               <Rreshti ikona={ikonat.personi} titulli={t("profili.teDhenat")} onPress={() => router.push("/profili-im")} />

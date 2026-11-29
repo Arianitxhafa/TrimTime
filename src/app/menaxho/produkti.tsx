@@ -89,7 +89,7 @@ function Forma({ produkti }: { produkti?: Produkti }) {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Stack.Screen options={{ title: t(produkti ? "dyqani.ndryshoProduktin" : "dyqani.produktIRi") }} />
-      <ScrollView contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 120 }]} keyboardShouldPersistTaps="handled">
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 120 }]} keyboardShouldPersistTaps="handled">
         <HyrjaMeRadhe>
           <GabimiIFormes mesazhi={gabimiFotos ?? (ruaj.isError || fshi.isError ? t("pergjithshme.gabimPapritur") : null)} />
           <View style={styles.fotoKutia}>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStilet, useTema } from "../context/TemaContext";
 import { prekja } from "../lib/prekja";
@@ -85,13 +85,15 @@ export default function FushaETelefonit({ prefiksi, onPrefiksi, numri, onNumri, 
             </Pressable>
           </View>
           <FlatList
+            bounces={false}
+            overScrollMode="never"
             data={PREFIKSET}
             keyExtractor={(p) => p.kodi}
             contentContainerStyle={styles.lista}
             renderItem={({ item, index }) => {
               const aktiv = item.kodi === prefiksi.kodi;
               return (
-                <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 30).duration(280)}>
+                <Animated.View>
                   <Pressable
                     accessibilityRole="radio"
                     accessibilityState={{ selected: aktiv }}

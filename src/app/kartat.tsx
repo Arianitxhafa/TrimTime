@@ -17,6 +17,8 @@ export default function KartatEMia() {
 
   return (
     <FlatList
+      bounces={false}
+      overScrollMode="never"
       style={styles.container}
       contentContainerStyle={styles.permbajtja}
       data={kartat.data ?? []}

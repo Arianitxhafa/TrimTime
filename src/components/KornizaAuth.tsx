@@ -6,7 +6,7 @@ import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { FOTO_E_LOKALIT } from "../lib/studio";
 import Marka from "./Marka";
 
@@ -31,6 +31,8 @@ export default function KornizaAuth({ titulli, nentitulli, children, fundi }: Pr
         <LinearGradient colors={["rgba(0,0,0,0.3)", "rgba(0,0,0,0.05)", ngjyrat.sfondi]} locations={[0, 0.3, 0.72]} style={StyleSheet.absoluteFill} />
       </View>
       <ScrollView
+        bounces={false}
+        overScrollMode="never"
         contentContainerStyle={[
           styles.permbajtja,
           { paddingTop: insets.top + hapesira.xxl, paddingBottom: insets.bottom + hapesira.xl },
@@ -41,12 +43,12 @@ export default function KornizaAuth({ titulli, nentitulli, children, fundi }: Pr
           <Marka />
         </View>
 
-        <Animated.View entering={FadeInDown.duration(450)}>
+        <Animated.View>
           <Text style={styles.titulli}>{titulli}</Text>
           <Text style={styles.nentitulli}>{nentitulli}</Text>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.delay(120).duration(450)} style={styles.forma}>
+        <Animated.View style={styles.forma}>
           {children}
         </Animated.View>
 

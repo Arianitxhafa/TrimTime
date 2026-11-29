@@ -1,0 +1,399 @@
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Alert, AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAuth } from "../context/AuthContext";
+import { useStilet, useTema } from "../context/TemaContext";
+import { gjuhaAktuale, gjuhet, ndryshoGjuhen, type Gjuha } from "../i18n";
+import { gjendjaENjoftimeve, kerkoLejenENjoftimeve, type GjendjaELejes } from "../lib/kujtesat";
+import { prekja } from "../lib/prekja";
+import { hapesira, shkronjat, type Ngjyrat } from "../theme";
+import { GabimiIFormes } from "./KornizaAuth";
+import Ikona, { ikonat, type EmriIkones } from "./Ikona";
+import LogoStudio from "./LogoStudio";
+
+// Cilësimet e klientit: logoja, emri, gjuha, tema, porositë, fjalëkalimi, njoftimet, fshirja e
+// llogarisë dhe dalja. Çdo pjesë në kartën e vet, e palëvizshme.
+export default function EkraniCilesimeve() {
+  const { t } = useTranslation();
+  const { ngjyrat, eshteErret, ndryshoZgjedhjen } = useTema();
+  const styles = useStilet(krijoStilet);
+  const insets = useSafeAreaInsets();
+  const { emriIShfaqur, dil, fshijLlogarine } = useAuth();
+  const [gjuha, setGjuha] = useState<Gjuha>(gjuhaAktuale);
+  const [njoftimet, setNjoftimet] = useState<GjendjaELejes | null>(null);
+  const [dukeFshire, setDukeFshire] = useState(false);
+  const [gabimi, setGabimi] = useState<string | null>(null);
+
+  // Leja e njoftimeve lexohet sa herë hapet ekrani ose kthehet nga Cilësimet e telefonit.
+  useFocusEffect(
+    useCallback(() => {
+      let aktiv = true;
+      const lexo = () =>
+        gjendjaENjoftimeve()
+          .then((g) => aktiv && setNjoftimet(g))
+          .catch(() => {});
+      lexo();
+      const abonimi = AppState.addEventListener("change", (g) => g === "active" && lexo());
+      return () => {
+        aktiv = false;
+        abonimi.remove();
+      };
+    }, []),
+  );
+
+  function zgjidhGjuhen(kodi: Gjuha) {
+    if (kodi === gjuha) return;
+    prekja.zgjedhje();
+    setGjuha(kodi);
+    setTimeout(() => ndryshoGjuhen(kodi), 0);
+  }
+
+  async function ndryshoNjoftimet() {
+    if (njoftimet === "pa_pyetur") {
+      setNjoftimet(await kerkoLejenENjoftimeve().catch(() => "refuzuar" as const));
+      return;
+    }
+    // Pasi është vendosur një herë, leja ndryshohet vetëm te Cilësimet e telefonit.
+    void Linking.openSettings();
+  }
+
+  function pyetPerDaljen() {
+    Alert.alert(t("cilesimetKlient.dilTitulli"), t("cilesimetKlient.dilMesazhi"), [
+      { text: t("pergjithshme.anulo"), style: "cancel" },
+      { text: t("cilesimetKlient.poDil"), style: "destructive", onPress: () => void dil() },
+    ]);
+  }
+
+  function pyetPerFshirjen() {
+    Alert.alert(t("cilesimet.fshirjaTitulli"), t("cilesimet.fshirjaMesazhi"), [
+      { text: t("pergjithshme.anulo"), style: "cancel" },
+      {
+        text: t("cilesimet.fshirjaKonfirmo"),
+        style: "destructive",
+        onPress: async () => {
+          setDukeFshire(true);
+          setGabimi(null);
+          try {
+            await fshijLlogarine();
+          } catch {
+            setGabimi(t("cilesimet.fshirjaGabim"));
+            setDukeFshire(false);
+          }
+        },
+      },
+    ]);
+  }
+
+  return (
+    <ScrollView
+      bounces={false}
+      overScrollMode="never"
+      style={styles.container}
+      contentContainerStyle={[styles.permbajtja, { paddingTop: insets.top + hapesira.lg, paddingBottom: insets.bottom + 110 }]}
+    >
+      <View style={styles.logo}>
+        <LogoStudio madhesia={72} />
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${emriIShfaqur}. ${t("profili.teDhenat")}`}
+        onPress={() => router.push("/profili-im")}
+        style={({ pressed }) => [styles.emri, pressed && styles.shtypur]}
+      >
+        <View style={styles.emriIkona}>
+          <Ikona emri={ikonat.personi} madhesia={16} ngjyra={ngjyrat.ari} />
+        </View>
+        <Text style={styles.emriTeksti} numberOfLines={1}>
+          {emriIShfaqur || t("profili.perdorues")}
+        </Text>
+        <Ikona emri={ikonat.laps} madhesia={16} ngjyra={ngjyrat.tekstiDyte} />
+      </Pressable>
+
+      <GabimiIFormes mesazhi={gabimi} />
+
+      <Karta ikona={ikonat.gjuha} titulli={t("cilesimet.gjuha")} pershkrimi={t("cilesimetKlient.gjuhaTeksti")}>
+        <View style={styles.zgjedhjet}>
+          {gjuhet.map((g) => (
+            <Zgjedhja key={g.kodi} titulli={g.emri} aktive={gjuha === g.kodi} onPress={() => zgjidhGjuhen(g.kodi)} />
+          ))}
+        </View>
+      </Karta>
+
+      <Karta ikona={ikonat.paleta} titulli={t("cilesimetKlient.tema")} pershkrimi={t("cilesimetKlient.temaTeksti")}>
+        <View style={styles.zgjedhjet}>
+          <Zgjedhja
+            titulli={t("cilesimetKlient.light")}
+            ikona={ikonat.dielli}
+            aktive={!eshteErret}
+            onPress={() => ndryshoZgjedhjen("celet")}
+          />
+          <Zgjedhja
+            titulli={t("cilesimetKlient.dark")}
+            ikona={ikonat.hena}
+            aktive={eshteErret}
+            onPress={() => ndryshoZgjedhjen("erret")}
+          />
+        </View>
+      </Karta>
+
+      <Karta
+        ikona={ikonat.fatura}
+        titulli={t("dyqani.porositeEMia")}
+        pershkrimi={t("cilesimetKlient.porositeTeksti")}
+        onPress={() => router.push("/porosite")}
+      />
+
+      <Karta
+        ikona={ikonat.dryni}
+        titulli={t("cilesimetKlient.fjalekalimi")}
+        pershkrimi={t("cilesimetKlient.fjalekalimiTeksti")}
+        onPress={() => router.push("/ndrysho-fjalekalimin")}
+      />
+
+      <Karta
+        ikona={ikonat.zile}
+        titulli={t("cilesimetKlient.njoftimet")}
+        pershkrimi={njoftimet === "lejuar" ? t("cilesimetKlient.aktive") : njoftimet ? t("cilesimetKlient.joaktive") : " "}
+        onPress={() => void ndryshoNjoftimet()}
+      >
+        <Text style={styles.shenim}>{t("cilesimetKlient.njoftimetTeksti")}</Text>
+      </Karta>
+
+      <Karta
+        ikona={ikonat.fshi}
+        titulli={dukeFshire ? t("cilesimet.fshirjaNeVazhdim") : t("cilesimet.fshiLlogarine")}
+        pershkrimi={t("cilesimetKlient.fshiTeksti")}
+        rrezik
+      >
+        <ButoniIKartes titulli={t("cilesimet.fshiLlogarine")} joAktiv={dukeFshire} onPress={pyetPerFshirjen} />
+      </Karta>
+
+      <Karta ikona={ikonat.dil} titulli={t("profili.dil")}>
+        <ButoniIKartes titulli={t("profili.dil")} onPress={pyetPerDaljen} />
+      </Karta>
+    </ScrollView>
+  );
+}
+
+type KartaProps = {
+  ikona: EmriIkones;
+  titulli: string;
+  pershkrimi?: string;
+  rrezik?: boolean;
+  onPress?: () => void;
+  children?: ReactNode;
+};
+
+function Karta({ ikona, titulli, pershkrimi, rrezik = false, onPress, children }: KartaProps) {
+  const { ngjyrat } = useTema();
+  const styles = useStilet(krijoStilet);
+  const koka = (
+    <View style={styles.kartaKoka}>
+      <View style={styles.kartaIkona}>
+        <Ikona emri={ikona} madhesia={20} ngjyra={rrezik ? ngjyrat.rrezik : ngjyrat.ari} />
+      </View>
+      <View style={styles.kartaTeksti}>
+        <Text style={[styles.kartaTitulli, rrezik && { color: ngjyrat.rrezik }]}>{titulli}</Text>
+        {pershkrimi ? <Text style={styles.kartaPershkrimi}>{pershkrimi}</Text> : null}
+      </View>
+      {onPress ? <Ikona emri={ikonat.djathtas} madhesia={16} ngjyra={ngjyrat.tekstiDyte} /> : null}
+    </View>
+  );
+
+  if (onPress) {
+    return (
+      <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}>
+        {koka}
+        {children}
+      </Pressable>
+    );
+  }
+  return (
+    <View style={styles.karta}>
+      {koka}
+      {children}
+    </View>
+  );
+}
+
+function Zgjedhja({ titulli, ikona, aktive, onPress }: { titulli: string; ikona?: EmriIkones; aktive: boolean; onPress: () => void }) {
+  const { ngjyrat } = useTema();
+  const styles = useStilet(krijoStilet);
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected: aktive }}
+      onPress={onPress}
+      style={[styles.zgjedhja, aktive && styles.zgjedhjaAktive]}
+    >
+      {ikona ? (
+        <View style={[styles.zgjedhjaIkona, aktive && styles.zgjedhjaIkonaAktive]}>
+          <Ikona emri={ikona} madhesia={16} ngjyra={aktive ? ngjyrat.mbiAri : ngjyrat.teksti} />
+        </View>
+      ) : null}
+      <Text style={[styles.zgjedhjaTeksti, aktive && styles.zgjedhjaTekstiAktiv]} numberOfLines={1}>
+        {titulli}
+      </Text>
+    </Pressable>
+  );
+}
+
+function ButoniIKartes({ titulli, joAktiv = false, onPress }: { titulli: string; joAktiv?: boolean; onPress: () => void }) {
+  const styles = useStilet(krijoStilet);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={joAktiv}
+      onPress={onPress}
+      style={({ pressed }) => [styles.butoni, (pressed || joAktiv) && styles.shtypur]}
+    >
+      <Text style={styles.butoniTeksti}>{titulli}</Text>
+    </Pressable>
+  );
+}
+
+const krijoStilet = (ngjyrat: Ngjyrat) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: ngjyrat.sfondi,
+    },
+    permbajtja: {
+      paddingHorizontal: hapesira.xl,
+      gap: hapesira.lg,
+    },
+    logo: {
+      alignItems: "center",
+    },
+    emri: {
+      alignSelf: "center",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: hapesira.md,
+      paddingVertical: 8,
+      paddingLeft: 8,
+      paddingRight: hapesira.lg,
+      borderRadius: 30,
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      backgroundColor: ngjyrat.siperfaqja,
+      maxWidth: "90%",
+    },
+    emriIkona: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: ngjyrat.ariIErret,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    emriTeksti: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 17,
+      flexShrink: 1,
+    },
+    karta: {
+      backgroundColor: ngjyrat.siperfaqja,
+      borderRadius: 28,
+      borderCurve: "continuous",
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      padding: hapesira.lg,
+      gap: hapesira.lg,
+    },
+    kartaKoka: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: hapesira.md,
+    },
+    kartaIkona: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      backgroundColor: ngjyrat.sfondi,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    kartaTeksti: {
+      flex: 1,
+      gap: 3,
+    },
+    kartaTitulli: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 19,
+    },
+    kartaPershkrimi: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 14,
+      lineHeight: 19,
+    },
+    shenim: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 14,
+      lineHeight: 21,
+    },
+    zgjedhjet: {
+      flexDirection: "row",
+      gap: hapesira.sm,
+    },
+    zgjedhja: {
+      flex: 1,
+      height: 52,
+      borderRadius: 26,
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      backgroundColor: ngjyrat.sfondi,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: hapesira.sm,
+      paddingHorizontal: hapesira.sm,
+    },
+    zgjedhjaAktive: {
+      backgroundColor: ngjyrat.ari,
+      borderColor: ngjyrat.ari,
+    },
+    zgjedhjaIkona: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      backgroundColor: ngjyrat.siperfaqja2,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    zgjedhjaIkonaAktive: {
+      backgroundColor: "rgba(255,255,255,0.22)",
+    },
+    zgjedhjaTeksti: {
+      ...shkronjat.etiketeBold,
+      color: ngjyrat.teksti,
+      fontSize: 16,
+    },
+    zgjedhjaTekstiAktiv: {
+      color: ngjyrat.mbiAri,
+    },
+    butoni: {
+      height: 52,
+      borderRadius: 26,
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      backgroundColor: ngjyrat.sfondi,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    butoniTeksti: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 17,
+    },
+    shtypur: {
+      opacity: 0.7,
+    },
+  });

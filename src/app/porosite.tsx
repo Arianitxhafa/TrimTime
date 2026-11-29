@@ -15,6 +15,8 @@ export default function PorositeEMia() {
 
   return (
     <FlatList
+      bounces={false}
+      overScrollMode="never"
       style={styles.container}
       contentContainerStyle={styles.lista}
       data={porosite.data ?? []}

@@ -48,7 +48,7 @@ function Detajet({ lokaliId, klienti }: { lokaliId: string; klienti: KlientiILok
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: klienti.emri }} />
-      <ScrollView contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}>
+      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}>
         <View style={styles.hero}>
           <Avatar emri={klienti.emri} madhesia={76} />
           <Text style={styles.emri}>{klienti.emri}</Text>

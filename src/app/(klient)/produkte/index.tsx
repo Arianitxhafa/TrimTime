@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KATEGORITE_E_PRODUKTEVE, useProduktet, type KategoriaEProduktit, type Produkti } from "../../../api/dyqani";
 import Ikona, { ikonat } from "../../../components/Ikona";
@@ -43,7 +43,7 @@ export default function Produktet() {
 
   const koka = (
     <View style={styles.koka}>
-      <Animated.View entering={FadeInDown.duration(380)} style={styles.rreshtiISiperm}>
+      <Animated.View style={styles.rreshtiISiperm}>
         <View style={styles.kerkimi}>
           <Ikona emri={ikonat.kerko} madhesia={18} ngjyra={ngjyrat.tekstiDyte} />
           <TextInput
@@ -67,8 +67,8 @@ export default function Produktet() {
         </Pressable>
       </Animated.View>
 
-      <Animated.View entering={FadeInDown.delay(60).duration(380)}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipet}>
+      <Animated.View>
+        <ScrollView bounces={false} overScrollMode="never" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipet}>
           {[null, ...KATEGORITE_E_PRODUKTEVE].map((k) => {
             const aktiv = kategoria === k;
             return (
@@ -91,7 +91,7 @@ export default function Produktet() {
         </ScrollView>
       </Animated.View>
 
-      <Animated.View entering={FadeInDown.delay(110).duration(380)} style={styles.renditjet}>
+      <Animated.View style={styles.renditjet}>
         <Text style={styles.renditjaEtiketa}>{t("dyqani.renditja")}</Text>
         {RENDITJET.map((r) => (
           <Pressable
@@ -114,6 +114,8 @@ export default function Produktet() {
   return (
     <View style={styles.container}>
       <FlatList
+        bounces={false}
+        overScrollMode="never"
         data={lista}
         keyExtractor={(p) => p.id}
         numColumns={2}
@@ -137,7 +139,7 @@ export default function Produktet() {
       />
 
       {shporta.numri > 0 ? (
-        <Animated.View entering={ZoomIn.springify().damping(14)} style={[styles.shportaVendi, { bottom: insets.bottom + 96 }]}>
+        <Animated.View style={[styles.shportaVendi, { bottom: insets.bottom + 96 }]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("dyqani.shporta")}
@@ -145,7 +147,7 @@ export default function Produktet() {
             style={({ pressed }) => [styles.shporta, pressed && styles.shtypur]}
           >
             <View style={styles.shportaNumri}>
-              <Animated.Text key={shporta.numri} entering={ZoomIn.springify()} style={styles.shportaNumriTeksti}>
+              <Animated.Text key={shporta.numri} style={styles.shportaNumriTeksti}>
                 {shporta.numri}
               </Animated.Text>
             </View>
@@ -169,7 +171,7 @@ function KartaEProduktit({ produkti: p, vonesa }: { produkti: Produkti; vonesa: 
   const mbaroi = p.ne_stok === 0;
 
   return (
-    <Animated.View entering={FadeInDown.delay(vonesa).springify().damping(18)} style={styles.kartaVendi}>
+    <Animated.View style={styles.kartaVendi}>
       <Animated.View style={shtypja.stili}>
         <Pressable
           accessibilityRole="button"
