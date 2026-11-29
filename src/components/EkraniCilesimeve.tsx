@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -185,6 +186,13 @@ export default function EkraniCilesimeve() {
       <Karta ikona={ikonat.dil} titulli={t("profili.dil")}>
         <ButoniIKartes titulli={t("profili.dil")} onPress={pyetPerDaljen} />
       </Karta>
+
+      <Pressable accessibilityRole="link" onPress={() => router.push("/privatesia")} hitSlop={8} style={styles.privatesia}>
+        <Text style={styles.privatesiaTeksti}>{t("privatesia.titulli")}</Text>
+      </Pressable>
+      <Text style={styles.versioni}>
+        {t("cilesimet.versioni", { versioni: Constants.expoConfig?.version ?? "1.0.0" })}
+      </Text>
     </ScrollView>
   );
 }
@@ -413,5 +421,20 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     shtypur: {
       opacity: 0.7,
+    },
+    privatesia: {
+      alignSelf: "center",
+      marginTop: hapesira.sm,
+    },
+    privatesiaTeksti: {
+      color: ngjyrat.ari,
+      fontSize: 15,
+      fontWeight: "700",
+      textDecorationLine: "underline",
+    },
+    versioni: {
+      color: ngjyrat.tekstiZbehte,
+      fontSize: 12,
+      textAlign: "center",
     },
   });

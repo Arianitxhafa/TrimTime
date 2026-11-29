@@ -29,10 +29,19 @@ export default function OrariIRezervimit() {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
-  const { berberiId, emri, sherbimet: sherbimetParam = "" } = useLocalSearchParams<{
+  const {
+    berberiId,
+    emri,
+    sherbimet: sherbimetParam = "",
+    data: dataParam,
+    ora: oraParam,
+  } = useLocalSearchParams<{
     berberiId: string;
     emri?: string;
     sherbimet?: string;
+    // Nga asistenti: dita dhe ora e gjetur zgjidhen vetë, nëse janë ende të lira.
+    data?: string;
+    ora?: string;
   }>();
   const idteESherbimeve = useMemo(() => sherbimetParam.split(",").filter(Boolean), [sherbimetParam]);
   const sherbimet = useSherbimet(STUDIO_ID);
@@ -44,9 +53,17 @@ export default function OrariIRezervimit() {
   const totali = teZgjedhurat.reduce((shuma, s) => shuma + s.cmimi_centa, 0);
 
   const sot = dataISO(new Date());
-  const [data, setData] = useState(sot);
-  const [ora, setOra] = useState<OraEBerberit | null>(null);
+  const [data, setData] = useState(() =>
+    dataParam && /^\d{4}-\d{2}-\d{2}$/.test(dataParam) && dataParam >= sot && dataParam <= shtoDite(sot, DITE_PERPARA)
+      ? dataParam
+      : sot,
+  );
+  const [oraEZgjedhur, setOra] = useState<OraEBerberit | null>(null);
+  const [oraNgaAsistenti, setOraNgaAsistenti] = useState<string | null>(oraParam ?? null);
   const oret = useOraretEBerberit(berberiId, data, kohezgjatja);
+  const ora =
+    oraEZgjedhur ??
+    (oraNgaAsistenti ? ((oret.data ?? []).find((o) => o.ora === oraNgaAsistenti && o.statusi === "e_lire") ?? null) : null);
   const rezervo = useRezervoMeSherbime();
   const [uRezervua, setURezervua] = useState(false);
   const [kalendari, setKalendari] = useState(false);
@@ -55,6 +72,7 @@ export default function OrariIRezervimit() {
   function ndryshoDiten(dite: number) {
     prekja.zgjedhje();
     setOra(null);
+    setOraNgaAsistenti(null);
     rezervo.reset();
     setData((d) => shtoDite(d, dite));
   }
@@ -224,6 +242,7 @@ export default function OrariIRezervimit() {
             setKalendari(false);
             if (d === data) return;
             setOra(null);
+            setOraNgaAsistenti(null);
             rezervo.reset();
             setData(d);
           }}

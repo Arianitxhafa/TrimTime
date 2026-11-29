@@ -102,6 +102,24 @@ export default function Ballina() {
           />
         </Karta>
 
+        {/* Asistenti: rezervo me fjalë ("Fade nesër pas 17:00") dhe këshilltari i stilit. */}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/asistenti")}
+          style={({ pressed }) => [styles.asistenti, pressed && { opacity: 0.8 }]}
+        >
+          <View style={styles.asistentiIkona}>
+            <Ikona emri={ikonat.asistenti} madhesia={22} ngjyra={ngjyrat.ari} />
+          </View>
+          <View style={styles.asistentiTeksti}>
+            <Text style={styles.asistentiTitulli}>{t("asistenti.ballinaTitulli")}</Text>
+            <Text style={styles.asistentiPershkrimi} numberOfLines={2}>
+              {t("asistenti.ballinaTeksti")}
+            </Text>
+          </View>
+          <Ikona emri={ikonat.djathtas} madhesia={16} ngjyra={ngjyrat.tekstiZbehte} />
+        </Pressable>
+
         <Karta vonesa={180}>
           <View style={styles.kartaKoka}>
             <View style={styles.ikonaKuti}>
@@ -182,6 +200,39 @@ function Kontakti({
 
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
+    asistenti: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: hapesira.md,
+      backgroundColor: ngjyrat.siperfaqja,
+      borderRadius: 28,
+      borderCurve: "continuous",
+      borderWidth: 1,
+      borderColor: ngjyrat.ari,
+      padding: hapesira.lg,
+    },
+    asistentiIkona: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: ngjyrat.ariIErret,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    asistentiTeksti: {
+      flex: 1,
+      gap: 2,
+    },
+    asistentiTitulli: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 18,
+    },
+    asistentiPershkrimi: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 14,
+      lineHeight: 19,
+    },
     container: {
       flex: 1,
       backgroundColor: ngjyrat.sfondi,

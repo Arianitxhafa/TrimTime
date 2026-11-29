@@ -1,261 +1,110 @@
-# 💈 TrimTime
+# 💈 Studio Burimi
 
-**A modern mobile appointment management app for barbershops.**
+**Aplikacioni mobil i Studio Burimit, berberi në Mitrovicë (Rruga Skënderbeu).** Klienti rezervon terminin te berberi që do, porosit produkte dhe vlerëson vizitën. Stafi menaxhon terminet, klientët, produktet, porositë dhe analitikën.
 
-TrimTime is a mobile application project built with **React Native, Expo, and TypeScript**. Its goal is to simplify appointment management for barbershops through a clean, intuitive, and user-friendly mobile experience.
+Projekt i lëndës **Zhvillimi i aplikacioneve mobile** (Universiteti "Isa Boletini" Mitrovicë, 2026/27), rruga *për biznesin*: aplikacioni ndërtohet për një lokal të vërtetë dhe e përdorin klientët e tij.
 
-The project is being developed as part of a university Mobile Applications course, with an emphasis on reusable components, type safety, interactive interfaces, and collaborative software development.
-
----
-
-## ✨ Current Features
-
-- **Onboarding** — Three animated intro screens shown on first launch.
-- **Accounts** — Sign up and sign in with email and password (Supabase Auth), with validation and translated error messages.
-- **Client & Business roles** — The role (client or barber/shop) is chosen before signing in and stays linked to the account. Each role has its own tab bar.
-- **Protected navigation** — Screens are only reachable when allowed (onboarding → sign in → tabs), using Expo Router `Stack.Protected`.
-- **Dark & light mode** — Follows the phone, or can be set to light or dark in Settings. The choice is remembered.
-- **Albanian & English** — Albanian is the default; the language follows the phone or can be changed in Settings.
-- **Shop setup (business)** — A 4-step wizard: details, location picked on a map (address filled in automatically), weekly hours with lunch breaks, and first services.
-- **Shop management** — Edit details, cover photo and logo (Supabase Storage), hours, services (price, duration, hide/delete) and staff. Publish the shop when it has services and hours.
-- **Staff invites** — The owner creates an 8-character code; a barber enters it to join the shop.
-- **Discover (client)** — Shops in the city you're in (GPS → nearest city) plus 10 km around you, so in Mitrovica you don't see Peja. Pick another city by hand any time. Ranked by distance, price or rating, with search and “Open now” / price filters.
-- **All barbershops in Kosovo** — 379 shops and 31 cities imported from OpenStreetMap; women-only salons are hidden from clients (TrimTime is for barbers). Marked as not yet on TrimTime (© OpenStreetMap contributors, ODbL).
-- **Map (client)** — Shops on a map with price markers and “Search this area” (phone only; react-native-maps doesn’t run on web).
-- **Shop profile** — Cover, open/closed status in the shop’s time zone, call, directions, services, barbers, weekly hours and description.
-- **Online booking (client)** — Pick a service, a barber or “Anyone”, a day and a free time; prices and end times are calculated on the server and double bookings are impossible.
-- **My bookings (client)** — Upcoming and past bookings, cancel or change the time within the shop’s free-cancellation window, directions and “Book again”.
-- **Reminders** — Local notifications 24 h and 2 h before each appointment.
-- **Today (business)** — Real bookings per day with live updates, confirm / complete / no-show / cancel, and walk-in or phone bookings added by staff.
-- **Booking rules** — Each shop chooses automatic confirmation and the free-cancellation window.
-- **Calendar (business)** — Day view with a column per barber and week view per barber, time off and a now-line; staff can move appointments to another time or barber.
-- **Clients (business)** — CRM with visits, spend, no-shows, VIP tag, private notes and full history, including walk-in clients.
-- **Analytics (business)** — Revenue, appointments, no-show rate, new vs returning clients, revenue by day, top services, barbers and busiest hours.
-- **Barber schedules** — Each barber can follow the shop’s hours or have their own, plus time off (full days or a few hours).
-- **Pending badge** — The Today tab shows how many of today’s bookings are waiting for confirmation, live.
-- **Payment at the shop** — Staff record cash or card payment on the appointment (one tap, can be undone); analytics show cash, card, unpaid and discounts. Online payments come later (Stripe doesn’t support Kosovo businesses).
-- **Reviews** — Clients rate completed visits (1–5 stars + comment); shops show the average and latest reviews, and the owner can reply. Discover can sort by rating.
-- **Promotions** — % discounts for a service, days of the week or hours (happy hour). The discount is applied on the server when booking and shown on cards, the shop profile and the booking total.
-- **Loyalty card** — A reward after N completed visits (e.g. a free haircut). Clients see their progress; staff turn a visit into a free one when a reward is ready.
-- **Permissions after sign-in** — A one-time screen explains and asks for location and notifications.
-- **Premium design** — Dark gold (#D4A853) theme with gradients, blurred glass (iOS), deep shadows, press animations, haptics and skeleton loaders.
-- **Portfolio with camera** — Barbers photograph their cuts in the app; clients see them on the shop profile as a full-screen gallery.
-- **Style photo** — When booking, clients can take or pick a photo of the cut they want; only that shop's staff can see it (private bucket, temporary links).
-- **QR codes** — Each shop has a printable QR: clients scan it on arrival to check in (staff see “Arrived” live). Staff invites also have a QR to join a shop.
-- **Face ID / fingerprint lock** — Optional app lock in Settings (Face ID on iPhone needs a development build).
-- **Waitlist** — When a day is full, clients can ask to be notified; a cancellation or move that day notifies them instantly (realtime + local notification).
-- **Database foundation** — Supabase/Postgres schema with Row Level Security and database-level protection against double bookings.
-
-> **Development status:** Phase 5 of 7 done, plus the premium & mobile update. Next: the in-app AI assistant (Phase 6).
+> Repository dhe slug-u Expo quhen ende `TrimTime`: deri më 26.11.2026 aplikacioni ishte katalog i të gjitha berberive në Kosovë.
 
 ---
 
-## 🛠️ Tech Stack
+## Çka bën
 
-| Technology                                                | Purpose                                    |
-| --------------------------------------------------------- | ------------------------------------------ |
-| [React Native](https://reactnative.dev/)                  | Cross-platform mobile development          |
-| [Expo](https://expo.dev/)                                 | Mobile development and testing workflow    |
-| [TypeScript](https://www.typescriptlang.org/)             | Static typing and safer code               |
-| [Expo Router](https://docs.expo.dev/router/introduction/) | Application navigation                     |
-| [Git](https://git-scm.com/)                               | Version control                            |
-| [GitHub](https://github.com/)                             | Source code hosting and team collaboration |
-| [Supabase](https://supabase.com/)                         | Auth, Postgres database, Row Level Security |
-| [i18next](https://www.i18next.com/)                       | Albanian and English translations          |
-| [Reanimated](https://docs.swmansion.com/react-native-reanimated/) | Animations                           |
-| [Expo Go](https://expo.dev/go)                            | Testing on a physical device               |
+### Klienti
+
+- **Hyrja me telefon + fjalëkalim** (pa SMS). Llogaria e re është aktive menjëherë. Email-i opsional shërben për konfirmimet dhe për fjalëkalimin e harruar (kod 6-shifror me email).
+- **Ballina:** termini i radhës, rezervimi, Studio, kontaktet (telefoni, Instagram, rruga) dhe karta **“Si ishte qethja?”** pas vizitës.
+- **Rezervimi sipas berberit:** berberi → një ose disa shërbime → kalendari i muajit dhe orët me status (e lirë, në pritje, e rezervuar) → konfirmimi. Çmimi, kohëzgjatja dhe zbritjet llogariten në server; dy rezervime në të njëjtën orë janë të pamundura.
+- **Asistenti AI:** “Rezervo me fjalë” (p.sh. *“Fade nesër pas 17:00 me Bujarin”* → orët e lira) dhe këshilltari i stilit me selfie (3 qethje sipas formës së fytyrës). Thirret përmes Edge Function, me çelësin në server.
+- **Terminet e mia:** të ardhshmet dhe të kaluarat, anulimi dhe ndryshimi i orës brenda afatit, kujtesat 24 orë dhe 2 orë para.
+- **Dyqani:** produktet me kërkim, kategori dhe renditje, shporta, porosia (merret dhe paguhet në Studio) dhe *Porositë e mia*.
+- **Harta:** rruga, koha dhe distanca deri te Studio (me makinë ose në këmbë); “Nis rrugën” hap Apple Maps ose Google Maps.
+- **Vlerësimet:** 1–5 yje dhe koment pas terminit; njoftim një orë pasi mbaron termini.
+- **Cilësimet:** gjuha (shqip/anglisht), tema (e çelët/e errët), porositë, fjalëkalimi, njoftimet, fshirja e llogarisë, privatësia.
+
+### Stafi (pronari dhe berberët)
+
+- **Sot:** terminet e ditës live, konfirmo / përfundo / nuk erdhi / anulo, termine nga telefoni ose pa termin, pagesa me para ose kartë.
+- **Kalendari:** dita (kolonë për berber) dhe java, kalendari i muajit, pushimet, zhvendosja e termineve.
+- **Klientët (CRM):** vizitat, shpenzimet, mosardhjet, VIP, shënimet.
+- **Lokali:** informacioni, orari, shërbimet, stafi (me kod ftese), promocionet, besnikëria, portofoli, produktet, porositë, vlerësimet dhe analitika.
+
+### Cilësia
+
+- **Katër gjendjet e të dhënave** në çdo ekran: ngarkim, bosh, gabim (me “Provo përsëri”) dhe sukses; ekran gabimi në vend të ekranit të bardhë.
+- **Offline:** shiriti “Pa internet”, të dhënat e fundit ruhen në telefon për 24 orë; veprimet pa internet japin mesazh të qartë.
+- **Lejet:** vendndodhja, kamera dhe njoftimet kërkohen kur duhen dhe aplikacioni punon edhe kur refuzohen.
+- **Dizajn statik:** pa animacione që lëvizin, krem + ar, dark mode dhe light mode.
 
 ---
 
-## 📱 Getting Started
+## Teknologjitë
 
-Follow these steps to run TrimTime locally.
+| Pjesa | Çka përdoret |
+|---|---|
+| Aplikacioni | Expo SDK 58, React Native, TypeScript, Expo Router |
+| Të dhënat | TanStack Query (cache i ruajtur në AsyncStorage), Supabase JS |
+| Backend | Supabase: Postgres, Auth, Row Level Security, Storage, Realtime, Edge Functions |
+| AI | Claude (Anthropic) përmes Edge Function `asistenti` |
+| Email | Edge Functions `dergo-kodin` dhe `dergo-konfirmimin` (Gmail SMTP) |
+| Harta | react-native-maps, expo-location, OSRM (OpenStreetMap) për rrugën |
+| Telefoni | expo-notifications, expo-image-picker, expo-camera, expo-network |
 
-### Prerequisites
+---
 
-Make sure you have installed:
+## Si ta nisësh
 
-- [Node.js](https://nodejs.org/)
-- [Git](https://git-scm.com/)
-- [Visual Studio Code](https://code.visualstudio.com/)
-- [Expo Go](https://expo.dev/go) on your mobile device
-
-### 1. Clone the Repository
-
-```
-git clone https://github.com/Arianitxhafa/TrimTime.git
-```
-
-### 2. Navigate to the Project
-
-```
-cd TrimTime
-```
-
-### 3. Install Dependencies
-
-```
+```bash
 npm install
+cp .env.example .env        # vendos URL-në dhe çelësin publik (anon) të Supabase
+npx expo start              # skano QR kodin me Expo Go
 ```
 
-### 4. Configure Supabase
+Kontrollet para çdo dorëzimi:
 
-1. Copy `.env.example` to `.env` and fill in the **Project URL** and the **publishable (anon) key** from Supabase → Project Settings → API Keys. Never put a secret / `service_role` key in the app.
-2. In Supabase → **SQL Editor**, run each file in `supabase/migrations/` **in order** (once per project): `20261021120000_themeli.sql`, `20261022090000_lokalet_dhe_zbulimi.sql`, `20261022150000_lokalet_osm.sql`, `20261023090000_rezervimet.sql`, `20261026090000_mjetet_e_biznesit.sql`, `20261028090000_rritja.sql`, then `20261028150000_zona_dhe_kamera.sql`.
-   Then run `supabase/seed/lokalet_osm_kosove.sql` to load the cities and barbershops of Kosovo (after the last migration). To refresh them later: `npm run importo:osm` and run the regenerated file again.
-3. Optional during development: Authentication → Sign In / Providers → Email → turn off **Confirm email**, so new accounts can sign in immediately.
-
-### 5. Start the Development Server
-
-```
-npx expo start
+```bash
+npx tsc --noEmit            # tipet
+npx expo lint               # lint
+npm test                    # testet e funksioneve kryesore
 ```
 
-### 6. Open the App on Your Phone
+### Supabase
 
-1. Open Expo Go on your phone.
-2. Scan the QR code displayed by the Expo development server.
-3. Wait for TrimTime to load.
+1. **Migrimet** janë në `supabase/migrations/` dhe ekzekutohen me dorë, me radhë sipas emrit, te Supabase → SQL Editor. Çdo tabelë ka RLS dhe grant-e të qarta.
+2. **Edge Functions** në `supabase/functions/` (`asistenti`, `dergo-kodin`, `dergo-konfirmimin`) vendosen te Supabase → Edge Functions.
+3. **Sekretet** (Edge Functions → Secrets), kurrë në aplikacion ose në repository:
+   - `ANTHROPIC_API_KEY`: asistenti AI;
+   - `GMAIL_USER`, `GMAIL_APP_PASSWORD`: email-et.
+4. Asistenti AI aktivizohet në aplikacion me `EXPO_PUBLIC_ASISTENTI_AI=po` te `.env`. Pa të, “Rezervo me fjalë” punon falas në telefon dhe këshilltari i stilit nuk shfaqet.
 
-For the simplest setup, connect your phone and computer to the same Wi-Fi network.
-
-If the connection does not work, try:
-
-```
-npx expo start --tunnel
-```
+Në aplikacion shkon vetëm URL-ja dhe çelësi publik (anon). Çelësi `service_role` dhe fjalëkalimi i bazës nuk vendosen kurrë në aplikacion, në repository ose në chat.
 
 ---
 
-## 📂 Project Structure
+## Struktura
 
 ```
-src/
-├── app/                    # Screens (Expo Router: every file is a route)
-│   ├── _layout.tsx         # Providers + protected navigation
-│   ├── onboarding.tsx
-│   ├── (auth)/             # hyrja (sign in), regjistrimi (sign up)
-│   ├── (klient)/           # Client tabs: zbulo, harta, terminet-e-mia, profili
-│   ├── (biznes)/           # Business tabs: sot, kalendari, klientet, lokali, llogaria
-│   ├── lokali-i-ri.tsx     # New shop wizard
-│   ├── lokali/[id].tsx     # Public shop profile
-│   ├── menaxho/            # Shop management: info, orari, sherbimet, sherbimi, stafi, analitika, berberi/[id],
-│   │                       #   promocionet, promocioni, besnikeria, portofoli, qr
-│   ├── klienti/[celesi].tsx    # Client profile (CRM)
-│   ├── termini/zhvendos.tsx    # Move an appointment (staff)
-│   ├── bashkohu.tsx        # Join a shop with an invite code
-│   ├── rezervo/[lokaliId].tsx  # Booking flow (client)
-│   ├── riplanifiko/[id].tsx    # Change booking time (client)
-│   ├── vlereso/[terminiId].tsx # Rate a visit (client)
-│   ├── vleresimet/[lokaliId].tsx # All reviews of a shop (owner can reply)
-│   ├── kartat.tsx          # The client's loyalty cards
-│   ├── lejet.tsx           # Location & notification permissions after sign-in
-│   ├── skano.tsx           # QR scanner (check-in, staff invites)
-│   ├── termini/[id].tsx    # Appointment details (staff)
-│   ├── shto.tsx            # Walk-in / phone booking (staff)
-│   └── cilesimet.tsx       # Settings (theme, language)
-├── api/                    # React Query hooks (shops, bookings, business, reviews, promotions, loyalty, waitlist)
-├── components/             # Reusable UI (Butoni, FushaTekstit, KartaTerminit, …)
-├── context/                # Tema, Preferencat, Auth
-├── i18n/                   # sq.ts (default), en.ts
-├── hooks/                  # useVendndodhjaIme (location), useVonesa (debounce)
-├── lib/                    # Supabase client, types, formatting, location helpers
-└── theme/                  # Light/dark palettes, spacing, radii
-supabase/migrations/        # SQL migrations (run in order)
+src/app/          ekranet (Expo Router): (klient)/, (biznes)/, rezervo/, menaxho/ ...
+src/api/          hook-et e React Query për Supabase
+src/components/   komponentët e përbashkët
+src/context/      Auth, Tema, Preferencat, Shporta
+src/lib/          ndihmës: datat, telefoni, kujtesat, lidhja (offline) ...
+src/i18n/         tekstet shqip (sq.ts) dhe anglisht (en.ts)
+supabase/         migrimet SQL dhe Edge Functions
 ```
+
+Emrat në kod, skedarët dhe commit-et janë në shqip.
 
 ---
 
-## 🧩 Component Design
+## Deklarimi i përdorimit të AI
 
-The appointment card is implemented as a reusable component with typed properties.
+Gjatë zhvillimit kemi përdorur **Claude Code (Anthropic)** si asistent programimi: për të shkruar dhe rishikuar kodin, migrimet SQL, tekstet dhe këtë README, sipas kërkesave tona. Çdo ndryshim e kemi provuar në telefon (Expo Go) dhe e kemi kontrolluar me TypeScript dhe lint para commit-it. Vendimet për produktin (çka bën aplikacioni, dizajni, rrjedha e rezervimit) janë tonat, në bazë të bisedave me Studio Burimin.
 
-Each appointment includes:
-
-- `klienti` — Client name.
-- `sherbimi` — Requested service.
-- `ora` — Appointment time.
-- `statusi` — Appointment status.
-
-The status is restricted to three permitted values:
-
-```
-type StatusiTerminit =
-  | "Në pritje"
-  | "Konfirmuar"
-  | "Përfunduar";
-```
-
-This approach demonstrates how TypeScript union types can restrict accepted values and improve component reliability.
+Brenda aplikacionit, AI përdoret vetëm te **Asistenti** (Claude, përmes Edge Function, me kufi ditor për çdo përdorues). Teksti ose fotoja dërgohen vetëm për përgjigjen dhe nuk ruhen.
 
 ---
 
-## 🗺️ Development Roadmap
+## Autori
 
-| Phase | Scope | Status |
-| --- | --- | --- |
-| 1 · Foundation | Design system, dark/light mode, i18n, Supabase, auth, role-based navigation, onboarding | ✅ Done |
-| 2 · Shops & Discovery | Shop setup wizard, services, staff, map, search & filters, shop profile | ✅ Done |
-| 3 · Booking Engine | Available slots, booking flow, cancel/reschedule, realtime, reminders | ✅ Done |
-| 4 · Business Tools | Calendar, bookings inbox, walk-ins, client CRM, analytics | ✅ Done |
-| 5 · Payments & Growth | Payment at the shop, reviews, loyalty, promotions, waitlist (online payments later) | ✅ Done |
-| 6 · AI Assistant | In-app assistant for barbers and clients | ⏳ Next |
-| 7 · Polish & Launch | Accessibility, performance, tests, store builds | |
-
----
-
-## 🤝 Team Collaboration
-
-TrimTime is developed collaboratively using Git and GitHub.
-
-### Recommended Workflow
-
-Before starting work:
-
-```
-git pull
-```
-
-After making changes:
-
-```
-git add .
-git commit -m "Describe your changes"
-git push
-```
-
-**Team guidelines**
-
-- Pull the latest changes before starting a task.
-- Use clear and descriptive commit messages.
-- Test changes before pushing them.
-- Coordinate work to reduce merge conflicts.
-- Never commit passwords, API keys, or other secrets.
-
----
-
-## 🎓 Project Purpose
-
-This project provides practical experience with:
-
-- Cross-platform mobile application development
-- React Native components and state management
-- TypeScript and type-safe programming
-- Expo development workflows
-- Git and GitHub collaboration
-- Incremental development and debugging
-
----
-
-## 👨‍💻 Project Information
-
-- **Project:** TrimTime
-- **Category:** Mobile Application
-- **Platform:** Android and iOS through Expo-compatible development workflows
-- **Language:** TypeScript
-- **Repository:** [Arianitxhafa/projekti-im](https://github.com/Arianitxhafa/projekti-im)
-- **Status:** In development
-
----
-
-_TrimTime — Making barbershop appointment management simpler, one appointment at a time._ 💈
+**Arianit Xhafa**, viti III, Shkenca Kompjuterike. Për Studio Burimi (Burim Bajrami), Mitrovicë.

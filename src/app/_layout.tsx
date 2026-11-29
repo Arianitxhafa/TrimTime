@@ -1,9 +1,11 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { t as perkthe } from "i18next";
 import Constants from "expo-constants";
-import { Stack } from "expo-router";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef } from "react";
+import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { klientiIQuery, MOSHA_E_CACHE, ruajtesiICache } from "../api/klienti";
 import { useLokaliIm } from "../api/lokalet";
@@ -19,6 +21,24 @@ import { gjendjaENjoftimeve, kerkoLejenENjoftimeve } from "../lib/kujtesat";
 import { shkronjat } from "../theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Kur një ekran prishet gjatë vizatimit, në vend të ekranit të bardhë del ky mesazh me "Provo përsëri".
+// Është jashtë provider-ëve të temës, ndaj ngjyrat janë ato krem + ar të Studios.
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <View style={{ flex: 1, backgroundColor: "#F6F3EE", alignItems: "center", justifyContent: "center", padding: 32, gap: 12 }}>
+      <Text style={{ fontSize: 24, fontWeight: "800", color: "#1A1712", textAlign: "center" }}>{perkthe("gabimi.titulli")}</Text>
+      <Text style={{ fontSize: 16, color: "#6B6459", textAlign: "center", lineHeight: 22 }}>{perkthe("gabimi.teksti")}</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void retry()}
+        style={{ marginTop: 12, backgroundColor: "#8B6914", borderRadius: 26, paddingHorizontal: 28, paddingVertical: 14 }}
+      >
+        <Text style={{ color: "#FFFFFF", fontSize: 17, fontWeight: "700" }}>{perkthe("gabimi.provo")}</Text>
+      </Pressable>
+    </View>
+  );
+}
 
 export default function RootLayout() {
   // Shkronjat janë ato të sistemit (SF Pro në iPhone), si në aplikacionet e Apple: s'ka çfarë të ngarkohet.
@@ -129,6 +149,7 @@ function Navigimi() {
             <Stack.Screen name="rezervo/[lokaliId]" options={{ title: t("rezervimi.titulli"), presentation: "modal" }} />
             {/* Rezervimi sipas berberit: profili me shërbimet, pastaj orari me statuse. */}
             <Stack.Screen name="rezervo/berberet" options={{ title: "" }} />
+            <Stack.Screen name="asistenti" options={{ title: t("asistenti.titulli") }} />
             <Stack.Screen name="rezervo/berberi/[id]" options={{ title: t("rezervimi.profiliIBerberit") }} />
             <Stack.Screen name="rezervo/orari" options={{ title: t("rezervimi.orariTitulli") }} />
             <Stack.Screen name="riplanifiko/[id]" options={{ title: t("terminetEMia.ndryshoTitulli") }} />

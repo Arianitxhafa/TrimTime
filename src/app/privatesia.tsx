@@ -10,7 +10,7 @@ const SEKSIONET = [
   ["privatesia.kushTitulli", "privatesia.kushTeksti"],
   ["privatesia.fshirjaTitulli", "privatesia.fshirjaTeksti"],
   ["privatesia.aiTitulli", "privatesia.aiTeksti"],
-  ["privatesia.osmTitulli", "privatesia.osmTeksti"],
+  ["privatesia.emailTitulli", "privatesia.emailTeksti"],
 ] as const;
 
 // Politika e privatësisë brenda aplikacionit (e njëjta si docs/privatesia.md për App Store).
