@@ -2,22 +2,23 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useLokali } from "../api/lokalet";
-import { useVleresimetELokalit } from "../api/vleresimet";
+import { useVleresimetELokalit, useVleresimetNgaGoogle } from "../api/vleresimet";
 import { useStilet, useTema } from "../context/TemaContext";
 import { STUDIO_ID } from "../lib/studio";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
-import KartaEVleresimit from "./KartaEVleresimit";
+import KartaEVleresimit, { VleresimetNgaGoogle } from "./KartaEVleresimit";
 import Yjet from "./Yjet";
 
-// Vlerësimet e Studios në Ballinë: mesatarja, dy më të fundit dhe "Shiko të gjitha". Kur s'ka ende,
-// shpjegon si vlerësohet (pas vizitës, te karta "Si ishte qethja?" ose te Terminet e mia).
+// Vlerësimet e Studios në Ballinë: mesatarja, dy më të fundit, ato nga Google dhe "Shiko të gjitha".
+// Kur s'ka asnjë, shpjegon si vlerësohet (pas vizitës, te "Si ishte qethja?" ose te Terminet e mia).
 export default function KartaEVleresimeveTeStudios() {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const studio = useLokali(STUDIO_ID).data;
   const vleresimet = useVleresimetELokalit(STUDIO_ID);
+  const ngaGoogle = useVleresimetNgaGoogle(STUDIO_ID).data ?? [];
   const teFundit = vleresimet.data?.pages[0]?.slice(0, 2) ?? [];
   const numri = studio?.nr_vleresimeve ?? 0;
   const mesatarja = studio?.vleresimi_mesatar != null ? Number(studio.vleresimi_mesatar) : null;
@@ -29,7 +30,7 @@ export default function KartaEVleresimeveTeStudios() {
         <View style={styles.ikonaKuti}>
           <Ikona emri={ikonat.yll} madhesia={22} ngjyra={ngjyrat.ari} />
         </View>
-        {numri > 0 ? (
+        {numri > 0 || ngaGoogle.length > 0 ? (
           <Pressable accessibilityRole="link" onPress={hapTeGjitha} hitSlop={8}>
             <Text style={styles.lidhja}>{t("vleresimet.shikoTeGjitha")}</Text>
           </Pressable>
@@ -53,12 +54,14 @@ export default function KartaEVleresimeveTeStudios() {
             <KartaEVleresimit key={v.id} vleresimi={v} />
           ))}
         </View>
-      ) : vleresimet.isPending ? null : (
+      ) : vleresimet.isPending || ngaGoogle.length > 0 ? null : (
         <>
           <Text style={styles.bosh}>{t("vleresimet.paVleresime")}</Text>
           <Text style={styles.teksti}>{t("vleresimet.siVleresohet")}</Text>
         </>
       )}
+
+      <VleresimetNgaGoogle vleresimet={ngaGoogle} />
     </View>
   );
 }

@@ -13,14 +13,14 @@ import { useBesnikeria } from "../api/besnikeria";
 import { usePortofoli } from "../api/portofoli";
 import { usePromocionet } from "../api/promocionet";
 import { useStafi } from "../api/stafi";
-import { useVleresimetELokalit } from "../api/vleresimet";
+import { useVleresimetELokalit, useVleresimetNgaGoogle } from "../api/vleresimet";
 import Avatar from "./Avatar";
 import Butoni from "./Butoni";
 import EkraniINgarkimit from "./EkraniINgarkimit";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
 import GaleriaEPlote from "./GaleriaEPlote";
 import KartaEBesnikerise from "./KartaEBesnikerise";
-import KartaEVleresimit from "./KartaEVleresimit";
+import KartaEVleresimit, { VleresimetNgaGoogle } from "./KartaEVleresimit";
 import KopertinaELokalit from "./KopertinaELokalit";
 import KopertinaEStudios from "./KopertinaEStudios";
 import { celesiIDites, RENDI_I_DITEVE } from "./RedaktoriIOrarit";
@@ -442,13 +442,14 @@ function VleresimetEFundit({ lokaliId, numri }: { lokaliId: string; numri: numbe
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const vleresimet = useVleresimetELokalit(lokaliId);
+  const ngaGoogle = useVleresimetNgaGoogle(lokaliId).data ?? [];
   const teFundit = vleresimet.data?.pages[0]?.slice(0, 2) ?? [];
 
   return (
     <>
       <View style={styles.seksioniRreshti}>
         <Text style={[styles.seksioni, styles.seksioniNeRresht]}>{t("vleresimet.titulli")}</Text>
-        {numri > 2 && (
+        {(numri > 2 || ngaGoogle.length > 0) && (
           <Pressable
             accessibilityRole="link"
             onPress={() => router.push({ pathname: "/vleresimet/[lokaliId]", params: { lokaliId } })}
@@ -459,7 +460,9 @@ function VleresimetEFundit({ lokaliId, numri }: { lokaliId: string; numri: numbe
         )}
       </View>
       {teFundit.length === 0 ? (
-        <Text style={styles.paTeDhena}>{vleresimet.isPending ? " " : t("vleresimet.paVleresime")}</Text>
+        ngaGoogle.length === 0 ? (
+          <Text style={styles.paTeDhena}>{vleresimet.isPending ? " " : t("vleresimet.paVleresime")}</Text>
+        ) : null
       ) : (
         <View style={styles.vleresimet}>
           {teFundit.map((v) => (
@@ -467,6 +470,9 @@ function VleresimetEFundit({ lokaliId, numri }: { lokaliId: string; numri: numbe
           ))}
         </View>
       )}
+      <View style={styles.vleresimet}>
+        <VleresimetNgaGoogle vleresimet={ngaGoogle} />
+      </View>
     </>
   );
 }

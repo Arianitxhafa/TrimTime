@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { mesazhiIAsistentit, useSugjeroPergjigje } from "../api/asistenti";
-import { usePergjigjuVleresimit } from "../api/vleresimet";
+import { usePergjigjuVleresimit, type VleresimiNgaGoogle } from "../api/vleresimet";
 import { eshteOnline } from "../lib/lidhja";
 import { STUDIO_ID } from "../lib/studio";
 import { useStilet, useTema } from "../context/TemaContext";
-import { dataISO, formatoDaten } from "../lib/datat";
+import { dataISO, formatoDaten, ngaISO } from "../lib/datat";
 import type { Vleresimi } from "../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../theme";
 import Avatar from "./Avatar";
@@ -115,6 +115,50 @@ export default function KartaEVleresimit({ vleresimi, mundTePergjigjet = false }
   );
 }
 
+// Seksioni "Nga Google": nota mesatare e Google dhe vlerësimet, secili me etiketën "Google".
+export function VleresimetNgaGoogle({ vleresimet }: { vleresimet: VleresimiNgaGoogle[] }) {
+  const { t } = useTranslation();
+  const styles = useStilet(krijoStilet);
+  if (vleresimet.length === 0) return null;
+  const mesatarja = vleresimet.reduce((s, v) => s + v.yjet, 0) / vleresimet.length;
+  return (
+    <View style={styles.google}>
+      <View style={styles.googleKoka}>
+        <Text style={styles.googleG}>G</Text>
+        <Text style={styles.googleTitulli}>{t("vleresimet.ngaGoogle")}</Text>
+        <Yjet vlera={mesatarja} madhesia={13} />
+        <Text style={styles.googleNota}>
+          {mesatarja.toFixed(1)} ({vleresimet.length})
+        </Text>
+      </View>
+      {vleresimet.map((v) => (
+        <KartaEGoogle key={v.id} vleresimi={v} />
+      ))}
+    </View>
+  );
+}
+
+function KartaEGoogle({ vleresimi: v }: { vleresimi: VleresimiNgaGoogle }) {
+  const { t } = useTranslation();
+  const styles = useStilet(krijoStilet);
+  const data = ngaISO(v.data);
+  return (
+    <View style={styles.karta}>
+      <View style={styles.koka}>
+        <Avatar emri={v.emri} madhesia={36} />
+        <View style={styles.kokaTeksti}>
+          <Text style={styles.emri}>{v.emri}</Text>
+          <Text style={styles.meta} numberOfLines={1}>
+            Google · {t(`koha.m${data.getMonth()}` as "koha.m0")} {data.getFullYear()}
+          </Text>
+        </View>
+        <Yjet vlera={v.yjet} madhesia={13} />
+      </View>
+      {v.teksti ? <Text style={styles.komenti}>{v.teksti}</Text> : null}
+    </View>
+  );
+}
+
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     karta: {
@@ -187,6 +231,30 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     lidhjaTeksti: {
       color: ngjyrat.ari,
+      fontSize: 14,
+      fontWeight: "700",
+    },
+    google: {
+      gap: hapesira.md,
+    },
+    googleKoka: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    googleG: {
+      color: "#4285F4",
+      fontSize: 16,
+      fontWeight: "900",
+    },
+    googleTitulli: {
+      flex: 1,
+      color: ngjyrat.tekstiDyte,
+      fontSize: 14,
+      fontWeight: "700",
+    },
+    googleNota: {
+      color: ngjyrat.teksti,
       fontSize: 14,
       fontWeight: "700",
     },

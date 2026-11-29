@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import type { Vleresimi } from "../lib/tipet";
 
@@ -61,5 +61,27 @@ export function usePergjigjuVleresimit() {
       if (error) throw error;
     },
     onSuccess: invalido,
+  });
+}
+
+// Vlerësimet nga profili i Studios në Google Maps, të shfaqura me etiketën "Google".
+export type VleresimiNgaGoogle = { id: string; emri: string; yjet: number; teksti: string | null; data: string };
+
+export function useVleresimetNgaGoogle(lokaliId: string | undefined) {
+  return useQuery({
+    queryKey: ["vleresimet-google", lokaliId],
+    enabled: Boolean(lokaliId),
+    staleTime: 60 * 60_000,
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("vleresimet_nga_google")
+        .select("id, emri, yjet, teksti, data")
+        .eq("lokali_id", lokaliId!)
+        .order("data", { ascending: false });
+      // Para migrimit tabela mungon: seksioni thjesht nuk shfaqet.
+      if (error) return [] as VleresimiNgaGoogle[];
+      return (data ?? []) as VleresimiNgaGoogle[];
+    },
   });
 }
