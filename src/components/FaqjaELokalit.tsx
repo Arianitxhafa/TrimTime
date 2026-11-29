@@ -94,9 +94,9 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
   const mbiTabet = neTab ? 64 : 0;
 
   function hapRezervimin(sherbimiId?: string) {
-    // Rezervimi fillon te zgjedhja e berberit (tab-i Rezervo); shërbimet zgjidhen te profili i tij.
+    // Rezervimi fillon te zgjedhja e berberit, mbi këtë faqe; shërbimet zgjidhen te profili i tij.
     void sherbimiId;
-    router.navigate("/studio");
+    router.push("/rezervo/berberet");
   }
 
   return (

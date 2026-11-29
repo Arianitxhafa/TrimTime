@@ -128,6 +128,7 @@ function Navigimi() {
             <Stack.Screen name="(klient)" options={{ headerShown: false, animation: "fade" }} />
             <Stack.Screen name="rezervo/[lokaliId]" options={{ title: t("rezervimi.titulli"), presentation: "modal" }} />
             {/* Rezervimi sipas berberit: profili me shërbimet, pastaj orari me statuse. */}
+            <Stack.Screen name="rezervo/berberet" options={{ title: "" }} />
             <Stack.Screen name="rezervo/berberi/[id]" options={{ title: t("rezervimi.profiliIBerberit") }} />
             <Stack.Screen name="rezervo/orari" options={{ title: t("rezervimi.orariTitulli") }} />
             <Stack.Screen name="riplanifiko/[id]" options={{ title: t("terminetEMia.ndryshoTitulli") }} />
