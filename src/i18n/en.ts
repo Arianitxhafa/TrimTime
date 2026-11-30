@@ -923,6 +923,12 @@ export const en: Perkthimet = {
     shiriti: "No internet · showing saved data",
     duhetInterneti: "You're offline. Connect to Wi-Fi or mobile data and try again.",
   },
+  lejaENjoftimeve: {
+    titulli: "Turn on notifications",
+    teksti: "Notifications are off. Turn them on in Settings so we can remind you 24 hours and 2 hours before your booking, and ask how your haircut went.",
+    joTani: "Not now",
+    hapCilesimet: "Open Settings",
+  },
   cilesimetKlient: {
     gjuhaTeksti: "Choose the app language.",
     tema: "Theme",

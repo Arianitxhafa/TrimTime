@@ -17,7 +17,7 @@ import { ShportaProvider } from "../context/ShportaContext";
 import { TemaProvider, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { useNjoftimetEPrekura } from "../hooks/useNjoftimetEPrekura";
-import { gjendjaENjoftimeve, kerkoLejenENjoftimeve } from "../lib/kujtesat";
+import { pyetPerNjoftimet } from "../lib/lejaENjoftimeve";
 import { shkronjat } from "../theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -81,15 +81,15 @@ function Navigimi() {
     if (gati) SplashScreen.hideAsync().catch(() => {});
   }, [gati]);
 
-  // Pas çdo hyrjeje (dhe kur hapet aplikacioni me llogari brenda) pyetet për njoftimet, nëse
-  // telefoni s'ka vendosur ende. iOS/Android e tregojnë dritaren e sistemit vetëm një herë për
-  // aplikacion; pas "Allow" ose "Don't Allow" leja ndryshohet te Cilësimet e telefonit.
+  // Pas çdo hyrjeje (dhe kur hapet aplikacioni me llogari brenda) pyetet për njoftimet: dritarja e
+  // sistemit kur s'është pyetur ende; kur janë fikur më parë, pyetje që hap Cilësimet (iOS/Android
+  // nuk e tregojnë dritaren e sistemit më shumë se një herë). Asgjë kur janë të lejuara.
   const perdoruesiPerNjoftime = gati ? sesioni?.user.id : undefined;
   useEffect(() => {
     if (!perdoruesiPerNjoftime) return;
-    gjendjaENjoftimeve()
-      .then((gjendja) => (gjendja === "pa_pyetur" ? kerkoLejenENjoftimeve() : gjendja))
-      .catch(() => {});
+    // Pak pas hyrjes, që pyetja të dalë mbi Ballinën dhe jo mbi splash screen-in.
+    const k = setTimeout(() => void pyetPerNjoftimet().catch(() => {}), 800);
+    return () => clearTimeout(k);
   }, [perdoruesiPerNjoftime]);
 
   // Njoftimet e prekura hapin ekranin e tyre pasi përdoruesi ka hyrë.

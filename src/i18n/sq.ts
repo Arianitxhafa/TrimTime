@@ -923,6 +923,12 @@ export const sq = {
     shiriti: "Pa internet · po shfaqen të dhënat e ruajtura",
     duhetInterneti: "Nuk ke internet. Lidhu me WiFi ose të dhëna celulare dhe provo përsëri.",
   },
+  lejaENjoftimeve: {
+    titulli: "Ndiz njoftimet",
+    teksti: "Njoftimet janë të fikura. Ndizi te Cilësimet që të të kujtojmë terminin 24 orë dhe 2 orë para, dhe të pyesim si ishte qethja.",
+    joTani: "Jo tani",
+    hapCilesimet: "Hap Cilësimet",
+  },
   cilesimetKlient: {
     gjuhaTeksti: "Zgjidh gjuhën e aplikacionit.",
     tema: "Tema",
