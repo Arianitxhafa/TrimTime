@@ -88,16 +88,18 @@ export function useVendndodhjaIme(meNavigim = false) {
   }, [kaLeje, meNavigim]);
 
   // Kur sistemi s'e pyet më (leja u refuzua njëherë), hapen Cilësimet e telefonit.
-  const kerkoLeje = useCallback(async () => {
+  // Kthen pikën kur leja jepet, përndryshe null.
+  const kerkoLeje = useCallback(async (): Promise<Koordinata | null> => {
     const leja = await Location.getForegroundPermissionsAsync().catch(
       () => null,
     );
     if (leja && !leja.granted && !leja.canAskAgain) {
       void Linking.openSettings();
-      return;
+      return null;
     }
     const pika = await merrVendndodhjen().catch(() => null);
     if (pika) setGjendja({ pika, kursi: null, kaLeje: true });
+    return pika;
   }, []);
 
   return { ...gjendja, kerkoLeje };

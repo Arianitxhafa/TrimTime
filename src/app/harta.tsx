@@ -228,9 +228,7 @@ export default function Harta() {
       );
       return;
     }
-    const celesi = rrugaNeHarte
-      ? `rruga-${menyra}-${lartesiaEPanelit}`
-      : `studio-${lartesiaEPanelit}`;
+    const celesi = rrugaNeHarte ? `rruga-${menyra}` : "studio";
     if (kamera.current === celesi) return;
     kamera.current = celesi;
     const k = setTimeout(() => {
@@ -297,35 +295,27 @@ export default function Harta() {
     );
   }
 
-  function qendrozo() {
+  // "Vendndodhja ime", si te Google Maps: harta shkon te klienti. Pa leje, kërkohet leja (ose hapen
+  // Cilësimet kur është refuzuar më parë) dhe pastaj harta shkon aty.
+  async function qendrozo() {
     prekja.lehte();
-    kamera.current = null;
     if (neNavigim) {
+      kamera.current = null;
       setNdiq(true);
       return;
     }
-    if (rrugaNeHarte && studio) {
-      harta.current?.fitToCoordinates(
-        [
-          ...rrugaNeHarte.koordinatat,
-          { latitude: studio.lat, longitude: studio.lng },
-        ],
-        {
-          edgePadding: {
-            top: insets.top + 90,
-            right: 50,
-            bottom: lartesiaEPanelit + 30,
-            left: 50,
-          },
-          animated: true,
-        },
-      );
-    } else if (studio) {
-      harta.current?.animateToRegion(
-        { latitude: studio.lat, longitude: studio.lng, ...ZMADHIMI },
-        400,
-      );
-    }
+    const ku = kaLeje ? pika : await kerkoLeje();
+    if (!ku) return;
+    harta.current?.animateCamera(
+      {
+        center: { latitude: ku.lat, longitude: ku.lng },
+        heading: 0,
+        pitch: 0,
+        altitude: 800,
+        zoom: 17,
+      },
+      { duration: 400 },
+    );
   }
 
   function hapUdhezimet() {
@@ -1056,7 +1046,6 @@ function ButoniIHartes({
           styles.butoniIRrumbullaket,
           theksuar && { backgroundColor: ngjyrat.ari },
         ]}
-        iPrekshem
       >
         <Ikona
           emri={ikona}
