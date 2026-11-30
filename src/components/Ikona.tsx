@@ -97,4 +97,7 @@ export const ikonat = {
   kthesaU: { ios: "arrow.uturn.down", android: "u_turn_left" },
   rrethrrotullim: { ios: "arrow.triangle.turn.up.right.circle", android: "roundabout_right" },
   flamuri: { ios: "flag.checkered", android: "flag" },
+  zeri: { ios: "speaker.wave.2.fill", android: "volume_up" },
+  paZe: { ios: "speaker.slash.fill", android: "volume_off" },
+  pamjaEPlote: { ios: "point.topleft.down.to.point.bottomright.curvepath", android: "route" },
 } satisfies Record<string, EmriIkones>;

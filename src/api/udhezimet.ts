@@ -1,8 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useTranslation } from "react-i18next";
-import { ActionSheetIOS, Linking, Platform } from "react-native";
-import { useModiAktiv } from "../hooks/useModiAktiv";
 import type { Koordinata } from "../lib/tipet";
 
 export type MenyraEUdhetimit = "makine" | "kembe";
@@ -15,6 +12,8 @@ export type HapiIRruges = {
   rruga: string;
   dalja: number | null;
   distanca_m: number;
+  // Pika ku bëhet manovra: navigimi e përdor për të ditur sa larg është hapi tjetër.
+  vendi: { latitude: number; longitude: number };
 };
 
 export type Rruga = {
@@ -27,7 +26,7 @@ export type Rruga = {
 type HapiOSRM = {
   distance: number;
   name?: string;
-  maneuver: { type: string; modifier?: string; exit?: number };
+  maneuver: { type: string; modifier?: string; exit?: number; location: [number, number] };
 };
 
 // Serverët falas të OSRM nga FOSSGIS (OpenStreetMap). Kushtet: pa çelës, më së shumti një kërkesë në
@@ -76,6 +75,7 @@ function lexoHapat(hapat: HapiOSRM[]): HapiIRruges[] {
       rruga: h.name ?? "",
       dalja: h.maneuver.exit ?? null,
       distanca_m: h.distance,
+      vendi: { latitude: h.maneuver.location[1], longitude: h.maneuver.location[0] },
     }));
 }
 
@@ -95,49 +95,21 @@ export function useRruga(nga: Koordinata | null, deri: Koordinata | null, menyra
     enabled: aktive && Boolean(nga && deri),
     staleTime: 5 * 60_000,
     retry: 1,
+    // Kur rruga rillogaritet (klienti doli nga rruga), e vjetra mbetet në hartë derisa të vijë e reja.
+    placeholderData: (eMeparshme) => eMeparshme,
     queryFn: () => merrRrugen(nga!, deri!, menyra),
   });
 }
 
-// Lidhjet për navigimin deri te lokali. Google Maps hapet si aplikacion kur është i instaluar
-// (lidhje universale), përndryshe në shfletues.
-export function lidhjaEAppleMaps(k: Koordinata): string {
-  return `https://maps.apple.com/?daddr=${k.lat},${k.lng}&dirflg=d`;
-}
-
+// Lidhja e Google Maps për Studion, vetëm për "Ndaj" (navigimi bëhet brenda aplikacionit).
 export function lidhjaEGoogleMaps(k: Koordinata): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${k.lat},${k.lng}`;
 }
 
-// Hartat e telefonit: në iPhone klienti zgjedh Apple Maps ose Google Maps; në Android hapet Google
-// Maps direkt. Përdoret nga butoni "Nis rrugën" te harta dhe nga stafi.
-export function useHapHartatEJashtme() {
-  const { t } = useTranslation();
-  return (lokali: Koordinata) => {
-    if (Platform.OS !== "ios") {
-      void Linking.openURL(lidhjaEGoogleMaps(lokali));
-      return;
-    }
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        title: t("udhezimet.hapMe"),
-        options: ["Apple Maps", "Google Maps", t("pergjithshme.anulo")],
-        cancelButtonIndex: 2,
-      },
-      (i) => {
-        if (i === 0) void Linking.openURL(lidhjaEAppleMaps(lokali));
-        else if (i === 1) void Linking.openURL(lidhjaEGoogleMaps(lokali));
-      },
-    );
-  };
-}
-
-// "Udhëzimet": klienti hap hartën brenda aplikacionit (rruga, koha, distanca); stafi hartat e telefonit.
+// "Udhëzimet": klienti dhe stafi hapin hartën brenda aplikacionit (rruga, koha, hapat dhe navigimi),
+// pa dalë te Apple Maps ose Google Maps.
 export function useHapUdhezimet() {
-  const modi = useModiAktiv();
-  const hapJashte = useHapHartatEJashtme();
-  return (lokali: Koordinata) => {
-    if (modi === "klient") router.push("/harta");
-    else hapJashte(lokali);
+  return (_lokali: Koordinata) => {
+    router.push("/harta");
   };
 }
