@@ -65,7 +65,7 @@ export default function Ballina() {
             {emriIPare ? t("ballina.pershendetjaMeEmer", { emri: emriIPare }) : t("ballina.pershendetja")}
           </Text>
         </View>
-        <ShiritiIBerberit gjeresia={36} lartesia={6} />
+        <ShiritiIBerberit gjeresia={36} lartesia={6} iGjalle />
       </View>
 
       <View style={styles.permbajtja}>
