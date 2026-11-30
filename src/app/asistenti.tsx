@@ -43,6 +43,8 @@ export default function Asistenti() {
   const [teksti, setTeksti] = useState("");
   const [foto, setFoto] = useState<FotojaPerAsistentin | null>(null);
   const [gabimiIFotos, setGabimiIFotos] = useState<string | null>(null);
+  // Butoni tregon ngarkimin që nga prekja: hapja e zgjedhësit dhe zvogëlimi i fotos.
+  const [dukeHapur, setDukeHapur] = useState<"kamera" | "galeria" | null>(null);
 
   function mesazhi(gabimi: unknown): string {
     if (!eshteOnline()) return t("offline.duhetInterneti");
@@ -59,8 +61,12 @@ export default function Asistenti() {
   }
 
   async function zgjidhFoton(burimi: "kamera" | "galeria") {
+    if (dukeHapur) return;
     setGabimiIFotos(null);
-    const e_re = await merrFotonPerAsistentin(burimi).catch(() => null);
+    setDukeHapur(burimi);
+    const e_re = await merrFotonPerAsistentin(burimi)
+      .catch(() => null)
+      .finally(() => setDukeHapur(null));
     if (e_re === "pa_leje") {
       setGabimiIFotos(t("asistenti.paLejeKamere"));
       return;
@@ -180,12 +186,14 @@ export default function Asistenti() {
             </View>
             {foto ? <Image source={{ uri: foto.uri }} style={styles.foto} contentFit="cover" /> : null}
             <View style={styles.butonat}>
-              <Butoni titulli={t("asistenti.bejSelfie")} ikona={ikonat.kamera} onPress={() => void zgjidhFoton("kamera")} style={styles.gjysme} />
+              <Butoni titulli={t("asistenti.bejSelfie")} ikona={ikonat.kamera} onPress={() => void zgjidhFoton("kamera")} ngarkohet={dukeHapur === "kamera"} joAktiv={dukeHapur === "galeria"} style={styles.gjysme} />
               <Butoni
                 titulli={t("asistenti.ngaGaleria")}
                 ikona={ikonat.foto}
                 varianti="dytesor"
                 onPress={() => void zgjidhFoton("galeria")}
+                ngarkohet={dukeHapur === "galeria"}
+                joAktiv={dukeHapur === "kamera"}
                 style={styles.gjysme}
               />
             </View>

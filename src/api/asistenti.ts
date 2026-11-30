@@ -127,13 +127,12 @@ export type FotojaPerAsistentin = { base64: string; uri: string };
 // Selfie me kamerën e përparme ose foto nga galeria, e zvogëluar në 1024 px. null kur anulohet;
 // "pa_leje" kur kamera refuzohet.
 export async function merrFotonPerAsistentin(burimi: "kamera" | "galeria"): Promise<FotojaPerAsistentin | null | "pa_leje"> {
-  const opsionet: ImagePicker.ImagePickerOptions = {
-    mediaTypes: ["images"],
-    allowsEditing: true,
-    aspect: [3, 4],
-    quality: 1,
-    cameraType: ImagePicker.CameraType.front,
-  };
+  // Galeria hapet pa ekranin e prerjes: në iPhone kështu përdoret zgjedhësi i ri i fotove, që hapet
+  // menjëherë dhe nuk e eksporton foton në madhësi të plotë. Fotoja zvogëlohet gjithsesi më poshtë.
+  const opsionet: ImagePicker.ImagePickerOptions =
+    burimi === "kamera"
+      ? { mediaTypes: ["images"], allowsEditing: true, aspect: [3, 4], quality: 0.8, cameraType: ImagePicker.CameraType.front }
+      : { mediaTypes: ["images"], allowsEditing: false, quality: 0.8, exif: false };
   if (burimi === "kamera") {
     const leja = await ImagePicker.requestCameraPermissionsAsync();
     if (!leja.granted) return "pa_leje";
