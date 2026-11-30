@@ -6,9 +6,6 @@ export const EMRI_I_STUDIOS = "Studio Burimi";
 
 export const INSTAGRAMI = "https://www.instagram.com/studioburimi/";
 
-// Kodi Plus i Google Maps për derën e Studios.
-export const KODI_PLUS = "VVPC+X6 Mitrovicë";
-
 // Brendësia e Studios: shiriti i rezervimit dhe karta e hartës.
 export const FOTO_E_LOKALIT = require("../../assets/studio/lokali.jpg");
 

@@ -1,44 +1,29 @@
-import { Image } from "expo-image";
 import { useKeepAwake } from "expo-keep-awake";
 import { router } from "expo-router";
 import * as Speech from "expo-speech";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
-  Linking,
   Pressable,
-  ScrollView,
-  Share,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 import MapView, { Marker, Polyline } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali } from "../api/lokalet";
-import { useOrari } from "../api/orari";
 import {
-  lidhjaEGoogleMaps,
   useRruga,
   type HapiIRruges,
   type MenyraEUdhetimit,
 } from "../api/udhezimet";
-import { useVleresimetNgaGoogle } from "../api/vleresimet";
 import Butoni from "../components/Butoni";
 import Ikona, { ikonat, type EmriIkones } from "../components/Ikona";
-import PaneliITerhequr from "../components/PaneliITerhequr";
-import { celesiIDites, RENDI_I_DITEVE } from "../components/RedaktoriIOrarit";
 import Xham from "../components/Xham";
-import Yjet from "../components/Yjet";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useVendndodhjaIme } from "../hooks/useVendndodhjaIme";
-import {
-  formatoDistancen,
-  formatoKohezgjatjen,
-  shkurtoOren,
-} from "../lib/formatimi";
+import { formatoDistancen, formatoKohezgjatjen } from "../lib/formatimi";
 import {
   pergatitRrugen,
   PRAGU_I_DEVIJIMIT_M,
@@ -46,9 +31,9 @@ import {
   rrumbullakoPerNavigim,
 } from "../lib/navigimi";
 import { prekja } from "../lib/prekja";
-import { FOTO_E_LOKALIT, KODI_PLUS, STUDIO_ID } from "../lib/studio";
-import type { IntervaliIOrarit, Koordinata } from "../lib/tipet";
-import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
+import { STUDIO_ID } from "../lib/studio";
+import type { Koordinata } from "../lib/tipet";
+import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 
 const ZMADHIMI = { latitudeDelta: 0.006, longitudeDelta: 0.006 };
 // Rruga rillogaritet më shpesh se kaq vetëm nëse klienti del sërish nga rruga.
@@ -59,38 +44,26 @@ type Perkthyesi = (
   celesi: string,
   opsionet?: Record<string, string | number>,
 ) => string;
-type Faza = "vendi" | "udhezimet" | "navigim";
 
-// Harta e Studios, gjithçka brenda aplikacionit, si te Google Maps:
-//  * "vendi": gjilpëra e Studios dhe paneli poshtë (emri, yjet, orari, veprimet, foto, informacioni),
-//    që tërhiqet poshtë e lart;
-//  * "udhezimet": rruga me makinë ose në këmbë, koha, mbërritja dhe hapat;
-//  * "navigim": hartë që ndjek klientin, baneri me kthesën e radhës, zëri, rillogaritja kur del nga
-//    rruga dhe mbërritja te Studio.
+// Harta e Studios, e gjitha brenda aplikacionit dhe pa panel poshtë:
+//  * pamja: harta e plotë (satelit) me gjilpërën e Studios dhe rrugën nga klienti; sipër shiriti me
+//    emrin, kohën dhe distancën (makinë ose këmbë) dhe butoni "Nis";
+//  * navigimi: harta ndjek klientin, baneri me kthesën e radhës, zëri, rillogaritja kur del nga rruga
+//    dhe mbërritja te Studio.
 export default function Harta() {
   const { t, i18n } = useTranslation();
   const perkthe = t as unknown as Perkthyesi;
   const { ngjyrat, eshteErret } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const harta = useRef<MapView>(null);
   const studio = useLokali(STUDIO_ID).data ?? null;
-  const orari = useOrari(STUDIO_ID).data ?? [];
-  const ngaGoogle = useVleresimetNgaGoogle(STUDIO_ID).data ?? [];
 
-  const [faza, setFaza] = useState<Faza>("vendi");
-  const neNavigim = faza === "navigim";
+  const [neNavigim, setNeNavigim] = useState(false);
   const { pika, kursi, kaLeje, kerkoLeje } = useVendndodhjaIme(neNavigim);
   const [menyra, setMenyra] = useState<MenyraEUdhetimit>("makine");
   // Harta hapet gjithmonë në satelit (me emrat e rrugëve); butoni i shtresave kalon te harta e zakonshme.
   const [satelit, setSatelit] = useState(true);
-  const [shfaqHapat, setShfaqHapat] = useState(false);
-  const [shfaqOrarin, setShfaqOrarin] = useState(false);
-  const [lartesiaEPanelit, setLartesiaEPanelit] = useState(
-    Math.round(height * 0.5),
-  );
-  const [tani] = useState(() => new Date());
   // Ora për "mbërrin në" gjatë navigimit, e rifreskuar çdo 30 sekonda.
   const [oraENavigimit, setOraENavigimit] = useState(() => Date.now());
 
@@ -102,28 +75,20 @@ export default function Harta() {
   const [kaZe, setKaZe] = useState(false);
 
   const deri = studio ? { lat: studio.lat, lng: studio.lng } : null;
-  const ngaKlienti = kaLeje ? pika : null;
-  const origjinaMakine = neNavigim
-    ? menyra === "makine"
-      ? nisja
-      : null
-    : ngaKlienti;
-  const origjinaKembe = neNavigim
-    ? menyra === "kembe"
-      ? nisja
-      : null
-    : ngaKlienti;
-  // Koha me makinë del që në fillim (si te Google); rruga në këmbë kërkohet te "Udhëzimet", pasi të
-  // ketë ardhur ajo me makinë, që serveri falas të mos marrë dy kërkesa njëherësh.
-  const rrugaMakine = useRruga(origjinaMakine, deri, "makine");
+  const origjina = neNavigim ? nisja : kaLeje ? pika : null;
+  // Kërkohet vetëm rruga e mënyrës së zgjedhur, që serveri falas të mos marrë kërkesa të kota.
+  const rrugaMakine = useRruga(
+    menyra === "makine" ? origjina : null,
+    deri,
+    "makine",
+  );
   const rrugaKembe = useRruga(
-    origjinaKembe,
+    menyra === "kembe" ? origjina : null,
     deri,
     "kembe",
-    neNavigim || (faza === "udhezimet" && !rrugaMakine.isFetching),
   );
   const rruga = menyra === "makine" ? rrugaMakine : rrugaKembe;
-  const rrugaNeHarte = faza === "vendi" ? undefined : rruga.data;
+  const rrugaNeHarte = origjina ? rruga.data : undefined;
 
   // Progresi i navigimit: hapi i radhës, sa mbetet, a ka dalë nga rruga, a ka arritur.
   const ePergatitur = useMemo(
@@ -160,6 +125,12 @@ export default function Harta() {
     kohaERillogaritjes.current = Date.now();
     setNisja(pika);
   }, [jashteRruges, rruga.isFetching, pika]);
+
+  useEffect(() => {
+    if (!neNavigim) return;
+    const k = setInterval(() => setOraENavigimit(Date.now()), 30_000);
+    return () => clearInterval(k);
+  }, [neNavigim]);
 
   // Zëri: vetëm kur telefoni ka zë për gjuhën e aplikacionit.
   const gjuha = i18n.language.startsWith("en") ? "en" : "sq";
@@ -207,7 +178,8 @@ export default function Harta() {
     }
   }, [flet, hapiIRadhes, prog, iArritur, gjuha, t, perkthe]);
 
-  // Kamera: Studio te "vendi"; e gjithë rruga te "udhezimet"; te navigimi ndjek klientin.
+  // Kamera: Studio në fillim, e gjithë rruga kur vjen ose ndryshon mënyra; te navigimi ndjek klientin.
+  // Pas kësaj harta mbetet aty ku e lë klienti.
   const kamera = useRef<string | null>(null);
   const drejtimiIFundit = useRef(0);
   useEffect(() => {
@@ -240,9 +212,9 @@ export default function Harta() {
           ],
           {
             edgePadding: {
-              top: insets.top + 90,
-              right: 50,
-              bottom: lartesiaEPanelit + 30,
+              top: insets.top + 110,
+              right: 70,
+              bottom: insets.bottom + 60,
               left: 50,
             },
             animated: true,
@@ -271,7 +243,7 @@ export default function Harta() {
     studio,
     menyra,
     insets.top,
-    lartesiaEPanelit,
+    insets.bottom,
   ]);
 
   function shfaqGjitheRrugen() {
@@ -318,41 +290,26 @@ export default function Harta() {
     );
   }
 
-  function hapUdhezimet() {
-    prekja.lehte();
-    if (kaLeje === false) void kerkoLeje();
-    setFaza((f) => (f === "udhezimet" ? "vendi" : "udhezimet"));
-  }
-
-  function nisNavigimin() {
+  async function nisNavigimin() {
     prekja.mesatare();
-    if (!kaLeje) {
-      void kerkoLeje();
-      setFaza("udhezimet");
-      return;
-    }
+    const ku = kaLeje ? pika : await kerkoLeje();
+    if (!ku) return;
     thenaPerHapin.current = null;
     thenaAfer.current = null;
     thenaMberritja.current = false;
     kohaERillogaritjes.current = Date.now();
-    setNisja(pika);
+    setNisja(ku);
     setNdiq(true);
     setOraENavigimit(Date.now());
-    setFaza("navigim");
+    setNeNavigim(true);
   }
 
   function perfundoNavigimin() {
     prekja.lehte();
     void Speech.stop();
     kamera.current = null;
-    setFaza(iArritur ? "vendi" : "udhezimet");
+    setNeNavigim(false);
   }
-
-  useEffect(() => {
-    if (!neNavigim) return;
-    const k = setInterval(() => setOraENavigimit(Date.now()), 30_000);
-    return () => clearInterval(k);
-  }, [neNavigim]);
 
   // Zëri ndalet kur mbyllet ekrani.
   useEffect(() => () => void Speech.stop(), []);
@@ -365,36 +322,11 @@ export default function Harta() {
     );
   }
 
-  // Yjet: vlerësimet në aplikacion kur ka, përndryshe ato nga Google.
-  const kaVleresimeNeApp =
-    studio.nr_vleresimeve > 0 && studio.vleresimi_mesatar != null;
-  const nota = kaVleresimeNeApp
-    ? Number(studio.vleresimi_mesatar)
-    : ngaGoogle.length > 0
-      ? ngaGoogle.reduce((s, v) => s + v.yjet, 0) / ngaGoogle.length
-      : null;
-  const numriIVleresimeve = kaVleresimeNeApp
-    ? studio.nr_vleresimeve
-    : ngaGoogle.length;
-  const gjendja = gjendjaEOrarit(orari, tani, studio.i_hapur_tani, perkthe);
-  const minutatMeMakine = rrugaMakine.data
-    ? Math.max(1, Math.round(rrugaMakine.data.kohezgjatja_s / 60))
-    : null;
-  const ngjyraEStatusit = studio.i_hapur_tani
-    ? ngjyrat.jeshile
-    : ngjyrat.rrezik;
-
   // Koha që mbetet gjatë navigimit, me shpejtësinë mesatare të rrugës.
   const mbeturS =
     prog && rruga.data && rruga.data.distanca_m > 0
       ? (prog.mbetur_m * rruga.data.kohezgjatja_s) / rruga.data.distanca_m
       : null;
-
-  const lartesite = [
-    Math.round(150 + insets.bottom),
-    Math.round(height * (faza === "udhezimet" ? 0.56 : 0.5)),
-    Math.round(height - insets.top - 70),
-  ];
 
   return (
     <View style={styles.container}>
@@ -418,7 +350,7 @@ export default function Harta() {
         mapPadding={{
           top: insets.top + 64,
           right: 0,
-          bottom: neNavigim ? 120 : lartesiaEPanelit,
+          bottom: neNavigim ? 120 : insets.bottom,
           left: 0,
         }}
         onRegionChangeComplete={(_, detajet) => {
@@ -561,7 +493,7 @@ export default function Harta() {
               <ButoniIHartes
                 ikona={ikonat.nisja}
                 etiketa={t("harta.ndiqMua")}
-                onPress={qendrozo}
+                onPress={() => void qendrozo()}
                 theksuar
               />
             ) : null}
@@ -615,7 +547,7 @@ export default function Harta() {
         </>
       ) : (
         <>
-          {/* Sipër: kthehu + emri, si fusha e kërkimit te Google Maps. */}
+          {/* Sipër: kthehu, emri me kohën dhe distancën, dhe "Nis". */}
           <View
             style={[styles.siper, { top: insets.top + hapesira.sm }]}
             pointerEvents="box-none"
@@ -638,13 +570,70 @@ export default function Harta() {
                   ngjyra={ngjyrat.teksti}
                 />
               </Pressable>
-              <Text style={styles.fushaTeksti} numberOfLines={1}>
-                {studio.emri}
-              </Text>
+              <View style={styles.fushaTeksti}>
+                <Text style={styles.emri} numberOfLines={1}>
+                  {studio.emri}
+                </Text>
+                {kaLeje === false ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => void kerkoLeje()}
+                    hitSlop={6}
+                  >
+                    <Text style={styles.nentitulli} numberOfLines={1}>
+                      {t("harta.lejoVendndodhjen")}
+                    </Text>
+                  </Pressable>
+                ) : rruga.isError ? (
+                  <Text style={styles.nentitulli} numberOfLines={1}>
+                    {t("harta.gabimRruga")}
+                  </Text>
+                ) : rruga.data ? (
+                  <View style={styles.rreshti} accessibilityLiveRegion="polite">
+                    <Ikona
+                      emri={
+                        menyra === "makine" ? ikonat.makina : ikonat.kembesor
+                      }
+                      madhesia={13}
+                      ngjyra={ngjyrat.ari}
+                    />
+                    <Text style={styles.nentitulliKoha} numberOfLines={1}>
+                      {formatoKohezgjatjen(
+                        Math.max(1, Math.round(rruga.data.kohezgjatja_s / 60)),
+                      )}
+                      <Text style={styles.nentitulli}>
+                        {" "}
+                        · {formatoDistancen(rruga.data.distanca_m)}
+                      </Text>
+                    </Text>
+                  </View>
+                ) : kaLeje ? (
+                  <ActivityIndicator
+                    color={ngjyrat.ari}
+                    size="small"
+                    style={styles.ngarkimi}
+                  />
+                ) : null}
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void nisNavigimin()}
+                style={({ pressed }) => [
+                  styles.nis,
+                  pressed && { opacity: 0.8 },
+                ]}
+              >
+                <Ikona
+                  emri={ikonat.nisja}
+                  madhesia={14}
+                  ngjyra={ngjyrat.mbiAri}
+                />
+                <Text style={styles.nisTeksti}>{t("harta.nis")}</Text>
+              </Pressable>
             </Xham>
           </View>
 
-          <View style={[styles.anash, { top: insets.top + 72 }]}>
+          <View style={[styles.anash, { top: insets.top + 84 }]}>
             <ButoniIHartes
               ikona={ikonat.shtresat}
               etiketa={t("harta.llojiIHartes")}
@@ -655,358 +644,30 @@ export default function Harta() {
               }}
             />
             <ButoniIHartes
+              ikona={menyra === "makine" ? ikonat.makina : ikonat.kembesor}
+              etiketa={
+                menyra === "makine" ? t("harta.kembe") : t("harta.makine")
+              }
+              onPress={() => {
+                prekja.zgjedhje();
+                setMenyra((m) => (m === "makine" ? "kembe" : "makine"));
+              }}
+            />
+            <ButoniIHartes
               ikona={ikonat.vendi}
               etiketa={t("harta.vendndodhjaIme")}
-              onPress={qendrozo}
+              onPress={() => void qendrozo()}
             />
           </View>
 
-          {/* Paneli poshtë, si te faqja e vendit në Google Maps: tërhiqet poshtë e lart. */}
-          <PaneliITerhequr
-            lartesite={lartesite}
-            fillimi={1}
-            onLartesia={setLartesiaEPanelit}
-            paddingPoshte={insets.bottom + hapesira.xl}
-            koka={
-              <View style={styles.koka}>
-                <Text style={styles.emri}>{studio.emri}</Text>
-                {nota != null && numriIVleresimeve > 0 ? (
-                  <Pressable
-                    accessibilityRole="link"
-                    onPress={() =>
-                      router.push({
-                        pathname: "/vleresimet/[lokaliId]",
-                        params: { lokaliId: STUDIO_ID },
-                      })
-                    }
-                    style={styles.rreshti}
-                    hitSlop={6}
-                  >
-                    <Text style={styles.nota}>
-                      {nota.toFixed(1).replace(".", ",")}
-                    </Text>
-                    <Yjet vlera={nota} madhesia={14} />
-                    <Text style={styles.zbehte}>({numriIVleresimeve})</Text>
-                  </Pressable>
-                ) : null}
-                <View style={styles.rreshti}>
-                  <Text style={styles.zbehte}>{t("harta.kategoria")}</Text>
-                  {minutatMeMakine != null ? (
-                    <>
-                      <Text style={styles.zbehte}>·</Text>
-                      <Ikona
-                        emri={ikonat.makina}
-                        madhesia={13}
-                        ngjyra={ngjyrat.tekstiDyte}
-                      />
-                      <Text style={styles.zbehte}>
-                        {formatoKohezgjatjen(minutatMeMakine)}
-                      </Text>
-                    </>
-                  ) : null}
-                </View>
-                {gjendja ? (
-                  <Text style={styles.zbehte}>
-                    <Text style={{ color: ngjyraEStatusit, fontWeight: "700" }}>
-                      {studio.i_hapur_tani
-                        ? t("harta.hapur")
-                        : t("harta.mbyllur")}
-                    </Text>
-                    {gjendja.teksti ? ` · ${gjendja.teksti}` : ""}
-                  </Text>
-                ) : null}
-              </View>
-            }
-          >
-            {/* Butonat e veprimeve, si rreshti "Directions · Start · Call · Share" te Google Maps. */}
-            <ScrollView
-              horizontal
-              bounces={false}
-              overScrollMode="never"
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.veprimet}
+          {rrugaNeHarte ? (
+            <Text
+              style={[styles.atribuimi, { bottom: insets.bottom + 6 }]}
+              pointerEvents="none"
             >
-              <Veprimi
-                ikona={ikonat.harta}
-                teksti={t("profiliLokalit.udhezimet")}
-                kryesor
-                aktiv={faza === "udhezimet"}
-                onPress={hapUdhezimet}
-              />
-              <Veprimi
-                ikona={ikonat.nisja}
-                teksti={t("harta.nis")}
-                onPress={nisNavigimin}
-              />
-              <Veprimi
-                ikona={ikonat.kalendar}
-                teksti={t("profiliLokalit.rezervo")}
-                onPress={() => router.push("/rezervo/berberet")}
-              />
-              {studio.telefoni ? (
-                <Veprimi
-                  ikona={ikonat.telefoni}
-                  teksti={t("harta.thirr")}
-                  onPress={() =>
-                    void Linking.openURL(
-                      `tel:${studio.telefoni?.replace(/\s/g, "")}`,
-                    )
-                  }
-                />
-              ) : null}
-              <Veprimi
-                ikona={ikonat.ndaj}
-                teksti={t("harta.ndaj")}
-                onPress={() =>
-                  void Share.share({
-                    message: t("harta.ndajTeksti", {
-                      emri: studio.emri,
-                      adresa: `${studio.adresa}, ${studio.qyteti}`,
-                      lidhja: lidhjaEGoogleMaps(studio),
-                    }),
-                  })
-                }
-              />
-            </ScrollView>
-
-            {faza === "udhezimet" ? (
-              <View style={styles.seksioni}>
-                <View style={styles.menyrat}>
-                  {(["makine", "kembe"] as const).map((m) => {
-                    const r = m === "makine" ? rrugaMakine : rrugaKembe;
-                    const zgjedhur = menyra === m;
-                    return (
-                      <Pressable
-                        key={m}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: zgjedhur }}
-                        onPress={() => {
-                          prekja.zgjedhje();
-                          setMenyra(m);
-                        }}
-                        style={[styles.menyra, zgjedhur && styles.menyraAktive]}
-                      >
-                        <Ikona
-                          emri={
-                            m === "makine" ? ikonat.makina : ikonat.kembesor
-                          }
-                          madhesia={16}
-                          ngjyra={zgjedhur ? ngjyrat.mbiAri : ngjyrat.teksti}
-                        />
-                        <Text
-                          style={[
-                            styles.menyraTeksti,
-                            zgjedhur && styles.menyraTekstiAktiv,
-                          ]}
-                        >
-                          {r.data
-                            ? formatoKohezgjatjen(
-                                Math.max(
-                                  1,
-                                  Math.round(r.data.kohezgjatja_s / 60),
-                                ),
-                              )
-                            : t(`harta.${m}`)}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                {kaLeje === false ? (
-                  <View style={styles.paLeje}>
-                    <Text style={styles.zbehte}>{t("harta.paLejeRruga")}</Text>
-                    <Butoni
-                      titulli={t("harta.lejoVendndodhjen")}
-                      ikona={ikonat.vendi}
-                      varianti="dytesor"
-                      onPress={() => void kerkoLeje()}
-                    />
-                  </View>
-                ) : rruga.isError ? (
-                  <Text style={styles.zbehte}>{t("harta.gabimRruga")}</Text>
-                ) : rruga.data ? (
-                  <>
-                    <View>
-                      <Text
-                        style={styles.koha}
-                        accessibilityLiveRegion="polite"
-                      >
-                        {formatoKohezgjatjen(
-                          Math.max(
-                            1,
-                            Math.round(rruga.data.kohezgjatja_s / 60),
-                          ),
-                        )}
-                        <Text style={styles.distanca}>
-                          {" "}
-                          ({formatoDistancen(rruga.data.distanca_m)})
-                        </Text>
-                      </Text>
-                      <Text style={styles.zbehte}>
-                        {t("harta.arrinNe", {
-                          ora: oraEMberritjes(
-                            rruga.dataUpdatedAt,
-                            rruga.data.kohezgjatja_s,
-                          ),
-                        })}
-                      </Text>
-                    </View>
-                    <Butoni
-                      titulli={t("harta.niseRrugen")}
-                      ikona={ikonat.nisja}
-                      onPress={nisNavigimin}
-                    />
-
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{ expanded: shfaqHapat }}
-                      onPress={() => setShfaqHapat((s) => !s)}
-                      style={styles.rreshtiIHapjes}
-                    >
-                      <Ikona
-                        emri={ikonat.lista}
-                        madhesia={18}
-                        ngjyra={ngjyrat.ari}
-                      />
-                      <Text style={styles.rreshtiIHapjesTeksti}>
-                        {shfaqHapat
-                          ? t("harta.fshihHapat")
-                          : `${t("harta.hapat")} (${rruga.data.hapat.length})`}
-                      </Text>
-                      <Ikona
-                        emri={shfaqHapat ? ikonat.poshte : ikonat.djathtas}
-                        madhesia={14}
-                        ngjyra={ngjyrat.tekstiZbehte}
-                      />
-                    </Pressable>
-                    {shfaqHapat ? (
-                      <View style={styles.hapat}>
-                        {rruga.data.hapat.map((h, i) => (
-                          <View key={i} style={styles.hapi}>
-                            <View style={styles.hapiIkona}>
-                              <Ikona
-                                emri={ikonaEHapit(h)}
-                                madhesia={16}
-                                ngjyra={ngjyrat.ari}
-                              />
-                            </View>
-                            <View style={styles.hapiTeksti}>
-                              <Text style={styles.hapiUdhezimi}>
-                                {tekstiIHapit(h, perkthe)}
-                              </Text>
-                              {h.lloji !== "arrive" && h.distanca_m > 0 ? (
-                                <Text style={styles.zbehteVogel}>
-                                  {formatoDistancen(h.distanca_m)}
-                                </Text>
-                              ) : null}
-                            </View>
-                          </View>
-                        ))}
-                      </View>
-                    ) : null}
-                    <Text style={styles.atribuimi}>
-                      {t("harta.atribuimiRruges")}
-                    </Text>
-                  </>
-                ) : (
-                  <ActivityIndicator
-                    color={ngjyrat.ari}
-                    style={styles.ngarkimi}
-                  />
-                )}
-              </View>
-            ) : null}
-
-            <Image
-              source={FOTO_E_LOKALIT}
-              style={styles.foto}
-              contentFit="cover"
-            />
-
-            <View style={styles.info}>
-              <RreshtiIInfos ikona={ikonat.vendi}>
-                <Text style={styles.infoTeksti}>
-                  {studio.adresa}, {studio.qyteti}
-                </Text>
-              </RreshtiIInfos>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: shfaqOrarin }}
-                onPress={() => setShfaqOrarin((s) => !s)}
-              >
-                <RreshtiIInfos ikona={ikonat.ora}>
-                  <View style={styles.orariKoka}>
-                    <Text style={styles.infoTeksti}>
-                      {gjendja ? (
-                        <Text style={{ color: ngjyraEStatusit }}>
-                          {studio.i_hapur_tani
-                            ? t("harta.hapur")
-                            : t("harta.mbyllur")}
-                        </Text>
-                      ) : (
-                        t("harta.orariIJaves")
-                      )}
-                      {gjendja?.teksti ? ` · ${gjendja.teksti}` : ""}
-                    </Text>
-                    <Ikona
-                      emri={shfaqOrarin ? ikonat.poshte : ikonat.djathtas}
-                      madhesia={14}
-                      ngjyra={ngjyrat.tekstiZbehte}
-                    />
-                  </View>
-                  {shfaqOrarin ? (
-                    <View style={styles.java}>
-                      {RENDI_I_DITEVE.map((d) => {
-                        const intervalet = orari
-                          .filter((o) => o.dita === d)
-                          .sort((a, b) => a.hapet.localeCompare(b.hapet));
-                        const sot = d === tani.getDay();
-                        return (
-                          <View key={d} style={styles.dita}>
-                            <Text
-                              style={[styles.ditaEmri, sot && styles.ditaSot]}
-                            >
-                              {t(celesiIDites(d))}
-                            </Text>
-                            <Text
-                              style={[styles.ditaOret, sot && styles.ditaSot]}
-                            >
-                              {intervalet.length
-                                ? intervalet
-                                    .map(
-                                      (o) =>
-                                        `${shkurtoOren(o.hapet)}–${shkurtoOren(o.mbyllet)}`,
-                                    )
-                                    .join(", ")
-                                : t("harta.mbyllur")}
-                            </Text>
-                          </View>
-                        );
-                      })}
-                    </View>
-                  ) : null}
-                </RreshtiIInfos>
-              </Pressable>
-              {studio.telefoni ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() =>
-                    void Linking.openURL(
-                      `tel:${studio.telefoni?.replace(/\s/g, "")}`,
-                    )
-                  }
-                >
-                  <RreshtiIInfos ikona={ikonat.telefoni}>
-                    <Text style={styles.infoTeksti}>{studio.telefoni}</Text>
-                  </RreshtiIInfos>
-                </Pressable>
-              ) : null}
-              <RreshtiIInfos ikona={ikonat.qr} iFundit>
-                <Text style={styles.infoTeksti}>{KODI_PLUS}</Text>
-              </RreshtiIInfos>
-            </View>
-          </PaneliITerhequr>
+              {t("harta.atribuimiRruges")}
+            </Text>
+          ) : null}
         </>
       )}
     </View>
@@ -1057,104 +718,6 @@ function ButoniIHartes({
       </Xham>
     </Pressable>
   );
-}
-
-function Veprimi({
-  ikona,
-  teksti,
-  onPress,
-  kryesor = false,
-  aktiv = false,
-}: {
-  ikona: EmriIkones;
-  teksti: string;
-  onPress: () => void;
-  kryesor?: boolean;
-  aktiv?: boolean;
-}) {
-  const { ngjyrat } = useTema();
-  const styles = useStilet(krijoStilet);
-  const iMbushur = kryesor && !aktiv;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={kryesor ? { selected: aktiv } : undefined}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.veprimi,
-        iMbushur && styles.veprimiKryesor,
-        aktiv && styles.veprimiAktiv,
-        pressed && { opacity: 0.75 },
-      ]}
-    >
-      <Ikona
-        emri={ikona}
-        madhesia={16}
-        ngjyra={iMbushur ? ngjyrat.mbiAri : ngjyrat.ari}
-      />
-      <Text
-        style={[styles.veprimiTeksti, iMbushur && { color: ngjyrat.mbiAri }]}
-      >
-        {teksti}
-      </Text>
-    </Pressable>
-  );
-}
-
-function RreshtiIInfos({
-  ikona,
-  children,
-  iFundit = false,
-}: {
-  ikona: EmriIkones;
-  children: ReactNode;
-  iFundit?: boolean;
-}) {
-  const { ngjyrat } = useTema();
-  const styles = useStilet(krijoStilet);
-  return (
-    <View style={[styles.infoRreshti, !iFundit && styles.infoKufiri]}>
-      <Ikona
-        emri={ikona}
-        madhesia={18}
-        ngjyra={ngjyrat.ari}
-        style={styles.infoIkona}
-      />
-      <View style={styles.infoPermbajtja}>{children}</View>
-    </View>
-  );
-}
-
-// "Mbyllet në 19:30" kur është hapur, "Hapet në 09:00" kur hapet më vonë sot; null kur s'ka orar.
-function gjendjaEOrarit(
-  orari: IntervaliIOrarit[],
-  tani: Date,
-  iHapur: boolean,
-  t: Perkthyesi,
-): { teksti: string } | null {
-  if (orari.length === 0) return null;
-  const ora = `${String(tani.getHours()).padStart(2, "0")}:${String(tani.getMinutes()).padStart(2, "0")}`;
-  const sot = orari
-    .filter((o) => o.dita === tani.getDay())
-    .map((o) => ({
-      hapet: shkurtoOren(o.hapet),
-      mbyllet: shkurtoOren(o.mbyllet),
-    }))
-    .sort((a, b) => a.hapet.localeCompare(b.hapet));
-  if (iHapur) {
-    const aktual = sot.find((o) => o.hapet <= ora && ora < o.mbyllet);
-    return {
-      teksti: aktual ? t("harta.mbylletNe", { ora: aktual.mbyllet }) : "",
-    };
-  }
-  const tjetri = sot.find((o) => o.hapet > ora);
-  return {
-    teksti: tjetri
-      ? t("harta.hapetNe", { ora: tjetri.hapet })
-      : sot.length === 0
-        ? t("harta.mbyllurSot")
-        : "",
-  };
 }
 
 function oraEMberritjes(nisja: number, sekonda: number): string {
@@ -1268,9 +831,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.sm,
-      height: 52,
-      borderRadius: 26,
-      paddingHorizontal: hapesira.sm,
+      minHeight: 60,
+      borderRadius: 30,
+      paddingLeft: hapesira.sm,
+      paddingRight: 8,
+      paddingVertical: 8,
     },
     kthehu: {
       width: 36,
@@ -1280,10 +845,42 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       justifyContent: "center",
     },
     fushaTeksti: {
-      ...shkronjat.titullBold,
       flex: 1,
+      gap: 1,
+    },
+    emri: {
+      ...shkronjat.titullBold,
       color: ngjyrat.teksti,
       fontSize: 17,
+    },
+    rreshti: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+    },
+    nentitulli: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 13,
+      fontWeight: "600",
+    },
+    nentitulliKoha: {
+      ...shkronjat.etiketeBold,
+      color: ngjyrat.ari,
+      fontSize: 13,
+    },
+    nis: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      height: 44,
+      paddingHorizontal: hapesira.lg,
+      borderRadius: 22,
+      backgroundColor: ngjyrat.ari,
+    },
+    nisTeksti: {
+      ...shkronjat.etiketeBold,
+      color: ngjyrat.mbiAri,
+      fontSize: 15,
     },
     anash: {
       position: "absolute",
@@ -1296,6 +893,15 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderRadius: 23,
       alignItems: "center",
       justifyContent: "center",
+    },
+    atribuimi: {
+      position: "absolute",
+      right: hapesira.md,
+      color: "#FFFFFF",
+      fontSize: 10,
+      fontWeight: "600",
+      textShadowColor: "rgba(0,0,0,0.6)",
+      textShadowRadius: 3,
     },
     baneri: {
       position: "absolute",
@@ -1385,221 +991,18 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     perfundo: {
       minWidth: 130,
     },
-    koka: {
-      paddingHorizontal: hapesira.xl,
-      paddingBottom: hapesira.sm,
-      gap: 4,
-    },
-    emri: {
-      ...shkronjat.titull,
-      color: ngjyrat.teksti,
-      fontSize: 26,
-      letterSpacing: -0.5,
-      fontWeight: "800",
-    },
-    rreshti: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 6,
-    },
-    nota: {
-      color: ngjyrat.teksti,
-      fontSize: 15,
-      fontWeight: "700",
-    },
-    zbehte: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 15,
-      lineHeight: 21,
-    },
-    zbehteVogel: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 13,
-    },
-    veprimet: {
-      gap: hapesira.sm,
-      paddingHorizontal: hapesira.xl,
-      paddingVertical: hapesira.md,
-    },
-    veprimi: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 6,
-      height: 40,
-      paddingHorizontal: hapesira.lg,
-      borderRadius: rrezja.plote,
-      borderWidth: 1,
-      borderColor: ngjyrat.kufiri,
-      backgroundColor: ngjyrat.siperfaqja,
-    },
-    veprimiKryesor: {
-      backgroundColor: ngjyrat.ari,
-      borderColor: ngjyrat.ari,
-    },
-    veprimiAktiv: {
-      backgroundColor: ngjyrat.ariIErret,
-      borderColor: ngjyrat.ari,
-    },
-    veprimiTeksti: {
-      ...shkronjat.etiketeBold,
-      color: ngjyrat.ari,
-      fontSize: 14,
-    },
-    seksioni: {
-      marginHorizontal: hapesira.xl,
-      marginBottom: hapesira.lg,
-      padding: hapesira.lg,
-      gap: hapesira.md,
-      borderRadius: rrezja.lg,
-      borderCurve: "continuous",
-      backgroundColor: ngjyrat.sfondi,
-      borderWidth: 1,
-      borderColor: ngjyrat.kufiri,
-    },
-    menyrat: {
-      flexDirection: "row",
-      gap: hapesira.sm,
-    },
-    menyra: {
-      flex: 1,
-      flexDirection: "row",
-      gap: 6,
-      height: 38,
-      borderRadius: rrezja.plote,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: 1,
-      borderColor: ngjyrat.kufiri,
-      backgroundColor: ngjyrat.siperfaqja,
-    },
-    menyraAktive: {
-      backgroundColor: ngjyrat.ari,
-      borderColor: ngjyrat.ari,
-    },
-    menyraTeksti: {
-      ...shkronjat.etiketeBold,
-      color: ngjyrat.teksti,
-      fontSize: 14,
-    },
-    menyraTekstiAktiv: {
-      color: ngjyrat.mbiAri,
-    },
-    paLeje: {
-      gap: hapesira.md,
-    },
     koha: {
       ...shkronjat.titull,
       color: ngjyrat.ari,
       fontSize: 28,
       letterSpacing: -0.4,
     },
-    distanca: {
-      ...shkronjat.etikete,
+    zbehte: {
       color: ngjyrat.tekstiDyte,
-      fontSize: 16,
-    },
-    rreshtiIHapjes: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: hapesira.sm,
-      paddingVertical: 4,
-    },
-    rreshtiIHapjesTeksti: {
-      ...shkronjat.etiketeBold,
-      flex: 1,
-      color: ngjyrat.teksti,
-      fontSize: 15,
-    },
-    hapat: {
-      gap: hapesira.md,
-    },
-    hapi: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      gap: hapesira.md,
-    },
-    hapiIkona: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
-      backgroundColor: ngjyrat.ariIErret,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    hapiTeksti: {
-      flex: 1,
-      gap: 2,
-      paddingTop: 5,
-    },
-    hapiUdhezimi: {
-      color: ngjyrat.teksti,
-      fontSize: 15,
-      lineHeight: 20,
-    },
-    atribuimi: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 10,
-      fontWeight: "600",
-    },
-    ngarkimi: {
-      alignSelf: "flex-start",
-      paddingVertical: 6,
-    },
-    foto: {
-      height: 170,
-      marginHorizontal: hapesira.xl,
-      borderRadius: rrezja.lg,
-      borderCurve: "continuous",
-    },
-    info: {
-      marginTop: hapesira.md,
-      paddingHorizontal: hapesira.xl,
-    },
-    infoRreshti: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      gap: hapesira.lg,
-      paddingVertical: hapesira.md,
-    },
-    infoKufiri: {
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: ngjyrat.kufiri,
-    },
-    infoIkona: {
-      marginTop: 2,
-    },
-    infoPermbajtja: {
-      flex: 1,
-      gap: hapesira.sm,
-    },
-    infoTeksti: {
-      color: ngjyrat.teksti,
       fontSize: 15,
       lineHeight: 21,
     },
-    orariKoka: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: hapesira.sm,
-    },
-    java: {
-      gap: 6,
-    },
-    dita: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-    },
-    ditaEmri: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 14,
-    },
-    ditaOret: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 14,
-    },
-    ditaSot: {
-      color: ngjyrat.teksti,
-      fontWeight: "700",
+    ngarkimi: {
+      alignSelf: "flex-start",
     },
   });

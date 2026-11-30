@@ -101,11 +101,6 @@ export function useRruga(nga: Koordinata | null, deri: Koordinata | null, menyra
   });
 }
 
-// Lidhja e Google Maps për Studion, vetëm për "Ndaj" (navigimi bëhet brenda aplikacionit).
-export function lidhjaEGoogleMaps(k: Koordinata): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${k.lat},${k.lng}`;
-}
-
 // "Udhëzimet": klienti dhe stafi hapin hartën brenda aplikacionit (rruga, koha, hapat dhe navigimi),
 // pa dalë te Apple Maps ose Google Maps.
 export function useHapUdhezimet() {
