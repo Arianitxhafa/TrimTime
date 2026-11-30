@@ -83,7 +83,8 @@ export default function Harta() {
   const neNavigim = faza === "navigim";
   const { pika, kursi, kaLeje, kerkoLeje } = useVendndodhjaIme(neNavigim);
   const [menyra, setMenyra] = useState<MenyraEUdhetimit>("makine");
-  const [satelit, setSatelit] = useState(false);
+  // Harta hapet gjithmonë në satelit (me emrat e rrugëve); butoni i shtresave kalon te harta e zakonshme.
+  const [satelit, setSatelit] = useState(true);
   const [shfaqHapat, setShfaqHapat] = useState(false);
   const [shfaqOrarin, setShfaqOrarin] = useState(false);
   const [lartesiaEPanelit, setLartesiaEPanelit] = useState(
