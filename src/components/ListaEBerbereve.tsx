@@ -1,7 +1,15 @@
+import { SfondXhami } from "./Xham";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStafi } from "../api/stafi";
@@ -24,7 +32,10 @@ type Props = {
 
 // Hapi i parë i rezervimit: zgjedhja e berberit. Sipër, karta e Studios çon te faqja e plotë
 // (shërbimet, orari, vlerësimet).
-export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar = true }: Props) {
+export default function ListaEBerbereve({
+  meKartenEStudios = true,
+  nenStatusBar = true,
+}: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -37,7 +48,11 @@ export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar 
       bounces={false}
       overScrollMode="never"
       style={styles.container}
-      contentContainerStyle={{ paddingTop: (nenStatusBar ? insets.top : 0) + hapesira.lg, paddingBottom: insets.bottom + 110, paddingHorizontal: hapesira.xl }}
+      contentContainerStyle={{
+        paddingTop: (nenStatusBar ? insets.top : 0) + hapesira.lg,
+        paddingBottom: insets.bottom + 110,
+        paddingHorizontal: hapesira.xl,
+      }}
     >
       <Animated.Text style={styles.etiketa}>
         {t("rezervimi.berberet")}
@@ -50,15 +65,31 @@ export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar 
         <Animated.View>
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push({ pathname: "/lokali/[id]", params: { id: STUDIO_ID } })}
+            onPress={() =>
+              router.push({
+                pathname: "/lokali/[id]",
+                params: { id: STUDIO_ID },
+              })
+            }
             style={({ pressed }) => [styles.studio, pressed && styles.shtypur]}
           >
-            <Image source={FOTO_E_LOKALIT} style={styles.studioFoto} contentFit="cover" />
+            <SfondXhami />
+            <Image
+              source={FOTO_E_LOKALIT}
+              style={styles.studioFoto}
+              contentFit="cover"
+            />
             <View style={styles.studioTeksti}>
               <Text style={styles.studioEmri}>{EMRI_I_STUDIOS}</Text>
-              <Text style={styles.studioNentitulli}>{t("rezervimi.shikoStudion")}</Text>
+              <Text style={styles.studioNentitulli}>
+                {t("rezervimi.shikoStudion")}
+              </Text>
             </View>
-            <Ikona emri={ikonat.djathtas} madhesia={16} ngjyra={ngjyrat.tekstiZbehte} />
+            <Ikona
+              emri={ikonat.djathtas}
+              madhesia={16}
+              ngjyra={ngjyrat.tekstiZbehte}
+            />
           </Pressable>
         </Animated.View>
       ) : null}
@@ -70,7 +101,11 @@ export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar 
       ) : (
         <View style={styles.lista}>
           {berberet.map((b, i) => (
-            <KartaEBerberit key={b.profili_id} berberi={b} vonesa={180 + i * 70} />
+            <KartaEBerberit
+              key={b.profili_id}
+              berberi={b}
+              vonesa={180 + i * 70}
+            />
           ))}
         </View>
       )}
@@ -78,7 +113,13 @@ export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar 
   );
 }
 
-function KartaEBerberit({ berberi, vonesa }: { berberi: AnetariIStafit; vonesa: number }) {
+function KartaEBerberit({
+  berberi,
+  vonesa,
+}: {
+  berberi: AnetariIStafit;
+  vonesa: number;
+}) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const shtypja = useShtypja(0.97);
@@ -92,12 +133,20 @@ function KartaEBerberit({ berberi, vonesa }: { berberi: AnetariIStafit; vonesa: 
           onPressOut={shtypja.onPressOut}
           onPress={() => {
             prekja.lehte();
-            router.push({ pathname: "/rezervo/berberi/[id]", params: { id: berberi.profili_id, emri: berberi.emri } });
+            router.push({
+              pathname: "/rezervo/berberi/[id]",
+              params: { id: berberi.profili_id, emri: berberi.emri },
+            });
           }}
           style={styles.karta}
         >
+          <SfondXhami iPrekshem />
           {berberi.foto_url ? (
-            <Image source={{ uri: berberi.foto_url }} style={styles.foto} contentFit="cover" />
+            <Image
+              source={{ uri: berberi.foto_url }}
+              style={styles.foto}
+              contentFit="cover"
+            />
           ) : (
             <LogoStudio madhesia={84} />
           )}
@@ -109,7 +158,11 @@ function KartaEBerberit({ berberi, vonesa }: { berberi: AnetariIStafit; vonesa: 
               </Text>
             </View>
           </View>
-          <Ikona emri={ikonat.djathtas} madhesia={18} ngjyra={ngjyrat.tekstiZbehte} />
+          <Ikona
+            emri={ikonat.djathtas}
+            madhesia={18}
+            ngjyra={ngjyrat.tekstiZbehte}
+          />
         </Pressable>
       </Animated.View>
     </Animated.View>
@@ -143,7 +196,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      backgroundColor: ngjyrat.ariIErret,
+      overflow: "hidden",
       borderRadius: 22,
       borderCurve: "continuous",
       borderWidth: 1,
@@ -177,16 +230,13 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.lg,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderRadius: 32,
       borderCurve: "continuous",
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
       padding: hapesira.lg,
       paddingRight: hapesira.xl,
-      shadowColor: "#111111",
-      shadowOpacity: 0.1,
-      shadowRadius: 16,
-      shadowOffset: { width: 0, height: 8 },
-      elevation: 3,
     },
     foto: {
       width: 84,

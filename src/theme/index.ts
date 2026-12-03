@@ -2,7 +2,14 @@ import type { EmriIkones } from "../components/Ikona";
 import type { StatusiTerminit } from "../lib/tipet";
 
 export type Ngjyrat = {
+  // Sfondi i kontejnerëve të ekraneve: i tejdukshëm, që të shihet sfondi me dritë bakri pas tyre.
   sfondi: string;
+  // Ngjyra e plotë e sfondit (header-at, prerjet, gradientët që shuhen në sfond).
+  sfondiIPlote: string;
+  // Sfondi i çdo ekrani: gradient CSS (backgroundImage), i errët me dritë bakri si te foto.
+  sfondiImazh: string;
+  // Sipërfaqe e plotë për dritaret (modal), ku xhami do të lexohej keq.
+  siperfaqjaSolide: string;
   siperfaqja: string;
   siperfaqja2: string;
   kufiri: string;
@@ -46,74 +53,81 @@ export type Ngjyrat = {
   shiritiPoshteIkona: string;
 };
 
-// Studio Burimi: "Shtylla retro". Ngjyrat e shtyllës së berberit (e kuqe, krem, blu) mbi krem të
-// ngrohtë, me të zezën e tabelës për shiritin poshtë dhe pllakat; ari vetëm për çmimet.
-// Pamja e ndritshme (kryesore): krem, karta të bardha, butona të kuq.
+// Studio Burimi: e errët me dritë bakri dhe xham (Liquid Glass), si te dizajni që zgjodhi Arianit.
+// Sfondi është i njëjtë kudo dhe në të dyja pamjet: kartat dhe butonat janë xham mbi të.
 export const ngjyratCelta: Ngjyrat = {
-  sfondi: "#F5EEDC",
-  siperfaqja: "#FFFFFF",
-  siperfaqja2: "#EDE4CE",
-  kufiri: "#E2D6BA",
-  ari: "#C62F34",
-  ariIErret: "#FBE3E1",
-  teksti: "#111111",
-  tekstiDyte: "#5E5648",
-  tekstiZbehte: "#706655",
-  rrezik: "#B3261E",
-  rrezikSfond: "#FBE5DF",
-  rrezikKufiri: "#F0C2B6",
-  mbiAri: "#FFFFFF",
-  mbulesa: "rgba(17,17,17,0.45)",
-  gradientiAri: ["#D9474C", "#C62F34", "#A3242A"],
-  xham: "rgba(255,255,255,0.9)",
-  kufiriXham: "rgba(17,17,17,0.1)",
-  hijaEFotos: ["rgba(0,0,0,0)", "rgba(0,0,0,0.8)"],
-  theksi: "#E6B54A",
-  vija: "#E2D6BA",
-  bronzi: "#1F4FA8",
-  shiriti: ["#C62F34", "#F5EEDC", "#1F4FA8"],
-  tabelat: ["#111111", "#C62F34", "#1F4FA8", "#2B2B2B"],
-  jeshile: "#2E7D4F",
-  portokalli: "#B7791F",
-  blu: "#1F4FA8",
-  vjollce: "#7A4E9E",
-  roze: "#B83A5E",
-  shiritiPoshte: "#111111",
-  shiritiPoshteIkona: "#9A9284",
+  sfondi: "transparent",
+  sfondiIPlote: "#140A06",
+  sfondiImazh:
+    "radial-gradient(circle at 88% 4%, rgba(208,101,44,0.4) 0%, rgba(208,101,44,0) 42%), radial-gradient(circle at 45% 108%, rgba(208,101,44,0.45) 0%, rgba(208,101,44,0.22) 30%, rgba(208,101,44,0) 62%), linear-gradient(180deg, #120905 0%, #1C0E07 55%, #24110A 100%)",
+  siperfaqja: "rgba(255,255,255,0.07)",
+  siperfaqjaSolide: "#2A160C",
+  siperfaqja2: "rgba(255,255,255,0.12)",
+  kufiri: "rgba(255,255,255,0.14)",
+  ari: "#FF9B5E",
+  ariIErret: "rgba(255,155,94,0.16)",
+  teksti: "#FFF4EC",
+  tekstiDyte: "#E6CDBC",
+  tekstiZbehte: "#CCAE9D",
+  rrezik: "#FF7A6B",
+  rrezikSfond: "rgba(255,90,80,0.14)",
+  rrezikKufiri: "rgba(255,120,110,0.35)",
+  mbiAri: "#2A1208",
+  mbulesa: "rgba(0,0,0,0.55)",
+  gradientiAri: ["#FFB27F", "#FF9B5E", "#E0773A"],
+  xham: "rgba(40,20,10,0.55)",
+  kufiriXham: "rgba(255,255,255,0.16)",
+  hijaEFotos: ["rgba(0,0,0,0)", "rgba(10,5,2,0.85)"],
+  theksi: "#FFB27F",
+  vija: "rgba(255,255,255,0.12)",
+  bronzi: "#FFC59E",
+  shiriti: ["#E5484D", "#F5EEDC", "#2F6FDE"],
+  tabelat: ["#2A160C", "#3A1E10", "#24120A", "#33190D"],
+  jeshile: "#5BD48A",
+  portokalli: "#FFB04D",
+  blu: "#7FB2FF",
+  vjollce: "#C9A4F0",
+  roze: "#F28BAA",
+  shiritiPoshte: "rgba(255,255,255,0.07)",
+  shiritiPoshteIkona: "#CCAE9D",
 };
 
-// Pamja e errët: e zezë e tabelës, karta grafit, butona të kuq dhe tekst krem.
+// E njëjta pamje: sfondi është fiks, i errët me bakër.
 export const ngjyratErrta: Ngjyrat = {
-  sfondi: "#111111",
-  siperfaqja: "#1C1C1C",
-  siperfaqja2: "#262626",
-  kufiri: "#333333",
-  ari: "#D63B41",
-  ariIErret: "#3A1A1B",
-  teksti: "#F5EEDC",
-  tekstiDyte: "#C9BFA8",
-  tekstiZbehte: "#9A9284",
+  sfondi: "transparent",
+  sfondiIPlote: "#140A06",
+  sfondiImazh:
+    "radial-gradient(circle at 88% 4%, rgba(208,101,44,0.4) 0%, rgba(208,101,44,0) 42%), radial-gradient(circle at 45% 108%, rgba(208,101,44,0.45) 0%, rgba(208,101,44,0.22) 30%, rgba(208,101,44,0) 62%), linear-gradient(180deg, #120905 0%, #1C0E07 55%, #24110A 100%)",
+  siperfaqja: "rgba(255,255,255,0.07)",
+  siperfaqjaSolide: "#2A160C",
+  siperfaqja2: "rgba(255,255,255,0.12)",
+  kufiri: "rgba(255,255,255,0.14)",
+  ari: "#FF9B5E",
+  ariIErret: "rgba(255,155,94,0.16)",
+  teksti: "#FFF4EC",
+  tekstiDyte: "#E6CDBC",
+  tekstiZbehte: "#CCAE9D",
   rrezik: "#FF7A6B",
-  rrezikSfond: "#3D1610",
-  rrezikKufiri: "#64241A",
-  mbiAri: "#FFFFFF",
-  mbulesa: "rgba(0,0,0,0.6)",
-  gradientiAri: ["#E5484D", "#D63B41", "#B52F35"],
-  xham: "rgba(28,28,28,0.88)",
-  kufiriXham: "rgba(245,238,220,0.12)",
-  hijaEFotos: ["rgba(0,0,0,0)", "rgba(0,0,0,0.86)"],
-  theksi: "#E6B54A",
-  vija: "#333333",
-  bronzi: "#6FA0FF",
+  rrezikSfond: "rgba(255,90,80,0.14)",
+  rrezikKufiri: "rgba(255,120,110,0.35)",
+  mbiAri: "#2A1208",
+  mbulesa: "rgba(0,0,0,0.55)",
+  gradientiAri: ["#FFB27F", "#FF9B5E", "#E0773A"],
+  xham: "rgba(40,20,10,0.55)",
+  kufiriXham: "rgba(255,255,255,0.16)",
+  hijaEFotos: ["rgba(0,0,0,0)", "rgba(10,5,2,0.85)"],
+  theksi: "#FFB27F",
+  vija: "rgba(255,255,255,0.12)",
+  bronzi: "#FFC59E",
   shiriti: ["#E5484D", "#F5EEDC", "#2F6FDE"],
-  tabelat: ["#1C1C1C", "#3A1A1B", "#1A2230", "#262626"],
-  jeshile: "#3DBE6E",
-  portokalli: "#E0A030",
-  blu: "#6FA0FF",
-  vjollce: "#B48BE0",
-  roze: "#E86A8E",
-  shiritiPoshte: "#1C1C1C",
-  shiritiPoshteIkona: "#9A9284",
+  tabelat: ["#2A160C", "#3A1E10", "#24120A", "#33190D"],
+  jeshile: "#5BD48A",
+  portokalli: "#FFB04D",
+  blu: "#7FB2FF",
+  vjollce: "#C9A4F0",
+  roze: "#F28BAA",
+  shiritiPoshte: "rgba(255,255,255,0.07)",
+  shiritiPoshteIkona: "#CCAE9D",
 };
 
 // Si Apple: pa hije në errësirë; vetëm një hije shumë e lehtë te kartat në dritë.

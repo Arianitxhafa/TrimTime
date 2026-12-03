@@ -7,7 +7,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 import Animated from "react-native-reanimated";
@@ -31,6 +30,7 @@ import { formatoDaten } from "../../../lib/datat";
 import { formatoCmimin } from "../../../lib/formatimi";
 import { sinkronizoKujtesat } from "../../../lib/kujtesat";
 import { useAuth } from "../../../context/AuthContext";
+import { SfondXhami } from "../../../components/Xham";
 import { useStilet, useTema } from "../../../context/TemaContext";
 import { EMRI_I_STUDIOS, INSTAGRAMI, STUDIO_ID } from "../../../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
@@ -42,7 +42,6 @@ export default function Ballina() {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const { emriIShfaqur } = useAuth();
   const studio = useLokali(STUDIO_ID).data;
   const hapUdhezimet = useHapUdhezimet();
@@ -82,15 +81,9 @@ export default function Ballina() {
       style={styles.container}
       contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}
     >
-      {/* Shtylla e berberit: vijat kuq-krem-blu lëvizin pa ndalim, nën shiritin e statusit. */}
-      <ShiritiIBerberit
-        gjeresia={width}
-        lartesia={insets.top + 112}
-        gjeresiaEVijes={20}
-        iGjalle
-        style={styles.shtylla}
-      />
-      <View style={styles.tabela}>
+      {/* Tabela e Studios prej xhami, me shtyllën e vogël të berberit që lëviz. */}
+      <View style={[styles.tabela, { marginTop: insets.top + hapesira.md }]}>
+        <SfondXhami />
         <LogoStudio madhesia={46} />
         <View style={styles.tabelaTeksti}>
           <Text style={styles.tabelaEmri} numberOfLines={1}>
@@ -102,6 +95,7 @@ export default function Ballina() {
               : t("ballina.pershendetja")}
           </Text>
         </View>
+        <ShiritiIBerberit gjeresia={36} lartesia={6} iGjalle />
       </View>
 
       <View style={styles.permbajtja}>
@@ -113,8 +107,9 @@ export default function Ballina() {
           }
           style={({ pressed }) => [styles.bileta, pressed && { opacity: 0.85 }]}
         >
-          <View style={[styles.biletaVrima, styles.biletaVrimaMajtas]} />
-          <View style={[styles.biletaVrima, styles.biletaVrimaDjathtas]} />
+          <View style={styles.biletaXhami}>
+            <SfondXhami />
+          </View>
           <View style={styles.biletaEtiketa}>
             <Text style={styles.biletaEtiketaTeksti}>
               {t("ballina.biletaJote")}
@@ -166,6 +161,7 @@ export default function Ballina() {
                   pressed && { opacity: 0.8 },
                 ]}
               >
+                <SfondXhami />
                 <Text style={styles.pllakaEmri} numberOfLines={1}>
                   {s.emri}
                 </Text>
@@ -195,6 +191,7 @@ export default function Ballina() {
             pressed && { opacity: 0.8 },
           ]}
         >
+          <SfondXhami />
           <View style={styles.asistentiIkona}>
             <Ikona emri={ikonat.asistenti} madhesia={22} ngjyra={ngjyrat.ari} />
           </View>
@@ -303,7 +300,12 @@ export default function Ballina() {
 
 function Karta({ children, vonesa }: { children: ReactNode; vonesa: number }) {
   const styles = useStilet(krijoStilet);
-  return <Animated.View style={styles.karta}>{children}</Animated.View>;
+  return (
+    <Animated.View style={styles.karta}>
+      <SfondXhami />
+      {children}
+    </Animated.View>
+  );
 }
 
 function Kontakti({
@@ -324,6 +326,7 @@ function Kontakti({
       onPress={onPress}
       style={({ pressed }) => [styles.kontakti, pressed && { opacity: 0.7 }]}
     >
+      <SfondXhami iPrekshem />
       <IkonaEKontaktit madhesia={26} ngjyra={ngjyrat.ari} />
     </Pressable>
   );
@@ -331,22 +334,21 @@ function Kontakti({
 
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
-    shtylla: {
-      borderRadius: 0,
-    },
     // Tabela e zezë e Studios, gjysmë mbi shtyllë.
+    // Tabela e Studios prej xhami.
     tabela: {
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      marginTop: -40,
       marginHorizontal: hapesira.xl,
       marginBottom: hapesira.xl,
       paddingVertical: hapesira.md,
       paddingHorizontal: hapesira.lg,
-      borderRadius: 20,
+      borderRadius: 24,
       borderCurve: "continuous",
-      backgroundColor: ngjyrat.shiritiPoshte,
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      overflow: "hidden",
     },
     tabelaTeksti: {
       flex: 1,
@@ -363,33 +365,29 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginTop: 2,
     },
     bileta: {
-      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: 20,
       borderCurve: "continuous",
-      borderWidth: 2,
+      borderWidth: 1.5,
       borderStyle: "dashed",
-      borderColor: ngjyrat.teksti,
+      borderColor: "rgba(255,255,255,0.4)",
       paddingVertical: hapesira.lg,
       paddingHorizontal: hapesira.xl,
       gap: 2,
       marginTop: hapesira.sm,
     },
-    // Dy gjysmërrathë anash, si bileta e prerë.
-    biletaVrima: {
+    // Xhami i biletës, brenda kufirit; etiketa "Bileta jote" del jashtë tij.
+    biletaXhami: {
       position: "absolute",
-      top: "50%",
-      width: 20,
-      height: 20,
-      marginTop: -10,
-      borderRadius: 10,
-      backgroundColor: ngjyrat.sfondi,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      borderRadius: 20,
+      borderCurve: "continuous",
+      overflow: "hidden",
     },
-    biletaVrimaMajtas: {
-      left: -11,
-    },
-    biletaVrimaDjathtas: {
-      right: -11,
-    },
+    // Dy gjysmërrathë anash, si bileta e prerë.
+
     biletaEtiketa: {
       position: "absolute",
       top: -13,
@@ -425,9 +423,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: 2,
       paddingVertical: hapesira.md,
       paddingHorizontal: hapesira.sm,
-      borderRadius: 16,
+      borderRadius: 18,
       borderCurve: "continuous",
-      backgroundColor: ngjyrat.shiritiPoshte,
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      overflow: "hidden",
     },
     pllakaEmri: {
       color: "#F5EEDC",
@@ -443,12 +443,12 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: 28,
       borderCurve: "continuous",
       borderWidth: 1,
-      borderColor: ngjyrat.ari,
+      borderColor: "rgba(255,155,94,0.45)",
       padding: hapesira.lg,
+      overflow: "hidden",
     },
     asistentiIkona: {
       width: 48,
@@ -481,18 +481,13 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: hapesira.lg,
     },
     karta: {
-      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: 28,
       borderCurve: "continuous",
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
       padding: hapesira.xl,
       gap: hapesira.md,
-      shadowColor: "#111111",
-      shadowOpacity: 0.08,
-      shadowRadius: 18,
-      shadowOffset: { width: 0, height: 8 },
-      elevation: 2,
+      overflow: "hidden",
     },
     kartaKoka: {
       flexDirection: "row",
@@ -556,10 +551,10 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       width: 64,
       height: 64,
       borderRadius: 32,
-      backgroundColor: ngjyrat.ariIErret,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
       alignItems: "center",
       justifyContent: "center",
+      overflow: "hidden",
     },
   });

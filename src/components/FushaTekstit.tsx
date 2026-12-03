@@ -1,8 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+} from "react-native";
 import { useStilet, useTema } from "../context/TemaContext";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
+import { SfondXhami } from "./Xham";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
 
 type Props = Omit<TextInputProps, "style" | "secureTextEntry"> & {
@@ -38,7 +46,14 @@ export default function FushaTekstit({
           gabimi ? styles.kutiaGabim : null,
         ]}
       >
-        {ikona && <Ikona emri={ikona} madhesia={18} ngjyra={fokus ? ngjyrat.ari : ngjyrat.tekstiZbehte} />}
+        <SfondXhami />
+        {ikona && (
+          <Ikona
+            emri={ikona}
+            madhesia={18}
+            ngjyra={fokus ? ngjyrat.ari : ngjyrat.tekstiZbehte}
+          />
+        )}
         <TextInput
           {...props}
           accessibilityLabel={etiketa}
@@ -59,7 +74,9 @@ export default function FushaTekstit({
         {fjalekalim && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t(fshehur ? "auth.shfaqFjalekalimin" : "auth.fshihFjalekalimin")}
+            accessibilityLabel={t(
+              fshehur ? "auth.shfaqFjalekalimin" : "auth.fshihFjalekalimin",
+            )}
             onPress={() => setFshehur((v) => !v)}
             hitSlop={10}
           >
@@ -92,7 +109,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.sm,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

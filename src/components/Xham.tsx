@@ -1,7 +1,18 @@
 import { BlurView } from "expo-blur";
-import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
+import {
+  GlassView,
+  isGlassEffectAPIAvailable,
+  isLiquidGlassAvailable,
+} from "expo-glass-effect";
 import type { ReactNode } from "react";
-import { Platform, StyleSheet, View, type ColorValue, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Platform,
+  StyleSheet,
+  View,
+  type ColorValue,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { useTema } from "../context/TemaContext";
 
 type Props = {
@@ -17,11 +28,20 @@ type Props = {
 
 // Liquid Glass ekziston vetëm në iOS 26+. Kontrollohet një herë: përgjigjja nuk ndryshon gjatë punës.
 // isGlassEffectAPIAvailable mbron nga versionet beta të iOS 26 ku API-ja mungon.
-const KA_LIQUID_GLASS = Platform.OS === "ios" && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
+const KA_LIQUID_GLASS =
+  Platform.OS === "ios" &&
+  isLiquidGlassAvailable() &&
+  isGlassEffectAPIAvailable();
 
 // Sipërfaqe prej xhami: Liquid Glass në iOS 26+, turbullim i sistemit në iOS më të vjetër dhe
 // mbushje gjysmë e tejdukshme në Android dhe web. Rrezja e këndeve vjen nga `style`.
-export default function Xham({ children, style, intensiteti = 60, ngjyrimi, iPrekshem = false }: Props) {
+export default function Xham({
+  children,
+  style,
+  intensiteti = 60,
+  ngjyrimi,
+  iPrekshem = false,
+}: Props) {
   const { ngjyrat, eshteErret } = useTema();
 
   if (KA_LIQUID_GLASS) {
@@ -41,7 +61,11 @@ export default function Xham({ children, style, intensiteti = 60, ngjyrimi, iPre
   // Pa Liquid Glass, xhami i ngjyrosur bëhet sipërfaqe me ngjyrë të plotë: përmbajtja mbi të
   // (ikona e bardhë) lexohet njësoj në çdo telefon.
   if (ngjyrimi) {
-    return <View style={[styles.baza, { backgroundColor: ngjyrimi }, style]}>{children}</View>;
+    return (
+      <View style={[styles.baza, { backgroundColor: ngjyrimi }, style]}>
+        {children}
+      </View>
+    );
   }
 
   if (Platform.OS === "ios") {
@@ -49,7 +73,12 @@ export default function Xham({ children, style, intensiteti = 60, ngjyrimi, iPre
       <BlurView
         intensity={intensiteti}
         tint={eshteErret ? "systemMaterialDark" : "systemMaterialLight"}
-        style={[styles.baza, styles.meKufi, { borderColor: ngjyrat.kufiriXham }, style]}
+        style={[
+          styles.baza,
+          styles.meKufi,
+          { borderColor: ngjyrat.kufiriXham },
+          style,
+        ]}
       >
         {children}
       </BlurView>
@@ -57,7 +86,14 @@ export default function Xham({ children, style, intensiteti = 60, ngjyrimi, iPre
   }
 
   return (
-    <View style={[styles.baza, styles.meKufi, { backgroundColor: ngjyrat.xham, borderColor: ngjyrat.kufiriXham }, style]}>
+    <View
+      style={[
+        styles.baza,
+        styles.meKufi,
+        { backgroundColor: ngjyrat.xham, borderColor: ngjyrat.kufiriXham },
+        style,
+      ]}
+    >
       {children}
     </View>
   );
@@ -73,3 +109,53 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
 });
+
+type PropsSfondi = {
+  // Ngjyrim i lehtë i xhamit (p.sh. bakri te butoni kryesor).
+  ngjyrimi?: string;
+  // Xhami reagon ndaj prekjes (vetëm Liquid Glass).
+  iPrekshem?: boolean;
+};
+
+// Shtresa e xhamit pas përmbajtjes së një karte, butoni ose fushe: vendoset si fëmija i parë i një
+// View me `overflow: "hidden"` dhe `borderRadius`. Liquid Glass në iOS 26+, turbullim në iOS më të
+// vjetër dhe mbushje e tejdukshme në Android.
+export function SfondXhami({ ngjyrimi, iPrekshem = false }: PropsSfondi) {
+  if (KA_LIQUID_GLASS) {
+    return (
+      <GlassView
+        pointerEvents="none"
+        glassEffectStyle="regular"
+        colorScheme="dark"
+        tintColor={ngjyrimi}
+        isInteractive={iPrekshem}
+        style={StyleSheet.absoluteFill}
+      />
+    );
+  }
+  if (Platform.OS === "ios") {
+    return (
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <BlurView
+          intensity={40}
+          tint="systemThinMaterialDark"
+          style={StyleSheet.absoluteFill}
+        />
+        {ngjyrimi ? (
+          <View
+            style={[StyleSheet.absoluteFill, { backgroundColor: ngjyrimi }]}
+          />
+        ) : null}
+      </View>
+    );
+  }
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        StyleSheet.absoluteFill,
+        { backgroundColor: ngjyrimi ?? "rgba(255,255,255,0.08)" },
+      ]}
+    />
+  );
+}
