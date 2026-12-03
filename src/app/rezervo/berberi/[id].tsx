@@ -202,7 +202,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     sherbimiAktiv: {
       backgroundColor: ngjyrat.ari,
       borderColor: ngjyrat.ari,
-      shadowColor: "#583714",
+      shadowColor: "#0E2724",
       shadowOpacity: 0.25,
       shadowRadius: 14,
       shadowOffset: { width: 0, height: 6 },

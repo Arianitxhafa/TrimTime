@@ -235,7 +235,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     container: {
       flex: 1,
-      backgroundColor: ngjyrat.sfondi,
+      backgroundColor: "transparent",
     },
     koka: {
       flexDirection: "row",
@@ -271,7 +271,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderColor: ngjyrat.kufiri,
       padding: hapesira.xl,
       gap: hapesira.md,
-      shadowColor: "#583714",
+      shadowColor: "#0E2724",
       shadowOpacity: 0.08,
       shadowRadius: 18,
       shadowOffset: { width: 0, height: 8 },
@@ -304,13 +304,13 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     distinktiviNumri: {
       ...shkronjat.titull,
-      color: "#2B1A08",
+      color: "#12201E",
       fontSize: 20,
       lineHeight: 22,
     },
     distinktiviEtiketa: {
       ...shkronjat.etiketeBold,
-      color: "#2B1A08",
+      color: "#12201E",
       fontSize: 10,
       letterSpacing: 0.8,
       textTransform: "uppercase",

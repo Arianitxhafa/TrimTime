@@ -389,7 +389,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     container: {
       flex: 1,
-      backgroundColor: ngjyrat.sfondi,
+      backgroundColor: "transparent",
     },
     titulli: {
       ...shkronjat.titull,

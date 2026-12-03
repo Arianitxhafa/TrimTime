@@ -120,7 +120,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: ngjyrat.sfondi,
+      backgroundColor: "transparent",
     },
     etiketa: {
       ...shkronjat.etiketeBold,
@@ -182,7 +182,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderCurve: "continuous",
       padding: hapesira.lg,
       paddingRight: hapesira.xl,
-      shadowColor: "#583714",
+      shadowColor: "#0E2724",
       shadowOpacity: 0.1,
       shadowRadius: 16,
       shadowOffset: { width: 0, height: 8 },

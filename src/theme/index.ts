@@ -2,8 +2,14 @@ import type { EmriIkones } from "../components/Ikona";
 import type { StatusiTerminit } from "../lib/tipet";
 
 export type Ngjyrat = {
+  // Sfondi i ekraneve që hapen sipër (i plotë); te tab-et del gradienti më poshtë.
   sfondi: string;
+  // Gradienti i sfondit te tab-et, nga lart poshtë.
+  gradientiISfondit: readonly [string, string, string];
+  // Kartat prej xhami: të tejdukshme mbi gradient.
   siperfaqja: string;
+  // Sipërfaqe e plotë, pa tejdukshmëri: dritaret (modal) dhe shiriti poshtë.
+  siperfaqjaSolide: string;
   siperfaqja2: string;
   kufiri: string;
   // Ngjyra kryesore e veprimeve (butonat, ikonat aktive): ar shampanjë në errësirë, e zezë në dritë.
@@ -43,65 +49,69 @@ export type Ngjyrat = {
   roze: string;
 };
 
-// Studio Burimi: kafe dhe ar ("Luxury Brown & Gold"), nga dy ngjyra: ari i çelët #FFEB97 dhe kafeja
-// #583714. E kuqja dhe bluja e shtyllës së berberit mbeten për theksim.
-// Pamja e ndritshme (kryesore): krem i artë, karta krem të bardha, butona kafe me tekst ari.
+// Studio Burimi: xham i mjegullt mbi gradient jeshil-gri (sage), si te dizajni që zgjodhi Arianit.
+// Kartat janë të bardha të tejdukshme me kufi të bardhë; theksi është jeshil i errët (teal).
+// Pamja e ndritshme (kryesore): sage i çelët, karta xhami, butona jeshil të errët.
 export const ngjyratCelta: Ngjyrat = {
-  sfondi: "#FBF3DA",
-  siperfaqja: "#FFFBEE",
-  siperfaqja2: "#F6E8BC",
-  kufiri: "#E8D49A",
-  ari: "#583714",
-  ariIErret: "#F7E6AE",
-  teksti: "#2B1A08",
-  tekstiDyte: "#6B5332",
-  tekstiZbehte: "#7E6844",
+  sfondi: "#C6D2CE",
+  gradientiISfondit: ["#E4EBE8", "#C8D4D0", "#AABCB6"],
+  siperfaqja: "rgba(255,255,255,0.55)",
+  siperfaqjaSolide: "#F1F5F3",
+  siperfaqja2: "rgba(255,255,255,0.38)",
+  kufiri: "rgba(255,255,255,0.75)",
+  ari: "#173B37",
+  ariIErret: "rgba(23,59,55,0.10)",
+  teksti: "#12201E",
+  tekstiDyte: "#33453F",
+  tekstiZbehte: "#43554F",
   rrezik: "#B3261E",
-  rrezikSfond: "#FBE5DC",
-  rrezikKufiri: "#F0C2B3",
-  mbiAri: "#FFEB97",
-  mbulesa: "rgba(43,26,8,0.42)",
-  gradientiAri: ["#FFEB97", "#B48A47", "#583714"],
-  xham: "rgba(255,251,238,0.88)",
-  kufiriXham: "rgba(88,55,20,0.16)",
-  hijaEFotos: ["rgba(0,0,0,0)", "rgba(30,18,6,0.8)"],
-  theksi: "#FFEB97",
-  vija: "#E8D49A",
-  bronzi: "#7A5220",
+  rrezikSfond: "#FBE5DF",
+  rrezikKufiri: "#F0C2B6",
+  mbiAri: "#FFFFFF",
+  mbulesa: "rgba(18,32,30,0.42)",
+  gradientiAri: ["#2E5853", "#173B37", "#0E2724"],
+  xham: "rgba(255,255,255,0.62)",
+  kufiriXham: "rgba(255,255,255,0.8)",
+  hijaEFotos: ["rgba(0,0,0,0)", "rgba(10,22,20,0.8)"],
+  theksi: "#FFFFFF",
+  vija: "rgba(255,255,255,0.7)",
+  bronzi: "#22504A",
   shiriti: ["#C62F34", "#FFFFFF", "#1F5BC6"],
-  tabelat: ["#583714", "#6E4A1F", "#3E2810", "#4A3216"],
-  jeshile: "#2E7D4F",
+  tabelat: ["#5E7772", "#4A635E", "#3E5551", "#6B8580"],
+  jeshile: "#1F7A4D",
   portokalli: "#B7791F",
   blu: "#1F5BC6",
   vjollce: "#7A4E9E",
   roze: "#B83A5E",
 };
 
-// Pamja e errët: kafe e thellë, karta kafe me kufi #583714 dhe butona ari të çelët #FFEB97.
+// Pamja e errët: gradient jeshil i thellë, karta xhami të errëta dhe theks mente i çelët.
 export const ngjyratErrta: Ngjyrat = {
-  sfondi: "#1C1106",
-  siperfaqja: "#2A1A0A",
-  siperfaqja2: "#3A2510",
-  kufiri: "#583714",
-  ari: "#FFEB97",
-  ariIErret: "#3F2911",
-  teksti: "#FFF6DC",
-  tekstiDyte: "#D8C495",
-  tekstiZbehte: "#A48C60",
+  sfondi: "#14231F",
+  gradientiISfondit: ["#2A4440", "#172A27", "#0C1715"],
+  siperfaqja: "rgba(255,255,255,0.08)",
+  siperfaqjaSolide: "#1D302C",
+  siperfaqja2: "rgba(255,255,255,0.13)",
+  kufiri: "rgba(255,255,255,0.15)",
+  ari: "#CFE6DF",
+  ariIErret: "rgba(207,230,223,0.12)",
+  teksti: "#EEF4F2",
+  tekstiDyte: "#C3D2CD",
+  tekstiZbehte: "#A3BAB3",
   rrezik: "#FF7A6B",
   rrezikSfond: "#3D1610",
   rrezikKufiri: "#64241A",
-  mbiAri: "#2B1A08",
+  mbiAri: "#0E2724",
   mbulesa: "rgba(0,0,0,0.6)",
-  gradientiAri: ["#FFEB97", "#D6B46A", "#A07738"],
-  xham: "rgba(42,26,10,0.86)",
-  kufiriXham: "rgba(255,235,151,0.18)",
-  hijaEFotos: ["rgba(0,0,0,0)", "rgba(20,12,4,0.86)"],
-  theksi: "#FFEB97",
-  vija: "#583714",
-  bronzi: "#F0D27E",
+  gradientiAri: ["#E4F2EE", "#CFE6DF", "#A8C9C0"],
+  xham: "rgba(22,38,35,0.72)",
+  kufiriXham: "rgba(255,255,255,0.16)",
+  hijaEFotos: ["rgba(0,0,0,0)", "rgba(5,12,11,0.86)"],
+  theksi: "#CFE6DF",
+  vija: "rgba(255,255,255,0.12)",
+  bronzi: "#A9D3C8",
   shiriti: ["#E5484D", "#F4F1EA", "#2F6FDE"],
-  tabelat: ["#2A1A0A", "#3F2911", "#24180C", "#33200E"],
+  tabelat: ["#1D302C", "#243B36", "#182824", "#2C4540"],
   jeshile: "#3DBE6E",
   portokalli: "#E0A030",
   blu: "#4A8BEF",
@@ -160,17 +170,57 @@ const ikonatEStatuseve: Record<StatusiTerminit, EmriIkones> = {
 
 // Ngjyrat e sistemit të Apple për statuset.
 export const statusetMetaErrta: StatusetMeta = {
-  ne_pritje: { ngjyra: "#FFD60A", sfondi: "#332B05", ikona: ikonatEStatuseve.ne_pritje },
-  konfirmuar: { ngjyra: "#30D158", sfondi: "#0E2E17", ikona: ikonatEStatuseve.konfirmuar },
-  perfunduar: { ngjyra: "#D4A833", sfondi: "#2A2414", ikona: ikonatEStatuseve.perfunduar },
-  anuluar: { ngjyra: "#FF453A", sfondi: "#3A1513", ikona: ikonatEStatuseve.anuluar },
-  nuk_erdhi: { ngjyra: "#AEAEB2", sfondi: "#2C2C2E", ikona: ikonatEStatuseve.nuk_erdhi },
+  ne_pritje: {
+    ngjyra: "#FFD60A",
+    sfondi: "#332B05",
+    ikona: ikonatEStatuseve.ne_pritje,
+  },
+  konfirmuar: {
+    ngjyra: "#30D158",
+    sfondi: "#0E2E17",
+    ikona: ikonatEStatuseve.konfirmuar,
+  },
+  perfunduar: {
+    ngjyra: "#D4A833",
+    sfondi: "#2A2414",
+    ikona: ikonatEStatuseve.perfunduar,
+  },
+  anuluar: {
+    ngjyra: "#FF453A",
+    sfondi: "#3A1513",
+    ikona: ikonatEStatuseve.anuluar,
+  },
+  nuk_erdhi: {
+    ngjyra: "#AEAEB2",
+    sfondi: "#2C2C2E",
+    ikona: ikonatEStatuseve.nuk_erdhi,
+  },
 };
 
 export const statusetMetaCelta: StatusetMeta = {
-  ne_pritje: { ngjyra: "#9A6A00", sfondi: "#FFF4CC", ikona: ikonatEStatuseve.ne_pritje },
-  konfirmuar: { ngjyra: "#1E8E3E", sfondi: "#DFF6E4", ikona: ikonatEStatuseve.konfirmuar },
-  perfunduar: { ngjyra: "#8B6914", sfondi: "#F3EAD7", ikona: ikonatEStatuseve.perfunduar },
-  anuluar: { ngjyra: "#D70015", sfondi: "#FFE9E7", ikona: ikonatEStatuseve.anuluar },
-  nuk_erdhi: { ngjyra: "#5E5E63", sfondi: "#E9E9EE", ikona: ikonatEStatuseve.nuk_erdhi },
+  ne_pritje: {
+    ngjyra: "#9A6A00",
+    sfondi: "#FFF4CC",
+    ikona: ikonatEStatuseve.ne_pritje,
+  },
+  konfirmuar: {
+    ngjyra: "#1E8E3E",
+    sfondi: "#DFF6E4",
+    ikona: ikonatEStatuseve.konfirmuar,
+  },
+  perfunduar: {
+    ngjyra: "#8B6914",
+    sfondi: "#F3EAD7",
+    ikona: ikonatEStatuseve.perfunduar,
+  },
+  anuluar: {
+    ngjyra: "#D70015",
+    sfondi: "#FFE9E7",
+    ikona: ikonatEStatuseve.anuluar,
+  },
+  nuk_erdhi: {
+    ngjyra: "#5E5E63",
+    sfondi: "#E9E9EE",
+    ikona: ikonatEStatuseve.nuk_erdhi,
+  },
 };

@@ -368,7 +368,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: ngjyrat.sfondi,
+      backgroundColor: "transparent",
     },
     qendra: {
       alignItems: "center",
