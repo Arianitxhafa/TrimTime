@@ -26,13 +26,13 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 // Është jashtë provider-ëve të temës, ndaj ngjyrat janë ato krem + ar të Studios.
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
-    <View style={{ flex: 1, backgroundColor: "#F5EEDC", alignItems: "center", justifyContent: "center", padding: 32, gap: 12 }}>
+    <View style={{ flex: 1, backgroundColor: "#F5F4F1", alignItems: "center", justifyContent: "center", padding: 32, gap: 12 }}>
       <Text style={{ fontSize: 24, fontWeight: "800", color: "#111111", textAlign: "center" }}>{perkthe("gabimi.titulli")}</Text>
-      <Text style={{ fontSize: 16, color: "#5E5648", textAlign: "center", lineHeight: 22 }}>{perkthe("gabimi.teksti")}</Text>
+      <Text style={{ fontSize: 16, color: "#5F5A52", textAlign: "center", lineHeight: 22 }}>{perkthe("gabimi.teksti")}</Text>
       <Pressable
         accessibilityRole="button"
         onPress={() => void retry()}
-        style={{ marginTop: 12, backgroundColor: "#C62F34", borderRadius: 26, paddingHorizontal: 28, paddingVertical: 14 }}
+        style={{ marginTop: 12, backgroundColor: "#111111", borderRadius: 26, paddingHorizontal: 28, paddingVertical: 14 }}
       >
         <Text style={{ color: "#FFFFFF", fontSize: 17, fontWeight: "700" }}>{perkthe("gabimi.provo")}</Text>
       </Pressable>
