@@ -118,15 +118,14 @@ function Navigimi() {
       <StatusBar style={eshteErret ? "light" : "dark"} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: ngjyrat.sfondiIPlote },
+          headerStyle: { backgroundColor: ngjyrat.sfondi },
           headerTintColor: ngjyrat.ari,
           headerTitleStyle: { color: ngjyrat.teksti, ...shkronjat.titullBold, fontSize: 19 },
           headerShadowVisible: false,
           // Në iOS 26+ SDK 58 i bën header-at transparentë dhe përmbajtja hyn poshtë tyre.
           headerTransparent: false,
           headerBackButtonDisplayMode: "minimal",
-          // Çdo ekran ka sfondin me përzierjen vanilla → storm blue.
-          contentStyle: { backgroundColor: ngjyrat.sfondiIPlote, backgroundImage: ngjyrat.sfondiImazh },
+          contentStyle: { backgroundColor: ngjyrat.sfondi },
         }}
       >
         <Stack.Protected guard={!onboardingIPare} redirectTo={kaHyre ? "/" : "/hyrja"}>

@@ -2,12 +2,7 @@ import type { EmriIkones } from "../components/Ikona";
 import type { StatusiTerminit } from "../lib/tipet";
 
 export type Ngjyrat = {
-  // Sfondi i kontejnerëve të ekraneve: i tejdukshëm, që të shihet gradienti pas tyre.
   sfondi: string;
-  // Ngjyra e plotë e sfondit (header-at, prerjet, gradientët që shuhen në sfond).
-  sfondiIPlote: string;
-  // Sfondi i çdo ekrani: gradient CSS (backgroundImage).
-  sfondiImazh: string;
   siperfaqja: string;
   siperfaqja2: string;
   kufiri: string;
@@ -55,19 +50,15 @@ export type Ngjyrat = {
 // veprimet kryesore dhe të kuqja e shtyllës së berberit vetëm si theks (ikonat, lidhjet, çmimet).
 // Gjithçka e qartë dhe e lexueshme me një shikim.
 export const ngjyratCelta: Ngjyrat = {
-  // Sfondi: përzierje e Vanilla Dust (#BFAE99) sipër dhe Storm Blue (#537179) poshtë.
-  sfondi: "transparent",
-  sfondiIPlote: "#BFAE99",
-  sfondiImazh:
-    "linear-gradient(172deg, #BFAE99 0%, #B7AA98 40%, #959894 68%, #6E8288 86%, #537179 100%)",
+  sfondi: "#F5F4F1",
   siperfaqja: "#FFFFFF",
   siperfaqja2: "#EFEDE8",
   kufiri: "#E8E5DE",
   ari: "#111111",
   ariIErret: "#F1EFEA",
   teksti: "#111111",
-  tekstiDyte: "#3A3530",
-  tekstiZbehte: "#46413A",
+  tekstiDyte: "#5F5A52",
+  tekstiZbehte: "#716B61",
   rrezik: "#B3261E",
   rrezikSfond: "#FBE9E6",
   rrezikKufiri: "#F2C9C2",
@@ -93,11 +84,7 @@ export const ngjyratCelta: Ngjyrat = {
 
 // Pamja e errët: e zezë e butë, karta grafit, butona të bardhë dhe i njëjti theks i kuq.
 export const ngjyratErrta: Ngjyrat = {
-  // E njëjta përzierje, e errësuar: vanilla e errët sipër, storm blue e thellë poshtë.
-  sfondi: "transparent",
-  sfondiIPlote: "#3B342C",
-  sfondiImazh:
-    "linear-gradient(172deg, #3B342C 0%, #33302B 40%, #262C2D 70%, #1B262A 100%)",
+  sfondi: "#0F0F10",
   siperfaqja: "#1A1A1C",
   siperfaqja2: "#232326",
   kufiri: "#2C2C30",

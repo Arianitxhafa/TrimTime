@@ -105,7 +105,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
         )}
         </Animated.View>
         <LinearGradient
-          colors={["rgba(0,0,0,0.35)", "rgba(0,0,0,0)", ngjyrat.sfondiIPlote]}
+          colors={["rgba(0,0,0,0.35)", "rgba(0,0,0,0)", ngjyrat.sfondi]}
           locations={[0, 0.4, 1]}
           style={StyleSheet.absoluteFill}
         />
@@ -405,7 +405,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderRadius: 44,
       backgroundColor: "#0A0A0A",
       borderWidth: 4,
-      borderColor: ngjyrat.sfondiIPlote,
+      borderColor: ngjyrat.sfondi,
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",

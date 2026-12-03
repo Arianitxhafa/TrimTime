@@ -541,7 +541,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontWeight: "700",
     },
     chipTekstiAktiv: {
-      color: ngjyrat.sfondiIPlote,
+      color: ngjyrat.sfondi,
     },
     seksioni: {
       ...shkronjat.etiketeBold,

@@ -235,7 +235,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontWeight: "700",
     },
     chipTekstiAktiv: {
-      color: ngjyrat.sfondiIPlote,
+      color: ngjyrat.sfondi,
     },
     lista: {
       paddingHorizontal: hapesira.xl,
