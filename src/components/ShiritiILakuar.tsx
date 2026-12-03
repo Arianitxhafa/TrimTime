@@ -116,7 +116,7 @@ export default function ShiritiILakuar({
       >
         <ShtegAnimuar
           animatedProps={formaEShiritit}
-          fill={ngjyrat.siperfaqja}
+          fill={ngjyrat.shiritiPoshte}
         />
       </Svg>
 
@@ -127,7 +127,7 @@ export default function ShiritiILakuar({
       >
         {opsionetAktive?.tabBarIcon?.({
           focused: true,
-          color: ngjyrat.ari,
+          color: ngjyrat.mbiAri,
           size: 24,
         })}
         <Distinktivi numri={opsionetAktive?.tabBarBadge} />
@@ -168,7 +168,7 @@ export default function ShiritiILakuar({
               <View style={[styles.ikona, i === aktivi && styles.fshehur]}>
                 {options.tabBarIcon?.({
                   focused: false,
-                  color: ngjyrat.tekstiZbehte,
+                  color: ngjyrat.shiritiPoshteIkona,
                   size: 22,
                 })}
                 <Distinktivi numri={options.tabBarBadge} />
@@ -222,7 +222,10 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       width: RRETHI,
       height: RRETHI,
       borderRadius: RRETHI / 2,
-      backgroundColor: ngjyrat.siperfaqja,
+      backgroundColor: ngjyrat.ari,
+      // Unaza krem rreth rrethit të kuq, si te tabela e berberit.
+      borderWidth: 3,
+      borderColor: ngjyrat.sfondi,
       alignItems: "center",
       justifyContent: "center",
       shadowColor: "#000",
@@ -254,12 +257,12 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     titulli: {
       ...shkronjat.etikete,
-      color: ngjyrat.tekstiZbehte,
+      color: ngjyrat.shiritiPoshteIkona,
       fontSize: 11,
     },
     titulliAktiv: {
       ...shkronjat.etiketeBold,
-      color: ngjyrat.ari,
+      color: ngjyrat.theksi,
     },
     distinktivi: {
       position: "absolute",

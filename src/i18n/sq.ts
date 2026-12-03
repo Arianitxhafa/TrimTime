@@ -742,6 +742,10 @@ export const sq = {
     studioTeksti: "Berber për meshkuj në Mitrovicë.",
     shikoStudion: "Shiko Studion",
     rruga: "Rruga deri te Studio",
+    biletaJote: "Bileta jote",
+    zeKarrigen: "Zë karrigen",
+    paTerminTitulli: "Karrigia të pret",
+    paTerminTeksti: "Zgjidh berberin dhe orën që të përshtatet.",
   },
   pritja: {
     koka: "Verifikimi",

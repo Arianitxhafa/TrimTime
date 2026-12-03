@@ -14,6 +14,8 @@ type Props = {
   lartesia?: number;
   // Vijat rrotullohen pa ndalim, si shtylla e berberit te dera (vetëm te Ballina).
   iGjalle?: boolean;
+  // Gjerësia e një vije; zakonisht sipas lartësisë (për shtyllat e larta, më e ngushtë).
+  gjeresiaEVijes?: number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -27,9 +29,10 @@ export default function ShiritiIBerberit({
   gjeresia = 120,
   lartesia = 10,
   iGjalle = false,
+  gjeresiaEVijes,
   style,
 }: Props) {
-  const vija = lartesia * 1.4;
+  const vija = gjeresiaEVijes ?? lartesia * 1.4;
   const cikli = vija * NGJYRAT.length;
   // Një cikël shtesë vijash, që gjatë lëvizjes të mos dalë asnjë hapësirë bosh.
   const sa = Math.ceil((gjeresia + lartesia * 2 + cikli) / vija) + 1;

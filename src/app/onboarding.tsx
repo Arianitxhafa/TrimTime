@@ -195,7 +195,7 @@ const krijoStilet = (_ngjyrat: Ngjyrat) =>
     },
     numri: {
       ...shkronjat.etiketeBold,
-      color: "#FFEB97",
+      color: "#E6B54A",
       fontSize: 14,
       letterSpacing: 2,
       marginBottom: hapesira.sm,
