@@ -729,6 +729,11 @@ export const en: Perkthimet = {
   studio: {
     etiketa: "Men's barber",
   },
+  mireseardhja: {
+    titulli: "Discover your best look today",
+    teksti: "A clean cut, a style that's yours and confidence in every step. Studio Burimi, Mitrovica.",
+    fillo: "Get started",
+  },
   ballina: {
     pershendetja: "Welcome",
     pershendetjaMeEmer: "Welcome, {{emri}}",

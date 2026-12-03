@@ -729,6 +729,11 @@ export const sq = {
   studio: {
     etiketa: "Berber për meshkuj",
   },
+  mireseardhja: {
+    titulli: "Zbulo pamjen tënde më të mirë sot",
+    teksti: "Qethje e pastër, stil që të përfaqëson dhe vetëbesim në çdo hap. Studio Burimi, Mitrovicë.",
+    fillo: "Fillo",
+  },
   ballina: {
     pershendetja: "Mirë se erdhe",
     pershendetjaMeEmer: "Mirë se erdhe, {{emri}}",
