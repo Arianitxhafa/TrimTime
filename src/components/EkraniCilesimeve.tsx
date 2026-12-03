@@ -2,31 +2,18 @@ import Constants from "expo-constants";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Alert,
-  AppState,
-  Linking,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Alert, AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../api/lokalet";
-import { useTerminetEMia } from "../api/terminet";
 import { useAuth } from "../context/AuthContext";
 import { useStilet, useTema } from "../context/TemaContext";
 import { gjuhaAktuale, gjuhet, ndryshoGjuhen, type Gjuha } from "../i18n";
-import {
-  gjendjaENjoftimeve,
-  kerkoLejenENjoftimeve,
-  type GjendjaELejes,
-} from "../lib/kujtesat";
+import { gjendjaENjoftimeve, kerkoLejenENjoftimeve, type GjendjaELejes } from "../lib/kujtesat";
 import { prekja } from "../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import { GabimiIFormes } from "./KornizaAuth";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
+import LogoStudio from "./LogoStudio";
 
 // Cilësimet, njësoj për klientin dhe stafin: logoja, emri, gjuha, tema, porositë, fjalëkalimi,
 // njoftimet, fshirja e llogarisë dhe dalja. Stafi sheh rolin e vet dhe porositë e Studios; pronari
@@ -39,19 +26,6 @@ export default function EkraniCilesimeve() {
   const { emriIShfaqur, dil, fshijLlogarine } = useAuth();
   const roli = useLokaliIm().data?.roli ?? null;
   const eshteStaf = roli !== null;
-  // Statistikat e klientit te karta sipër: vizitat, terminet e ardhshme dhe vlerësimet.
-  const terminet = useTerminetEMia().data ?? [];
-  const vizitat = terminet.filter((x) => x.statusi === "perfunduar").length;
-  const teArdhshme = terminet.filter(
-    (x) => x.statusi === "ne_pritje" || x.statusi === "konfirmuar",
-  ).length;
-  const vleresime = terminet.filter((x) => x.vleresimi_yjet != null).length;
-  const inicialet = (emriIShfaqur || "?")
-    .split(" ")
-    .map((p) => p.charAt(0))
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
   const [gjuha, setGjuha] = useState<Gjuha>(gjuhaAktuale);
   const [njoftimet, setNjoftimet] = useState<GjendjaELejes | null>(null);
   const [dukeFshire, setDukeFshire] = useState(false);
@@ -66,10 +40,7 @@ export default function EkraniCilesimeve() {
           .then((g) => aktiv && setNjoftimet(g))
           .catch(() => {});
       lexo();
-      const abonimi = AppState.addEventListener(
-        "change",
-        (g) => g === "active" && lexo(),
-      );
+      const abonimi = AppState.addEventListener("change", (g) => g === "active" && lexo());
       return () => {
         aktiv = false;
         abonimi.remove();
@@ -86,9 +57,7 @@ export default function EkraniCilesimeve() {
 
   async function ndryshoNjoftimet() {
     if (njoftimet === "pa_pyetur") {
-      setNjoftimet(
-        await kerkoLejenENjoftimeve().catch(() => "refuzuar" as const),
-      );
+      setNjoftimet(await kerkoLejenENjoftimeve().catch(() => "refuzuar" as const));
       return;
     }
     // Pasi është vendosur një herë, leja ndryshohet vetëm te Cilësimet e telefonit.
@@ -96,18 +65,10 @@ export default function EkraniCilesimeve() {
   }
 
   function pyetPerDaljen() {
-    Alert.alert(
-      t("cilesimetKlient.dilTitulli"),
-      t("cilesimetKlient.dilMesazhi"),
-      [
-        { text: t("pergjithshme.anulo"), style: "cancel" },
-        {
-          text: t("cilesimetKlient.poDil"),
-          style: "destructive",
-          onPress: () => void dil(),
-        },
-      ],
-    );
+    Alert.alert(t("cilesimetKlient.dilTitulli"), t("cilesimetKlient.dilMesazhi"), [
+      { text: t("pergjithshme.anulo"), style: "cancel" },
+      { text: t("cilesimetKlient.poDil"), style: "destructive", onPress: () => void dil() },
+    ]);
   }
 
   function pyetPerFshirjen() {
@@ -135,74 +96,43 @@ export default function EkraniCilesimeve() {
       bounces={false}
       overScrollMode="never"
       style={styles.container}
-      contentContainerStyle={[
-        styles.permbajtja,
-        {
-          paddingTop: insets.top + hapesira.lg,
-          paddingBottom: insets.bottom + 110,
-        },
-      ]}
+      contentContainerStyle={[styles.permbajtja, { paddingTop: insets.top + hapesira.lg, paddingBottom: insets.bottom + 110 }]}
     >
-      {/* Karta navy e profilit: inicialet, emri, roli dhe statistikat. */}
+      <View style={styles.logo}>
+        <LogoStudio madhesia={72} />
+      </View>
+
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${emriIShfaqur}. ${t("profili.teDhenat")}`}
         onPress={() => router.push("/profili-im")}
-        style={({ pressed }) => [styles.profili, pressed && styles.shtypur]}
+        style={({ pressed }) => [styles.emri, pressed && styles.shtypur]}
       >
-        <View style={styles.avatari}>
-          <Text style={styles.avatariTeksti}>{inicialet}</Text>
+        <View style={styles.emriIkona}>
+          <Ikona emri={ikonat.personi} madhesia={16} ngjyra={ngjyrat.ari} />
         </View>
-        <View style={styles.profiliEmri}>
-          <Text style={styles.profiliEmriTeksti} numberOfLines={1}>
-            {emriIShfaqur || t("profili.perdorues")}
-          </Text>
-          <Ikona emri={ikonat.laps} madhesia={14} ngjyra={ngjyrat.mbiAri} />
-        </View>
-        <Text style={styles.profiliRoli}>
-          {roli
-            ? `${t(roli === "pronar" ? "stafi.pronar" : "stafi.berber")} · ${t("cilesimetKlient.studio")}`
-            : t("cilesimetKlient.klientI")}
+        <Text style={styles.emriTeksti} numberOfLines={1}>
+          {emriIShfaqur || t("profili.perdorues")}
         </Text>
-        {!eshteStaf ? (
-          <View style={styles.statistikat}>
-            <Statistika vlera={vizitat} etiketa={t("cilesimetKlient.vizita")} />
-            <Statistika
-              vlera={teArdhshme}
-              etiketa={t("cilesimetKlient.teArdhshme")}
-            />
-            <Statistika
-              vlera={vleresime}
-              etiketa={t("cilesimetKlient.vleresime")}
-            />
-          </View>
-        ) : null}
+        <Ikona emri={ikonat.laps} madhesia={16} ngjyra={ngjyrat.tekstiDyte} />
       </Pressable>
+      {roli ? (
+        <Text style={styles.roli}>
+          {t(roli === "pronar" ? "stafi.pronar" : "stafi.berber")} · {t("cilesimetKlient.studio")}
+        </Text>
+      ) : null}
 
       <GabimiIFormes mesazhi={gabimi} />
 
-      <Karta
-        ikona={ikonat.gjuha}
-        titulli={t("cilesimet.gjuha")}
-        pershkrimi={t("cilesimetKlient.gjuhaTeksti")}
-      >
+      <Karta ikona={ikonat.gjuha} titulli={t("cilesimet.gjuha")} pershkrimi={t("cilesimetKlient.gjuhaTeksti")}>
         <View style={styles.zgjedhjet}>
           {gjuhet.map((g) => (
-            <Zgjedhja
-              key={g.kodi}
-              titulli={g.emri}
-              aktive={gjuha === g.kodi}
-              onPress={() => zgjidhGjuhen(g.kodi)}
-            />
+            <Zgjedhja key={g.kodi} titulli={g.emri} aktive={gjuha === g.kodi} onPress={() => zgjidhGjuhen(g.kodi)} />
           ))}
         </View>
       </Karta>
 
-      <Karta
-        ikona={ikonat.paleta}
-        titulli={t("cilesimetKlient.tema")}
-        pershkrimi={t("cilesimetKlient.temaTeksti")}
-      >
+      <Karta ikona={ikonat.paleta} titulli={t("cilesimetKlient.tema")} pershkrimi={t("cilesimetKlient.temaTeksti")}>
         <View style={styles.zgjedhjet}>
           <Zgjedhja
             titulli={t("cilesimetKlient.light")}
@@ -222,14 +152,8 @@ export default function EkraniCilesimeve() {
       <Karta
         ikona={ikonat.fatura}
         titulli={eshteStaf ? t("dyqani.porosite") : t("dyqani.porositeEMia")}
-        pershkrimi={
-          eshteStaf
-            ? t("cilesimetKlient.porositeStafi")
-            : t("cilesimetKlient.porositeTeksti")
-        }
-        onPress={() =>
-          router.push(eshteStaf ? "/menaxho/porosite" : "/porosite")
-        }
+        pershkrimi={eshteStaf ? t("cilesimetKlient.porositeStafi") : t("cilesimetKlient.porositeTeksti")}
+        onPress={() => router.push(eshteStaf ? "/menaxho/porosite" : "/porosite")}
       />
 
       <Karta
@@ -242,36 +166,20 @@ export default function EkraniCilesimeve() {
       <Karta
         ikona={ikonat.zile}
         titulli={t("cilesimetKlient.njoftimet")}
-        pershkrimi={
-          njoftimet === "lejuar"
-            ? t("cilesimetKlient.aktive")
-            : njoftimet
-              ? t("cilesimetKlient.joaktive")
-              : " "
-        }
+        pershkrimi={njoftimet === "lejuar" ? t("cilesimetKlient.aktive") : njoftimet ? t("cilesimetKlient.joaktive") : " "}
         onPress={() => void ndryshoNjoftimet()}
       >
-        <Text style={styles.shenim}>
-          {t("cilesimetKlient.njoftimetTeksti")}
-        </Text>
+        <Text style={styles.shenim}>{t("cilesimetKlient.njoftimetTeksti")}</Text>
       </Karta>
 
       {roli === "pronar" ? null : (
         <Karta
           ikona={ikonat.fshi}
-          titulli={
-            dukeFshire
-              ? t("cilesimet.fshirjaNeVazhdim")
-              : t("cilesimet.fshiLlogarine")
-          }
+          titulli={dukeFshire ? t("cilesimet.fshirjaNeVazhdim") : t("cilesimet.fshiLlogarine")}
           pershkrimi={t("cilesimetKlient.fshiTeksti")}
           rrezik
         >
-          <ButoniIKartes
-            titulli={t("cilesimet.fshiLlogarine")}
-            joAktiv={dukeFshire}
-            onPress={pyetPerFshirjen}
-          />
+          <ButoniIKartes titulli={t("cilesimet.fshiLlogarine")} joAktiv={dukeFshire} onPress={pyetPerFshirjen} />
         </Karta>
       )}
 
@@ -279,18 +187,11 @@ export default function EkraniCilesimeve() {
         <ButoniIKartes titulli={t("profili.dil")} onPress={pyetPerDaljen} />
       </Karta>
 
-      <Pressable
-        accessibilityRole="link"
-        onPress={() => router.push("/privatesia")}
-        hitSlop={8}
-        style={styles.privatesia}
-      >
+      <Pressable accessibilityRole="link" onPress={() => router.push("/privatesia")} hitSlop={8} style={styles.privatesia}>
         <Text style={styles.privatesiaTeksti}>{t("privatesia.titulli")}</Text>
       </Pressable>
       <Text style={styles.versioni}>
-        {t("cilesimet.versioni", {
-          versioni: Constants.expoConfig?.version ?? "1.0.0",
-        })}
+        {t("cilesimet.versioni", { versioni: Constants.expoConfig?.version ?? "1.0.0" })}
       </Text>
     </ScrollView>
   );
@@ -305,62 +206,25 @@ type KartaProps = {
   children?: ReactNode;
 };
 
-function Statistika({ vlera, etiketa }: { vlera: number; etiketa: string }) {
-  const styles = useStilet(krijoStilet);
-  return (
-    <View style={styles.statistika}>
-      <Text style={styles.statistikaVlera}>{vlera}</Text>
-      <Text style={styles.statistikaEtiketa}>{etiketa}</Text>
-    </View>
-  );
-}
-
-function Karta({
-  ikona,
-  titulli,
-  pershkrimi,
-  rrezik = false,
-  onPress,
-  children,
-}: KartaProps) {
+function Karta({ ikona, titulli, pershkrimi, rrezik = false, onPress, children }: KartaProps) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const koka = (
     <View style={styles.kartaKoka}>
       <View style={styles.kartaIkona}>
-        <Ikona
-          emri={ikona}
-          madhesia={20}
-          ngjyra={rrezik ? ngjyrat.rrezik : ngjyrat.ari}
-        />
+        <Ikona emri={ikona} madhesia={20} ngjyra={rrezik ? ngjyrat.rrezik : ngjyrat.ari} />
       </View>
       <View style={styles.kartaTeksti}>
-        <Text
-          style={[styles.kartaTitulli, rrezik && { color: ngjyrat.rrezik }]}
-        >
-          {titulli}
-        </Text>
-        {pershkrimi ? (
-          <Text style={styles.kartaPershkrimi}>{pershkrimi}</Text>
-        ) : null}
+        <Text style={[styles.kartaTitulli, rrezik && { color: ngjyrat.rrezik }]}>{titulli}</Text>
+        {pershkrimi ? <Text style={styles.kartaPershkrimi}>{pershkrimi}</Text> : null}
       </View>
-      {onPress ? (
-        <Ikona
-          emri={ikonat.djathtas}
-          madhesia={16}
-          ngjyra={ngjyrat.tekstiDyte}
-        />
-      ) : null}
+      {onPress ? <Ikona emri={ikonat.djathtas} madhesia={16} ngjyra={ngjyrat.tekstiDyte} /> : null}
     </View>
   );
 
   if (onPress) {
     return (
-      <Pressable
-        accessibilityRole="button"
-        onPress={onPress}
-        style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
-      >
+      <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}>
         {koka}
         {children}
       </Pressable>
@@ -374,17 +238,7 @@ function Karta({
   );
 }
 
-function Zgjedhja({
-  titulli,
-  ikona,
-  aktive,
-  onPress,
-}: {
-  titulli: string;
-  ikona?: EmriIkones;
-  aktive: boolean;
-  onPress: () => void;
-}) {
+function Zgjedhja({ titulli, ikona, aktive, onPress }: { titulli: string; ikona?: EmriIkones; aktive: boolean; onPress: () => void }) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   return (
@@ -395,45 +249,25 @@ function Zgjedhja({
       style={[styles.zgjedhja, aktive && styles.zgjedhjaAktive]}
     >
       {ikona ? (
-        <View
-          style={[styles.zgjedhjaIkona, aktive && styles.zgjedhjaIkonaAktive]}
-        >
-          <Ikona
-            emri={ikona}
-            madhesia={16}
-            ngjyra={aktive ? ngjyrat.mbiAri : ngjyrat.teksti}
-          />
+        <View style={[styles.zgjedhjaIkona, aktive && styles.zgjedhjaIkonaAktive]}>
+          <Ikona emri={ikona} madhesia={16} ngjyra={aktive ? ngjyrat.mbiAri : ngjyrat.teksti} />
         </View>
       ) : null}
-      <Text
-        style={[styles.zgjedhjaTeksti, aktive && styles.zgjedhjaTekstiAktiv]}
-        numberOfLines={1}
-      >
+      <Text style={[styles.zgjedhjaTeksti, aktive && styles.zgjedhjaTekstiAktiv]} numberOfLines={1}>
         {titulli}
       </Text>
     </Pressable>
   );
 }
 
-function ButoniIKartes({
-  titulli,
-  joAktiv = false,
-  onPress,
-}: {
-  titulli: string;
-  joAktiv?: boolean;
-  onPress: () => void;
-}) {
+function ButoniIKartes({ titulli, joAktiv = false, onPress }: { titulli: string; joAktiv?: boolean; onPress: () => void }) {
   const styles = useStilet(krijoStilet);
   return (
     <Pressable
       accessibilityRole="button"
       disabled={joAktiv}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.butoni,
-        (pressed || joAktiv) && styles.shtypur,
-      ]}
+      style={({ pressed }) => [styles.butoni, (pressed || joAktiv) && styles.shtypur]}
     >
       <Text style={styles.butoniTeksti}>{titulli}</Text>
     </Pressable>
@@ -442,68 +276,6 @@ function ButoniIKartes({
 
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
-    profili: {
-      alignItems: "center",
-      gap: 4,
-      paddingVertical: hapesira.xl,
-      paddingHorizontal: hapesira.lg,
-      borderRadius: 24,
-      borderCurve: "continuous",
-      backgroundColor: ngjyrat.ari,
-    },
-    avatari: {
-      width: 84,
-      height: 84,
-      borderRadius: 42,
-      borderWidth: 3,
-      borderColor: "rgba(255,255,255,0.6)",
-      backgroundColor: "rgba(255,255,255,0.16)",
-      alignItems: "center",
-      justifyContent: "center",
-      marginBottom: hapesira.sm,
-    },
-    avatariTeksti: {
-      ...shkronjat.titullBold,
-      color: ngjyrat.mbiAri,
-      fontSize: 28,
-    },
-    profiliEmri: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 6,
-      maxWidth: "90%",
-    },
-    profiliEmriTeksti: {
-      ...shkronjat.titullBold,
-      color: ngjyrat.mbiAri,
-      fontSize: 19,
-      flexShrink: 1,
-    },
-    profiliRoli: {
-      color: ngjyrat.mbiAri,
-      opacity: 0.8,
-      fontSize: 14,
-    },
-    statistikat: {
-      flexDirection: "row",
-      alignSelf: "stretch",
-      justifyContent: "space-around",
-      marginTop: hapesira.lg,
-    },
-    statistika: {
-      alignItems: "center",
-      gap: 2,
-    },
-    statistikaVlera: {
-      ...shkronjat.titullBold,
-      color: ngjyrat.mbiAri,
-      fontSize: 22,
-    },
-    statistikaEtiketa: {
-      color: ngjyrat.mbiAri,
-      opacity: 0.8,
-      fontSize: 13,
-    },
     container: {
       flex: 1,
       backgroundColor: ngjyrat.sfondi,
@@ -511,6 +283,44 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     permbajtja: {
       paddingHorizontal: hapesira.xl,
       gap: hapesira.lg,
+    },
+    logo: {
+      alignItems: "center",
+    },
+    emri: {
+      alignSelf: "center",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: hapesira.md,
+      paddingVertical: 8,
+      paddingLeft: 8,
+      paddingRight: hapesira.lg,
+      borderRadius: 30,
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      backgroundColor: ngjyrat.siperfaqja,
+      maxWidth: "90%",
+    },
+    emriIkona: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: ngjyrat.ariIErret,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    roli: {
+      ...shkronjat.etiketeBold,
+      alignSelf: "center",
+      color: ngjyrat.ari,
+      fontSize: 14,
+      marginTop: -hapesira.sm,
+    },
+    emriTeksti: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 17,
+      flexShrink: 1,
     },
     karta: {
       backgroundColor: ngjyrat.siperfaqja,
