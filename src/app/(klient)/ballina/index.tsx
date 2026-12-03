@@ -1,9 +1,8 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,11 +16,6 @@ import { useSherbimet } from "../../../api/sherbimet";
 import { useTerminetEMia } from "../../../api/terminet";
 import { useHapUdhezimet } from "../../../api/udhezimet";
 import Ikona, { ikonat, type EmriIkones } from "../../../components/Ikona";
-import {
-  IkonaEInstagramit,
-  IkonaETelefonit,
-  IkonaEVendit,
-} from "../../../components/IkonatEKontaktit";
 import KartaSiIshte from "../../../components/KartaSiIshte";
 import LogoStudio from "../../../components/LogoStudio";
 import { celesiIDites } from "../../../components/RedaktoriIOrarit";
@@ -34,14 +28,13 @@ import { prekja } from "../../../lib/prekja";
 import {
   EMRI_I_STUDIOS,
   FOTO_E_LOKALIT,
-  INSTAGRAMI,
   STUDIO_ID,
 } from "../../../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
 
 // Ballina e klientit, "Clean Pro": gjithçka e qartë me një shikim. Sipër data dhe përshëndetja,
 // termini i radhës në kartën e errët (me statusin, "Ndrysho orën" dhe "Rruga"), dy veprimet e
-// shpejta (Rezervo, Me fjalë), shërbimet me kohë dhe çmim, Studio dhe kontaktet.
+// shpejta (Rezervo, Me fjalë), shërbimet me kohë dhe çmim dhe Studio.
 export default function Ballina() {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
@@ -323,27 +316,6 @@ export default function Ballina() {
         </Pressable>
       </Pressable>
 
-      <View style={styles.kontaktet}>
-        {studio?.telefoni ? (
-          <Kontakti
-            Ikona={IkonaETelefonit}
-            etiketa={t("profiliLokalit.thirr")}
-            onPress={() =>
-              void Linking.openURL(`tel:${studio.telefoni?.replace(/\s/g, "")}`)
-            }
-          />
-        ) : null}
-        <Kontakti
-          Ikona={IkonaEInstagramit}
-          etiketa="Instagram"
-          onPress={() => void Linking.openURL(INSTAGRAMI)}
-        />
-        <Kontakti
-          Ikona={IkonaEVendit}
-          etiketa={t("profiliLokalit.udhezimet")}
-          onPress={() => studio && hapUdhezimet(studio)}
-        />
-      </View>
     </ScrollView>
   );
 }
@@ -406,28 +378,6 @@ function Pllaka({
   );
 }
 
-function Kontakti({
-  Ikona: IkonaEKontaktit,
-  etiketa,
-  onPress,
-}: {
-  Ikona: (p: { madhesia?: number; ngjyra: string }) => ReactNode;
-  etiketa: string;
-  onPress: () => void;
-}) {
-  const { ngjyrat } = useTema();
-  const styles = useStilet(krijoStilet);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={etiketa}
-      onPress={onPress}
-      style={({ pressed }) => [styles.kontakti, pressed && styles.shtypur]}
-    >
-      <IkonaEKontaktit madhesia={24} ngjyra={ngjyrat.teksti} />
-    </Pressable>
-  );
-}
 
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
@@ -665,22 +615,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       height: 40,
       borderRadius: 20,
       backgroundColor: ngjyrat.siperfaqja2,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    kontaktet: {
-      flexDirection: "row",
-      justifyContent: "center",
-      gap: hapesira.lg,
-      marginTop: hapesira.sm,
-    },
-    kontakti: {
-      width: 58,
-      height: 58,
-      borderRadius: 29,
-      backgroundColor: ngjyrat.siperfaqja,
-      borderWidth: 1,
-      borderColor: ngjyrat.kufiri,
       alignItems: "center",
       justifyContent: "center",
     },
