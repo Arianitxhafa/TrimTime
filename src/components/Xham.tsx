@@ -1,4 +1,5 @@
 import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import {
   GlassView,
   isGlassEffectAPIAvailable,
@@ -53,6 +54,7 @@ export default function Xham({
         isInteractive={iPrekshem}
         style={[styles.baza, style]}
       >
+        <Shkelqimi />
         {children}
       </GlassView>
     );
@@ -63,6 +65,7 @@ export default function Xham({
   if (ngjyrimi) {
     return (
       <View style={[styles.baza, { backgroundColor: ngjyrimi }, style]}>
+        <Shkelqimi />
         {children}
       </View>
     );
@@ -80,6 +83,7 @@ export default function Xham({
           style,
         ]}
       >
+        <Shkelqimi />
         {children}
       </BlurView>
     );
@@ -94,6 +98,7 @@ export default function Xham({
         style,
       ]}
     >
+      <Shkelqimi />
       {children}
     </View>
   );
@@ -121,6 +126,15 @@ type PropsSfondi = {
 // View me `overflow: "hidden"` dhe `borderRadius`. Liquid Glass në iOS 26+, turbullim në iOS më të
 // vjetër dhe mbushje e tejdukshme në Android.
 export function SfondXhami({ ngjyrimi, iPrekshem = false }: PropsSfondi) {
+  return (
+    <>
+      <XhamiIPaster ngjyrimi={ngjyrimi} iPrekshem={iPrekshem} />
+      <Shkelqimi />
+    </>
+  );
+}
+
+function XhamiIPaster({ ngjyrimi, iPrekshem = false }: PropsSfondi) {
   if (KA_LIQUID_GLASS) {
     return (
       <GlassView
@@ -159,3 +173,43 @@ export function SfondXhami({ ngjyrimi, iPrekshem = false }: PropsSfondi) {
     />
   );
 }
+
+// Shkëlqimi i xhamit: dritë e butë nga këndi lart majtas që shuhet diagonalisht, dhe një vijë e
+// hollë drite te buza e sipërme, si reflektimi i një xhami të vërtetë. Nuk prek prekjet.
+function Shkelqimi() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <LinearGradient
+        colors={[
+          "rgba(255,255,255,0.24)",
+          "rgba(255,255,255,0.07)",
+          "rgba(255,255,255,0)",
+        ]}
+        locations={[0, 0.32, 0.62]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.85, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[
+          "rgba(255,255,255,0)",
+          "rgba(255,255,255,0.7)",
+          "rgba(255,255,255,0)",
+        ]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={stiletEShkelqimit.vija}
+      />
+    </View>
+  );
+}
+
+const stiletEShkelqimit = StyleSheet.create({
+  vija: {
+    position: "absolute",
+    top: 0,
+    left: "10%",
+    right: "10%",
+    height: StyleSheet.hairlineWidth * 2,
+  },
+});
