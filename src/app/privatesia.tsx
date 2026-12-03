@@ -1,4 +1,3 @@
-import { SfondXhami } from "../components/Xham";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useStilet } from "../context/TemaContext";
@@ -25,7 +24,6 @@ export default function Privatesia() {
       <Text style={styles.hyrja}>{t("privatesia.hyrja")}</Text>
       {SEKSIONET.map(([titulli, teksti]) => (
         <View key={titulli} style={styles.karta}>
-          <SfondXhami />
           <Text style={styles.titulli}>{t(titulli)}</Text>
           <Text style={styles.teksti}>{t(teksti)}</Text>
         </View>
@@ -58,7 +56,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginBottom: hapesira.sm,
     },
     karta: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderCurve: "continuous",
       padding: hapesira.lg,

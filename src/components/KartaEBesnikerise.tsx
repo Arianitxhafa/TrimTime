@@ -1,4 +1,3 @@
-import { SfondXhami } from "./Xham";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { useStilet, useTema } from "../context/TemaContext";
@@ -22,7 +21,6 @@ export default function KartaEBesnikerise({ besnikeria: b, titulli, shenimi }: P
 
   return (
     <View style={[styles.karta, kaShperblim && styles.kartaGati]}>
-      <SfondXhami />
       <View style={styles.koka}>
         <View style={styles.ikona}>
           <Ikona emri={ikonat.dhurate} madhesia={18} ngjyra={ngjyrat.mbiAri} />
@@ -56,7 +54,7 @@ export default function KartaEBesnikerise({ besnikeria: b, titulli, shenimi }: P
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     karta: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

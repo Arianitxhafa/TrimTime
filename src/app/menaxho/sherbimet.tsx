@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../components/Xham";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
@@ -47,7 +46,6 @@ export default function MenaxhoSherbimet() {
             onPress={() => router.push({ pathname: "/menaxho/sherbimi", params: { id: item.id } })}
             style={({ pressed }) => [styles.karta, !item.aktiv && styles.joAktiv, pressed && styles.shtypur]}
           >
-            <SfondXhami />
             <View style={styles.kartaTeksti}>
               <Text style={styles.emri}>{item.emri}</Text>
               <Text style={styles.detaje}>
@@ -82,7 +80,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

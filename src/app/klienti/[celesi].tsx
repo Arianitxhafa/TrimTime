@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../components/Xham";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -127,7 +126,6 @@ function Detajet({ lokaliId, klienti }: { lokaliId: string; klienti: KlientiILok
           <Text style={styles.paHistori}>{t("klientet.paHistori")}</Text>
         ) : (
           <View style={styles.grupi}>
-            <SfondXhami />
             {historiku.data!.map((v, i) => (
               <View key={v.id} style={[styles.vizitaRreshti, i > 0 && styles.meKufi]}>
                 <View style={styles.vizitaTeksti}>
@@ -155,7 +153,6 @@ function Statistika({ vlera, etiketa }: { vlera: string; etiketa: string }) {
   const styles = useStilet(krijoStilet);
   return (
     <View style={styles.statistika}>
-      <SfondXhami />
       <Text style={styles.statistikaVlera}>{vlera}</Text>
       <Text style={styles.statistikaEtiketa}>{etiketa}</Text>
     </View>
@@ -219,7 +216,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     statistika: {
       flex: 1,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -259,6 +256,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontSize: 14,
     },
     grupi: {
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

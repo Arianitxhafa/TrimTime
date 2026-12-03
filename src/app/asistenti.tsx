@@ -1,4 +1,3 @@
-import { SfondXhami } from "../components/Xham";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -97,7 +96,6 @@ export default function Asistenti() {
       >
         {/* Rezervo me fjalë */}
         <View style={styles.karta}>
-          <SfondXhami />
           <View style={styles.koka}>
             <View style={styles.ikona}>
               <Ikona emri={ikonat.asistenti} madhesia={20} ngjyra={ngjyrat.ari} />
@@ -177,7 +175,6 @@ export default function Asistenti() {
         {/* Këshilltari i stilit: vetëm me AI */}
         {aiAktiv ? (
           <View style={styles.karta}>
-            <SfondXhami />
             <View style={styles.koka}>
               <View style={styles.ikona}>
                 <Ikona emri={ikonat.kamera} madhesia={20} ngjyra={ngjyrat.ari} />
@@ -238,7 +235,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: hapesira.lg,
     },
     karta: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: 28,
       borderCurve: "continuous",
       borderWidth: 1,

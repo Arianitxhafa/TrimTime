@@ -1,4 +1,3 @@
-import { SfondXhami } from "../components/Xham";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -80,7 +79,6 @@ export default function Cilesimet() {
       <Animated.View>
       <Text style={styles.seksioni}>{t("cilesimet.pamja")}</Text>
       <View accessibilityRole="radiogroup" style={styles.grupi}>
-        <SfondXhami />
         {opsionetETemes.map((opsioni, i) => (
           <RreshtiZgjedhjes
             key={opsioni.vlera}
@@ -99,7 +97,6 @@ export default function Cilesimet() {
         <Animated.View>
           <Text style={[styles.seksioni, styles.seksioniTjeter]}>{t("biometria.titulli")}</Text>
           <View style={styles.grupi}>
-            <SfondXhami />
             <View style={styles.rreshti}>
               <View style={[styles.ikona, kycjaBiometrike && styles.ikonaAktive]}>
                 <Ikona emri={ikonat.biometria} madhesia={18} ngjyra={kycjaBiometrike ? ngjyrat.mbiAri : ngjyrat.tekstiDyte} />
@@ -123,7 +120,6 @@ export default function Cilesimet() {
       <Animated.View>
       <Text style={[styles.seksioni, styles.seksioniTjeter]}>{t("cilesimet.gjuha")}</Text>
       <View accessibilityRole="radiogroup" style={styles.grupi}>
-        <SfondXhami />
         {gjuhet.map((g, i) => (
           <RreshtiZgjedhjes
             key={g.kodi}
@@ -141,7 +137,6 @@ export default function Cilesimet() {
       <Text style={[styles.seksioni, styles.seksioniTjeter]}>{t("cilesimet.llogaria")}</Text>
       <GabimiIFormes mesazhi={gabimiFshirjes} />
       <View style={styles.grupi}>
-        <SfondXhami />
         <Pressable
           accessibilityRole="link"
           onPress={() => router.push("/privatesia")}
@@ -267,6 +262,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginTop: hapesira.xxl,
     },
     grupi: {
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

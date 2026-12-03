@@ -1,4 +1,3 @@
-import { SfondXhami } from "./Xham";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -38,7 +37,6 @@ export default function KartaEVleresimit({ vleresimi, mundTePergjigjet = false }
 
   return (
     <View style={styles.karta}>
-      <SfondXhami />
       <View style={styles.koka}>
         <Avatar emri={vleresimi.klienti_emri} madhesia={36} />
         <View style={styles.kokaTeksti}>
@@ -146,7 +144,6 @@ function KartaEGoogle({ vleresimi: v }: { vleresimi: VleresimiNgaGoogle }) {
   const data = ngaISO(v.data);
   return (
     <View style={styles.karta}>
-      <SfondXhami />
       <View style={styles.koka}>
         <Avatar emri={v.emri} madhesia={36} />
         <View style={styles.kokaTeksti}>
@@ -165,7 +162,7 @@ function KartaEGoogle({ vleresimi: v }: { vleresimi: VleresimiNgaGoogle }) {
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     karta: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

@@ -17,16 +17,11 @@ export function useOpsionetEStackut(): OpsionetEStackut {
     headerLargeTitleShadowVisible: false,
     headerShadowVisible: false,
     headerTransparent: false,
-    headerStyle: { backgroundColor: "#0E0D12" },
+    headerStyle: { backgroundColor: ngjyrat.sfondi },
     headerTintColor: ngjyrat.ari,
-    headerTitleStyle: {
-      color: ngjyrat.teksti,
-      ...shkronjat.titullBold,
-      fontSize: 17,
-    },
+    headerTitleStyle: { color: ngjyrat.teksti, ...shkronjat.titullBold, fontSize: 17 },
     headerLargeTitleStyle: { color: ngjyrat.teksti },
     headerBackButtonDisplayMode: "minimal",
-    // Drita e faqes vjen nga tab-i (ngjyra e tij).
-    contentStyle: { backgroundColor: "transparent" },
+    contentStyle: { backgroundColor: ngjyrat.sfondi },
   };
 }

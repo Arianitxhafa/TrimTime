@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../../components/Xham";
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -89,7 +88,6 @@ export default function ProfiliIBerberit() {
                     onPress={() => ndrysho(s.id)}
                     style={({ pressed }) => [styles.sherbimi, aktiv && styles.sherbimiAktiv, pressed && styles.shtypur]}
                   >
-                    <SfondXhami />
                     <View style={styles.sherbimiTeksti}>
                       <Text style={[styles.sherbimiEmri, aktiv && styles.tekstiAktiv]}>
                         {aktiv ? "◆ " : ""}
@@ -192,7 +190,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       gap: hapesira.md,
       minHeight: 76,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: 28,
       borderCurve: "continuous",
       borderWidth: 1,

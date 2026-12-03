@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../components/Xham";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -35,7 +34,6 @@ export default function ProduktetEStudios() {
               onPress={() => router.push({ pathname: "/menaxho/produkti", params: { id: p.id } })}
               style={({ pressed }) => [styles.rreshti, !p.aktiv && styles.joAktiv, pressed && styles.shtypur]}
             >
-              <SfondXhami />
               <View style={styles.fotoKutia}>
                 {p.foto_url ? (
                   <Image source={{ uri: p.foto_url }} style={styles.foto} contentFit="contain" />
@@ -90,7 +88,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderCurve: "continuous",
       borderWidth: 1,

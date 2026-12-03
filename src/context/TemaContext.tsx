@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useColorScheme } from "react-native";
 import {
   ngjyratCelta,
   ngjyratErrta,
@@ -35,6 +36,7 @@ function eshteZgjedhjeEVlefshme(vlera: string | null): vlera is ZgjedhjaTemes {
 }
 
 export function TemaProvider({ children }: { children: ReactNode }) {
+  const skemaESistemit = useColorScheme();
   // Pamja kryesore e TrimTime është e errëta; te Cilësimet mund të zgjidhet "Sistemi" ose "E çelët".
   const [zgjedhja, setZgjedhja] = useState<ZgjedhjaTemes>("erret");
   const [ngarkuar, setNgarkuar] = useState(false);
@@ -48,8 +50,8 @@ export function TemaProvider({ children }: { children: ReactNode }) {
       .finally(() => setNgarkuar(true));
   }, []);
 
-  // Sfondi i aplikacionit është fiks (i errët me bakër), ndaj pamja është gjithmonë e errët.
-  const eshteErret = true;
+  const eshteErret =
+    zgjedhja === "sistemi" ? skemaESistemit !== "light" : zgjedhja === "erret";
 
   const vlera = useMemo<VleraKontekstit>(
     () => ({

@@ -1,4 +1,3 @@
-import { SfondXhami } from "./Xham";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useStilet } from "../context/TemaContext";
@@ -30,7 +29,6 @@ export default function KokaEBiznesit({ titulli, shifrat }: Props) {
       <View style={styles.shifrat}>
         {shifrat.map((s, i) => (
           <Animated.View key={s.etiketa} style={styles.shifra}>
-            <SfondXhami />
             <Text style={styles.vlera} numberOfLines={1} adjustsFontSizeToFit>
               {s.vlera}
             </Text>
@@ -70,7 +68,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     shifra: {
       flex: 1,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderCurve: "continuous",
       borderWidth: StyleSheet.hairlineWidth,

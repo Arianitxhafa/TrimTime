@@ -5,18 +5,18 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useListaEPritjesLive } from "../../api/listaEPritjes";
 import Ikona, { ikonat, type EmriIkones } from "../../components/Ikona";
-import ShiritiMeKoder from "../../components/ShiritiMeKoder";
-import { NGJYRAT_E_TABEVE, sfondiMeDrite } from "../../lib/ngjyratETabeve";
+import ShiritiILakuar from "../../components/ShiritiILakuar";
 import { useShporta } from "../../context/ShportaContext";
+import { useTema } from "../../context/TemaContext";
 import { formatoDaten } from "../../lib/datat";
 import { njoftoOrenELire } from "../../lib/kujtesat";
 import type { NeListenEPritjes } from "../../lib/tipet";
 
 export default function KlientLayout() {
   const { t } = useTranslation();
+  const { ngjyrat } = useTema();
   const klienti = useQueryClient();
   const { numri } = useShporta();
-  // Të gjitha tab-et kanë të njëjtën ngjyrë, atë të Studios: e zezë në dritë, e bardhë kockë në errësirë.
 
   // Një dëgjues i vetëm për listën e pritjes, i hapur sa kohë klienti është brenda.
   const kurLirohet = useCallback(
@@ -42,52 +42,45 @@ export default function KlientLayout() {
   );
   useListaEPritjesLive(kurLirohet);
 
-  // Shiriti i errët me kodër: rrethi i tab-it aktiv dhe drita e sfondit të faqes kanë ngjyrën e tab-it.
+  // Shiriti poshtë me kthesë të lakuar: tab-i aktiv ngrihet në një rreth që rrëshqet te tab-i i ri.
   return (
     <Tabs
-      tabBar={(props) => <ShiritiMeKoder {...props} />}
-      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <ShiritiILakuar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: ngjyrat.sfondi },
+      }}
     >
       <Tabs.Screen
         name="ballina"
-        options={opsionet(t("tabs.ballina"), ikonat.shtepia, 0)}
+        options={opsionet(t("tabs.ballina"), ikonat.shtepia)}
       />
       <Tabs.Screen
         name="studio"
-        options={opsionet(t("tabs.rezervo"), ikonat.kalendar, 1)}
+        options={opsionet(t("tabs.rezervo"), ikonat.kalendar)}
       />
       <Tabs.Screen
         name="produkte"
-        options={opsionet(t("tabs.produkte"), ikonat.cante, 2, numri)}
+        options={opsionet(t("tabs.produkte"), ikonat.cante, numri)}
       />
       <Tabs.Screen
         name="terminet-e-mia"
-        options={opsionet(t("tabs.terminet"), ikonat.ora, 3)}
+        options={opsionet(t("tabs.terminet"), ikonat.ora)}
       />
       <Tabs.Screen
         name="profili"
-        options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet, 4)}
+        options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet)}
       />
     </Tabs>
   );
 }
 
-function opsionet(
-  titulli: string,
-  ikona: EmriIkones,
-  indeksi: number,
-  numri = 0,
-) {
+function opsionet(titulli: string, ikona: EmriIkones, numri = 0) {
   return {
     title: titulli,
     tabBarBadge: numri > 0 ? numri : undefined,
     tabBarIcon: ({ color, size }: { color: ColorValue; size: number }) => (
       <Ikona emri={ikona} madhesia={size} ngjyra={color} />
     ),
-    // Faqja e errët me dritë në ngjyrën e tab-it.
-    sceneStyle: {
-      backgroundColor: "#0E0D12",
-      backgroundImage: sfondiMeDrite(NGJYRAT_E_TABEVE[indeksi]),
-    },
   };
 }

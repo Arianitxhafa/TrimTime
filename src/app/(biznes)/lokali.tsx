@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../components/Xham";
 import { Image } from "expo-image";
 import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -106,7 +105,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
         )}
         </Animated.View>
         <LinearGradient
-          colors={["rgba(0,0,0,0.35)", "rgba(0,0,0,0)", ngjyrat.sfondiIPlote]}
+          colors={["rgba(0,0,0,0.35)", "rgba(0,0,0,0)", ngjyrat.sfondi]}
           locations={[0, 0.4, 1]}
           style={StyleSheet.absoluteFill}
         />
@@ -131,7 +130,6 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
 
         {eshtePronar ? (
           <Animated.View style={styles.karta}>
-            <SfondXhami />
             <View style={styles.publikimi}>
               <View style={[styles.pika, { backgroundColor: lokali.i_publikuar ? "#3DD68C" : ngjyrat.tekstiZbehte }]} />
               <View style={styles.publikimiTeksti}>
@@ -163,7 +161,6 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
           </Animated.View>
         ) : (
           <View style={styles.karta}>
-            <SfondXhami />
             <Text style={styles.kartaTitulli}>{t("lokali.jeBerber")}</Text>
             <Text style={styles.kartaTeksti}>{t("lokali.jeBerberTeksti")}</Text>
           </View>
@@ -286,7 +283,6 @@ function Pllaka({ ikona, titulli, href, vlera, vonesa }: PllakaProps) {
           onPress={() => router.push(href)}
           style={styles.pllaka}
         >
-          <SfondXhami />
           <View style={styles.pllakaKoka}>
             <View style={styles.rreshtiIkona}>
               <Ikona emri={ikona} madhesia={18} ngjyra={ngjyrat.ari} />
@@ -371,7 +367,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     pllaka: {
       minHeight: 104,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderCurve: "continuous",
       borderWidth: StyleSheet.hairlineWidth,
@@ -409,7 +405,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderRadius: 44,
       backgroundColor: "#0A0A0A",
       borderWidth: 4,
-      borderColor: ngjyrat.sfondiIPlote,
+      borderColor: ngjyrat.sfondi,
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
@@ -434,7 +430,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       textAlign: "center",
     },
     karta: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

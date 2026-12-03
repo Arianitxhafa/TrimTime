@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../../components/Xham";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -78,7 +77,6 @@ function SeksioniIOrarit({ lokaliId, profiliId, fillestar, orariILokalit }: Seks
   return (
     <View style={styles.seksioni}>
       <View style={styles.rregulli}>
-        <SfondXhami />
         <View style={styles.rregulliTeksti}>
           <Text style={styles.rregulliTitulli}>{t("berberi.orarIVecante")}</Text>
           <Text style={styles.rregulliPershkrimi}>{t("berberi.orarIVecanteTeksti")}</Text>
@@ -155,7 +153,6 @@ function SeksioniIPushimeve({ lokaliId, profiliId }: { lokaliId: string; profili
         <Text style={styles.paPushime}>{t("berberi.paPushime")}</Text>
       ) : (
         <View style={styles.grupi}>
-          <SfondXhami />
           {(pushimet.data ?? []).map((p, i) => (
             <RreshtiIPushimit key={p.id} pushimi={p} meKufi={i > 0} onFshi={() => fshi.mutate(p.id)} />
           ))}
@@ -164,7 +161,6 @@ function SeksioniIPushimeve({ lokaliId, profiliId }: { lokaliId: string; profili
 
       {forma ? (
         <View style={styles.forma}>
-          <SfondXhami />
           <Text style={styles.etiketa}>{t("berberi.nga")}</Text>
           <ZgjedhesiIDites
             ditet={ditet}
@@ -176,7 +172,6 @@ function SeksioniIPushimeve({ lokaliId, profiliId }: { lokaliId: string; profili
           />
 
           <View style={styles.rregulli}>
-            <SfondXhami />
             <Text style={[styles.rregulliTitulli, styles.flex]}>{t("berberi.gjitheDiten")}</Text>
             <Switch
               value={gjitheDiten}
@@ -301,7 +296,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -325,6 +320,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontSize: 14,
     },
     grupi: {
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -352,6 +348,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     forma: {
       gap: hapesira.md,
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

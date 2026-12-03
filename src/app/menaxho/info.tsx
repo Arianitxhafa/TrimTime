@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../components/Xham";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
@@ -221,7 +220,6 @@ function RregullatERezervimit({ lokali }: { lokali: Lokali }) {
     <View style={styles.rregullat}>
       <Text style={styles.etiketa}>{t("rregullat.seksioni")}</Text>
       <View style={styles.rregulli}>
-        <SfondXhami />
         <View style={styles.rregulliTeksti}>
           <Text style={styles.rregulliTitulli}>{t("rregullat.pranimiAutomatik")}</Text>
           <Text style={styles.rregulliPershkrimi}>{t("rregullat.pranimiAutomatikTeksti")}</Text>
@@ -247,7 +245,6 @@ function RregullatERezervimit({ lokali }: { lokali: Lokali }) {
               onPress={() => perditeso.mutate({ anulimi_deri_ore: ore })}
               style={[styles.afati, aktiv && styles.afatiAktiv]}
             >
-              <SfondXhami />
               <Text style={[styles.afatiTeksti, aktiv && styles.afatiTekstiAktiv]}>
                 {ore === 0 ? t("rregullat.kurdo") : t("rregullat.oreParaj", { ore })}
               </Text>
@@ -346,7 +343,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -376,7 +373,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderRadius: rrezja.plote,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       justifyContent: "center",
     },
     afatiAktiv: {

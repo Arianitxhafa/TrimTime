@@ -1,4 +1,3 @@
-import { SfondXhami } from "./Xham";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useStilet, useTema } from "../context/TemaContext";
@@ -28,7 +27,6 @@ export default function KartaTerminit({ termini, onPress }: Props) {
       onPress={onPress}
       style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
     >
-      <SfondXhami />
       <View style={styles.kolonaOres}>
         <Text style={[styles.ora, eZbehur && styles.zbehur]}>{termini.ora_lokale}</Text>
         <View style={[styles.vija, { backgroundColor: meta.ngjyra }]} />
@@ -73,7 +71,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     karta: {
       flexDirection: "row",
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

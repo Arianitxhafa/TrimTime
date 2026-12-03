@@ -1,4 +1,3 @@
-import { SfondXhami } from "./Xham";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useStilet, useTema } from "../context/TemaContext";
@@ -11,7 +10,6 @@ export default function KartaEAI({ titulli, pershkrimi, children }: { titulli: s
   const styles = useStilet(krijoStilet);
   return (
     <View style={styles.karta}>
-      <SfondXhami />
       <View style={styles.koka}>
         <View style={styles.ikona}>
           <Ikona emri={ikonat.asistenti} madhesia={18} ngjyra={ngjyrat.ari} />
@@ -29,7 +27,7 @@ export default function KartaEAI({ titulli, pershkrimi, children }: { titulli: s
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     karta: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: 24,
       borderCurve: "continuous",
       borderWidth: 1,

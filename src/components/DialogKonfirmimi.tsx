@@ -55,7 +55,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     padding: hapesira.xl,
   },
   dialogu: {
-    backgroundColor: ngjyrat.siperfaqjaSolide,
+    backgroundColor: ngjyrat.siperfaqja,
     borderRadius: rrezja.lg,
     borderWidth: 1,
     borderColor: ngjyrat.kufiri,

@@ -1,4 +1,3 @@
-import { SfondXhami } from "./Xham";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import * as LidhjetExpo from "expo-linking";
@@ -165,7 +164,6 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
           {/* Rezervimi: kartë e palëvizshme nën butonat, jo shirit që noton mbi shërbimet. */}
           {mundTeRezervoje && (
             <View style={styles.fundi}>
-              <SfondXhami />
               {l.id === STUDIO_ID ? <Image source={FOTO_E_LOKALIT} style={styles.fundiFoto} contentFit="cover" /> : null}
               <View style={styles.fundiTeksti}>
                 {l.cmimi_min !== null && (
@@ -183,7 +181,6 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
 
           {meTelefon && (
             <View style={styles.fundi}>
-              <SfondXhami />
               <View style={styles.fundiTeksti}>
                 <Text style={styles.fundiCmimi}>{l.telefoni ? t("lokali.meTelefon") : t("lokali.paTermin")}</Text>
                 <Text style={styles.fundiShenim}>{t("rezervimi.gabimLokali")}</Text>
@@ -201,7 +198,6 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
             <Text style={styles.paTeDhena}>{t("profiliLokalit.paSherbime")}</Text>
           ) : (
             <View style={styles.grupi}>
-              <SfondXhami />
               {sherbimetAktive.map((s, i) => (
                 <Pressable
                   key={s.id}
@@ -254,7 +250,6 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
             <Text style={styles.paTeDhena}>{t("profiliLokalit.orariINjohur")}</Text>
           ) : (
           <View style={styles.grupi}>
-            <SfondXhami />
             {RENDI_I_DITEVE.map((dita, i) => {
               const intervalet = (orari.data ?? []).filter((o) => o.dita === dita);
               const eSotme = dita === sot;
@@ -349,7 +344,6 @@ function Ofertat({ lokali, sherbimet, kaKarte }: { lokali: Lokali; sherbimet: Sh
       <View style={styles.ofertat}>
         {teVlefshme.map((p) => (
           <View key={p.id} style={styles.oferta}>
-            <SfondXhami />
             <View style={styles.ofertaPerqindja}>
               <Text style={styles.ofertaPerqindjaTeksti}>{t("promocionet.etiketa", { perqindja: p.perqindja })}</Text>
             </View>
@@ -492,7 +486,6 @@ function Veprimi({ ikona, teksti, onPress }: { ikona: EmriIkones; teksti: string
       onPress={onPress}
       style={({ pressed }) => [styles.veprimi, pressed && styles.shtypur]}
     >
-      <SfondXhami />
       <Ikona emri={ikona} madhesia={18} ngjyra={ngjyrat.ari} />
       <Text style={styles.veprimiTeksti}>{teksti}</Text>
     </Pressable>
@@ -617,7 +610,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: 6,
       height: 72,
       borderRadius: rrezja.lg,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
     },
@@ -667,7 +660,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.ari,
@@ -742,6 +735,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontWeight: "700",
     },
     grupi: {
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -840,7 +834,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       paddingRight: hapesira.sm,
       borderRadius: 26,
       borderCurve: "continuous",
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: ngjyrat.kufiri,
       marginTop: hapesira.lg,

@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../components/Xham";
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
@@ -253,7 +252,6 @@ export default function Rezervo() {
         />
         <Text style={styles.seksioni}>{t("rezervimi.sherbimi")}</Text>
         <View style={styles.grupi}>
-          <SfondXhami />
           {sherbimetAktive.map((s, i) => {
             const aktiv = s.id === sherbimiId;
             return (
@@ -386,7 +384,6 @@ export default function Rezervo() {
       <Animated.View
         style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
       >
-        <SfondXhami />
         <View style={styles.fundiTeksti}>
           <Text style={styles.fundiEtiketa}>
             {cmimi.data?.promocioni_titulli
@@ -457,7 +454,6 @@ function ListaEPritjes({ lokaliId, sherbimiId, data, berberiId }: ListaEPritjesP
 
   return (
     <View style={styles.pritja}>
-      <SfondXhami />
       <View style={styles.pritjaKoka}>
         <Ikona emri={ikonat.zile} madhesia={18} ngjyra={ngjyrat.ari} />
         <Text style={styles.pritjaTitulli}>{neListe ? t("listaEPritjes.neListe") : t("listaEPritjes.meNjofto")}</Text>
@@ -495,7 +491,6 @@ function Berberi({ emri, nentitulli, aktiv, kushdo = false, onPress }: BerberiPr
       onPress={onPress}
       style={[styles.berberi, aktiv && styles.berberiAktiv]}
     >
-      <SfondXhami />
       {kushdo ? (
         <View style={styles.kushdoIkona}>
           <Ikona emri={ikonat.klientet} madhesia={22} ngjyra={ngjyrat.ari} />
@@ -539,6 +534,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginBottom: hapesira.md,
     },
     grupi: {
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -609,7 +605,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
     },
     berberiAktiv: {
       borderColor: ngjyrat.ari,
@@ -650,7 +646,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: hapesira.md,
       paddingHorizontal: hapesira.xl,
       paddingTop: hapesira.md,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderTopWidth: 1,
       borderTopColor: ngjyrat.kufiri,
     },
@@ -743,7 +739,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       textDecorationLine: "line-through",
     },
     pritja: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.ari,

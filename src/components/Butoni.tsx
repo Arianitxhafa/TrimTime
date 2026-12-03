@@ -1,18 +1,10 @@
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
 import { useTema } from "../context/TemaContext";
 import { useShtypja } from "../hooks/useShtypja";
 import { prekja } from "../lib/prekja";
-import { rrezja, shkronjat, type Ngjyrat } from "../theme";
+import { hijet, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { type EmriIkones } from "./Ikona";
-import { SfondXhami } from "./Xham";
 
 type Varianti = "kryesor" | "dytesor" | "rrezik";
 
@@ -29,34 +21,21 @@ type Props = {
 function ngjyratEVariantit(
   ngjyrat: Ngjyrat,
   varianti: Varianti,
-): { ngjyrimi: string | undefined; teksti: string; kufiri: string } {
+): { sfondi: string; teksti: string; kufiri: string } {
   switch (varianti) {
     case "kryesor":
-      return {
-        // Xham i bardhë, si "Book a New Appointment" te fotoja.
-        ngjyrimi: "rgba(255,255,255,0.2)",
-        teksti: "#FFFFFF",
-        kufiri: "rgba(255,255,255,0.4)",
-      };
+      return { sfondi: ngjyrat.ari, teksti: ngjyrat.mbiAri, kufiri: ngjyrat.ari };
     case "dytesor":
-      return {
-        ngjyrimi: undefined,
-        teksti: ngjyrat.teksti,
-        kufiri: ngjyrat.kufiri,
-      };
+      return { sfondi: ngjyrat.siperfaqja2, teksti: ngjyrat.teksti, kufiri: ngjyrat.siperfaqja2 };
     case "rrezik":
-      return {
-        ngjyrimi: "rgba(255,90,80,0.18)",
-        teksti: ngjyrat.rrezik,
-        kufiri: ngjyrat.rrezikKufiri,
-      };
+      return { sfondi: ngjyrat.siperfaqja2, teksti: ngjyrat.rrezik, kufiri: ngjyrat.siperfaqja2 };
   }
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-// Butoni prej xhami (Liquid Glass): xham i bardhë për veprimin kryesor, xham i pastër për veprimet dytësore
-// dhe i kuq i lehtë për rrezikun, me kënde të vazhdueshme si në iOS.
+// Butoni në stilin e Apple: ar shampanjë (i zi në dritë) ose gri e sistemit për veprimet dytësore,
+// me kënde të vazhdueshme si në iOS. Shtypet me animacion dhe dridhje.
 export default function Butoni({
   titulli,
   onPress,
@@ -85,13 +64,13 @@ export default function Butoni({
       }}
       style={[
         styles.butoni,
-        { borderColor: s.kufiri },
+        { backgroundColor: s.sfondi, borderColor: s.kufiri },
+        varianti === "kryesor" && !joAktiv && hijet.ari,
         joAktiv && styles.joAktiv,
         shtypja.stili,
         style,
       ]}
     >
-      <SfondXhami ngjyrimi={s.ngjyrimi} iPrekshem />
       {ngarkohet ? (
         <ActivityIndicator color={s.teksti} />
       ) : (
@@ -111,7 +90,6 @@ const styles = StyleSheet.create({
     borderRadius: rrezja.md,
     borderCurve: "continuous",
     borderWidth: 1,
-    overflow: "hidden",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

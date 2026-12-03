@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../components/Xham";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -138,7 +137,6 @@ export default function DetajetTerminit() {
 
         {termini.shenime ? (
           <View style={styles.shenime}>
-            <SfondXhami />
             <View style={styles.shenimeKoka}>
               <Ikona emri={ikonat.shenime} madhesia={16} ngjyra={ngjyrat.ari} />
               <Text style={styles.shenimeTitulli}>{t("termini.shenime")}</Text>
@@ -284,7 +282,6 @@ function FotoEStilit({ shtegu }: { shtegu: string }) {
 
   return (
     <View style={styles.shenime}>
-      <SfondXhami />
       <View style={styles.shenimeKoka}>
         <Ikona emri={ikonat.kamera} madhesia={16} ngjyra={ngjyrat.ari} />
         <Text style={styles.shenimeTitulli}>{t("stili.fotoEStilit")}</Text>
@@ -323,7 +320,6 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
     <>
       <Text style={styles.seksioni}>{t("pagesa.titulli")}</Text>
       <View style={styles.pagesa}>
-        <SfondXhami />
         {termini.zbritja_centa > 0 && !termini.shperblim && (
           <View style={styles.pagesaRreshti}>
             <Ikona emri={ikonat.etiketa} madhesia={15} ngjyra={ngjyrat.ari} />
@@ -435,7 +431,6 @@ function Info({ ikona, etiketa, vlera, gjere = false }: InfoProps) {
   const styles = useStilet(krijoStilet);
   return (
     <View style={[styles.info, gjere && styles.infoGjere]}>
-      <SfondXhami />
       <View style={styles.infoIkona}>
         <Ikona emri={ikona} madhesia={16} ngjyra={ngjyrat.ari} />
       </View>
@@ -545,7 +540,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     info: {
       flexGrow: 1,
       flexBasis: "45%",
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -575,7 +570,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontWeight: "700",
     },
     shenime: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -633,7 +628,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       backgroundColor: ngjyrat.siperfaqja2,
     },
     pagesa: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

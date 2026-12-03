@@ -25,7 +25,7 @@ export default function KopertinaEStudios({ lartesia, children }: Props) {
       <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
 
       <LinearGradient
-        colors={["rgba(0,0,0,0.55)", "rgba(0,0,0,0)", "rgba(0,0,0,0.35)", ngjyrat.sfondiIPlote]}
+        colors={["rgba(0,0,0,0.55)", "rgba(0,0,0,0)", "rgba(0,0,0,0.35)", ngjyrat.sfondi]}
         locations={[0, 0.3, 0.65, 1]}
         style={StyleSheet.absoluteFill}
       />

@@ -7,13 +7,13 @@ import {
   useTerminetLiveILokalit,
 } from "../../api/terminet";
 import Ikona, { ikonat, type EmriIkones } from "../../components/Ikona";
-import ShiritiMeKoder from "../../components/ShiritiMeKoder";
-import { NGJYRAT_E_TABEVE, sfondiMeDrite } from "../../lib/ngjyratETabeve";
+import ShiritiILakuar from "../../components/ShiritiILakuar";
+import { useTema } from "../../context/TemaContext";
 import { dataISO } from "../../lib/datat";
 
 export default function BiznesLayout() {
   const { t } = useTranslation();
-  // Të gjitha tab-et kanë të njëjtën ngjyrë, atë të Studios: e zezë në dritë, e bardhë kockë në errësirë.
+  const { ngjyrat } = useTema();
 
   // Rezervimet e sotme që presin konfirmim shfaqen si numër mbi tab-in Sot, në kohë reale.
   const lokaliIm = useLokaliIm();
@@ -24,52 +24,45 @@ export default function BiznesLayout() {
     (x) => x.statusi === "ne_pritje",
   ).length;
 
-  // Shiriti i errët me kodër: rrethi i tab-it aktiv dhe drita e sfondit të faqes kanë ngjyrën e tab-it.
+  // Shiriti poshtë me kthesë të lakuar, si te klienti.
   return (
     <Tabs
-      tabBar={(props) => <ShiritiMeKoder {...props} />}
-      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <ShiritiILakuar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: ngjyrat.sfondi },
+      }}
     >
       <Tabs.Screen
         name="sot"
-        options={opsionet(t("tabs.sot"), ikonat.dielli, 0, nePritje)}
+        options={opsionet(t("tabs.sot"), ikonat.dielli, nePritje)}
       />
       <Tabs.Screen
         name="kalendari"
-        options={opsionet(t("tabs.kalendari"), ikonat.kalendar, 1)}
+        options={opsionet(t("tabs.kalendari"), ikonat.kalendar)}
       />
       <Tabs.Screen
         name="klientet"
-        options={opsionet(t("tabs.klientet"), ikonat.klientet, 2)}
+        options={opsionet(t("tabs.klientet"), ikonat.klientet)}
       />
       <Tabs.Screen
         name="lokali"
-        options={opsionet(t("tabs.lokali"), ikonat.lokali, 3)}
+        options={opsionet(t("tabs.lokali"), ikonat.lokali)}
       />
       <Tabs.Screen
         name="llogaria"
-        options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet, 4)}
+        options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet)}
       />
     </Tabs>
   );
 }
 
-function opsionet(
-  titulli: string,
-  ikona: EmriIkones,
-  indeksi: number,
-  numri = 0,
-) {
+function opsionet(titulli: string, ikona: EmriIkones, numri = 0) {
   return {
     title: titulli,
     tabBarBadge: numri > 0 ? numri : undefined,
     tabBarIcon: ({ color, size }: { color: ColorValue; size: number }) => (
       <Ikona emri={ikona} madhesia={size} ngjyra={color} />
     ),
-    // Faqja e errët me dritë në ngjyrën e tab-it.
-    sceneStyle: {
-      backgroundColor: "#0E0D12",
-      backgroundImage: sfondiMeDrite(NGJYRAT_E_TABEVE[indeksi]),
-    },
   };
 }

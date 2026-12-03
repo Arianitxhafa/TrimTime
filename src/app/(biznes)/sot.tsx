@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../components/Xham";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -167,7 +166,6 @@ export default function Sot() {
         </Animated.View>
       ) : (
         <View style={[styles.iRadhes, styles.iRadhesBosh]}>
-          <SfondXhami />
           <Text style={styles.iRadhesBoshTeksti}>{t("sot.asnjeIHapur")}</Text>
         </View>
       )}
@@ -202,7 +200,6 @@ export default function Sot() {
       </View>
 
       <View style={styles.kerkimi}>
-        <SfondXhami />
         <Ikona emri={ikonat.kerko} madhesia={18} ngjyra={ngjyrat.tekstiZbehte} />
         <TextInput
           value={kerkimi}
@@ -330,7 +327,6 @@ function Statistika({ etiketa, vlera, ngjyra, aktiv, onPress }: StatistikaProps)
       onPress={onPress}
       style={({ pressed }) => [styles.statistika, aktiv && { borderColor: ngjyra }, pressed && styles.shtypur]}
     >
-      <SfondXhami />
       <View style={[styles.statistikaPika, { backgroundColor: ngjyra }]} />
       <Text style={styles.statistikaVlera}>{vlera}</Text>
       <Text style={styles.statistikaEtiketa}>{etiketa}</Text>
@@ -450,7 +446,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginTop: 2,
     },
     iRadhesBosh: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
     },
@@ -469,7 +465,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     statistika: {
       flex: 1,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -497,7 +493,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.sm,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -545,7 +541,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontWeight: "700",
     },
     chipTekstiAktiv: {
-      color: ngjyrat.sfondiIPlote,
+      color: ngjyrat.sfondi,
     },
     seksioni: {
       ...shkronjat.etiketeBold,

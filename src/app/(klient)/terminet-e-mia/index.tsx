@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../../components/Xham";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
@@ -186,7 +185,6 @@ function ListaEPritjes() {
         const uLirua = h.njoftuar_me !== null;
         return (
           <View key={h.id} style={[styles.pritjaKarta, uLirua && styles.pritjaKartaELiruar]}>
-            <SfondXhami />
             <View style={styles.pritjaKoka}>
               <Ikona emri={ikonat.zile} madhesia={16} ngjyra={uLirua ? ngjyrat.ari : ngjyrat.tekstiZbehte} />
               <View style={styles.kokaTeksti}>
@@ -238,7 +236,6 @@ function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
 
   return (
     <View style={styles.karta}>
-      <SfondXhami />
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push({ pathname: "/lokali/[id]", params: { id: termini.lokali_id } })}
@@ -444,7 +441,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginTop: hapesira.xxl,
     },
     karta: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -530,7 +527,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       letterSpacing: 0.8,
     },
     pritjaKarta: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

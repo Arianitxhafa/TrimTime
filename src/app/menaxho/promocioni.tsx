@@ -1,4 +1,3 @@
-import { SfondXhami } from "../../components/Xham";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -154,7 +153,6 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
         {provuar && gabimet.ditet ? <Text style={styles.gabimi}>{gabimet.ditet}</Text> : null}
 
         <View style={styles.rreshtiSwitch}>
-          <SfondXhami />
           <Text style={styles.switchTeksti}>{t("promocionet.orari")}</Text>
           <Switch
             value={meOrar}
@@ -215,7 +213,6 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
         {provuar && gabimet.data ? <Text style={styles.gabimi}>{gabimet.data}</Text> : null}
 
         <View style={styles.rreshtiSwitch}>
-          <SfondXhami />
           <View style={styles.switchTekstet}>
             <Text style={styles.switchTeksti}>{t("promocionet.aktiv")}</Text>
             <Text style={styles.switchPershkrimi}>{t("promocionet.aktivTeksti")}</Text>
@@ -325,7 +322,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       justifyContent: "space-between",
       gap: hapesira.md,
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

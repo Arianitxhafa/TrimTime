@@ -1,4 +1,3 @@
-import { SfondXhami } from "./Xham";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -39,7 +38,6 @@ export default function KartaEPorosise({ porosia: p, perStafin = false, vonesa =
 
   return (
     <Animated.View style={styles.karta}>
-      <SfondXhami />
       <View style={styles.koka}>
         <View style={styles.kokaTeksti}>
           <Text style={styles.numri}>#{p.id.slice(0, 6).toUpperCase()}</Text>
@@ -106,7 +104,7 @@ export default function KartaEPorosise({ porosia: p, perStafin = false, vonesa =
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     karta: {
-      overflow: "hidden",
+      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderCurve: "continuous",
       borderWidth: 1,
