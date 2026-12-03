@@ -1,19 +1,18 @@
-import { NativeTabs } from "expo-router/native-tabs";
-import { Platform } from "react-native";
-import TabetWeb from "../../components/TabetWeb";
+import { Tabs } from "expo-router";
+import type { ColorValue } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useLokaliIm } from "../../api/lokalet";
 import {
   useTerminetELokalit,
   useTerminetLiveILokalit,
 } from "../../api/terminet";
-import { ikonat } from "../../components/Ikona";
-import { useTema } from "../../context/TemaContext";
+import Ikona, { ikonat, type EmriIkones } from "../../components/Ikona";
+import ShiritiMeKoder from "../../components/ShiritiMeKoder";
+import { NGJYRAT_E_TABEVE, sfondiMeDrite } from "../../lib/ngjyratETabeve";
 import { dataISO } from "../../lib/datat";
 
 export default function BiznesLayout() {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
   // Të gjitha tab-et kanë të njëjtën ngjyrë, atë të Studios: e zezë në dritë, e bardhë kockë në errësirë.
 
   // Rezervimet e sotme që presin konfirmim shfaqen si numër mbi tab-in Sot, në kohë reale.
@@ -25,107 +24,52 @@ export default function BiznesLayout() {
     (x) => x.statusi === "ne_pritje",
   ).length;
 
-  if (Platform.OS === "web") {
-    return (
-      <TabetWeb
-        tabet={[
-          {
-            emri: "sot",
-            titulli: t("tabs.sot"),
-            ikona: ikonat.sot,
-            numri: nePritje,
-          },
-          {
-            emri: "kalendari",
-            titulli: t("tabs.kalendari"),
-            ikona: ikonat.kalendar,
-          },
-          {
-            emri: "klientet",
-            titulli: t("tabs.klientet"),
-            ikona: ikonat.klientet,
-          },
-          { emri: "lokali", titulli: t("tabs.lokali"), ikona: ikonat.lokali },
-          {
-            emri: "llogaria",
-            titulli: t("tabs.cilesimet"),
-            ikona: ikonat.cilesimet,
-          },
-        ]}
-      />
-    );
-  }
-
-  // Sfondi me dritë bakri edhe brenda çdo tab-i.
-  const sfondi = {
-    backgroundColor: ngjyrat.sfondiIPlote,
-    experimental_backgroundImage: ngjyrat.sfondiImazh,
-  };
-
-  // Ngjyra vendoset te çdo tab (ikona + etiketa), që thjerrëza e Liquid Glass ta tregojë ngjyrën e
-  // tab-it edhe kur gishti zhvendoset mbi to; tintColor mbetet si rezervë.
+  // Shiriti i errët me kodër: rrethi i tab-it aktiv dhe drita e sfondit të faqes kanë ngjyrën e tab-it.
   return (
-    <NativeTabs
-      tintColor={ngjyrat.ari}
-      iconColor={ngjyrat.tekstiZbehte}
-      backgroundColor={ngjyrat.siperfaqja}
-      badgeBackgroundColor={ngjyrat.theksi}
+    <Tabs
+      tabBar={(props) => <ShiritiMeKoder {...props} />}
+      screenOptions={{ headerShown: false }}
     >
-      <NativeTabs.Trigger name="sot" contentStyle={sfondi}>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: "sun.max", selected: "sun.max.fill" }}
-          md={ikonat.sot.android}
-          selectedColor={ngjyrat.ari}
-        />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
-          {t("tabs.sot")}
-        </NativeTabs.Trigger.Label>
-        {nePritje > 0 ? (
-          <NativeTabs.Trigger.Badge>
-            {String(nePritje)}
-          </NativeTabs.Trigger.Badge>
-        ) : null}
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="kalendari" contentStyle={sfondi}>
-        <NativeTabs.Trigger.Icon
-          sf="calendar"
-          md={ikonat.kalendar.android}
-          selectedColor={ngjyrat.ari}
-        />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
-          {t("tabs.kalendari")}
-        </NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="klientet" contentStyle={sfondi}>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: "person.2", selected: "person.2.fill" }}
-          md={ikonat.klientet.android}
-          selectedColor={ngjyrat.ari}
-        />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
-          {t("tabs.klientet")}
-        </NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="lokali" contentStyle={sfondi}>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: "storefront", selected: "storefront.fill" }}
-          md={ikonat.lokali.android}
-          selectedColor={ngjyrat.ari}
-        />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
-          {t("tabs.lokali")}
-        </NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="llogaria" contentStyle={sfondi}>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: "gearshape", selected: "gearshape.fill" }}
-          md={ikonat.cilesimet.android}
-          selectedColor={ngjyrat.ari}
-        />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
-          {t("tabs.cilesimet")}
-        </NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
+      <Tabs.Screen
+        name="sot"
+        options={opsionet(t("tabs.sot"), ikonat.dielli, 0, nePritje)}
+      />
+      <Tabs.Screen
+        name="kalendari"
+        options={opsionet(t("tabs.kalendari"), ikonat.kalendar, 1)}
+      />
+      <Tabs.Screen
+        name="klientet"
+        options={opsionet(t("tabs.klientet"), ikonat.klientet, 2)}
+      />
+      <Tabs.Screen
+        name="lokali"
+        options={opsionet(t("tabs.lokali"), ikonat.lokali, 3)}
+      />
+      <Tabs.Screen
+        name="llogaria"
+        options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet, 4)}
+      />
+    </Tabs>
   );
+}
+
+function opsionet(
+  titulli: string,
+  ikona: EmriIkones,
+  indeksi: number,
+  numri = 0,
+) {
+  return {
+    title: titulli,
+    tabBarBadge: numri > 0 ? numri : undefined,
+    tabBarIcon: ({ color, size }: { color: ColorValue; size: number }) => (
+      <Ikona emri={ikona} madhesia={size} ngjyra={color} />
+    ),
+    // Faqja e errët me dritë në ngjyrën e tab-it.
+    sceneStyle: {
+      backgroundColor: "#0E0D12",
+      backgroundImage: sfondiMeDrite(NGJYRAT_E_TABEVE[indeksi]),
+    },
+  };
 }
