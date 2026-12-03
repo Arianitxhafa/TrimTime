@@ -182,7 +182,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderCurve: "continuous",
       padding: hapesira.lg,
       paddingRight: hapesira.xl,
-      shadowColor: "#8B6914",
+      shadowColor: "#583714",
       shadowOpacity: 0.1,
       shadowRadius: 16,
       shadowOffset: { width: 0, height: 8 },
