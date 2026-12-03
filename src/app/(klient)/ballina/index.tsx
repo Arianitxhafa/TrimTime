@@ -580,7 +580,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     lidhja: {
       ...shkronjat.etiketeBold,
-      color: ngjyrat.theksi,
+      color: ngjyrat.teksti,
       fontSize: 14,
     },
     lista: {

@@ -29,7 +29,7 @@ export default function KornizaAuth({ titulli, nentitulli, children, fundi }: Pr
       {/* Një punim i Studios sipër, që zbehet te sfondi. */}
       <View style={styles.foto} pointerEvents="none">
         <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
-        <LinearGradient colors={["rgba(0,0,0,0.3)", "rgba(0,0,0,0.05)", ngjyrat.sfondi]} locations={[0, 0.3, 0.72]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={["rgba(0,0,0,0.3)", "rgba(0,0,0,0.05)", ngjyrat.sfondiIPlote]} locations={[0, 0.3, 0.72]} style={StyleSheet.absoluteFill} />
       </View>
       <ScrollView
         bounces={false}
