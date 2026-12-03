@@ -87,6 +87,7 @@ export const ikonat = {
   makina: { ios: "car.fill", android: "directions_car" },
   kembesor: { ios: "figure.walk", android: "directions_walk" },
   shtresat: { ios: "square.stack.3d.up.fill", android: "layers" },
+  rrjeta: { ios: "square.grid.2x2", android: "grid_view" },
   lista: { ios: "list.bullet", android: "format_list_bulleted" },
   nisja: { ios: "location.north.fill", android: "navigation" },
   kthesaMajtas: { ios: "arrow.turn.up.left", android: "turn_left" },

@@ -120,7 +120,7 @@ export default function Sot() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("cilesimet.titulli")}
-            onPress={() => router.push("/cilesimet")}
+            onPress={() => router.navigate("/llogaria")}
             style={({ pressed }) => [styles.butoniCilesimet, pressed && styles.shtypur]}
           >
             <Ikona emri={ikonat.cilesimet} madhesia={20} ngjyra={ngjyrat.teksti} />
