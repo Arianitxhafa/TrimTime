@@ -1,11 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { NativeTabs } from "expo-router/native-tabs";
-import { Platform } from "react-native";
-import TabetWeb from "../../components/TabetWeb";
+import { Tabs } from "expo-router";
+import type { ColorValue } from "react-native";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useListaEPritjesLive } from "../../api/listaEPritjes";
-import { ikonat } from "../../components/Ikona";
+import Ikona, { ikonat, type EmriIkones } from "../../components/Ikona";
+import ShiritiILakuar from "../../components/ShiritiILakuar";
 import { useShporta } from "../../context/ShportaContext";
 import { useTema } from "../../context/TemaContext";
 import { formatoDaten } from "../../lib/datat";
@@ -17,7 +17,6 @@ export default function KlientLayout() {
   const { ngjyrat } = useTema();
   const klienti = useQueryClient();
   const { numri } = useShporta();
-  // Të gjitha tab-et kanë të njëjtën ngjyrë, atë të Studios: e zezë në dritë, e bardhë kockë në errësirë.
 
   // Një dëgjues i vetëm për listën e pritjes, i hapur sa kohë klienti është brenda.
   const kurLirohet = useCallback(
@@ -32,57 +31,56 @@ export default function KlientLayout() {
           lokali: ePritur?.lokali_emri ?? "TrimTime",
           data: formatoDaten(hyrja.data, t).toLowerCase(),
         }),
-        { lokaliId: hyrja.lokali_id, data: hyrja.data, sherbimiId: ePritur?.sherbimi_id },
+        {
+          lokaliId: hyrja.lokali_id,
+          data: hyrja.data,
+          sherbimiId: ePritur?.sherbimi_id,
+        },
       );
     },
     [klienti, t],
   );
   useListaEPritjesLive(kurLirohet);
 
-  if (Platform.OS === "web") {
-    return (
-      <TabetWeb
-        tabet={[
-          { emri: "ballina", titulli: t("tabs.ballina"), ikona: ikonat.shtepia },
-          { emri: "studio", titulli: t("tabs.rezervo"), ikona: ikonat.kalendar },
-          { emri: "produkte", titulli: t("tabs.produkte"), ikona: ikonat.cante },
-          { emri: "terminet-e-mia", titulli: t("tabs.terminet"), ikona: ikonat.kalendar },
-          { emri: "profili", titulli: t("tabs.cilesimet"), ikona: ikonat.cilesimet },
-        ]}
-      />
-    );
-  }
-
-  // Shiriti i tab-eve i iOS (Liquid Glass në iOS 26) dhe i Android-it, me ikonat SF Symbols.
+  // Shiriti poshtë me kthesë të lakuar: tab-i aktiv ngrihet në një rreth që rrëshqet te tab-i i ri.
   return (
-    // Ngjyra vendoset te çdo tab (ikona + etiketa), që thjerrëza e Liquid Glass ta tregojë ngjyrën e
-    // tab-it edhe kur gishti mbahet e zhvendoset mbi to; tintColor mbetet si rezervë.
-    <NativeTabs
-      tintColor={ngjyrat.ari}
-      iconColor={ngjyrat.tekstiZbehte}
-      backgroundColor={ngjyrat.siperfaqja}
+    <Tabs
+      tabBar={(props) => <ShiritiILakuar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: ngjyrat.sfondi },
+      }}
     >
-      <NativeTabs.Trigger name="ballina">
-        <NativeTabs.Trigger.Icon sf={{ default: "house", selected: "house.fill" }} md={ikonat.shtepia.android} selectedColor={ngjyrat.ari} />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>{t("tabs.ballina")}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="studio">
-        <NativeTabs.Trigger.Icon sf="calendar.badge.plus" md={ikonat.kalendar.android} selectedColor={ngjyrat.ari} />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>{t("tabs.rezervo")}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="produkte">
-        <NativeTabs.Trigger.Icon sf={{ default: "bag", selected: "bag.fill" }} md={ikonat.cante.android} selectedColor={ngjyrat.ari} />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>{t("tabs.produkte")}</NativeTabs.Trigger.Label>
-        {numri > 0 ? <NativeTabs.Trigger.Badge>{String(numri)}</NativeTabs.Trigger.Badge> : null}
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="terminet-e-mia">
-        <NativeTabs.Trigger.Icon sf="clock.arrow.circlepath" md={ikonat.ora.android} selectedColor={ngjyrat.ari} />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>{t("tabs.terminet")}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profili">
-        <NativeTabs.Trigger.Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} md={ikonat.cilesimet.android} selectedColor={ngjyrat.ari} />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>{t("tabs.cilesimet")}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
+      <Tabs.Screen
+        name="ballina"
+        options={opsionet(t("tabs.ballina"), ikonat.shtepia)}
+      />
+      <Tabs.Screen
+        name="studio"
+        options={opsionet(t("tabs.rezervo"), ikonat.kalendar)}
+      />
+      <Tabs.Screen
+        name="produkte"
+        options={opsionet(t("tabs.produkte"), ikonat.cante, numri)}
+      />
+      <Tabs.Screen
+        name="terminet-e-mia"
+        options={opsionet(t("tabs.terminet"), ikonat.ora)}
+      />
+      <Tabs.Screen
+        name="profili"
+        options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet)}
+      />
+    </Tabs>
   );
+}
+
+function opsionet(titulli: string, ikona: EmriIkones, numri = 0) {
+  return {
+    title: titulli,
+    tabBarBadge: numri > 0 ? numri : undefined,
+    tabBarIcon: ({ color, size }: { color: ColorValue; size: number }) => (
+      <Ikona emri={ikona} madhesia={size} ngjyra={color} />
+    ),
+  };
 }
