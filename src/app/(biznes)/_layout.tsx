@@ -1,4 +1,4 @@
-import { router, Tabs } from "expo-router";
+import { Tabs } from "expo-router";
 import type { ColorValue } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useLokaliIm } from "../../api/lokalet";
@@ -23,17 +23,13 @@ export default function BiznesLayout() {
     (x) => x.statusi === "ne_pritje",
   ).length;
 
-  // Shiriti poshtë si te dizajni: i bardhë, katër tab-e me emër dhe butoni "+" navy në mes.
+  // Shiriti poshtë i bardhë si te dizajni, me pesë tab-et e stafit si më parë.
   return (
     <Tabs
       tabBar={(props) => (
         <ShiritiMeButon
           {...props}
-          renditja={["sot", "kalendari", "klientet", "lokali"]}
-          qendra={{
-            veprimi: () => router.push("/shto"),
-            etiketa: t("sot.shtoTermin"),
-          }}
+          renditja={["sot", "kalendari", "klientet", "lokali", "llogaria"]}
         />
       )}
       screenOptions={{ headerShown: false }}

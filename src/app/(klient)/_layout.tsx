@@ -41,14 +41,19 @@ export default function KlientLayout() {
   );
   useListaEPritjesLive(kurLirohet);
 
-  // Shiriti poshtë si te dizajni: i bardhë, katër tab-e me emër dhe butoni "+" navy në mes.
+  // Shiriti poshtë i bardhë si te dizajni, me pesë tab-et e klientit si më parë.
   return (
     <Tabs
       tabBar={(props) => (
         <ShiritiMeButon
           {...props}
-          renditja={["ballina", "terminet-e-mia", "produkte", "profili"]}
-          qendra={{ tabi: "studio" }}
+          renditja={[
+            "ballina",
+            "studio",
+            "produkte",
+            "terminet-e-mia",
+            "profili",
+          ]}
         />
       )}
       screenOptions={{ headerShown: false }}
@@ -71,7 +76,7 @@ export default function KlientLayout() {
       />
       <Tabs.Screen
         name="profili"
-        options={opsionet(t("tabs.profili"), ikonat.personi)}
+        options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet)}
       />
     </Tabs>
   );

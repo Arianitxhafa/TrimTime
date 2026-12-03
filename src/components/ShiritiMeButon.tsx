@@ -6,14 +6,14 @@ import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
 
 type Props = BottomTabBarProps & {
-  // Tab-et që dalin në shirit, me radhë: dy majtas dhe dy djathtas të butonit "+".
-  renditja: [string, string, string, string];
-  // Butoni "+" në mes: hap këtë tab (p.sh. Rezervo) ose bën një veprim (p.sh. Shto termin).
-  qendra: { tabi: string } | { veprimi: () => void; etiketa: string };
+  // Tab-et që dalin në shirit, me radhë.
+  renditja: string[];
+  // Butoni "+" në mes (opsional): hap një tab ose bën një veprim. Pa të, dalin vetëm tab-et.
+  qendra?: { tabi: string } | { veprimi: () => void; etiketa: string };
 };
 
-// Shiriti poshtë si te dizajni: i bardhë, me kënde të rrumbullakosura sipër, katër tab-e me ikonë
-// dhe emër, dhe butoni i rrumbullakët navy "+" në mes, pak mbi shirit.
+// Shiriti poshtë si te dizajni: i bardhë, me kënde të rrumbullakosura sipër dhe tab-e me ikonë dhe
+// emër; opsionalisht me butonin e rrumbullakët navy "+" në mes, pak mbi shirit.
 export default function ShiritiMeButon({
   state,
   descriptors,
@@ -86,8 +86,9 @@ export default function ShiritiMeButon({
     );
   }
 
-  const etiketaEQendres =
-    "tabi" in qendra
+  const etiketaEQendres = !qendra
+    ? ""
+    : "tabi" in qendra
       ? (descriptors[
           state.routes.find((r) => r.name === qendra.tabi)?.key ?? ""
         ]?.options.title ?? qendra.tabi)
@@ -98,29 +99,33 @@ export default function ShiritiMeButon({
       style={[styles.shiriti, { paddingBottom: insets.bottom }]}
       role="tablist"
     >
-      {tabi(renditja[0])}
-      {tabi(renditja[1])}
-      <View style={styles.vendiIQendres}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={etiketaEQendres}
-          onPress={() => {
-            if ("tabi" in qendra) hap(qendra.tabi);
-            else {
-              prekja.mesatare();
-              qendra.veprimi();
-            }
-          }}
-          style={({ pressed }) => [
-            styles.qendra,
-            pressed && { transform: [{ scale: 0.95 }] },
-          ]}
-        >
-          <Ikona emri={ikonat.shto} madhesia={26} ngjyra={ngjyrat.mbiAri} />
-        </Pressable>
-      </View>
-      {tabi(renditja[2])}
-      {tabi(renditja[3])}
+      {qendra ? (
+        <>
+          {renditja.slice(0, Math.ceil(renditja.length / 2)).map(tabi)}
+          <View style={styles.vendiIQendres}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={etiketaEQendres}
+              onPress={() => {
+                if ("tabi" in qendra) hap(qendra.tabi);
+                else {
+                  prekja.mesatare();
+                  qendra.veprimi();
+                }
+              }}
+              style={({ pressed }) => [
+                styles.qendra,
+                pressed && { transform: [{ scale: 0.95 }] },
+              ]}
+            >
+              <Ikona emri={ikonat.shto} madhesia={26} ngjyra={ngjyrat.mbiAri} />
+            </Pressable>
+          </View>
+          {renditja.slice(Math.ceil(renditja.length / 2)).map(tabi)}
+        </>
+      ) : (
+        renditja.map(tabi)
+      )}
     </View>
   );
 }
