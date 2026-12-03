@@ -1,3 +1,4 @@
+import { SfondXhami } from "../components/Xham";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -193,6 +194,7 @@ export default function ShtoTermin() {
                   }}
                   style={[styles.zgjedhja, aktiv && styles.zgjedhjaAktive]}
                 >
+                  <SfondXhami />
                   <Text style={[styles.zgjedhjaTeksti, aktiv && styles.zgjedhjaTekstiAktiv]}>{s.emri}</Text>
                   <Text style={[styles.zgjedhjaDetaje, aktiv && styles.zgjedhjaTekstiAktiv]}>
                     {formatoKohezgjatjen(s.kohezgjatja_min)} · {formatoCmimin(s.cmimi_centa)}
@@ -219,6 +221,7 @@ export default function ShtoTermin() {
                 }}
                 style={[styles.zgjedhja, aktiv && styles.zgjedhjaAktive]}
               >
+                <SfondXhami />
                 <Text style={[styles.zgjedhjaTeksti, aktiv && styles.zgjedhjaTekstiAktiv]}>
                   {b.emri.split(" ")[0] || "—"}
                 </Text>
@@ -313,7 +316,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       gap: 2,
     },
     zgjedhjaAktive: {

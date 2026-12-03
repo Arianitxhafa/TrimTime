@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,34 +10,46 @@ import {
   Text,
   View,
 } from "react-native";
-import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali } from "../../../api/lokalet";
 import { useOrari } from "../../../api/orari";
 import { useSherbimet } from "../../../api/sherbimet";
-import { useHapUdhezimet } from "../../../api/udhezimet";
 import { useTerminetEMia } from "../../../api/terminet";
-import Butoni from "../../../components/Butoni";
-import Ikona, { ikonat } from "../../../components/Ikona";
-import LogoStudio from "../../../components/LogoStudio";
-import ShiritiIBerberit from "../../../components/ShiritiIBerberit";
+import { useHapUdhezimet } from "../../../api/udhezimet";
+import Ikona, { ikonat, type EmriIkones } from "../../../components/Ikona";
 import {
   IkonaEInstagramit,
   IkonaETelefonit,
   IkonaEVendit,
 } from "../../../components/IkonatEKontaktit";
 import KartaSiIshte from "../../../components/KartaSiIshte";
+import LogoStudio from "../../../components/LogoStudio";
+import ShiritiIBerberit from "../../../components/ShiritiIBerberit";
+import { SfondXhami } from "../../../components/Xham";
+import { useAuth } from "../../../context/AuthContext";
+import { useStilet, useTema } from "../../../context/TemaContext";
 import { formatoDaten } from "../../../lib/datat";
 import { formatoCmimin } from "../../../lib/formatimi";
 import { sinkronizoKujtesat } from "../../../lib/kujtesat";
-import { useAuth } from "../../../context/AuthContext";
-import { SfondXhami } from "../../../components/Xham";
-import { useStilet, useTema } from "../../../context/TemaContext";
-import { EMRI_I_STUDIOS, INSTAGRAMI, STUDIO_ID } from "../../../lib/studio";
+import { prekja } from "../../../lib/prekja";
+import {
+  EMRI_I_STUDIOS,
+  FOTO_E_LOKALIT,
+  INSTAGRAMI,
+  STUDIO_ID,
+} from "../../../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
 
-// Ballina e klientit, "Shtylla retro": sipër shtylla e berberit që rrotullohet dhe tabela e zezë e
-// Studios; pastaj bileta e terminit të radhës, "Zë karrigen", çmimet, asistenti, Studio dhe kontaktet.
+// "HH:MM" + minuta → "HH:MM".
+function shtoMinuta(ora: string, minuta: number): string {
+  const [h, m] = ora.split(":").map(Number);
+  const gjithsej = h * 60 + m + minuta;
+  return `${String(Math.floor(gjithsej / 60) % 24).padStart(2, "0")}:${String(gjithsej % 60).padStart(2, "0")}`;
+}
+
+// Ballina e klientit, si te dizajni me sfond bakri: sipër logoja dhe asistenti në rrathë xhami,
+// përshëndetja e madhe, kapsa "Rezervo termin të ri", foto e madhe e Studios me statusin dhe rrugën,
+// vizita e ardhshme, çmimet, "Si ishte qethja?" dhe kontaktet. Gjithçka është Liquid Glass.
 export default function Ballina() {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
@@ -79,232 +92,280 @@ export default function Ballina() {
       bounces={false}
       overScrollMode="never"
       style={styles.container}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}
+      contentContainerStyle={[
+        styles.permbajtja,
+        {
+          paddingTop: insets.top + hapesira.md,
+          paddingBottom: insets.bottom + 110,
+        },
+      ]}
     >
-      {/* Tabela e Studios prej xhami, me shtyllën e vogël të berberit që lëviz. */}
-      <View style={[styles.tabela, { marginTop: insets.top + hapesira.md }]}>
-        <SfondXhami />
-        <LogoStudio madhesia={46} />
-        <View style={styles.tabelaTeksti}>
-          <Text style={styles.tabelaEmri} numberOfLines={1}>
-            {EMRI_I_STUDIOS.toUpperCase()}
-          </Text>
-          <Text style={styles.tabelaNen} numberOfLines={1}>
-            {emriIPare
-              ? t("ballina.pershendetjaMeEmer", { emri: emriIPare })
-              : t("ballina.pershendetja")}
-          </Text>
-        </View>
-        <ShiritiIBerberit gjeresia={36} lartesia={6} iGjalle />
+      {/* Sipër: logoja (te Studio) dhe asistenti, në rrathë xhami. */}
+      <View style={styles.koka}>
+        <ButoniRrethor
+          etiketa={EMRI_I_STUDIOS}
+          onPress={() =>
+            router.push({ pathname: "/lokali/[id]", params: { id: STUDIO_ID } })
+          }
+        >
+          <LogoStudio madhesia={34} />
+        </ButoniRrethor>
+        <ShiritiIBerberit gjeresia={40} lartesia={6} iGjalle />
+        <ButoniRrethor
+          etiketa={t("asistenti.ballinaTitulli")}
+          onPress={() => router.push("/asistenti")}
+        >
+          <Ikona
+            emri={ikonat.asistenti}
+            madhesia={20}
+            ngjyra={ngjyrat.teksti}
+          />
+        </ButoniRrethor>
       </View>
 
-      <View style={styles.permbajtja}>
-        {/* Bileta: termini i radhës, ose ftesa për të zënë karrigen. */}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() =>
-            router.navigate(iRadhes ? "/terminet-e-mia" : "/studio")
-          }
-          style={({ pressed }) => [styles.bileta, pressed && { opacity: 0.85 }]}
-        >
-          <View style={styles.biletaXhami}>
-            <SfondXhami />
-          </View>
-          <View style={styles.biletaEtiketa}>
-            <Text style={styles.biletaEtiketaTeksti}>
-              {t("ballina.biletaJote")}
-            </Text>
-          </View>
-          {iRadhes ? (
-            <>
-              <Text style={styles.biletaNen}>{t("terminetEMia.iRadhes")}</Text>
-              <Text style={styles.biletaKur}>
-                {formatoDaten(iRadhes.data_lokale, t)} · {iRadhes.ora_lokale}
-              </Text>
-              <Text style={styles.biletaNen} numberOfLines={1}>
-                {iRadhes.sherbimi_emri} ·{" "}
-                {t("terminetEMia.me", {
-                  berberi: iRadhes.berberi_emri.split(" ")[0],
-                })}{" "}
-                · {formatoCmimin(iRadhes.cmimi_centa)}
-              </Text>
-            </>
-          ) : (
-            <>
-              <Text style={styles.biletaKur}>
-                {t("ballina.paTerminTitulli")}
-              </Text>
-              <Text style={styles.biletaNen}>
-                {t("ballina.paTerminTeksti")}
-              </Text>
-            </>
-          )}
-        </Pressable>
+      <View>
+        <Text style={styles.pershendetja}>
+          {emriIPare
+            ? t("ballina.tung", { emri: emriIPare })
+            : t("ballina.tungPaEmer")}
+        </Text>
+        <Text style={styles.pyetja}>{t("ballina.kohaPerQethje")}</Text>
+      </View>
 
-        <Butoni
-          titulli={t("ballina.zeKarrigen")}
-          ikona={ikonat.gershere}
-          onPress={() => router.navigate("/studio")}
+      {/* Kapsa e rezervimit, si "Book a New Appointment". */}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          prekja.lehte();
+          router.navigate("/studio");
+        }}
+        style={({ pressed }) => [styles.kapsa, pressed && styles.shtypur]}
+      >
+        <SfondXhami iPrekshem />
+        <View style={styles.kapsaIkona}>
+          <SfondXhami />
+          <Ikona emri={ikonat.kalendar} madhesia={18} ngjyra={ngjyrat.teksti} />
+        </View>
+        <Text style={styles.kapsaTeksti}>{t("ballina.rezervoTeRi")}</Text>
+        <Ikona emri={ikonat.djathtas} madhesia={16} ngjyra={ngjyrat.teksti} />
+      </Pressable>
+
+      {/* Foto e madhe e Studios: statusi sipër, emri dhe rruga poshtë. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={EMRI_I_STUDIOS}
+        onPress={() =>
+          router.push({ pathname: "/lokali/[id]", params: { id: STUDIO_ID } })
+        }
+        style={({ pressed }) => [styles.foto, pressed && styles.shtypur]}
+      >
+        <Image
+          source={FOTO_E_LOKALIT}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
         />
-
-        {/* Çmimet: tre shërbimet e para, si pllaka të zeza me çmim ari. */}
-        {sherbimet.length > 0 ? (
-          <View style={styles.cmimet}>
-            {sherbimet.map((s) => (
-              <Pressable
-                key={s.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${s.emri}, ${formatoCmimin(s.cmimi_centa)}`}
-                onPress={() => router.navigate("/studio")}
-                style={({ pressed }) => [
-                  styles.pllaka,
-                  pressed && { opacity: 0.8 },
-                ]}
-              >
-                <SfondXhami />
-                <Text style={styles.pllakaEmri} numberOfLines={1}>
-                  {s.emri}
-                </Text>
-                <Text style={styles.pllakaCmimi}>
-                  {formatoCmimin(s.cmimi_centa)}
-                </Text>
-              </Pressable>
-            ))}
+        {studio && orari.length > 0 ? (
+          <View style={styles.statusi}>
+            <SfondXhami />
+            <View
+              style={[
+                styles.pika,
+                {
+                  backgroundColor: studio.i_hapur_tani
+                    ? ngjyrat.jeshile
+                    : ngjyrat.rrezik,
+                },
+              ]}
+            />
+            <Text style={styles.statusiTeksti}>
+              {studio.i_hapur_tani
+                ? mbylletSot
+                  ? t("ballina.hapurDeri", { ora: mbylletSot })
+                  : t("lokali.hapur")
+                : t("lokali.mbyllur")}
+            </Text>
           </View>
         ) : null}
-
-        <KartaSiIshte terminet={terminet.data} />
-
-        <Butoni
-          titulli={t("ballina.terminetEMia")}
-          ikona={ikonat.ora}
-          varianti="dytesor"
-          onPress={() => router.navigate("/terminet-e-mia")}
-        />
-
-        {/* Asistenti: rezervo me fjalë ("Fade nesër pas 17:00") dhe këshilltari i stilit. */}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push("/asistenti")}
-          style={({ pressed }) => [
-            styles.asistenti,
-            pressed && { opacity: 0.8 },
-          ]}
-        >
+        <View style={styles.fotoShirit}>
           <SfondXhami />
-          <View style={styles.asistentiIkona}>
-            <Ikona emri={ikonat.asistenti} madhesia={22} ngjyra={ngjyrat.ari} />
-          </View>
-          <View style={styles.asistentiTeksti}>
-            <Text style={styles.asistentiTitulli}>
-              {t("asistenti.ballinaTitulli")}
+          <View style={styles.fotoTeksti}>
+            <Text style={styles.fotoEmri} numberOfLines={1}>
+              {EMRI_I_STUDIOS}
             </Text>
-            <Text style={styles.asistentiPershkrimi} numberOfLines={2}>
-              {t("asistenti.ballinaTeksti")}
-            </Text>
-          </View>
-          <Ikona
-            emri={ikonat.djathtas}
-            madhesia={16}
-            ngjyra={ngjyrat.tekstiZbehte}
-          />
-        </Pressable>
-
-        <Karta vonesa={180}>
-          <View style={styles.kartaKoka}>
-            <View style={styles.ikonaKuti}>
+            <View style={styles.rreshti}>
               <Ikona
-                emri={ikonat.gershere}
-                madhesia={22}
-                ngjyra={ngjyrat.ari}
+                emri={ikonat.vendi}
+                madhesia={12}
+                ngjyra={ngjyrat.tekstiDyte}
               />
+              <Text style={styles.fotoAdresa} numberOfLines={1}>
+                {studio
+                  ? `${studio.adresa}, ${studio.qyteti}`
+                  : t("ballina.studioTeksti")}
+              </Text>
             </View>
-            {studio && orari.length > 0 ? (
-              <View
-                style={[
-                  styles.statusi,
-                  studio.i_hapur_tani ? styles.statusiHapur : null,
-                ]}
-              >
-                <View
-                  style={[
-                    styles.pika,
-                    {
-                      backgroundColor: studio.i_hapur_tani
-                        ? ngjyrat.jeshile
-                        : ngjyrat.tekstiZbehte,
-                    },
-                  ]}
-                />
-                <Text style={styles.statusiTeksti}>
-                  {studio.i_hapur_tani
-                    ? mbylletSot
-                      ? t("ballina.hapurDeri", { ora: mbylletSot })
-                      : t("lokali.hapur")
-                    : t("lokali.mbyllur")}
+          </View>
+          <ButoniRrethor
+            etiketa={t("ballina.rruga")}
+            onPress={() => studio && hapUdhezimet(studio)}
+            iVogel
+          >
+            <Ikona emri={ikonat.harta} madhesia={16} ngjyra={ngjyrat.teksti} />
+          </ButoniRrethor>
+        </View>
+      </Pressable>
+
+      {/* Vizita e ardhshme. */}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.navigate(iRadhes ? "/terminet-e-mia" : "/studio")}
+        style={({ pressed }) => [styles.vizita, pressed && styles.shtypur]}
+      >
+        <SfondXhami />
+        <View style={styles.vizitaKoka}>
+          <Text style={styles.vizitaTitulli}>
+            {t("ballina.vizitaEArdhshme")}
+          </Text>
+          <View style={styles.vizitaMeShume}>
+            <SfondXhami />
+            <Ikona
+              emri={ikonat.djathtas}
+              madhesia={12}
+              ngjyra={ngjyrat.teksti}
+            />
+          </View>
+        </View>
+        {iRadhes ? (
+          <>
+            <View style={styles.vizitaRreshti}>
+              <View style={styles.avatari}>
+                <Text style={styles.avatariShkronja}>
+                  {iRadhes.berberi_emri.charAt(0)}
                 </Text>
               </View>
-            ) : null}
-          </View>
-          <Text style={styles.kartaTitulli}>{EMRI_I_STUDIOS}</Text>
-          <Text style={styles.kartaTeksti}>
-            {studio
-              ? `${studio.adresa}, ${studio.qyteti}`
-              : t("ballina.studioTeksti")}
-          </Text>
-          <Butoni
-            titulli={t("ballina.shikoStudion")}
-            ikona={ikonat.gershere}
+              <Text style={styles.vizitaMe} numberOfLines={1}>
+                {t("ballina.meBerberin", {
+                  berberi: iRadhes.berberi_emri.split(" ")[0],
+                })}
+              </Text>
+              <Text style={styles.vizitaSherbimi} numberOfLines={1}>
+                {iRadhes.sherbimi_emri}
+              </Text>
+            </View>
+            <View style={styles.cipat}>
+              <Cipi ikona={ikonat.ora}>
+                {iRadhes.ora_lokale} –{" "}
+                {shtoMinuta(iRadhes.ora_lokale, iRadhes.kohezgjatja_min)}
+              </Cipi>
+              <Cipi ikona={ikonat.kalendar}>
+                {formatoDaten(iRadhes.data_lokale, t)}
+              </Cipi>
+            </View>
+          </>
+        ) : (
+          <>
+            <Text style={styles.vizitaMe}>{t("ballina.paVizite")}</Text>
+            <Text style={styles.vizitaSherbimi}>
+              {t("ballina.paTerminTeksti")}
+            </Text>
+          </>
+        )}
+      </Pressable>
+
+      {/* Çmimet: tre shërbimet e para. */}
+      {sherbimet.length > 0 ? (
+        <View style={styles.cmimet}>
+          {sherbimet.map((s) => (
+            <Pressable
+              key={s.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${s.emri}, ${formatoCmimin(s.cmimi_centa)}`}
+              onPress={() => router.navigate("/studio")}
+              style={({ pressed }) => [
+                styles.pllaka,
+                pressed && styles.shtypur,
+              ]}
+            >
+              <SfondXhami />
+              <Text style={styles.pllakaEmri} numberOfLines={1}>
+                {s.emri}
+              </Text>
+              <Text style={styles.pllakaCmimi}>
+                {formatoCmimin(s.cmimi_centa)}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
+      <KartaSiIshte terminet={terminet.data} />
+
+      <View style={styles.kontaktet}>
+        {studio?.telefoni ? (
+          <Kontakti
+            Ikona={IkonaETelefonit}
+            etiketa={t("profiliLokalit.thirr")}
             onPress={() =>
-              router.push({
-                pathname: "/lokali/[id]",
-                params: { id: STUDIO_ID },
-              })
+              void Linking.openURL(`tel:${studio.telefoni?.replace(/\s/g, "")}`)
             }
           />
-          <Butoni
-            titulli={t("ballina.rruga")}
-            ikona={ikonat.harta}
-            varianti="dytesor"
-            onPress={() => studio && hapUdhezimet(studio)}
-          />
-        </Karta>
-
-        <Animated.View style={styles.kontaktet}>
-          {studio?.telefoni ? (
-            <Kontakti
-              Ikona={IkonaETelefonit}
-              etiketa={t("profiliLokalit.thirr")}
-              onPress={() =>
-                void Linking.openURL(
-                  `tel:${studio.telefoni?.replace(/\s/g, "")}`,
-                )
-              }
-            />
-          ) : null}
-          <Kontakti
-            Ikona={IkonaEInstagramit}
-            etiketa="Instagram"
-            onPress={() => void Linking.openURL(INSTAGRAMI)}
-          />
-          <Kontakti
-            Ikona={IkonaEVendit}
-            etiketa={t("profiliLokalit.udhezimet")}
-            onPress={() => studio && hapUdhezimet(studio)}
-          />
-        </Animated.View>
+        ) : null}
+        <Kontakti
+          Ikona={IkonaEInstagramit}
+          etiketa="Instagram"
+          onPress={() => void Linking.openURL(INSTAGRAMI)}
+        />
+        <Kontakti
+          Ikona={IkonaEVendit}
+          etiketa={t("profiliLokalit.udhezimet")}
+          onPress={() => studio && hapUdhezimet(studio)}
+        />
       </View>
     </ScrollView>
   );
 }
 
-function Karta({ children, vonesa }: { children: ReactNode; vonesa: number }) {
+function ButoniRrethor({
+  etiketa,
+  onPress,
+  children,
+  iVogel = false,
+}: {
+  etiketa: string;
+  onPress: () => void;
+  children: ReactNode;
+  iVogel?: boolean;
+}) {
   const styles = useStilet(krijoStilet);
   return (
-    <Animated.View style={styles.karta}>
-      <SfondXhami />
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={etiketa}
+      onPress={onPress}
+      hitSlop={6}
+      style={({ pressed }) => [
+        styles.rrethi,
+        iVogel && styles.rrethiIVogel,
+        pressed && styles.shtypur,
+      ]}
+    >
+      <SfondXhami iPrekshem />
       {children}
-    </Animated.View>
+    </Pressable>
+  );
+}
+
+function Cipi({ ikona, children }: { ikona: EmriIkones; children: ReactNode }) {
+  const { ngjyrat } = useTema();
+  const styles = useStilet(krijoStilet);
+  return (
+    <View style={styles.cipi}>
+      <SfondXhami />
+      <Ikona emri={ikona} madhesia={13} ngjyra={ngjyrat.tekstiDyte} />
+      <Text style={styles.cipiTeksti} numberOfLines={1}>
+        {children}
+      </Text>
+    </View>
   );
 }
 
@@ -324,94 +385,223 @@ function Kontakti({
       accessibilityRole="button"
       accessibilityLabel={etiketa}
       onPress={onPress}
-      style={({ pressed }) => [styles.kontakti, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.kontakti, pressed && styles.shtypur]}
     >
       <SfondXhami iPrekshem />
-      <IkonaEKontaktit madhesia={26} ngjyra={ngjyrat.ari} />
+      <IkonaEKontaktit madhesia={26} ngjyra={ngjyrat.teksti} />
     </Pressable>
   );
 }
 
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
-    // Tabela e zezë e Studios, gjysmë mbi shtyllë.
-    // Tabela e Studios prej xhami.
-    tabela: {
+    container: {
+      flex: 1,
+      backgroundColor: ngjyrat.sfondi,
+    },
+    permbajtja: {
+      paddingHorizontal: hapesira.xl,
+      gap: hapesira.lg,
+    },
+    shtypur: {
+      opacity: 0.85,
+    },
+    koka: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    rrethi: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      overflow: "hidden",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    rrethiIVogel: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+    },
+    pershendetja: {
+      ...shkronjat.titull,
+      color: ngjyrat.teksti,
+      fontSize: 30,
+      fontWeight: "700",
+      letterSpacing: -0.6,
+    },
+    pyetja: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 15,
+      marginTop: 4,
+    },
+    kapsa: {
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      marginHorizontal: hapesira.xl,
-      marginBottom: hapesira.xl,
-      paddingVertical: hapesira.md,
-      paddingHorizontal: hapesira.lg,
-      borderRadius: 24,
+      height: 58,
+      paddingLeft: 7,
+      paddingRight: hapesira.lg,
+      borderRadius: 29,
+      borderWidth: 1,
+      borderColor: "rgba(255,255,255,0.3)",
+      overflow: "hidden",
+    },
+    kapsaIkona: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      overflow: "hidden",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    kapsaTeksti: {
+      ...shkronjat.etiketeBold,
+      flex: 1,
+      color: ngjyrat.teksti,
+      fontSize: 16,
+      textAlign: "center",
+    },
+    foto: {
+      height: 280,
+      borderRadius: 30,
+      borderCurve: "continuous",
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      overflow: "hidden",
+      justifyContent: "space-between",
+      padding: hapesira.sm,
+    },
+    statusi: {
+      alignSelf: "flex-end",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: rrezja.plote,
+      overflow: "hidden",
+      margin: 4,
+    },
+    pika: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+    },
+    statusiTeksti: {
+      ...shkronjat.etiketeBold,
+      color: ngjyrat.teksti,
+      fontSize: 13,
+    },
+    fotoShirit: {
+      marginTop: "auto",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: hapesira.md,
+      padding: hapesira.md,
+      paddingLeft: hapesira.lg,
+      borderRadius: 22,
+      borderCurve: "continuous",
+      overflow: "hidden",
+    },
+    fotoTeksti: {
+      flex: 1,
+      gap: 2,
+    },
+    fotoEmri: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 18,
+    },
+    rreshti: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+    },
+    fotoAdresa: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 13,
+      flexShrink: 1,
+    },
+    vizita: {
+      padding: hapesira.lg,
+      gap: hapesira.md,
+      borderRadius: 26,
       borderCurve: "continuous",
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
       overflow: "hidden",
     },
-    tabelaTeksti: {
-      flex: 1,
+    vizitaKoka: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
     },
-    tabelaEmri: {
+    vizitaTitulli: {
       ...shkronjat.titullBold,
-      color: "#F5EEDC",
-      fontSize: 20,
-      letterSpacing: 2,
+      color: ngjyrat.teksti,
+      fontSize: 17,
     },
-    tabelaNen: {
-      color: "#C9BFA8",
+    vizitaMeShume: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      overflow: "hidden",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    vizitaRreshti: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: hapesira.sm,
+    },
+    avatari: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      backgroundColor: ngjyrat.ariIErret,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    avatariShkronja: {
+      ...shkronjat.etiketeBold,
+      color: ngjyrat.ari,
       fontSize: 14,
-      marginTop: 2,
     },
-    bileta: {
-      borderRadius: 20,
-      borderCurve: "continuous",
-      borderWidth: 1.5,
-      borderStyle: "dashed",
-      borderColor: "rgba(255,255,255,0.4)",
-      paddingVertical: hapesira.lg,
-      paddingHorizontal: hapesira.xl,
-      gap: 2,
-      marginTop: hapesira.sm,
+    vizitaMe: {
+      ...shkronjat.etiketeBold,
+      flex: 1,
+      color: ngjyrat.teksti,
+      fontSize: 15,
     },
-    // Xhami i biletës, brenda kufirit; etiketa "Bileta jote" del jashtë tij.
-    biletaXhami: {
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      borderRadius: 20,
-      borderCurve: "continuous",
+    vizitaSherbimi: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 14,
+    },
+    cipat: {
+      flexDirection: "row",
+      gap: hapesira.sm,
+    },
+    cipi: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: hapesira.md,
+      paddingVertical: 9,
+      borderRadius: rrezja.plote,
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
       overflow: "hidden",
     },
-    // Dy gjysmërrathë anash, si bileta e prerë.
-
-    biletaEtiketa: {
-      position: "absolute",
-      top: -13,
-      right: hapesira.lg,
-      backgroundColor: ngjyrat.ari,
-      borderRadius: 8,
-      paddingHorizontal: 10,
-      paddingVertical: 3,
-    },
-    biletaEtiketaTeksti: {
-      ...shkronjat.etiketeBold,
-      color: ngjyrat.mbiAri,
-      fontSize: 12,
-    },
-    biletaKur: {
-      ...shkronjat.titull,
+    cipiTeksti: {
       color: ngjyrat.teksti,
-      fontSize: 26,
-      fontWeight: "800",
-      letterSpacing: -0.5,
-    },
-    biletaNen: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 15,
+      fontSize: 13,
+      fontWeight: "600",
+      flexShrink: 1,
     },
     cmimet: {
       flexDirection: "row",
@@ -423,123 +613,21 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: 2,
       paddingVertical: hapesira.md,
       paddingHorizontal: hapesira.sm,
-      borderRadius: 18,
+      borderRadius: 20,
       borderCurve: "continuous",
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
       overflow: "hidden",
     },
     pllakaEmri: {
-      color: "#F5EEDC",
+      color: ngjyrat.tekstiDyte,
       fontSize: 13,
       fontWeight: "600",
     },
     pllakaCmimi: {
       ...shkronjat.titullBold,
-      color: ngjyrat.theksi,
-      fontSize: 18,
-    },
-    asistenti: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: hapesira.md,
-      borderRadius: 28,
-      borderCurve: "continuous",
-      borderWidth: 1,
-      borderColor: "rgba(255,155,94,0.45)",
-      padding: hapesira.lg,
-      overflow: "hidden",
-    },
-    asistentiIkona: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      backgroundColor: ngjyrat.ariIErret,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    asistentiTeksti: {
-      flex: 1,
-      gap: 2,
-    },
-    asistentiTitulli: {
-      ...shkronjat.titullBold,
       color: ngjyrat.teksti,
       fontSize: 18,
-    },
-    asistentiPershkrimi: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 14,
-      lineHeight: 19,
-    },
-    container: {
-      flex: 1,
-      backgroundColor: ngjyrat.sfondi,
-    },
-    permbajtja: {
-      paddingHorizontal: hapesira.xl,
-      gap: hapesira.lg,
-    },
-    karta: {
-      borderRadius: 28,
-      borderCurve: "continuous",
-      borderWidth: 1,
-      borderColor: ngjyrat.kufiri,
-      padding: hapesira.xl,
-      gap: hapesira.md,
-      overflow: "hidden",
-    },
-    kartaKoka: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      justifyContent: "space-between",
-    },
-    ikonaKuti: {
-      width: 52,
-      height: 52,
-      borderRadius: 16,
-      borderCurve: "continuous",
-      borderWidth: 1.5,
-      borderColor: ngjyrat.kufiri,
-      backgroundColor: ngjyrat.ariIErret,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    kartaTitulli: {
-      ...shkronjat.titull,
-      color: ngjyrat.teksti,
-      fontSize: 30,
-      letterSpacing: -0.8,
-      fontWeight: "800",
-    },
-    kartaTeksti: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 16,
-      lineHeight: 22,
-      marginBottom: hapesira.xs,
-    },
-    statusi: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 6,
-      borderRadius: rrezja.plote,
-      borderWidth: 1,
-      borderColor: ngjyrat.kufiri,
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-    },
-    statusiHapur: {
-      backgroundColor: ngjyrat.ariIErret,
-    },
-    pika: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-    },
-    statusiTeksti: {
-      ...shkronjat.etiketeBold,
-      color: ngjyrat.teksti,
-      fontSize: 13,
     },
     kontaktet: {
       flexDirection: "row",

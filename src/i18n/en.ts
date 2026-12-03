@@ -742,10 +742,14 @@ export const en: Perkthimet = {
     studioTeksti: "Men's barber in Mitrovica.",
     shikoStudion: "View the studio",
     rruga: "Directions to the studio",
-    biletaJote: "Your ticket",
-    zeKarrigen: "Grab a chair",
-    paTerminTitulli: "Your chair is waiting",
-    paTerminTeksti: "Pick your barber and a time that suits you."
+    paTerminTeksti: "Pick your barber and a time that suits you.",
+    tung: "Hi {{emri}},",
+    tungPaEmer: "Hi there,",
+    kohaPerQethje: "Is it time to refresh your look?",
+    rezervoTeRi: "Book a new appointment",
+    vizitaEArdhshme: "Your upcoming visit",
+    meBerberin: "With {{berberi}}",
+    paVizite: "No booking yet",
   },
   pritja: {
     koka: "Verification",

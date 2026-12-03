@@ -1,3 +1,4 @@
+import { SfondXhami } from "../../../components/Xham";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
@@ -45,6 +46,7 @@ export default function Produktet() {
     <View style={styles.koka}>
       <Animated.View style={styles.rreshtiISiperm}>
         <View style={styles.kerkimi}>
+          <SfondXhami />
           <Ikona emri={ikonat.kerko} madhesia={18} ngjyra={ngjyrat.tekstiDyte} />
           <TextInput
             value={kerkimi}
@@ -62,6 +64,7 @@ export default function Produktet() {
           onPress={() => router.push("/porosite")}
           style={({ pressed }) => [styles.porosite, pressed && styles.shtypur]}
         >
+          <SfondXhami />
           <Ikona emri={ikonat.shenime} madhesia={18} ngjyra={ngjyrat.teksti} />
           <Text style={styles.porositeTeksti}>{t("dyqani.porosite")}</Text>
         </Pressable>
@@ -181,6 +184,7 @@ function KartaEProduktit({ produkti: p, vonesa }: { produkti: Produkti; vonesa: 
           onPress={() => router.push({ pathname: "/produkti/[id]", params: { id: p.id } })}
           style={styles.karta}
         >
+          <SfondXhami />
           <View style={styles.fotoKutia}>
             {p.foto_url ? (
               <Image source={{ uri: p.foto_url }} style={styles.foto} contentFit="contain" transition={200} />
@@ -236,7 +240,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderRadius: 26,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       paddingHorizontal: hapesira.lg,
     },
     kerkimiFusha: {
@@ -253,7 +257,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderRadius: 26,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       paddingHorizontal: hapesira.lg,
     },
     porositeTeksti: {
@@ -315,7 +319,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginBottom: hapesira.md,
     },
     karta: {
-      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: 24,
       borderCurve: "continuous",
       borderWidth: 1.5,

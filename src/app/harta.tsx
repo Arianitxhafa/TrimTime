@@ -20,7 +20,7 @@ import {
 } from "../api/udhezimet";
 import Butoni from "../components/Butoni";
 import Ikona, { ikonat, type EmriIkones } from "../components/Ikona";
-import Xham from "../components/Xham";
+import Xham, { SfondXhami } from "../components/Xham";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useVendndodhjaIme } from "../hooks/useVendndodhjaIme";
 import { formatoDistancen, formatoKohezgjatjen } from "../lib/formatimi";
@@ -506,6 +506,7 @@ export default function Harta() {
               { paddingBottom: insets.bottom + hapesira.md },
             ]}
           >
+            <SfondXhami />
             {iArritur ? (
               <Butoni
                 titulli={t("harta.perfundo")}
@@ -970,7 +971,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       bottom: 0,
       paddingTop: hapesira.lg,
       paddingHorizontal: hapesira.xl,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       borderCurve: "continuous",

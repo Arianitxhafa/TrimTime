@@ -1,3 +1,4 @@
+import { SfondXhami } from "../../components/Xham";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -118,6 +119,7 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
 
       <Text style={styles.seksioni}>{t("analitika.sipasDites")}</Text>
       <View style={styles.grafiku}>
+        <SfondXhami />
         {ditet.map((d, i) => (
           <View key={d.data} style={styles.kolonaEGrafikut}>
             <Animated.View
@@ -133,6 +135,7 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
 
       <Text style={styles.seksioni}>{t("analitika.sherbimetKryesore")}</Text>
       <View style={styles.grupi}>
+        <SfondXhami />
         {a.sherbimet.map((s) => (
           <ShiritiHorizontal
             key={s.emri}
@@ -147,6 +150,7 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
         <>
           <Text style={styles.seksioni}>{t("analitika.berberet")}</Text>
           <View style={styles.grupi}>
+            <SfondXhami />
             {a.berberet.map((b) => (
               <ShiritiHorizontal
                 key={b.emri}
@@ -161,6 +165,7 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
 
       <Text style={styles.seksioni}>{t("analitika.oretEPikut")}</Text>
       <View style={styles.grafiku}>
+        <SfondXhami />
         {a.oret.map((o) => (
           <View key={o.ora} style={styles.kolonaEGrafikut}>
             <View
@@ -181,6 +186,7 @@ function Karta({ vlera, etiketa, theksuar = false }: { vlera: string; etiketa: s
   const styles = useStilet(krijoStilet);
   return (
     <View style={[styles.karta, theksuar && styles.kartaETheksuar]}>
+      <SfondXhami />
       <Text style={[styles.kartaVlera, theksuar && styles.kartaVleraETheksuar]}>{vlera}</Text>
       <Text style={[styles.kartaEtiketa, theksuar && styles.kartaVleraETheksuar]} numberOfLines={2}>
         {etiketa}
@@ -269,7 +275,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     karta: {
       flexGrow: 1,
       flexBasis: "45%",
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -308,7 +314,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "flex-end",
       gap: 3,
       height: 140,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -332,7 +338,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginTop: 4,
     },
     grupi: {
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

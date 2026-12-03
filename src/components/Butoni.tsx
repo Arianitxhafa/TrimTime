@@ -33,9 +33,10 @@ function ngjyratEVariantit(
   switch (varianti) {
     case "kryesor":
       return {
-        ngjyrimi: "rgba(232,118,58,0.62)",
+        // Xham i bardhë, si "Book a New Appointment" te fotoja.
+        ngjyrimi: "rgba(255,255,255,0.2)",
         teksti: "#FFFFFF",
-        kufiri: "rgba(255,178,127,0.45)",
+        kufiri: "rgba(255,255,255,0.4)",
       };
     case "dytesor":
       return {
@@ -54,7 +55,7 @@ function ngjyratEVariantit(
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-// Butoni prej xhami (Liquid Glass): bakër për veprimin kryesor, xham i pastër për veprimet dytësore
+// Butoni prej xhami (Liquid Glass): xham i bardhë për veprimin kryesor, xham i pastër për veprimet dytësore
 // dhe i kuq i lehtë për rrezikun, me kënde të vazhdueshme si në iOS.
 export default function Butoni({
   titulli,

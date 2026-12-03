@@ -141,6 +141,7 @@ export default function EkraniCilesimeve() {
         onPress={() => router.push("/profili-im")}
         style={({ pressed }) => [styles.emri, pressed && styles.shtypur]}
       >
+        <SfondXhami />
         <View style={styles.emriIkona}>
           <Ikona emri={ikonat.personi} madhesia={16} ngjyra={ngjyrat.ari} />
         </View>
@@ -412,7 +413,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderRadius: 30,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       maxWidth: "90%",
     },
     emriIkona: {

@@ -1,3 +1,4 @@
+import { SfondXhami } from "../../components/Xham";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -37,6 +38,7 @@ export default function Promocionet() {
         </View>
       ) : (
         <View style={styles.grupi}>
+          <SfondXhami />
           {promocionet.data.map((p, i) => (
             <Animated.View key={p.id}>
             <Pressable
@@ -79,7 +81,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: hapesira.xl,
     },
     grupi: {
-      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

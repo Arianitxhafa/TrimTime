@@ -1,3 +1,4 @@
+import { SfondXhami } from "../../components/Xham";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -110,6 +111,7 @@ export default function OrariIRezervimit() {
             : t("rezervimi.suksesPritje", { data: formatoDaten(data, t).toLowerCase(), ora: ora.ora })}
         </Animated.Text>
         <Animated.View style={styles.bileta}>
+          <SfondXhami />
           <Text style={styles.biletaOra}>{ora.ora}</Text>
           <Text style={styles.biletaTeksti}>
             {formatoDaten(data, t)} · {emri}
@@ -567,7 +569,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     bileta: {
       alignSelf: "stretch",
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderRadius: rrezja.lg,
       borderCurve: "continuous",
       borderWidth: 1,

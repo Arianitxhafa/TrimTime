@@ -1,3 +1,4 @@
+import { SfondXhami } from "../../components/Xham";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -82,6 +83,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
         <GabimiIFormes mesazhi={perditeso.isError ? t("pergjithshme.gabimPapritur") : null} />
 
         <View style={styles.rreshtiSwitch}>
+          <SfondXhami />
           <View style={styles.switchTekstet}>
             <Text style={styles.switchTeksti}>{t("besnikeria.aktive")}</Text>
             <Text style={styles.switchPershkrimi}>{t("besnikeria.aktiveTeksti")}</Text>
@@ -187,7 +189,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

@@ -1,3 +1,4 @@
+import { SfondXhami } from "../../components/Xham";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -63,6 +64,7 @@ export default function Klientet() {
       />
 
       <View style={styles.kerkimi}>
+        <SfondXhami />
         <Ikona emri={ikonat.kerko} madhesia={18} ngjyra={ngjyrat.tekstiZbehte} />
         <TextInput
           value={kerkimi}
@@ -193,7 +195,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.sm,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderRadius: rrezja.md,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

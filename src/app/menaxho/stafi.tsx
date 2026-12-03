@@ -1,3 +1,4 @@
+import { SfondXhami } from "../../components/Xham";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
@@ -38,6 +39,7 @@ export default function MenaxhoStafin() {
       />
 
       <View style={styles.grupi}>
+        <SfondXhami />
         {stafi.data.map((a, i) => {
           const uneVete = a.profili_id === sesioni?.user.id;
           return (
@@ -75,6 +77,7 @@ export default function MenaxhoStafin() {
 
       {eshtePronar && (
         <View style={styles.ftesa}>
+          <SfondXhami />
           {fto.data ? (
             <>
               <KartaQr vlera={qrIFteses(fto.data)} titulli={lokali.emri} nentitulli={fto.data} madhesia={180} />
@@ -111,7 +114,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: hapesira.xl,
     },
     grupi: {
-      backgroundColor: ngjyrat.siperfaqja,
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -161,7 +163,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.rrezik,
     },
     ftesa: {
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderRadius: rrezja.lg,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,

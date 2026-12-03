@@ -59,7 +59,7 @@ export const ngjyratCelta: Ngjyrat = {
   sfondi: "transparent",
   sfondiIPlote: "#140A06",
   sfondiImazh:
-    "radial-gradient(circle at 88% 4%, rgba(208,101,44,0.4) 0%, rgba(208,101,44,0) 42%), radial-gradient(circle at 45% 108%, rgba(208,101,44,0.45) 0%, rgba(208,101,44,0.22) 30%, rgba(208,101,44,0) 62%), linear-gradient(180deg, #120905 0%, #1C0E07 55%, #24110A 100%)",
+    "radial-gradient(circle at 92% 0%, rgba(226,112,52,0.7) 0%, rgba(226,112,52,0.25) 25%, rgba(226,112,52,0) 50%), radial-gradient(circle at 40% 112%, rgba(240,128,64,0.85) 0%, rgba(214,104,46,0.45) 28%, rgba(214,104,46,0) 64%), radial-gradient(circle at 0% 55%, rgba(150,62,22,0.35) 0%, rgba(150,62,22,0) 45%), linear-gradient(180deg, #120905 0%, #1E0F08 50%, #2E150A 100%)",
   siperfaqja: "rgba(255,255,255,0.07)",
   siperfaqjaSolide: "#2A160C",
   siperfaqja2: "rgba(255,255,255,0.12)",
@@ -97,7 +97,7 @@ export const ngjyratErrta: Ngjyrat = {
   sfondi: "transparent",
   sfondiIPlote: "#140A06",
   sfondiImazh:
-    "radial-gradient(circle at 88% 4%, rgba(208,101,44,0.4) 0%, rgba(208,101,44,0) 42%), radial-gradient(circle at 45% 108%, rgba(208,101,44,0.45) 0%, rgba(208,101,44,0.22) 30%, rgba(208,101,44,0) 62%), linear-gradient(180deg, #120905 0%, #1C0E07 55%, #24110A 100%)",
+    "radial-gradient(circle at 92% 0%, rgba(226,112,52,0.7) 0%, rgba(226,112,52,0.25) 25%, rgba(226,112,52,0) 50%), radial-gradient(circle at 40% 112%, rgba(240,128,64,0.85) 0%, rgba(214,104,46,0.45) 28%, rgba(214,104,46,0) 64%), radial-gradient(circle at 0% 55%, rgba(150,62,22,0.35) 0%, rgba(150,62,22,0) 45%), linear-gradient(180deg, #120905 0%, #1E0F08 50%, #2E150A 100%)",
   siperfaqja: "rgba(255,255,255,0.07)",
   siperfaqjaSolide: "#2A160C",
   siperfaqja2: "rgba(255,255,255,0.12)",

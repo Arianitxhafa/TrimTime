@@ -1,3 +1,4 @@
+import { SfondXhami } from "../components/Xham";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -98,6 +99,7 @@ export default function Shporta() {
               key={a.produkti.id}
               style={styles.artikulli}
             >
+              <SfondXhami />
               <View style={styles.fotoKutia}>
                 {a.produkti.foto_url ? (
                   <Image source={{ uri: a.produkti.foto_url }} style={styles.foto} contentFit="contain" />
@@ -195,7 +197,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       flexDirection: "row",
       alignItems: "center",
       gap: hapesira.md,
-      backgroundColor: ngjyrat.siperfaqja,
+      overflow: "hidden",
       borderRadius: rrezja.lg,
       borderCurve: "continuous",
       borderWidth: 1,
