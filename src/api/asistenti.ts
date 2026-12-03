@@ -1,3 +1,4 @@
+import { File } from "expo-file-system";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { useMutation } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
@@ -14,8 +15,18 @@ import type { OraEBerberit } from "./rezervimi";
 // këshilltari i stilit (që ka nevojë për AI) nuk shfaqet.
 export const aiAktiv = process.env.EXPO_PUBLIC_ASISTENTI_AI === "po";
 
-export type StiliIRekomanduar = { emri: string; pse: string; sherbimi_id: string; si_ta_kerkosh: string };
-export type KeshillaEStilit = { eshte_fytyre: boolean; forma_e_fytyres: string; pershkrimi: string; stilet: StiliIRekomanduar[] };
+export type StiliIRekomanduar = {
+  emri: string;
+  pse: string;
+  sherbimi_id: string;
+  si_ta_kerkosh: string;
+};
+export type KeshillaEStilit = {
+  eshte_fytyre: boolean;
+  forma_e_fytyres: string;
+  pershkrimi: string;
+  stilet: StiliIRekomanduar[];
+};
 
 type KerkesaEKuptuar = {
   e_qarte: boolean;
@@ -27,11 +38,30 @@ type KerkesaEKuptuar = {
   kuptova?: string;
 };
 
-export type OraEGjetur = { berberi: AnetariIStafit; sherbimi: Sherbimi; data: string; ora: string; fillon_me: string };
-export type RezultatiIRezervimit = { kerkesa: KerkesaEKuptuar; sherbimi: Sherbimi | null; oret: OraEGjetur[] };
+export type OraEGjetur = {
+  berberi: AnetariIStafit;
+  sherbimi: Sherbimi;
+  data: string;
+  ora: string;
+  fillon_me: string;
+};
+export type RezultatiIRezervimit = {
+  kerkesa: KerkesaEKuptuar;
+  sherbimi: Sherbimi | null;
+  oret: OraEGjetur[];
+};
 
 // Kodet që kthen Edge Function-i (shih supabase/functions/asistenti), plus "rrjeti" për lidhjen.
-export type KodiIGabimit = "kufiri" | "pa_konfigurim" | "refuzim" | "foto" | "i_zene" | "pa_llogari" | "rrjeti";
+export type KodiIGabimit =
+  | "kufiri"
+  | "pa_konfigurim"
+  | "refuzim"
+  | "foto"
+  | "i_zene"
+  | "pa_llogari"
+  | "rrjeti"
+  | "zeri"
+  | "zeri_bosh";
 
 export class GabimIAsistentit extends Error {
   constructor(public kodi: KodiIGabimit) {
@@ -40,14 +70,28 @@ export class GabimIAsistentit extends Error {
 }
 
 async function thirrAsistentin<T>(trupi: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.functions.invoke("asistenti", { body: { ...trupi, gjuha: gjuhaAktuale() } });
+  const { data, error } = await supabase.functions.invoke("asistenti", {
+    body: { ...trupi, gjuha: gjuhaAktuale() },
+  });
   if (!error) return data as T;
   if (error instanceof FunctionsHttpError) {
     // 404: funksioni nuk është vendosur ende në Supabase.
-    if (error.context.status === 404) throw new GabimIAsistentit("pa_konfigurim");
+    if (error.context.status === 404)
+      throw new GabimIAsistentit("pa_konfigurim");
     const trupiIGabimit = await error.context.json().catch(() => null);
     const kodi = trupiIGabimit?.gabim;
-    if (["kufiri", "pa_konfigurim", "refuzim", "foto", "i_zene", "pa_llogari"].includes(kodi)) {
+    if (
+      [
+        "kufiri",
+        "pa_konfigurim",
+        "refuzim",
+        "foto",
+        "i_zene",
+        "pa_llogari",
+        "zeri",
+        "zeri_bosh",
+      ].includes(kodi)
+    ) {
       throw new GabimIAsistentit(kodi);
     }
   }
@@ -63,7 +107,10 @@ const FJALET: Record<Exclude<KategoriaELexuar, "asnje">, RegExp> = {
   qethje: /klasike|prerje|qethje|haircut/i,
 };
 
-function sherbimiPerKategorine(kategoria: KategoriaELexuar, sherbimet: Sherbimi[]): Sherbimi | null {
+function sherbimiPerKategorine(
+  kategoria: KategoriaELexuar,
+  sherbimet: Sherbimi[],
+): Sherbimi | null {
   if (kategoria === "asnje") return null;
   return sherbimet.find((s) => FJALET[kategoria].test(s.emri)) ?? null;
 }
@@ -71,7 +118,11 @@ function sherbimiPerKategorine(kategoria: KategoriaELexuar, sherbimet: Sherbimi[
 // "Fade nesër pas 17:00 me Bujarin" → shërbimi, berberi, dita dhe orët e lira në atë interval.
 export function useRezervoMeFjale() {
   return useMutation({
-    mutationFn: async (p: { teksti: string; sherbimet: Sherbimi[]; berberet: AnetariIStafit[] }): Promise<RezultatiIRezervimit> => {
+    mutationFn: async (p: {
+      teksti: string;
+      sherbimet: Sherbimi[];
+      berberet: AnetariIStafit[];
+    }): Promise<RezultatiIRezervimit> => {
       let kerkesa: KerkesaEKuptuar;
       if (aiAktiv) {
         kerkesa = await thirrAsistentin<KerkesaEKuptuar>({
@@ -85,7 +136,9 @@ export function useRezervoMeFjale() {
         const sherbimi = sherbimiPerKategorine(lexuar.kategoria, p.sherbimet);
         const berberi = p.berberet.find((b) => {
           const emri = b.emri.split(" ")[0]?.toLowerCase();
-          return emri && emri.length > 2 && p.teksti.toLowerCase().includes(emri);
+          return (
+            emri && emri.length > 2 && p.teksti.toLowerCase().includes(emri)
+          );
         });
         kerkesa = {
           ...lexuar,
@@ -95,10 +148,16 @@ export function useRezervoMeFjale() {
       }
 
       // Pa shërbim të përmendur merret i pari i Studios (zakonisht prerja klasike).
-      const sherbimi = p.sherbimet.find((s) => s.id === kerkesa.sherbimi_id) ?? p.sherbimet[0] ?? null;
+      const sherbimi =
+        p.sherbimet.find((s) => s.id === kerkesa.sherbimi_id) ??
+        p.sherbimet[0] ??
+        null;
       if (!kerkesa.e_qarte || !sherbimi) return { kerkesa, sherbimi, oret: [] };
 
-      const berberet = kerkesa.berberi_id === "kushdo" ? p.berberet : p.berberet.filter((b) => b.profili_id === kerkesa.berberi_id);
+      const berberet =
+        kerkesa.berberi_id === "kushdo"
+          ? p.berberet
+          : p.berberet.filter((b) => b.profili_id === kerkesa.berberi_id);
       const kohezgjatja = sherbimi.kohezgjatja_min + sherbimi.pushimi_pas_min;
       const teGjitha = await Promise.all(
         berberet.map(async (b) => {
@@ -109,8 +168,19 @@ export function useRezervoMeFjale() {
           });
           if (error) throw new GabimIAsistentit("rrjeti");
           return ((data ?? []) as OraEBerberit[])
-            .filter((o) => o.statusi === "e_lire" && o.ora >= kerkesa.ora_nga && o.ora < kerkesa.ora_deri)
-            .map((o) => ({ berberi: b, sherbimi, data: kerkesa.data, ora: o.ora, fillon_me: o.fillon_me }));
+            .filter(
+              (o) =>
+                o.statusi === "e_lire" &&
+                o.ora >= kerkesa.ora_nga &&
+                o.ora < kerkesa.ora_deri,
+            )
+            .map((o) => ({
+              berberi: b,
+              sherbimi,
+              data: kerkesa.data,
+              ora: o.ora,
+              fillon_me: o.fillon_me,
+            }));
         }),
       );
       const oret = teGjitha
@@ -126,26 +196,45 @@ export type FotojaPerAsistentin = { base64: string; uri: string };
 
 // Selfie me kamerën e përparme ose foto nga galeria, e zvogëluar në 1024 px. null kur anulohet;
 // "pa_leje" kur kamera refuzohet.
-export async function merrFotonPerAsistentin(burimi: "kamera" | "galeria"): Promise<FotojaPerAsistentin | null | "pa_leje"> {
+export async function merrFotonPerAsistentin(
+  burimi: "kamera" | "galeria",
+): Promise<FotojaPerAsistentin | null | "pa_leje"> {
   // Galeria hapet pa ekranin e prerjes: në iPhone kështu përdoret zgjedhësi i ri i fotove, që hapet
   // menjëherë dhe nuk e eksporton foton në madhësi të plotë. Fotoja zvogëlohet gjithsesi më poshtë.
   const opsionet: ImagePicker.ImagePickerOptions =
     burimi === "kamera"
-      ? { mediaTypes: ["images"], allowsEditing: true, aspect: [3, 4], quality: 0.8, cameraType: ImagePicker.CameraType.front }
-      : { mediaTypes: ["images"], allowsEditing: false, quality: 0.8, exif: false };
+      ? {
+          mediaTypes: ["images"],
+          allowsEditing: true,
+          aspect: [3, 4],
+          quality: 0.8,
+          cameraType: ImagePicker.CameraType.front,
+        }
+      : {
+          mediaTypes: ["images"],
+          allowsEditing: false,
+          quality: 0.8,
+          exif: false,
+        };
   if (burimi === "kamera") {
     const leja = await ImagePicker.requestCameraPermissionsAsync();
     if (!leja.granted) return "pa_leje";
   }
   const zgjedhja =
-    burimi === "kamera" ? await ImagePicker.launchCameraAsync(opsionet) : await ImagePicker.launchImageLibraryAsync(opsionet);
+    burimi === "kamera"
+      ? await ImagePicker.launchCameraAsync(opsionet)
+      : await ImagePicker.launchImageLibraryAsync(opsionet);
   const asset = zgjedhja.canceled ? null : zgjedhja.assets?.[0];
   if (!asset) return null;
 
   const konteksti = ImageManipulator.ImageManipulator.manipulate(asset.uri);
   konteksti.resize({ width: 1024, height: null });
   const imazhi = await konteksti.renderAsync();
-  const rezultati = await imazhi.saveAsync({ format: ImageManipulator.SaveFormat.JPEG, compress: 0.7, base64: true });
+  const rezultati = await imazhi.saveAsync({
+    format: ImageManipulator.SaveFormat.JPEG,
+    compress: 0.7,
+    base64: true,
+  });
   if (!rezultati.base64) return null;
   return { base64: rezultati.base64, uri: rezultati.uri };
 }
@@ -178,7 +267,12 @@ export type TerminiNgaFjalet = {
 // "Arben, 044 123 456, nesër në 3 fade te Bujari" → formulari i terminit i plotësuar.
 export function usePlotesoTerminin() {
   return useMutation({
-    mutationFn: (p: { teksti: string; lokaliId: string; sherbimet: Sherbimi[]; berberet: AnetariIStafit[] }) =>
+    mutationFn: (p: {
+      teksti: string;
+      lokaliId: string;
+      sherbimet: Sherbimi[];
+      berberet: AnetariIStafit[];
+    }) =>
       thirrAsistentin<TerminiNgaFjalet>({
         veprimi: "stafi_termin",
         lokali_id: p.lokaliId,
@@ -189,7 +283,11 @@ export function usePlotesoTerminin() {
   });
 }
 
-export type Brifingu = { permbledhja: string; kujdes: string[]; sugjerimet: string[] };
+export type Brifingu = {
+  permbledhja: string;
+  kujdes: string[];
+  sugjerimet: string[];
+};
 
 // Terminet e ditës dërgohen pa emra klientësh: vetëm ora, shërbimi, berberi, statusi, çmimi.
 export function useBrifingu() {
@@ -198,14 +296,25 @@ export function useBrifingu() {
       lokaliId: string;
       data: string;
       berberet: string[];
-      terminet: { ora: string; sherbimi: string; minuta: number; berberi: string; statusi: string; cmimi: string; klienti: string }[];
+      terminet: {
+        ora: string;
+        sherbimi: string;
+        minuta: number;
+        berberi: string;
+        statusi: string;
+        cmimi: string;
+        klienti: string;
+      }[];
     }) =>
       thirrAsistentin<Brifingu>({
         veprimi: "brifingu",
         lokali_id: p.lokaliId,
         data: p.data,
         terminet: p.terminet,
-        berberet: p.berberet.map((emri, i) => ({ id: `00000000-0000-0000-0000-${String(i).padStart(12, "0")}`, emri })),
+        berberet: p.berberet.map((emri, i) => ({
+          id: `00000000-0000-0000-0000-${String(i).padStart(12, "0")}`,
+          emri,
+        })),
       }),
   });
 }
@@ -213,7 +322,12 @@ export function useBrifingu() {
 // Përgjigje e sugjeruar e pronarit për një vlerësim (vetëm pronari).
 export function useSugjeroPergjigje() {
   return useMutation({
-    mutationFn: async (p: { lokaliId: string; yjet: number; komenti: string | null; sherbimi: string }) => {
+    mutationFn: async (p: {
+      lokaliId: string;
+      yjet: number;
+      komenti: string | null;
+      sherbimi: string;
+    }) => {
       const r = await thirrAsistentin<{ pergjigjja: string }>({
         veprimi: "pergjigje",
         lokali_id: p.lokaliId,
@@ -227,8 +341,35 @@ export function useSugjeroPergjigje() {
 }
 
 // Mesazhi për përdoruesin kur asistenti dështon (pa internet, pa çelës, kufiri ditor ...).
-export function mesazhiIAsistentit(gabimi: unknown, t: TFunction, online: boolean): string {
+export function mesazhiIAsistentit(
+  gabimi: unknown,
+  t: TFunction,
+  online: boolean,
+): string {
   if (!online) return t("offline.duhetInterneti");
   const kodi = gabimi instanceof GabimIAsistentit ? gabimi.kodi : "rrjeti";
   return t(`asistenti.gabim_${kodi}` as "asistenti.gabim_rrjeti");
+}
+
+// ── Zëri ─────────────────────────────────────────────────────────────
+
+// Regjistrimi i zërit (m4a) dërgohet te Gemini, që e kthen në tekst; teksti pastaj përdoret si
+// "Rezervo me fjalë" ose "Shto me fjalë". Regjistrimi nuk ruhet as në telefon pas leximit.
+export function useTranskriptoZerin() {
+  return useMutation({
+    mutationFn: async (uri: string) => {
+      const skedari = new File(uri);
+      const audio = await skedari.base64();
+      try {
+        skedari.delete();
+      } catch {
+        // Skedari i përkohshëm fshihet nga sistemi gjithsesi.
+      }
+      const r = await thirrAsistentin<{ teksti: string }>({
+        veprimi: "transkripto",
+        audio,
+      });
+      return r.teksti;
+    },
+  });
 }

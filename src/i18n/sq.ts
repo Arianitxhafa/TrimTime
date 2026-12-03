@@ -1007,6 +1007,13 @@ export const sq = {
     gabim_i_zene: "Asistenti është i zënë. Provo pas pak.",
     gabim_pa_llogari: "Hyr përsëri në llogari dhe provo.",
     gabim_rrjeti: "Asistenti nuk u përgjigj. Kontrollo internetin ose rezervo vetë.",
+    fol: "Fol",
+    ndaloZerin: "Ndalo dhe dërgo",
+    dukeDegjuar: "Duke dëgjuar… prek për ta ndalur ({{sekondat}})",
+    dukeKuptuar: "Po e kuptoj zërin…",
+    paLejeMikrofoni: "Lejo mikrofonin te Cilësimet e telefonit që t'i flasësh asistentit. Prek këtu.",
+    gabim_zeri: "Regjistrimi është shumë i gjatë. Fol shkurt, deri në 30 sekonda.",
+    gabim_zeri_bosh: "Nuk u dëgjua asgjë. Fol më afër telefonit dhe provo përsëri.",
   },
   gabimi: {
     titulli: "Diçka shkoi keq",

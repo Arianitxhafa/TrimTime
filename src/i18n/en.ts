@@ -1007,6 +1007,13 @@ export const en: Perkthimet = {
     gabim_i_zene: "The assistant is busy. Try again shortly.",
     gabim_pa_llogari: "Sign in again and try.",
     gabim_rrjeti: "The assistant didn't answer. Check your internet or book yourself.",
+    fol: "Speak",
+    ndaloZerin: "Stop and send",
+    dukeDegjuar: "Listening… tap to stop ({{sekondat}})",
+    dukeKuptuar: "Understanding your voice…",
+    paLejeMikrofoni: "Allow the microphone in your phone's Settings to talk to the assistant. Tap here.",
+    gabim_zeri: "The recording is too long. Keep it short, up to 30 seconds.",
+    gabim_zeri_bosh: "Nothing was heard. Speak closer to the phone and try again.",
   },
   gabimi: {
     titulli: "Something went wrong",

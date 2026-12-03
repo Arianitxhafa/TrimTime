@@ -5,6 +5,8 @@
 //   * "rezervo": "dua fade nesër pas 17:00 me Bujarin" → shërbimi, berberi, dita dhe intervali i orëve,
 //     vetëm nga shërbimet dhe berberët e Studios që dërgon aplikacioni;
 //   * "stili":   selfie → forma e fytyrës dhe 3 qethje që i shkojnë, secila e lidhur me një shërbim.
+//   * "transkripto": regjistrim i shkurtër zëri (m4a) → teksti i kërkesës, që aplikacioni e përdor
+//     pastaj si "Rezervo me fjalë" ose "Shto me fjalë".
 //   Stafi (vetëm anëtarët e Studios)
 //   * "stafi_termin": "Arben, 044 123 456, nesër në 3 fade te Bujari" → formulari i terminit i plotësuar;
 //   * "brifingu":     terminet e ditës (pa emra klientësh) → përmbledhja, kujdeset dhe sugjerimet;
@@ -23,6 +25,8 @@ const REVIZIONI_I_API = "2026-05-20";
 const KUFIRI_DITOR = 20;
 const KUFIRI_DITOR_STAFI = 80;
 const FOTO_MAX_BAJT = 5 * 1024 * 1024;
+// Zëri: deri në rreth 30 sekonda m4a, shumë nën kufirin e Gemini.
+const AUDIO_MAX_BAJT = 4 * 1024 * 1024;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -118,6 +122,18 @@ const SKEMA_BRIFINGU = {
   required: ["permbledhja", "kujdes", "sugjerimet"],
 };
 
+const SKEMA_TRANSKRIPTIMIT = {
+  type: "object",
+  properties: { teksti: { type: "string" } },
+  required: ["teksti"],
+};
+
+const SISTEMI_TRANSKRIPTO = (g: string) =>
+  `You transcribe a short voice message for the Studio Burimi barbershop app (Mitrovica, Kosovo).
+The speaker asks to book a haircut or, for staff, dictates an appointment. They usually speak Albanian (Kosovo dialect), sometimes English.
+Write exactly what was said, in the language spoken, with normal punctuation and numbers as digits (for example "Fade nesër pas 17:00 me Bujarin").
+Do not answer the request, do not translate and do not add anything. If nothing intelligible was said, return an empty string. The app language is ${g}.`;
+
 const SKEMA_PERGJIGJES = {
   type: "object",
   properties: { pergjigjja: { type: "string" } },
@@ -173,7 +189,10 @@ Be kind and specific; never comment on attractiveness, weight, age or ethnicity.
 Write every text field in ${g}.`;
 
 // Pjesët e kërkesës: tekst, ose foto JPEG në base64.
-type Pjesa = { type: "text"; text: string } | { type: "image"; data: string; mime_type: "image/jpeg" };
+type Pjesa =
+  | { type: "text"; text: string }
+  | { type: "image"; data: string; mime_type: "image/jpeg" }
+  | { type: "audio"; data: string; mime_type: "audio/m4a" };
 
 // Gabim nga Gemini me kodin për aplikacionin: "i_zene" (limiti), "pa_konfigurim" (çelësi), "ai".
 class GabimIAI extends Error {
@@ -264,7 +283,8 @@ Deno.serve(async (req) => {
   const berberet = lexoListen(trupi.berberet);
   const lokaliId = typeof trupi.lokali_id === "string" && /^[0-9a-f-]{36}$/i.test(trupi.lokali_id) ? trupi.lokali_id : null;
   const perStafin = ["stafi_termin", "brifingu", "pergjigje"].includes(String(trupi.veprimi));
-  if (!perStafin && sherbimet.length === 0) return pergjigje({ gabim: "kerkese" }, 400);
+  const eshteTranskriptim = trupi.veprimi === "transkripto";
+  if (!perStafin && !eshteTranskriptim && sherbimet.length === 0) return pergjigje({ gabim: "kerkese" }, 400);
 
   // Veprimet e stafit: vetëm anëtarët e Studios (përgjigjja e vlerësimit vetëm pronari).
   if (perStafin) {
@@ -282,6 +302,23 @@ Deno.serve(async (req) => {
   if (!brendaKufirit) return pergjigje({ gabim: "kufiri" }, 429);
 
   try {
+    if (eshteTranskriptim) {
+      const audio = typeof trupi.audio === "string" ? trupi.audio : "";
+      if (!audio || audio.length * 0.75 > AUDIO_MAX_BAJT) return pergjigje({ gabim: "zeri" }, 400);
+      const r = (await pyetAI(
+        celesi,
+        SISTEMI_TRANSKRIPTO(g),
+        [
+          { type: "audio", data: audio, mime_type: "audio/m4a" },
+          { type: "text", text: "Transcribe this voice message." },
+        ],
+        SKEMA_TRANSKRIPTIMIT,
+      )) as { teksti?: string } | null;
+      const teksti = typeof r?.teksti === "string" ? r.teksti.trim().slice(0, 400) : "";
+      if (!teksti) return pergjigje({ gabim: "zeri_bosh" }, 422);
+      return pergjigje({ teksti });
+    }
+
     if (trupi.veprimi === "stili") {
       const foto = typeof trupi.foto === "string" ? trupi.foto : "";
       if (!foto || foto.length * 0.75 > FOTO_MAX_BAJT) return pergjigje({ gabim: "foto" }, 400);

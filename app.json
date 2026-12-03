@@ -87,6 +87,12 @@
           "writeOnlyAccess": true,
           "writeOnlyCalendarPermission": "Studio Burimi shton terminet e tua në kalendar, me kujtesë para orës."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Studio Burimi përdor mikrofonin vetëm kur i flet asistentit për të rezervuar ose për të shtuar një termin."
+        }
       ]
     ],
     "experiments": {

@@ -2,7 +2,16 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   aiAktiv,
@@ -16,6 +25,7 @@ import {
 import { useSherbimet } from "../api/sherbimet";
 import { useStafi } from "../api/stafi";
 import Butoni from "../components/Butoni";
+import ButoniIZerit from "../components/ButoniIZerit";
 import FushaTekstit from "../components/FushaTekstit";
 import Ikona, { ikonat } from "../components/Ikona";
 import { GabimiIFormes } from "../components/KornizaAuth";
@@ -27,7 +37,11 @@ import { prekja } from "../lib/prekja";
 import { STUDIO_ID } from "../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 
-const SHEMBUJT = ["asistenti.shembull1", "asistenti.shembull2", "asistenti.shembull3"] as const;
+const SHEMBUJT = [
+  "asistenti.shembull1",
+  "asistenti.shembull2",
+  "asistenti.shembull3",
+] as const;
 
 // Asistenti: "Rezervo me fjalë" (Gemini në server, ose lexuesi falas në telefon) dhe këshilltari i
 // stilit me selfie (vetëm me AI). Çdo rezultat çon te orari i rezervimit, i gatshëm.
@@ -80,29 +94,53 @@ export default function Asistenti() {
     prekja.zgjedhje();
     router.push({
       pathname: "/rezervo/orari",
-      params: { berberiId: o.berberi.profili_id, emri: o.berberi.emri, sherbimet: o.sherbimi.id, data: o.data, ora: o.ora },
+      params: {
+        berberiId: o.berberi.profili_id,
+        emri: o.berberi.emri,
+        sherbimet: o.sherbimi.id,
+        data: o.data,
+        ora: o.ora,
+      },
     });
   }
 
   const rezultati = rezervo.data;
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
       <ScrollView
         bounces={false}
         overScrollMode="never"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}
+        contentContainerStyle={[
+          styles.permbajtja,
+          { paddingBottom: insets.bottom + hapesira.xxl },
+        ]}
       >
         {/* Rezervo me fjalë */}
         <View style={styles.karta}>
           <View style={styles.koka}>
             <View style={styles.ikona}>
-              <Ikona emri={ikonat.asistenti} madhesia={20} ngjyra={ngjyrat.ari} />
+              <Ikona
+                emri={ikonat.asistenti}
+                madhesia={20}
+                ngjyra={ngjyrat.ari}
+              />
             </View>
             <View style={styles.kokaTeksti}>
-              <Text style={styles.titulli}>{t("asistenti.rezervoTitulli")}</Text>
-              <Text style={styles.pershkrimi}>{t(aiAktiv ? "asistenti.rezervoTeksti" : "asistenti.rezervoTekstiFalas")}</Text>
+              <Text style={styles.titulli}>
+                {t("asistenti.rezervoTitulli")}
+              </Text>
+              <Text style={styles.pershkrimi}>
+                {t(
+                  aiAktiv
+                    ? "asistenti.rezervoTeksti"
+                    : "asistenti.rezervoTekstiFalas",
+                )}
+              </Text>
             </View>
           </View>
           <FushaTekstit
@@ -114,9 +152,21 @@ export default function Asistenti() {
             returnKeyType="search"
             onSubmitEditing={() => gjej(teksti)}
           />
+          {/* Me zë: flet dhe teksti i dëgjuar kërkon menjëherë orët e lira. */}
+          {aiAktiv ? (
+            <ButoniIZerit
+              onTeksti={gjej}
+              joAktiv={sherbimet.length === 0 || rezervo.isPending}
+            />
+          ) : null}
           <View style={styles.shembujt}>
             {SHEMBUJT.map((k) => (
-              <Pressable key={k} accessibilityRole="button" onPress={() => gjej(t(k))} style={styles.shembulli}>
+              <Pressable
+                key={k}
+                accessibilityRole="button"
+                onPress={() => gjej(t(k))}
+                style={styles.shembulli}
+              >
                 <Text style={styles.shembulliTeksti}>{t(k)}</Text>
               </Pressable>
             ))}
@@ -129,7 +179,9 @@ export default function Asistenti() {
             onPress={() => gjej(teksti)}
           />
 
-          {rezervo.isError ? <GabimiIFormes mesazhi={mesazhi(rezervo.error)} /> : null}
+          {rezervo.isError ? (
+            <GabimiIFormes mesazhi={mesazhi(rezervo.error)} />
+          ) : null}
 
           {rezultati ? (
             !rezultati.kerkesa.e_qarte ? (
@@ -151,22 +203,35 @@ export default function Asistenti() {
                       key={`${o.berberi.profili_id}-${o.fillon_me}`}
                       accessibilityRole="button"
                       onPress={() => hapOren(o)}
-                      style={({ pressed }) => [styles.ora, pressed && styles.shtypur]}
+                      style={({ pressed }) => [
+                        styles.ora,
+                        pressed && styles.shtypur,
+                      ]}
                     >
                       <Text style={styles.oraKoha}>{o.ora}</Text>
                       <View style={styles.oraTeksti}>
                         <Text style={styles.oraTitulli} numberOfLines={1}>
-                          {o.berberi.emri.split(" ")[0]} · {formatoDaten(o.data, t)}
+                          {o.berberi.emri.split(" ")[0]} ·{" "}
+                          {formatoDaten(o.data, t)}
                         </Text>
                         <Text style={styles.oraDetaje} numberOfLines={1}>
-                          {o.sherbimi.emri} · {formatoCmimin(o.sherbimi.cmimi_centa)}
+                          {o.sherbimi.emri} ·{" "}
+                          {formatoCmimin(o.sherbimi.cmimi_centa)}
                         </Text>
                       </View>
-                      <Ikona emri={ikonat.djathtas} madhesia={14} ngjyra={ngjyrat.tekstiZbehte} />
+                      <Ikona
+                        emri={ikonat.djathtas}
+                        madhesia={14}
+                        ngjyra={ngjyrat.tekstiZbehte}
+                      />
                     </Pressable>
                   ))
                 )}
-                <Butoni titulli={t("asistenti.zgjidhVete")} varianti="dytesor" onPress={() => router.push("/rezervo/berberet")} />
+                <Butoni
+                  titulli={t("asistenti.zgjidhVete")}
+                  varianti="dytesor"
+                  onPress={() => router.push("/rezervo/berberet")}
+                />
               </View>
             )
           ) : null}
@@ -177,16 +242,37 @@ export default function Asistenti() {
           <View style={styles.karta}>
             <View style={styles.koka}>
               <View style={styles.ikona}>
-                <Ikona emri={ikonat.kamera} madhesia={20} ngjyra={ngjyrat.ari} />
+                <Ikona
+                  emri={ikonat.kamera}
+                  madhesia={20}
+                  ngjyra={ngjyrat.ari}
+                />
               </View>
               <View style={styles.kokaTeksti}>
-                <Text style={styles.titulli}>{t("asistenti.stiliTitulli")}</Text>
-                <Text style={styles.pershkrimi}>{t("asistenti.stiliTeksti")}</Text>
+                <Text style={styles.titulli}>
+                  {t("asistenti.stiliTitulli")}
+                </Text>
+                <Text style={styles.pershkrimi}>
+                  {t("asistenti.stiliTeksti")}
+                </Text>
               </View>
             </View>
-            {foto ? <Image source={{ uri: foto.uri }} style={styles.foto} contentFit="cover" /> : null}
+            {foto ? (
+              <Image
+                source={{ uri: foto.uri }}
+                style={styles.foto}
+                contentFit="cover"
+              />
+            ) : null}
             <View style={styles.butonat}>
-              <Butoni titulli={t("asistenti.bejSelfie")} ikona={ikonat.kamera} onPress={() => void zgjidhFoton("kamera")} ngarkohet={dukeHapur === "kamera"} joAktiv={dukeHapur === "galeria"} style={styles.gjysme} />
+              <Butoni
+                titulli={t("asistenti.bejSelfie")}
+                ikona={ikonat.kamera}
+                onPress={() => void zgjidhFoton("kamera")}
+                ngarkohet={dukeHapur === "kamera"}
+                joAktiv={dukeHapur === "galeria"}
+                style={styles.gjysme}
+              />
               <Butoni
                 titulli={t("asistenti.ngaGaleria")}
                 ikona={ikonat.foto}
@@ -198,13 +284,24 @@ export default function Asistenti() {
               />
             </View>
             <Text style={styles.privatesia}>{t("asistenti.privatesia")}</Text>
-            <GabimiIFormes mesazhi={gabimiIFotos ?? (stili.isError ? mesazhi(stili.error) : null)} />
-            {stili.isPending ? <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} /> : null}
-            {stili.data && !stili.data.eshte_fytyre ? <Text style={styles.shenim}>{t("asistenti.paFytyre")}</Text> : null}
+            <GabimiIFormes
+              mesazhi={
+                gabimiIFotos ?? (stili.isError ? mesazhi(stili.error) : null)
+              }
+            />
+            {stili.isPending ? (
+              <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+            ) : null}
+            {stili.data && !stili.data.eshte_fytyre ? (
+              <Text style={styles.shenim}>{t("asistenti.paFytyre")}</Text>
+            ) : null}
             {stili.data?.eshte_fytyre ? (
               <View style={styles.rezultatet}>
                 <Text style={styles.kuptova}>
-                  {t("asistenti.formaEFytyres")} <Text style={styles.kuptovaVlera}>{stili.data.forma_e_fytyres}</Text>
+                  {t("asistenti.formaEFytyres")}{" "}
+                  <Text style={styles.kuptovaVlera}>
+                    {stili.data.forma_e_fytyres}
+                  </Text>
                 </Text>
                 <Text style={styles.shenim}>{stili.data.pershkrimi}</Text>
                 {stili.data.stilet.map((s) => (
@@ -212,7 +309,11 @@ export default function Asistenti() {
                     <Text style={styles.oraTitulli}>{s.emri}</Text>
                     <Text style={styles.oraDetaje}>{s.pse}</Text>
                     <Text style={styles.siTaKerkosh}>“{s.si_ta_kerkosh}”</Text>
-                    <Butoni titulli={t("asistenti.rezervoKete")} varianti="dytesor" onPress={() => router.push("/rezervo/berberet")} />
+                    <Butoni
+                      titulli={t("asistenti.rezervoKete")}
+                      varianti="dytesor"
+                      onPress={() => router.push("/rezervo/berberet")}
+                    />
                   </View>
                 ))}
               </View>

@@ -84,6 +84,8 @@ export const ikonat = {
   laps: { ios: "pencil", android: "edit" },
   mesazh: { ios: "message.fill", android: "chat" },
   sms: { ios: "text.bubble.fill", android: "sms" },
+  mikrofoni: { ios: "mic.fill", android: "mic" },
+  ndalo: { ios: "stop.fill", android: "stop" },
   makina: { ios: "car.fill", android: "directions_car" },
   kembesor: { ios: "figure.walk", android: "directions_walk" },
   shtresat: { ios: "square.stack.3d.up.fill", android: "layers" },
