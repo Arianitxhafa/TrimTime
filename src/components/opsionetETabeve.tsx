@@ -17,12 +17,11 @@ export function useOpsionetEStackut(): OpsionetEStackut {
     headerLargeTitleShadowVisible: false,
     headerShadowVisible: false,
     headerTransparent: false,
-    headerStyle: { backgroundColor: ngjyrat.gradientiISfondit[0] },
+    headerStyle: { backgroundColor: ngjyrat.sfondi },
     headerTintColor: ngjyrat.ari,
     headerTitleStyle: { color: ngjyrat.teksti, ...shkronjat.titullBold, fontSize: 17 },
     headerLargeTitleStyle: { color: ngjyrat.teksti },
     headerBackButtonDisplayMode: "minimal",
-    // Gradienti i tab-it shihet pas ekranit.
-    contentStyle: { backgroundColor: "transparent" },
+    contentStyle: { backgroundColor: ngjyrat.sfondi },
   };
 }

@@ -235,7 +235,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderCurve: "continuous",
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
-      backgroundColor: ngjyrat.siperfaqjaSolide,
+      backgroundColor: ngjyrat.siperfaqja,
       paddingHorizontal: hapesira.lg,
     },
     opsioniAktiv: {

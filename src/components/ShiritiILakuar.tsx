@@ -116,7 +116,7 @@ export default function ShiritiILakuar({
       >
         <ShtegAnimuar
           animatedProps={formaEShiritit}
-          fill={ngjyrat.siperfaqjaSolide}
+          fill={ngjyrat.siperfaqja}
         />
       </Svg>
 
@@ -222,7 +222,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       width: RRETHI,
       height: RRETHI,
       borderRadius: RRETHI / 2,
-      backgroundColor: ngjyrat.siperfaqjaSolide,
+      backgroundColor: ngjyrat.siperfaqja,
       alignItems: "center",
       justifyContent: "center",
       shadowColor: "#000",

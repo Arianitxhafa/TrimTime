@@ -26,15 +26,15 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 // Është jashtë provider-ëve të temës, ndaj ngjyrat janë ato krem + ar të Studios.
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
-    <View style={{ flex: 1, backgroundColor: "#C6D2CE", alignItems: "center", justifyContent: "center", padding: 32, gap: 12 }}>
-      <Text style={{ fontSize: 24, fontWeight: "800", color: "#12201E", textAlign: "center" }}>{perkthe("gabimi.titulli")}</Text>
-      <Text style={{ fontSize: 16, color: "#3C4F4B", textAlign: "center", lineHeight: 22 }}>{perkthe("gabimi.teksti")}</Text>
+    <View style={{ flex: 1, backgroundColor: "#FBF3DA", alignItems: "center", justifyContent: "center", padding: 32, gap: 12 }}>
+      <Text style={{ fontSize: 24, fontWeight: "800", color: "#2B1A08", textAlign: "center" }}>{perkthe("gabimi.titulli")}</Text>
+      <Text style={{ fontSize: 16, color: "#6B5332", textAlign: "center", lineHeight: 22 }}>{perkthe("gabimi.teksti")}</Text>
       <Pressable
         accessibilityRole="button"
         onPress={() => void retry()}
-        style={{ marginTop: 12, backgroundColor: "#173B37", borderRadius: 26, paddingHorizontal: 28, paddingVertical: 14 }}
+        style={{ marginTop: 12, backgroundColor: "#583714", borderRadius: 26, paddingHorizontal: 28, paddingVertical: 14 }}
       >
-        <Text style={{ color: "#FFFFFF", fontSize: 17, fontWeight: "700" }}>{perkthe("gabimi.provo")}</Text>
+        <Text style={{ color: "#FFEB97", fontSize: 17, fontWeight: "700" }}>{perkthe("gabimi.provo")}</Text>
       </Pressable>
     </View>
   );

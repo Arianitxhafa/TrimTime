@@ -5,15 +5,16 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useListaEPritjesLive } from "../../api/listaEPritjes";
 import Ikona, { ikonat, type EmriIkones } from "../../components/Ikona";
-import SfondiIGradientit from "../../components/SfondiIGradientit";
 import ShiritiILakuar from "../../components/ShiritiILakuar";
 import { useShporta } from "../../context/ShportaContext";
+import { useTema } from "../../context/TemaContext";
 import { formatoDaten } from "../../lib/datat";
 import { njoftoOrenELire } from "../../lib/kujtesat";
 import type { NeListenEPritjes } from "../../lib/tipet";
 
 export default function KlientLayout() {
   const { t } = useTranslation();
+  const { ngjyrat } = useTema();
   const klienti = useQueryClient();
   const { numri } = useShporta();
 
@@ -43,36 +44,34 @@ export default function KlientLayout() {
 
   // Shiriti poshtë me kthesë të lakuar: tab-i aktiv ngrihet në një rreth që rrëshqet te tab-i i ri.
   return (
-    <SfondiIGradientit>
-      <Tabs
-        tabBar={(props) => <ShiritiILakuar {...props} />}
-        screenOptions={{
-          headerShown: false,
-          sceneStyle: { backgroundColor: "transparent" },
-        }}
-      >
-        <Tabs.Screen
-          name="ballina"
-          options={opsionet(t("tabs.ballina"), ikonat.shtepia)}
-        />
-        <Tabs.Screen
-          name="studio"
-          options={opsionet(t("tabs.rezervo"), ikonat.kalendar)}
-        />
-        <Tabs.Screen
-          name="produkte"
-          options={opsionet(t("tabs.produkte"), ikonat.cante, numri)}
-        />
-        <Tabs.Screen
-          name="terminet-e-mia"
-          options={opsionet(t("tabs.terminet"), ikonat.ora)}
-        />
-        <Tabs.Screen
-          name="profili"
-          options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet)}
-        />
-      </Tabs>
-    </SfondiIGradientit>
+    <Tabs
+      tabBar={(props) => <ShiritiILakuar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: ngjyrat.sfondi },
+      }}
+    >
+      <Tabs.Screen
+        name="ballina"
+        options={opsionet(t("tabs.ballina"), ikonat.shtepia)}
+      />
+      <Tabs.Screen
+        name="studio"
+        options={opsionet(t("tabs.rezervo"), ikonat.kalendar)}
+      />
+      <Tabs.Screen
+        name="produkte"
+        options={opsionet(t("tabs.produkte"), ikonat.cante, numri)}
+      />
+      <Tabs.Screen
+        name="terminet-e-mia"
+        options={opsionet(t("tabs.terminet"), ikonat.ora)}
+      />
+      <Tabs.Screen
+        name="profili"
+        options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet)}
+      />
+    </Tabs>
   );
 }
 

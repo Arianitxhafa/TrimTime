@@ -179,7 +179,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: "transparent",
+      backgroundColor: ngjyrat.sfondi,
     },
     titulli: {
       ...shkronjat.titull,

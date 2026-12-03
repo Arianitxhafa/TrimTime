@@ -7,12 +7,13 @@ import {
   useTerminetLiveILokalit,
 } from "../../api/terminet";
 import Ikona, { ikonat, type EmriIkones } from "../../components/Ikona";
-import SfondiIGradientit from "../../components/SfondiIGradientit";
 import ShiritiILakuar from "../../components/ShiritiILakuar";
+import { useTema } from "../../context/TemaContext";
 import { dataISO } from "../../lib/datat";
 
 export default function BiznesLayout() {
   const { t } = useTranslation();
+  const { ngjyrat } = useTema();
 
   // Rezervimet e sotme që presin konfirmim shfaqen si numër mbi tab-in Sot, në kohë reale.
   const lokaliIm = useLokaliIm();
@@ -25,36 +26,34 @@ export default function BiznesLayout() {
 
   // Shiriti poshtë me kthesë të lakuar, si te klienti.
   return (
-    <SfondiIGradientit>
-      <Tabs
-        tabBar={(props) => <ShiritiILakuar {...props} />}
-        screenOptions={{
-          headerShown: false,
-          sceneStyle: { backgroundColor: "transparent" },
-        }}
-      >
-        <Tabs.Screen
-          name="sot"
-          options={opsionet(t("tabs.sot"), ikonat.dielli, nePritje)}
-        />
-        <Tabs.Screen
-          name="kalendari"
-          options={opsionet(t("tabs.kalendari"), ikonat.kalendar)}
-        />
-        <Tabs.Screen
-          name="klientet"
-          options={opsionet(t("tabs.klientet"), ikonat.klientet)}
-        />
-        <Tabs.Screen
-          name="lokali"
-          options={opsionet(t("tabs.lokali"), ikonat.lokali)}
-        />
-        <Tabs.Screen
-          name="llogaria"
-          options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet)}
-        />
-      </Tabs>
-    </SfondiIGradientit>
+    <Tabs
+      tabBar={(props) => <ShiritiILakuar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: ngjyrat.sfondi },
+      }}
+    >
+      <Tabs.Screen
+        name="sot"
+        options={opsionet(t("tabs.sot"), ikonat.dielli, nePritje)}
+      />
+      <Tabs.Screen
+        name="kalendari"
+        options={opsionet(t("tabs.kalendari"), ikonat.kalendar)}
+      />
+      <Tabs.Screen
+        name="klientet"
+        options={opsionet(t("tabs.klientet"), ikonat.klientet)}
+      />
+      <Tabs.Screen
+        name="lokali"
+        options={opsionet(t("tabs.lokali"), ikonat.lokali)}
+      />
+      <Tabs.Screen
+        name="llogaria"
+        options={opsionet(t("tabs.cilesimet"), ikonat.cilesimet)}
+      />
+    </Tabs>
   );
 }
 

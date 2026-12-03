@@ -134,7 +134,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       backgroundColor: ngjyrat.mbulesa,
     },
     fleta: {
-      backgroundColor: ngjyrat.siperfaqjaSolide,
+      backgroundColor: ngjyrat.siperfaqja,
       borderTopLeftRadius: 32,
       borderTopRightRadius: 32,
       borderCurve: "continuous",
