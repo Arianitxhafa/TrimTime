@@ -5,6 +5,8 @@ import TabetWeb from "../../components/TabetWeb";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useListaEPritjesLive } from "../../api/listaEPritjes";
+import { useLokali } from "../../api/lokalet";
+import { usePromocionet } from "../../api/promocionet";
 import { useSherbimet } from "../../api/sherbimet";
 import { STUDIO_ID } from "../../lib/studio";
 import { ikonat } from "../../components/Ikona";
@@ -19,8 +21,11 @@ export default function KlientLayout() {
   const { ngjyrat, eshteErret } = useTema();
   const klienti = useQueryClient();
   const { numri } = useShporta();
-  // Shërbimet ngarkohen këtu që emrat e tyre në anglisht të njihen në çdo tab.
+  // Shërbimet, Studio dhe promocionet ngarkohen këtu që tekstet e tyre në anglisht (emrat,
+  // shpërblimi i besnikërisë, titujt e ofertave) të njihen në çdo tab.
   useSherbimet(STUDIO_ID);
+  useLokali(STUDIO_ID);
+  usePromocionet(STUDIO_ID);
   // Të gjitha tab-et kanë të njëjtën ngjyrë, atë të Studios: e zezë në dritë, e bardhë kockë në errësirë.
 
   // Një dëgjues i vetëm për listën e pritjes, i hapur sa kohë klienti është brenda.

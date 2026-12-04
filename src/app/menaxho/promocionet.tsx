@@ -11,6 +11,7 @@ import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { pershkrimiIPromocionit } from "../../lib/promocionet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 export default function Promocionet() {
   const { t } = useTranslation();
@@ -49,7 +50,7 @@ export default function Promocionet() {
               </View>
               <View style={styles.teksti}>
                 <Text style={[styles.titulli, !p.aktiv && styles.titulliJoAktiv]} numberOfLines={1}>
-                  {p.titulli}
+                  {emriNeGjuhe(p.titulli, p.titulli_en)}
                   {p.aktiv ? "" : ` · ${t("promocionet.joAktiv")}`}
                 </Text>
                 <Text style={styles.pershkrimi} numberOfLines={2}>

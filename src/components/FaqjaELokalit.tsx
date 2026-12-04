@@ -51,7 +51,7 @@ import {
   STUDIO_ID,
 } from "../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
-import { emriNeGjuhe, pershkrimiNeGjuhe } from "../lib/emratNeGjuhe";
+import { emriNeGjuhe, pershkrimiNeGjuhe, qytetiNeGjuhe } from "../lib/emratNeGjuhe";
 
 type Props = {
   id: string;
@@ -145,7 +145,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
         {l.id === STUDIO_ID ? (
           <KopertinaEStudios lartesia={440 + insets.top}>
             <Text style={[styles.rubrika, styles.mbiFoto]}>
-              {l.qyteti} · {t("studio.etiketa")}
+              {qytetiNeGjuhe(l.qyteti)} · {t("studio.etiketa")}
             </Text>
             <Text style={[styles.emri, styles.mbiFoto, styles.emriIMadh]}>
               {l.emri}
@@ -166,7 +166,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
               style={styles.hijaLart}
             />
             <View style={styles.koka}>
-              <Text style={[styles.rubrika, styles.mbiFoto]}>{l.qyteti}</Text>
+              <Text style={[styles.rubrika, styles.mbiFoto]}>{qytetiNeGjuhe(l.qyteti)}</Text>
               <Text style={[styles.emri, styles.mbiFoto]}>{l.emri}</Text>
               <Statusi lokali={l} kaOrar={kaOrar} mbiFoto />
             </View>
@@ -181,7 +181,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
               ngjyra={ngjyrat.tekstiDyte}
             />
             <Text style={styles.adresa}>
-              {l.adresa}, {l.qyteti}
+              {l.adresa}, {qytetiNeGjuhe(l.qyteti)}
             </Text>
           </View>
 
@@ -210,7 +210,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
               teksti={t("profiliLokalit.ndaj")}
               onPress={() =>
                 Share.share({
-                  message: `${l.emri} · ${l.adresa}, ${l.qyteti}\n${LidhjetExpo.createURL(`/lokali/${l.id}`)}`,
+                  message: `${l.emri} · ${l.adresa}, ${qytetiNeGjuhe(l.qyteti)}\n${LidhjetExpo.createURL(`/lokali/${l.id}`)}`,
                 })
               }
             />
@@ -516,7 +516,7 @@ function Ofertat({
               </Text>
             </View>
             <View style={styles.ofertaTeksti}>
-              <Text style={styles.ofertaTitulli}>{p.titulli}</Text>
+              <Text style={styles.ofertaTitulli}>{emriNeGjuhe(p.titulli, p.titulli_en)}</Text>
               <Text style={styles.ofertaPershkrimi}>
                 {pershkrimiIPromocionit(p, t, sherbimet)}
               </Text>
@@ -532,7 +532,7 @@ function Ofertat({
                 te_disponueshme: 0,
                 progresi: 0,
                 nevojiten: lokali.besnikeria_vizita,
-                shperblimi: lokali.besnikeria_shperblimi,
+                shperblimi: emriNeGjuhe(lokali.besnikeria_shperblimi, lokali.besnikeria_shperblimi_en),
               }
             }
             shenimi={t("besnikeria.tregoNeLokal")}

@@ -4,6 +4,7 @@ import { useStilet, useTema } from "../context/TemaContext";
 import type { Besnikeria } from "../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
+import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 type Props = {
   besnikeria: Besnikeria;
@@ -30,7 +31,7 @@ export default function KartaEBesnikerise({ besnikeria: b, titulli, shenimi }: P
             {titulli ?? t("besnikeria.titulli")}
           </Text>
           <Text style={styles.rregulli} numberOfLines={2}>
-            {t("besnikeria.rregulli", { numri: b.nevojiten, shperblimi: b.shperblimi })}
+            {t("besnikeria.rregulli", { numri: b.nevojiten, shperblimi: emriNeGjuhe(b.shperblimi) })}
           </Text>
         </View>
       </View>

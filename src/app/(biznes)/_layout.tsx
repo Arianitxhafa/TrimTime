@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import TabetWeb from "../../components/TabetWeb";
 import { useTranslation } from "react-i18next";
 import { useLokaliIm } from "../../api/lokalet";
+import { usePromocionet } from "../../api/promocionet";
 import { useSherbimet } from "../../api/sherbimet";
 import {
   useTerminetELokalit,
@@ -24,6 +25,7 @@ export default function BiznesLayout() {
   useTerminetLiveILokalit(lokaliId);
   // Shërbimet ngarkohen këtu që emrat e tyre në anglisht të njihen në çdo tab.
   useSherbimet(lokaliId);
+  usePromocionet(lokaliId);
   const nePritje = (terminetESotme.data ?? []).filter(
     (x) => x.statusi === "ne_pritje",
   ).length;

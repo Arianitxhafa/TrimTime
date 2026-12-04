@@ -44,6 +44,9 @@ function Forma({ lokali }: { lokali: Lokali }) {
   const [aktive, setAktive] = useState(lokali.besnikeria_aktive);
   const [vizita, setVizita] = useState(lokali.besnikeria_vizita);
   const [shperblimi, setShperblimi] = useState(lokali.besnikeria_shperblimi ?? "");
+  const [shperblimiEn, setShperblimiEn] = useState(lokali.besnikeria_shperblimi_en ?? "");
+  // Dërgohet vetëm kur kolona ekziston (migrimi 20261211090000) ose kur është plotësuar.
+  const kaAnglisht = lokali.besnikeria_shperblimi_en !== undefined || Boolean(shperblimiEn.trim());
   const [provuar, setProvuar] = useState(false);
 
   const gabimi = aktive && shperblimi.trim().length < 2 ? t("besnikeria.gabimShperblimi") : null;
@@ -52,7 +55,12 @@ function Forma({ lokali }: { lokali: Lokali }) {
     setProvuar(true);
     if (gabimi) return;
     perditeso.mutate(
-      { besnikeria_aktive: aktive, besnikeria_vizita: vizita, besnikeria_shperblimi: shperblimi.trim() || null },
+      {
+        besnikeria_aktive: aktive,
+        besnikeria_vizita: vizita,
+        besnikeria_shperblimi: shperblimi.trim() || null,
+        ...(kaAnglisht ? { besnikeria_shperblimi_en: shperblimiEn.trim() || null } : {}),
+      },
       { onSuccess: () => router.back() },
     );
   }
@@ -117,6 +125,13 @@ function Forma({ lokali }: { lokali: Lokali }) {
           placeholder={t("besnikeria.shperblimiShembull")}
           maxLength={80}
           gabimi={provuar ? gabimi : null}
+        />
+        <FushaTekstit
+          etiketa={t("besnikeria.shperblimiEn")}
+          value={shperblimiEn}
+          onChangeText={setShperblimiEn}
+          placeholder={t("besnikeria.shperblimiEnShembull")}
+          maxLength={80}
         />
         </HyrjaMeRadhe>
       </ScrollView>

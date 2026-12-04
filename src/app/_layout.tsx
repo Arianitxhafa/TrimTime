@@ -12,6 +12,7 @@ import { useLokaliIm } from "../api/lokalet";
 import KycjaBiometrike from "../components/KycjaBiometrike";
 import ShiritiOffline from "../components/ShiritiOffline";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { useGjuhaNeProfil } from "../hooks/useGjuhaNeProfil";
 import { PreferencatProvider, usePreferencat } from "../context/PreferencatContext";
 import { ShportaProvider } from "../context/ShportaContext";
 import { TemaProvider, useTema } from "../context/TemaContext";
@@ -71,6 +72,7 @@ function Navigimi() {
   const { sesioni, ngarkohet, profiliNgarkohet } = useAuth();
   const { onboardingIPare } = usePreferencat();
   const modi = useModiAktiv();
+  useGjuhaNeProfil();
   // Pas hyrjes duhet ditur nëse llogaria është staf i Studio Burimit, para se të zgjidhen tab-et.
   const lokaliIm = useLokaliIm();
   // Pa internet dhe pa të dhëna të ruajtura kërkesa pret ("paused"): aplikacioni hapet si klient.

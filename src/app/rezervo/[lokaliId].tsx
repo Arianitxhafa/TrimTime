@@ -50,7 +50,7 @@ import { shtoNeKalendar } from "../../lib/kalendari";
 import { planifikoKujtesat } from "../../lib/kujtesat";
 import type { OraELire } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
-import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { emriNeGjuhe, qytetiNeGjuhe } from "../../lib/emratNeGjuhe";
 
 const DITET_PERPARA = 14;
 
@@ -295,7 +295,7 @@ export default function Rezervo() {
                 mbaron: new Date(
                   fillon.getTime() + suksesi.kohezgjatjaMin * 60_000,
                 ),
-                vendi: `${l.emri}, ${l.adresa}, ${l.qyteti}`,
+                vendi: `${l.emri}, ${l.adresa}, ${qytetiNeGjuhe(l.qyteti)}`,
               });
             }}
           />
@@ -325,7 +325,7 @@ export default function Rezervo() {
       >
         <KokaERezervimit
           emri={lokali.data.emri}
-          adresa={`${lokali.data.adresa}, ${lokali.data.qyteti}`}
+          adresa={`${lokali.data.adresa}, ${qytetiNeGjuhe(lokali.data.qyteti)}`}
           hapi={!sherbimi ? 0 : !ora ? 1 : 2}
         />
         <Text style={styles.seksioni}>{t("rezervimi.sherbimi")}</Text>

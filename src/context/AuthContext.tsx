@@ -19,6 +19,8 @@ export type Profili = {
   foto_url: string | null;
   // 'ne_pritje' derisa Studio ta aprovojë llogarinë; null para migrimit të aprovimit.
   statusi: "ne_pritje" | "aprovuar" | "refuzuar" | null;
+  // Gjuha që serveri përdor për email-et; mbahet njësoj me atë të aplikacionit (useGjuhaNeProfil).
+  gjuha?: "sq" | "en";
 };
 
 type VleraKontekstit = {

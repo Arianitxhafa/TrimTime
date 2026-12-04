@@ -439,7 +439,9 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
               {t("pagesa.zbritja", {
                 shuma: formatoCmimin(termini.zbritja_centa),
                 promocioni:
-                  termini.promocioni_titulli ?? t("promocionet.titulli"),
+                  termini.promocioni_titulli
+                    ? emriNeGjuhe(termini.promocioni_titulli)
+                    : t("promocionet.titulli"),
               })}
             </Text>
             <Text style={styles.cmimiIVjeter}>

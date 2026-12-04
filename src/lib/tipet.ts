@@ -9,6 +9,7 @@ export type Lokali = {
   pershkrimi: string | null;
   // Mungon kur migrimi 20261210090000 s'është ekzekutuar ende.
   pershkrimi_en?: string | null;
+  besnikeria_shperblimi_en?: string | null;
   adresa: string;
   qyteti: string;
   telefoni: string | null;
@@ -289,6 +290,8 @@ export type Promocioni = {
   id: string;
   lokali_id: string;
   titulli: string;
+  // Mungon kur migrimi 20261211090000 s'është ekzekutuar ende.
+  titulli_en?: string | null;
   perqindja: number;
   sherbimi_id: string | null;
   // 0 = e diel; null: çdo ditë.

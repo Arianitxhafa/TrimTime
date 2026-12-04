@@ -79,6 +79,9 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
   const fshi = useFshiPromocionin(lokaliId);
 
   const [titulli, setTitulli] = useState(promocioni?.titulli ?? "");
+  const [titulliEn, setTitulliEn] = useState(promocioni?.titulli_en ?? "");
+  // titulli_en dërgohet vetëm kur kolona ekziston (migrimi 20261211090000) ose kur është plotësuar.
+  const kaAnglisht = promocioni?.titulli_en !== undefined || Boolean(titulliEn.trim());
   const [perqindja, setPerqindja] = useState(promocioni?.perqindja ?? 20);
   const [sherbimiId, setSherbimiId] = useState<string | null>(
     promocioni?.sherbimi_id ?? null,
@@ -99,6 +102,10 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
 
   const gabimet = {
     titulli: titulli.trim().length >= 2 ? null : t("promocionet.gabimTitulli"),
+    titulliEn:
+      titulliEn.trim().length === 0 || titulliEn.trim().length >= 2
+        ? null
+        : t("promocionet.gabimTitulli"),
     ditet:
       ditet === null || ditet.length > 0 ? null : t("promocionet.gabimDitet"),
     orari:
@@ -128,6 +135,7 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
       {
         id: promocioni?.id,
         titulli: titulli.trim(),
+        ...(kaAnglisht ? { titulli_en: titulliEn.trim() || null } : {}),
         perqindja,
         sherbimi_id: sherbimiId,
         ditet: ditet ? [...ditet].sort() : null,
@@ -173,6 +181,14 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
             placeholder={t("promocionet.emriShembull")}
             maxLength={60}
             gabimi={provuar ? gabimet.titulli : null}
+          />
+          <FushaTekstit
+            etiketa={t("promocionet.emriEn")}
+            value={titulliEn}
+            onChangeText={setTitulliEn}
+            placeholder={t("promocionet.emriEnShembull")}
+            maxLength={60}
+            gabimi={provuar ? gabimet.titulliEn : null}
           />
 
           <Text style={styles.etiketa}>{t("promocionet.perqindja")}</Text>

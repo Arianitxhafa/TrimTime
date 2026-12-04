@@ -20,6 +20,13 @@ export function emriNeGjuhe(emri: string, emriEn?: string | null): string {
   return emriEn || anglisht.get(emri) || emri;
 }
 
+// Qyteti në anglisht: qytetet e Kosovës shkruhen në trajtën e shquar ("Mitrovicë" → "Mitrovica",
+// "Prishtinë" → "Prishtina"); emrat pa -ë ("Prizren", "Ferizaj") mbeten si janë.
+export function qytetiNeGjuhe(qyteti: string): string {
+  if (gjuhaAktuale() !== "en") return qyteti;
+  return qyteti.replace(/ë(?=\s*$)/, "a").replace(/Ë(?=\s*$)/, "A");
+}
+
 // Përshkrimi për gjuhën aktuale, me të njëjtin rregull.
 export function pershkrimiNeGjuhe(
   pershkrimi: string | null,

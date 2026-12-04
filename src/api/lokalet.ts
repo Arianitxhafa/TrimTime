@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
+import { regjistroEmratAnglisht } from "../lib/emratNeGjuhe";
 import { supabase } from "../lib/supabase";
 import { STUDIO_ID } from "../lib/studio";
 import type {
@@ -13,15 +14,36 @@ import { celesat } from "./klienti";
 const KOLONAT_E_LOKALIT =
   "id, pronari_id, emri, pershkrimi, adresa, qyteti, telefoni, logo_url, kopertina_url, zona_kohore, i_publikuar, krijuar_me, lat, lng, i_hapur_tani, cmimi_min, burimi, pranimi_automatik, anulimi_deri_ore, vleresimi_mesatar, nr_vleresimeve, besnikeria_aktive, besnikeria_vizita, besnikeria_shperblimi, promocioni_max";
 
-// Lexon Studion nga pamja bashkë me përshkrimin anglisht. 42703: kolona pershkrimi_en nuk
-// ekziston ende (migrimi 20261210090000 s'është ekzekutuar), ndaj lexohet pa të.
+// Kolonat anglisht, nga më e reja: kur një migrim s'është ekzekutuar ende (42703), lexohet pa të.
+const KOLONAT_ANGLISHT = [
+  ", pershkrimi_en, besnikeria_shperblimi_en", // 20261211090000
+  ", pershkrimi_en", // 20261210090000
+  "",
+];
+
+// Lexon Studion nga pamja bashkë me tekstet anglisht.
 async function lexoLokalin(id: string) {
-  const lexo = (kolonat: string) =>
-    supabase.from("lokalet_me_koordinata").select(kolonat).eq("id", id).maybeSingle();
-  let { data, error } = await lexo(`${KOLONAT_E_LOKALIT}, pershkrimi_en`);
-  if (error?.code === "42703") ({ data, error } = await lexo(KOLONAT_E_LOKALIT));
-  if (error) throw error;
-  return data as unknown as Lokali | null;
+  for (const shtesa of KOLONAT_ANGLISHT) {
+    const { data, error } = await supabase
+      .from("lokalet_me_koordinata")
+      .select(KOLONAT_E_LOKALIT + shtesa)
+      .eq("id", id)
+      .maybeSingle();
+    if (error?.code === "42703") continue;
+    if (error) throw error;
+    const lokali = data as unknown as Lokali | null;
+    if (lokali) regjistroShperblimin(lokali);
+    return lokali;
+  }
+  return null;
+}
+
+// Shpërblimi i besnikërisë vjen edhe nga funksionet e serverit vetëm në shqip (karta e besnikërisë),
+// ndaj regjistrohet në hartën shqip → anglisht.
+function regjistroShperblimin(l: Lokali) {
+  if (l.besnikeria_shperblimi) {
+    regjistroEmratAnglisht([{ emri: l.besnikeria_shperblimi, emri_en: l.besnikeria_shperblimi_en }]);
+  }
 }
 
 // PostGIS e pranon pikën si tekst EWKT; gjatësia (lng) shkon e para.
@@ -36,7 +58,7 @@ export function useLokaliIm() {
   const { sesioni } = useAuth();
   const perdoruesiId = sesioni?.user.id;
 
-  return useQuery({
+  const pyetja = useQuery({
     queryKey: celesat.lokaliIm(perdoruesiId),
     enabled: Boolean(perdoruesiId),
     queryFn: async (): Promise<LokaliIm> => {
@@ -57,18 +79,24 @@ export function useLokaliIm() {
       return { lokali, roli: anetaresia.roli };
     },
   });
+  if (pyetja.data) regjistroShperblimin(pyetja.data.lokali);
+  return pyetja;
 }
 
 export function useLokali(id: string | undefined) {
-  return useQuery({
+  const pyetja = useQuery({
     queryKey: celesat.lokali(id ?? ""),
     enabled: Boolean(id),
     queryFn: () => lexoLokalin(id!),
   });
+  // Edhe kur të dhënat vijnë nga cache-i i ruajtur, harta e teksteve anglisht mbushet.
+  if (pyetja.data) regjistroShperblimin(pyetja.data);
+  return pyetja;
 }
 
 type NdryshimiILokalit = Partial<TeDhenatELokalit> & {
   pershkrimi_en?: string | null;
+  besnikeria_shperblimi_en?: string | null;
   i_publikuar?: boolean;
   pranimi_automatik?: boolean;
   anulimi_deri_ore?: number;

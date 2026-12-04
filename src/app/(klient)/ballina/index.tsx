@@ -21,7 +21,7 @@ import { sinkronizoKujtesat } from "../../../lib/kujtesat";
 import { prekja } from "../../../lib/prekja";
 import { EMRI_I_STUDIOS, FOTO_E_LOKALIT, STUDIO_ID } from "../../../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
-import { emriNeGjuhe } from "../../../lib/emratNeGjuhe";
+import { emriNeGjuhe, qytetiNeGjuhe } from "../../../lib/emratNeGjuhe";
 
 // Ballina e klientit, "Clean Pro": gjithçka e qartë me një shikim. Sipër data dhe përshëndetja,
 // termini i radhës në kartën e errët (me statusin, "Ndrysho orën" dhe "Rruga"), dy veprimet e
@@ -289,7 +289,7 @@ export default function Ballina() {
           ) : (
             <Text style={styles.studioStatusiTeksti} numberOfLines={1}>
               {studio
-                ? `${studio.adresa}, ${studio.qyteti}`
+                ? `${studio.adresa}, ${qytetiNeGjuhe(studio.qyteti)}`
                 : t("ballina.studioTeksti")}
             </Text>
           )}

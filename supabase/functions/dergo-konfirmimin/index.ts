@@ -99,14 +99,18 @@ Deno.serve(async (kerkesa) => {
     const lista = terminet ?? [];
     const { data: sherbimet } = await db
       .from("sherbimet")
-      .select("id, emri")
+      .select("id, emri, emri_en")
       .in("id", lista.map((x) => x.sherbimi_id).filter(Boolean));
     const { data: berberi } = await db.from("profilet").select("emri").eq("id", termini.berberi_id).maybeSingle();
     const { data: lokali } = await db.from("lokalet").select("emri, adresa, qyteti, telefoni").eq("id", termini.lokali_id).maybeSingle();
 
     const fillimi = lista[0]?.fillon_me;
     const totali = lista.reduce((s, x) => s + (x.cmimi_centa ?? 0), 0);
-    const emratESherbimeve = lista.map((x) => sherbimet?.find((s) => s.id === x.sherbimi_id)?.emri ?? "—");
+    // Në anglisht emri anglisht i shërbimit, kur stafi e ka plotësuar.
+    const emratESherbimeve = lista.map((x) => {
+      const s = sherbimet?.find((y) => y.id === x.sherbimi_id);
+      return (en && s?.emri_en) || s?.emri || "—";
+    });
 
     subjekti = en
       ? `Booking confirmed: ${data(fillimi, gjuha)} at ${ora(fillimi)}`
@@ -122,7 +126,7 @@ Deno.serve(async (kerkesa) => {
       `${en ? "Services" : "Shërbimet"}: ${emratESherbimeve.join(", ")}`,
       `${en ? "Total" : "Totali"}: ${euro(totali)} (${en ? "paid at the studio" : "paguhet në Studio"})`,
       "",
-      `${lokali?.adresa ?? ""}, ${lokali?.qyteti ?? ""}${lokali?.telefoni ? ` · ${lokali.telefoni}` : ""}`,
+      `${lokali?.adresa ?? ""}, ${en ? (lokali?.qyteti ?? "").replace(/ë(?=\s*$)/, "a") : (lokali?.qyteti ?? "")}${lokali?.telefoni ? ` · ${lokali.telefoni}` : ""}`,
       "",
       en
         ? "You can cancel or change it in the app under My bookings."
@@ -131,20 +135,36 @@ Deno.serve(async (kerkesa) => {
   } else {
     const { data: porosia } = await db
       .from("porosite")
-      .select("id, totali_centa, shenime, porosite_artikujt(emri, cmimi_centa, sasia)")
+      .select("id, totali_centa, shenime, porosite_artikujt(emri, cmimi_centa, sasia, produkti_id)")
       .eq("id", id)
       .eq("klienti_id", user.id)
       .maybeSingle();
     if (!porosia) return pergjigju({ ok: false }, 404);
     const numri = `#${porosia.id.slice(0, 6).toUpperCase()}`;
     subjekti = en ? `Order ${numri} received` : `Porosia ${numri} u pranua`;
+    // Artikujt ruajnë emrin shqip të produktit; në anglisht merret emri anglisht nga produktet.
+    const artikujt = (porosia.porosite_artikujt ?? []) as {
+      emri: string;
+      cmimi_centa: number;
+      sasia: number;
+      produkti_id: string | null;
+    }[];
+    const emratEn = new Map<string, string>();
+    if (en) {
+      const { data: produktet } = await db
+        .from("produktet")
+        .select("id, emri_en")
+        .in("id", artikujt.map((a) => a.produkti_id).filter(Boolean));
+      for (const p of produktet ?? []) if (p.emri_en) emratEn.set(p.id, p.emri_en);
+    }
     rreshtat = [
       en ? `Hi ${emri},` : `Përshëndetje ${emri},`,
       "",
       en ? `Your order ${numri} at Studio Burimi was sent successfully.` : `Porosia jote ${numri} te Studio Burimi u dërgua me sukses.`,
       "",
-      ...(porosia.porosite_artikujt ?? []).map(
-        (a: { emri: string; cmimi_centa: number; sasia: number }) => `${a.sasia} × ${a.emri} — ${euro(a.cmimi_centa * a.sasia)}`,
+      ...artikujt.map(
+        (a) =>
+          `${a.sasia} × ${(a.produkti_id && emratEn.get(a.produkti_id)) || a.emri} — ${euro(a.cmimi_centa * a.sasia)}`,
       ),
       `${en ? "Total" : "Totali"}: ${euro(porosia.totali_centa)}`,
       "",

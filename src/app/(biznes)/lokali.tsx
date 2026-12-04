@@ -19,6 +19,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useStilet, useTema } from "../../context/TemaContext";
 import type { Lokali } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { qytetiNeGjuhe } from "../../lib/emratNeGjuhe";
 
 export default function TabiLokali() {
   const { ngjyrat } = useTema();
@@ -124,7 +125,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
           </View>
           <Text style={styles.emri}>{lokali.emri}</Text>
           <Text style={styles.adresa}>
-            {lokali.adresa}, {lokali.qyteti}
+            {lokali.adresa}, {qytetiNeGjuhe(lokali.qyteti)}
           </Text>
         </View>
 
