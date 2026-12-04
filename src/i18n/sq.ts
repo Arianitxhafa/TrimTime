@@ -232,6 +232,8 @@ export const sq = {
     emri: "Emri i lokalit",
     pershkrimi: "Përshkrimi (opsional)",
     pershkrimiShembull: "Çfarë e bën lokalin tënd të veçantë?",
+    pershkrimiEn: "Përshkrimi në anglisht (opsionale)",
+    pershkrimiEnShembull: "Shfaqet te About kur aplikacioni është në anglisht",
     telefoni: "Telefoni (opsional)",
     vendTitulli: "Ku ndodhet?",
     adresa: "Adresa",

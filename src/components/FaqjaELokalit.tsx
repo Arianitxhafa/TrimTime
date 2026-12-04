@@ -402,7 +402,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
           {l.pershkrimi ? (
             <>
               <Text style={styles.seksioni}>{t("profiliLokalit.rreth")}</Text>
-              <Text style={styles.pershkrimi}>{l.pershkrimi}</Text>
+              <Text style={styles.pershkrimi}>{pershkrimiNeGjuhe(l.pershkrimi, l.pershkrimi_en)}</Text>
             </>
           ) : null}
 

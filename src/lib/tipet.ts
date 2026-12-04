@@ -7,6 +7,8 @@ export type Lokali = {
   pronari_id: string | null;
   emri: string;
   pershkrimi: string | null;
+  // Mungon kur migrimi 20261210090000 s'është ekzekutuar ende.
+  pershkrimi_en?: string | null;
   adresa: string;
   qyteti: string;
   telefoni: string | null;

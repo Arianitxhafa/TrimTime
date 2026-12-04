@@ -237,6 +237,8 @@ export const en: Perkthimet = {
     emri: "Shop name",
     pershkrimi: "Description (optional)",
     pershkrimiShembull: "What makes your shop special?",
+    pershkrimiEn: "Description in English (optional)",
+    pershkrimiEnShembull: "Shown under About when the app is in English",
     telefoni: "Phone (optional)",
     vendTitulli: "Where is it?",
     adresa: "Address",

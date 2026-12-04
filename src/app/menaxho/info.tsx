@@ -47,6 +47,9 @@ function Forma({ lokali }: { lokali: Lokali }) {
 
   const [emri, setEmri] = useState(lokali.emri);
   const [pershkrimi, setPershkrimi] = useState(lokali.pershkrimi ?? "");
+  const [pershkrimiEn, setPershkrimiEn] = useState(lokali.pershkrimi_en ?? "");
+  // pershkrimi_en dërgohet vetëm kur kolona ekziston (migrimi 20261210090000) ose kur është plotësuar.
+  const kaAnglisht = lokali.pershkrimi_en !== undefined || Boolean(pershkrimiEn.trim());
   const [telefoni, setTelefoni] = useState(lokali.telefoni ?? "");
   const [adresa, setAdresa] = useState(lokali.adresa);
   const [qyteti, setQyteti] = useState(lokali.qyteti);
@@ -90,6 +93,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
       {
         emri: emri.trim(),
         pershkrimi: pershkrimi.trim() || null,
+        ...(kaAnglisht ? { pershkrimi_en: pershkrimiEn.trim() || null } : {}),
         telefoni: telefoni.trim() || null,
         adresa: adresa.trim(),
         qyteti: qyteti.trim(),
@@ -166,6 +170,14 @@ function Forma({ lokali }: { lokali: Lokali }) {
           value={pershkrimi}
           onChangeText={setPershkrimi}
           placeholder={t("wizard.pershkrimiShembull")}
+          shumeRreshta
+          maxLength={1000}
+        />
+        <FushaTekstit
+          etiketa={t("wizard.pershkrimiEn")}
+          value={pershkrimiEn}
+          onChangeText={setPershkrimiEn}
+          placeholder={t("wizard.pershkrimiEnShembull")}
           shumeRreshta
           maxLength={1000}
         />

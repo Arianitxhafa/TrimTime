@@ -13,6 +13,17 @@ import { celesat } from "./klienti";
 const KOLONAT_E_LOKALIT =
   "id, pronari_id, emri, pershkrimi, adresa, qyteti, telefoni, logo_url, kopertina_url, zona_kohore, i_publikuar, krijuar_me, lat, lng, i_hapur_tani, cmimi_min, burimi, pranimi_automatik, anulimi_deri_ore, vleresimi_mesatar, nr_vleresimeve, besnikeria_aktive, besnikeria_vizita, besnikeria_shperblimi, promocioni_max";
 
+// Lexon Studion nga pamja bashkë me përshkrimin anglisht. 42703: kolona pershkrimi_en nuk
+// ekziston ende (migrimi 20261210090000 s'është ekzekutuar), ndaj lexohet pa të.
+async function lexoLokalin(id: string) {
+  const lexo = (kolonat: string) =>
+    supabase.from("lokalet_me_koordinata").select(kolonat).eq("id", id).maybeSingle();
+  let { data, error } = await lexo(`${KOLONAT_E_LOKALIT}, pershkrimi_en`);
+  if (error?.code === "42703") ({ data, error } = await lexo(KOLONAT_E_LOKALIT));
+  if (error) throw error;
+  return data as unknown as Lokali | null;
+}
+
 // PostGIS e pranon pikën si tekst EWKT; gjatësia (lng) shkon e para.
 export function pikaEWKT({ lat, lng }: Koordinata): string {
   return `SRID=4326;POINT(${lng} ${lat})`;
@@ -41,12 +52,8 @@ export function useLokaliIm() {
       if (error) throw error;
       if (!anetaresia) return null;
 
-      const { data: lokali, error: gabimiLokalit } = await supabase
-        .from("lokalet_me_koordinata")
-        .select(KOLONAT_E_LOKALIT)
-        .eq("id", anetaresia.lokali_id)
-        .single<Lokali>();
-      if (gabimiLokalit) throw gabimiLokalit;
+      const lokali = await lexoLokalin(anetaresia.lokali_id);
+      if (!lokali) return null;
       return { lokali, roli: anetaresia.roli };
     },
   });
@@ -56,19 +63,12 @@ export function useLokali(id: string | undefined) {
   return useQuery({
     queryKey: celesat.lokali(id ?? ""),
     enabled: Boolean(id),
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lokalet_me_koordinata")
-        .select(KOLONAT_E_LOKALIT)
-        .eq("id", id!)
-        .maybeSingle<Lokali>();
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => lexoLokalin(id!),
   });
 }
 
 type NdryshimiILokalit = Partial<TeDhenatELokalit> & {
+  pershkrimi_en?: string | null;
   i_publikuar?: boolean;
   pranimi_automatik?: boolean;
   anulimi_deri_ore?: number;
