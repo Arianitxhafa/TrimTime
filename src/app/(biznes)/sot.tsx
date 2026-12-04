@@ -32,12 +32,17 @@ import { dataISO, ditetEArdhshme, formatoDaten } from "../../lib/datat";
 import { formatoCmimin } from "../../lib/formatimi";
 import { STATUSET, type StatusiTerminit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 type Filtri = "te_gjitha" | StatusiTerminit;
 
 function pershendetja(): "sot.mirmengjes" | "sot.mirdita" | "sot.mirembrema" {
   const ora = new Date().getHours();
-  return ora < 11 ? "sot.mirmengjes" : ora < 18 ? "sot.mirdita" : "sot.mirembrema";
+  return ora < 11
+    ? "sot.mirmengjes"
+    : ora < 18
+      ? "sot.mirdita"
+      : "sot.mirembrema";
 }
 
 function hapTerminin(id: string, data: string) {
@@ -52,7 +57,9 @@ export default function Sot() {
   const lokaliIm = useLokaliIm();
   const lokali = lokaliIm.data?.lokali;
   const { emriIShfaqur } = useAuth();
-  const emriIPare = emriIShfaqur.includes("@") ? "" : emriIShfaqur.split(" ")[0];
+  const emriIPare = emriIShfaqur.includes("@")
+    ? ""
+    : emriIShfaqur.split(" ")[0];
 
   const ditet = useMemo(() => ditetEArdhshme(14), []);
   const [data, setData] = useState(ditet[0]);
@@ -62,14 +69,17 @@ export default function Sot() {
   const terminet = useTerminetELokalit(lokali?.id, data);
 
   const lista = useMemo(() => terminet.data ?? [], [terminet.data]);
-  const numri = (s: StatusiTerminit) => lista.filter((x) => x.statusi === s).length;
+  const numri = (s: StatusiTerminit) =>
+    lista.filter((x) => x.statusi === s).length;
   const teArdhurat = lista
     .filter((x) => x.statusi === "perfunduar")
     .reduce((shuma, x) => shuma + x.cmimi_centa, 0);
 
   const tani = new Date().toISOString();
   const iRadhes = lista.find(
-    (x) => (x.statusi === "konfirmuar" || x.statusi === "ne_pritje") && (data !== dataISO(new Date()) || x.fillon_me >= tani),
+    (x) =>
+      (x.statusi === "konfirmuar" || x.statusi === "ne_pritje") &&
+      (data !== dataISO(new Date()) || x.fillon_me >= tani),
   );
 
   const teFiltruara = useMemo(() => {
@@ -77,7 +87,10 @@ export default function Sot() {
     return lista.filter(
       (x) =>
         (filtri === "te_gjitha" || x.statusi === filtri) &&
-        (k === "" || x.klienti_emri.toLowerCase().includes(k) || x.sherbimi_emri.toLowerCase().includes(k)),
+        (k === "" ||
+          x.klienti_emri.toLowerCase().includes(k) ||
+          x.sherbimi_emri.toLowerCase().includes(k) ||
+          emriNeGjuhe(x.sherbimi_emri).toLowerCase().includes(k)),
     );
   }, [lista, filtri, kerkimi]);
 
@@ -93,12 +106,18 @@ export default function Sot() {
 
   if (!lokali) {
     return (
-      <View style={[styles.container, styles.qendra, { paddingTop: insets.top }]}>
+      <View
+        style={[styles.container, styles.qendra, { paddingTop: insets.top }]}
+      >
         <View style={styles.boshIkona}>
           <Ikona emri={ikonat.lokali} madhesia={28} ngjyra={ngjyrat.ari} />
         </View>
         <Text style={styles.boshTeksti}>{t("sot.paLokal")}</Text>
-        <Butoni titulli={t("sot.hapLokalin")} ikona={ikonat.lokali} onPress={() => router.navigate("/lokali")} />
+        <Butoni
+          titulli={t("sot.hapLokalin")}
+          ikona={ikonat.lokali}
+          onPress={() => router.navigate("/lokali")}
+        />
       </View>
     );
   }
@@ -121,15 +140,25 @@ export default function Sot() {
             accessibilityRole="button"
             accessibilityLabel={t("cilesimet.titulli")}
             onPress={() => router.push("/cilesimet")}
-            style={({ pressed }) => [styles.butoniCilesimet, pressed && styles.shtypur]}
+            style={({ pressed }) => [
+              styles.butoniCilesimet,
+              pressed && styles.shtypur,
+            ]}
           >
-            <Ikona emri={ikonat.cilesimet} madhesia={20} ngjyra={ngjyrat.teksti} />
+            <Ikona
+              emri={ikonat.cilesimet}
+              madhesia={20}
+              ngjyra={ngjyrat.teksti}
+            />
           </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("sot.shtoTermin")}
             onPress={() => router.push({ pathname: "/shto", params: { data } })}
-            style={({ pressed }) => [styles.butoniShto, pressed && styles.shtypur]}
+            style={({ pressed }) => [
+              styles.butoniShto,
+              pressed && styles.shtypur,
+            ]}
           >
             <Ikona emri={ikonat.shto} madhesia={22} ngjyra={ngjyrat.mbiAri} />
           </Pressable>
@@ -143,26 +172,33 @@ export default function Sot() {
 
       {iRadhes ? (
         <Animated.View>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => hapTerminin(iRadhes.id, data)}
-          style={({ pressed }) => [styles.iRadhes, pressed && styles.shtypur]}
-        >
-          <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
-          <LinearGradient
-            colors={["rgba(0,0,0,0.35)", "rgba(0,0,0,0.85)"]}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={styles.iRadhesKoka}>
-            <Text style={styles.iRadhesEtiketa}>{t("sot.terminiIRadhes").toUpperCase()}</Text>
-            <Ikona emri={ikonat.djathtas} madhesia={18} ngjyra="#FFFFFF" />
-          </View>
-          <Text style={styles.iRadhesOra}>{iRadhes.ora_lokale}</Text>
-          <Text style={styles.iRadhesKlienti}>{iRadhes.klienti_emri}</Text>
-          <Text style={styles.iRadhesSherbimi}>
-            {iRadhes.sherbimi_emri} · {t(`statuset.${iRadhes.statusi}`)}
-          </Text>
-        </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => hapTerminin(iRadhes.id, data)}
+            style={({ pressed }) => [styles.iRadhes, pressed && styles.shtypur]}
+          >
+            <Image
+              source={FOTO_E_LOKALIT}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+            />
+            <LinearGradient
+              colors={["rgba(0,0,0,0.35)", "rgba(0,0,0,0.85)"]}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={styles.iRadhesKoka}>
+              <Text style={styles.iRadhesEtiketa}>
+                {t("sot.terminiIRadhes").toUpperCase()}
+              </Text>
+              <Ikona emri={ikonat.djathtas} madhesia={18} ngjyra="#FFFFFF" />
+            </View>
+            <Text style={styles.iRadhesOra}>{iRadhes.ora_lokale}</Text>
+            <Text style={styles.iRadhesKlienti}>{iRadhes.klienti_emri}</Text>
+            <Text style={styles.iRadhesSherbimi}>
+              {emriNeGjuhe(iRadhes.sherbimi_emri)} ·{" "}
+              {t(`statuset.${iRadhes.statusi}`)}
+            </Text>
+          </Pressable>
         </Animated.View>
       ) : (
         <View style={[styles.iRadhes, styles.iRadhesBosh]}>
@@ -176,31 +212,46 @@ export default function Sot() {
           vlera={String(numri("ne_pritje"))}
           ngjyra={statusetMeta.ne_pritje.ngjyra}
           aktiv={filtri === "ne_pritje"}
-          onPress={() => setFiltri(filtri === "ne_pritje" ? "te_gjitha" : "ne_pritje")}
+          onPress={() =>
+            setFiltri(filtri === "ne_pritje" ? "te_gjitha" : "ne_pritje")
+          }
         />
         <Statistika
           etiketa={t("statuset.konfirmuar")}
           vlera={String(numri("konfirmuar"))}
           ngjyra={statusetMeta.konfirmuar.ngjyra}
           aktiv={filtri === "konfirmuar"}
-          onPress={() => setFiltri(filtri === "konfirmuar" ? "te_gjitha" : "konfirmuar")}
+          onPress={() =>
+            setFiltri(filtri === "konfirmuar" ? "te_gjitha" : "konfirmuar")
+          }
         />
         <Statistika
           etiketa={t("sot.teArdhura")}
           vlera={formatoCmimin(teArdhurat)}
           ngjyra={statusetMeta.perfunduar.ngjyra}
           aktiv={filtri === "perfunduar"}
-          onPress={() => setFiltri(filtri === "perfunduar" ? "te_gjitha" : "perfunduar")}
+          onPress={() =>
+            setFiltri(filtri === "perfunduar" ? "te_gjitha" : "perfunduar")
+          }
         />
       </Animated.View>
 
       {/* AI: përmbledhja e ditës, kujdeset dhe sugjerimet për stafin. */}
       <View style={styles.brifingu}>
-        <BrifinguIDites key={data} lokaliId={lokali.id} data={data} terminet={lista} />
+        <BrifinguIDites
+          key={data}
+          lokaliId={lokali.id}
+          data={data}
+          terminet={lista}
+        />
       </View>
 
       <View style={styles.kerkimi}>
-        <Ikona emri={ikonat.kerko} madhesia={18} ngjyra={ngjyrat.tekstiZbehte} />
+        <Ikona
+          emri={ikonat.kerko}
+          madhesia={18}
+          ngjyra={ngjyrat.tekstiZbehte}
+        />
         <TextInput
           value={kerkimi}
           onChangeText={setKerkimi}
@@ -212,8 +263,16 @@ export default function Sot() {
           accessibilityLabel={t("sot.kerko")}
         />
         {kerkimi !== "" && (
-          <Pressable accessibilityRole="button" onPress={() => setKerkimi("")} hitSlop={10}>
-            <Ikona emri={ikonat.pastro} madhesia={18} ngjyra={ngjyrat.tekstiDyte} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setKerkimi("")}
+            hitSlop={10}
+          >
+            <Ikona
+              emri={ikonat.pastro}
+              madhesia={18}
+              ngjyra={ngjyrat.tekstiDyte}
+            />
           </Pressable>
         )}
       </View>
@@ -237,17 +296,24 @@ export default function Sot() {
               onPress={() => setFiltri(f)}
               style={[styles.chip, aktiv && styles.chipAktiv]}
             >
-              <Text style={[styles.chipTeksti, aktiv && styles.chipTekstiAktiv]}>
+              <Text
+                style={[styles.chipTeksti, aktiv && styles.chipTekstiAktiv]}
+              >
                 {f === "te_gjitha" ? t("sot.teGjitha") : t(`statuset.${f}`)}
               </Text>
-              <Text style={[styles.chipNumri, aktiv && styles.chipTekstiAktiv]}>{sasia}</Text>
+              <Text style={[styles.chipNumri, aktiv && styles.chipTekstiAktiv]}>
+                {sasia}
+              </Text>
             </Pressable>
           );
         })}
       </ScrollView>
 
       <Text style={styles.seksioni}>
-        {filtri === "te_gjitha" ? t("sot.orariIDites") : t(`statuset.${filtri}`)} · {teFiltruara.length}
+        {filtri === "te_gjitha"
+          ? t("sot.orariIDites")
+          : t(`statuset.${filtri}`)}{" "}
+        · {teFiltruara.length}
       </Text>
     </View>
   );
@@ -257,17 +323,27 @@ export default function Sot() {
       bounces={false}
       overScrollMode="never"
       style={styles.container}
-      contentContainerStyle={[styles.lista, { paddingTop: insets.top + hapesira.lg, paddingBottom: hapesira.xxl }]}
+      contentContainerStyle={[
+        styles.lista,
+        { paddingTop: insets.top + hapesira.lg, paddingBottom: hapesira.xxl },
+      ]}
       data={teFiltruara}
       keyExtractor={(item) => item.id}
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={koka}
       refreshControl={
-        <RefreshControl refreshing={terminet.isRefetching} onRefresh={() => void terminet.refetch()} tintColor={ngjyrat.ari} />
+        <RefreshControl
+          refreshing={terminet.isRefetching}
+          onRefresh={() => void terminet.refetch()}
+          tintColor={ngjyrat.ari}
+        />
       }
       renderItem={({ item, index }) => (
         <Animated.View>
-          <KartaTerminit termini={item} onPress={() => hapTerminin(item.id, data)} />
+          <KartaTerminit
+            termini={item}
+            onPress={() => hapTerminin(item.id, data)}
+          />
         </Animated.View>
       )}
       ListEmptyComponent={
@@ -275,17 +351,36 @@ export default function Sot() {
           <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
         ) : terminet.isError ? (
           <View style={styles.bosh}>
-            <Ikona emri={ikonat.gabim} madhesia={28} ngjyra={ngjyrat.tekstiDyte} />
-            <Text style={styles.boshTeksti}>{t("pergjithshme.gabimPapritur")}</Text>
-            <Butoni titulli={t("zbulo.provoPerseri")} varianti="dytesor" ikona={ikonat.kthe} onPress={() => terminet.refetch()} />
+            <Ikona
+              emri={ikonat.gabim}
+              madhesia={28}
+              ngjyra={ngjyrat.tekstiDyte}
+            />
+            <Text style={styles.boshTeksti}>
+              {t("pergjithshme.gabimPapritur")}
+            </Text>
+            <Butoni
+              titulli={t("zbulo.provoPerseri")}
+              varianti="dytesor"
+              ikona={ikonat.kthe}
+              onPress={() => terminet.refetch()}
+            />
           </View>
         ) : (
           <View style={styles.bosh}>
             <View style={styles.boshIkona}>
-              <Ikona emri={ikonat.bosh} madhesia={28} ngjyra={ngjyrat.tekstiDyte} />
+              <Ikona
+                emri={ikonat.bosh}
+                madhesia={28}
+                ngjyra={ngjyrat.tekstiDyte}
+              />
             </View>
-            <Text style={styles.boshTitulli}>{kaFiltra ? t("sot.asnjePerputhet") : t("sot.paTermine")}</Text>
-            <Text style={styles.boshTeksti}>{kaFiltra ? t("sot.provoKerkim") : t("sot.paTermineTeksti")}</Text>
+            <Text style={styles.boshTitulli}>
+              {kaFiltra ? t("sot.asnjePerputhet") : t("sot.paTermine")}
+            </Text>
+            <Text style={styles.boshTeksti}>
+              {kaFiltra ? t("sot.provoKerkim") : t("sot.paTermineTeksti")}
+            </Text>
             {kaFiltra ? (
               <Butoni
                 titulli={t("sot.pastroFiltrat")}
@@ -300,7 +395,9 @@ export default function Sot() {
               <Butoni
                 titulli={t("sot.shtoTermin")}
                 ikona={ikonat.shto}
-                onPress={() => router.push({ pathname: "/shto", params: { data } })}
+                onPress={() =>
+                  router.push({ pathname: "/shto", params: { data } })
+                }
               />
             )}
           </View>
@@ -318,14 +415,24 @@ type StatistikaProps = {
   onPress: () => void;
 };
 
-function Statistika({ etiketa, vlera, ngjyra, aktiv, onPress }: StatistikaProps) {
+function Statistika({
+  etiketa,
+  vlera,
+  ngjyra,
+  aktiv,
+  onPress,
+}: StatistikaProps) {
   const styles = useStilet(krijoStilet);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: aktiv }}
       onPress={onPress}
-      style={({ pressed }) => [styles.statistika, aktiv && { borderColor: ngjyra }, pressed && styles.shtypur]}
+      style={({ pressed }) => [
+        styles.statistika,
+        aktiv && { borderColor: ngjyra },
+        pressed && styles.shtypur,
+      ]}
     >
       <View style={[styles.statistikaPika, { backgroundColor: ngjyra }]} />
       <Text style={styles.statistikaVlera}>{vlera}</Text>

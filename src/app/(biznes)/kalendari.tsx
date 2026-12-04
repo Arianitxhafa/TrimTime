@@ -20,10 +20,17 @@ import KalendariIMuajit from "../../components/KalendariIMuajit";
 import KokaEBiznesit from "../../components/KokaEBiznesit";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
-import { dataISO, emriShkurterIDites, formatoDaten, ngaISO, shtoDite } from "../../lib/datat";
+import {
+  dataISO,
+  emriShkurterIDites,
+  formatoDaten,
+  ngaISO,
+  shtoDite,
+} from "../../lib/datat";
 import { formatoCmimin } from "../../lib/formatimi";
 import type { Pushimi, TerminiIKalendarit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 type Pamja = "dita" | "java";
 
@@ -38,13 +45,19 @@ function fillimiIJaves(iso: string): string {
 }
 
 // Pjesa e pushimit që bie brenda një dite, në minuta nga mesnata.
-function pushimiNeDite(p: Pushimi, data: string): { nga: number; deri: number } | null {
+function pushimiNeDite(
+  p: Pushimi,
+  data: string,
+): { nga: number; deri: number } | null {
   const fillimiIDites = ngaISO(data).getTime();
   const fundiIDites = fillimiIDites + 24 * 3_600_000;
   const nga = Math.max(new Date(p.fillon_me).getTime(), fillimiIDites);
   const deri = Math.min(new Date(p.mbaron_me).getTime(), fundiIDites);
   if (deri <= nga) return null;
-  return { nga: (nga - fillimiIDites) / 60_000, deri: (deri - fillimiIDites) / 60_000 };
+  return {
+    nga: (nga - fillimiIDites) / 60_000,
+    deri: (deri - fillimiIDites) / 60_000,
+  };
 }
 
 export default function Kalendari() {
@@ -64,7 +77,10 @@ export default function Kalendari() {
 
   const nga = pamja === "dita" ? data : fillimiIJaves(data);
   const deri = pamja === "dita" ? data : shtoDite(nga, 6);
-  const ditetEJaves = useMemo(() => Array.from({ length: 7 }, (_, i) => shtoDite(nga, i)), [nga]);
+  const ditetEJaves = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => shtoDite(nga, i)),
+    [nga],
+  );
 
   const stafi = useStafi(lokaliId);
   const orari = useOrari(lokaliId);
@@ -80,19 +96,31 @@ export default function Kalendari() {
   // Kalendari tregon orët e punës së lokalit, të zgjeruara nëse ka termine jashtë tyre.
   const { fillimi, fundi } = useMemo(() => {
     const oraret = orari.data ?? [];
-    let f = oraret.length ? Math.min(...oraret.map((o) => +o.hapet.slice(0, 2))) * 60 : 8 * 60;
+    let f = oraret.length
+      ? Math.min(...oraret.map((o) => +o.hapet.slice(0, 2))) * 60
+      : 8 * 60;
     let e = oraret.length
-      ? Math.max(...oraret.map((o) => Math.ceil(+o.mbyllet.slice(0, 2) + +o.mbyllet.slice(3) / 60))) * 60
+      ? Math.max(
+          ...oraret.map((o) =>
+            Math.ceil(+o.mbyllet.slice(0, 2) + +o.mbyllet.slice(3) / 60),
+          ),
+        ) * 60
       : 20 * 60;
     for (const x of terminet.data ?? []) {
       f = Math.min(f, Math.floor(x.minuta_e_dites / 60) * 60);
-      e = Math.max(e, Math.ceil((x.minuta_e_dites + x.kohezgjatja_min) / 60) * 60);
+      e = Math.max(
+        e,
+        Math.ceil((x.minuta_e_dites + x.kohezgjatja_min) / 60) * 60,
+      );
     }
     return { fillimi: f, fundi: Math.max(e, f + 60) };
   }, [orari.data, terminet.data]);
 
   const lartesia = (fundi - fillimi) * PX_PER_MINUTE;
-  const oret = Array.from({ length: (fundi - fillimi) / 60 + 1 }, (_, i) => fillimi / 60 + i);
+  const oret = Array.from(
+    { length: (fundi - fillimi) / 60 + 1 },
+    (_, i) => fillimi / 60 + i,
+  );
 
   function levizDiten(drejtimi: number) {
     setData(shtoDite(data, pamja === "dita" ? drejtimi : drejtimi * 7));
@@ -109,16 +137,25 @@ export default function Kalendari() {
 
   if (!lokaliId || berberet.length === 0) {
     return (
-      <View style={[styles.container, styles.qendra, { paddingTop: insets.top }]}>
+      <View
+        style={[styles.container, styles.qendra, { paddingTop: insets.top }]}
+      >
         <Ikona emri={ikonat.kalendar} madhesia={32} ngjyra={ngjyrat.ari} />
-        <Text style={styles.boshTeksti}>{lokaliId ? t("kalendari.paStaf") : t("sot.paLokal")}</Text>
+        <Text style={styles.boshTeksti}>
+          {lokaliId ? t("kalendari.paStaf") : t("sot.paLokal")}
+        </Text>
       </View>
     );
   }
 
   const kolonat =
     pamja === "dita"
-      ? berberet.map((b) => ({ celesi: b.profili_id, titulli: b.emri.split(" ")[0] || "—", data, berberiId: b.profili_id }))
+      ? berberet.map((b) => ({
+          celesi: b.profili_id,
+          titulli: b.emri.split(" ")[0] || "—",
+          data,
+          berberiId: b.profili_id,
+        }))
       : ditetEJaves.map((d) => ({
           celesi: d,
           titulli: `${emriShkurterIDites(d, t)} ${ngaISO(d).getDate()}`,
@@ -137,9 +174,13 @@ export default function Kalendari() {
 
   // Shifrat e periudhës në kokë: terminet (pa të anuluarat), të ardhurat e pritshme dhe ato të
   // mbledhura.
-  const teVlefshme = (terminet.data ?? []).filter((x) => x.statusi !== "anuluar" && x.statusi !== "nuk_erdhi");
+  const teVlefshme = (terminet.data ?? []).filter(
+    (x) => x.statusi !== "anuluar" && x.statusi !== "nuk_erdhi",
+  );
   const ePritshme = teVlefshme.reduce((shuma, x) => shuma + x.cmimi_centa, 0);
-  const eMbledhur = teVlefshme.filter((x) => x.statusi === "perfunduar").reduce((shuma, x) => shuma + x.cmimi_centa, 0);
+  const eMbledhur = teVlefshme
+    .filter((x) => x.statusi === "perfunduar")
+    .reduce((shuma, x) => shuma + x.cmimi_centa, 0);
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + hapesira.md }]}>
@@ -147,8 +188,14 @@ export default function Kalendari() {
         titulli={t("tabs.kalendari")}
         shifrat={[
           { vlera: String(teVlefshme.length), etiketa: t("kalendari.termine") },
-          { vlera: formatoCmimin(ePritshme), etiketa: t("kalendari.tePritshme") },
-          { vlera: formatoCmimin(eMbledhur), etiketa: t("kalendari.teMbledhura") },
+          {
+            vlera: formatoCmimin(ePritshme),
+            etiketa: t("kalendari.tePritshme"),
+          },
+          {
+            vlera: formatoCmimin(eMbledhur),
+            etiketa: t("kalendari.teMbledhura"),
+          },
         ]}
       />
       <View style={styles.koka}>
@@ -161,19 +208,36 @@ export default function Kalendari() {
               onPress={() => setPamja(p)}
               style={[styles.pamja, pamja === p && styles.pamjaAktive]}
             >
-              <Text style={[styles.pamjaTeksti, pamja === p && styles.pamjaTekstiAktiv]}>{t(`kalendari.${p}`)}</Text>
+              <Text
+                style={[
+                  styles.pamjaTeksti,
+                  pamja === p && styles.pamjaTekstiAktiv,
+                ]}
+              >
+                {t(`kalendari.${p}`)}
+              </Text>
             </Pressable>
           ))}
         </View>
         {data !== sot && (
-          <Pressable accessibilityRole="button" onPress={() => setData(sot)} style={styles.sot} hitSlop={6}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setData(sot)}
+            style={styles.sot}
+            hitSlop={6}
+          >
             <Text style={styles.sotTeksti}>{t("kalendari.sot")}</Text>
           </Pressable>
         )}
       </View>
 
       <View style={styles.navigimi}>
-        <Pressable accessibilityRole="button" onPress={() => levizDiten(-1)} hitSlop={10} style={styles.shigjeta}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => levizDiten(-1)}
+          hitSlop={10}
+          style={styles.shigjeta}
+        >
           <Ikona emri={ikonat.majtas} madhesia={18} ngjyra={ngjyrat.teksti} />
         </Pressable>
         {/* Data hap kalendarin e muajit, për të kaluar shpejt në çdo ditë. */}
@@ -186,10 +250,17 @@ export default function Kalendari() {
         >
           <Ikona emri={ikonat.kalendar} madhesia={15} ngjyra={ngjyrat.ari} />
           <Text style={styles.periudha}>
-            {pamja === "dita" ? formatoDaten(data, t) : `${formatoDaten(nga, t)} – ${formatoDaten(deri, t)}`}
+            {pamja === "dita"
+              ? formatoDaten(data, t)
+              : `${formatoDaten(nga, t)} – ${formatoDaten(deri, t)}`}
           </Text>
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => levizDiten(1)} hitSlop={10} style={styles.shigjeta}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => levizDiten(1)}
+          hitSlop={10}
+          style={styles.shigjeta}
+        >
           <Ikona emri={ikonat.djathtas} madhesia={18} ngjyra={ngjyrat.teksti} />
         </Pressable>
       </View>
@@ -203,7 +274,10 @@ export default function Kalendari() {
           style={styles.filtratScroll}
           contentContainerStyle={styles.filtrat}
         >
-          {[{ profili_id: null, emri: t("kalendari.teGjithe") }, ...berberet].map((b) => {
+          {[
+            { profili_id: null, emri: t("kalendari.teGjithe") },
+            ...berberet,
+          ].map((b) => {
             const aktiv = berberiIJaves === b.profili_id;
             return (
               <Pressable
@@ -213,28 +287,54 @@ export default function Kalendari() {
                 onPress={() => setBerberiIJaves(b.profili_id)}
                 style={[styles.chip, aktiv && styles.chipAktiv]}
               >
-                <Text style={[styles.chipTeksti, aktiv && styles.chipTekstiAktiv]}>{b.emri.split(" ")[0]}</Text>
+                <Text
+                  style={[styles.chipTeksti, aktiv && styles.chipTekstiAktiv]}
+                >
+                  {b.emri.split(" ")[0]}
+                </Text>
               </Pressable>
             );
           })}
         </ScrollView>
       )}
 
-      <ScrollView bounces={false} overScrollMode="never" style={styles.trupi} contentContainerStyle={{ paddingBottom: hapesira.xxl }}>
-        <Animated.View key={`${pamja}-${nga}-${berberiIJaves ?? ""}`} style={styles.rreshti}>
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        style={styles.trupi}
+        contentContainerStyle={{ paddingBottom: hapesira.xxl }}
+      >
+        <Animated.View
+          key={`${pamja}-${nga}-${berberiIJaves ?? ""}`}
+          style={styles.rreshti}
+        >
           <View style={{ width: GJERESIA_E_ORES, paddingTop: 36 }}>
             {oret.map((o) => (
-              <Text key={o} style={[styles.ora, { top: (o * 60 - fillimi) * PX_PER_MINUTE + 36 - 7 }]}>
+              <Text
+                key={o}
+                style={[
+                  styles.ora,
+                  { top: (o * 60 - fillimi) * PX_PER_MINUTE + 36 - 7 },
+                ]}
+              >
                 {String(o).padStart(2, "0")}:00
               </Text>
             ))}
           </View>
 
-          <ScrollView bounces={false} overScrollMode="never" horizontal scrollEnabled={pamja === "dita"} showsHorizontalScrollIndicator={false}>
+          <ScrollView
+            bounces={false}
+            overScrollMode="never"
+            horizontal
+            scrollEnabled={pamja === "dita"}
+            showsHorizontalScrollIndicator={false}
+          >
             {kolonat.map((k) => {
               const eSotme = k.data === sot;
               const terminetEKolones = (terminet.data ?? []).filter(
-                (x) => x.data_lokale === k.data && (!k.berberiId || x.berberi_id === k.berberiId),
+                (x) =>
+                  x.data_lokale === k.data &&
+                  (!k.berberiId || x.berberi_id === k.berberiId),
               );
               const pushimetEKolones = (pushimet.data ?? [])
                 .filter((p) => !k.berberiId || p.profili_id === k.berberiId)
@@ -243,29 +343,56 @@ export default function Kalendari() {
 
               return (
                 <View key={k.celesi} style={{ width: gjeresiaEKolones }}>
-                  <Text style={[styles.kolonaTitulli, eSotme && pamja === "java" && styles.eSotme]} numberOfLines={1}>
+                  <Text
+                    style={[
+                      styles.kolonaTitulli,
+                      eSotme && pamja === "java" && styles.eSotme,
+                    ]}
+                    numberOfLines={1}
+                  >
                     {k.titulli}
                   </Text>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t("sot.shtoTermin")}
-                    onPress={() => router.push({ pathname: "/shto", params: { data: k.data } })}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/shto",
+                        params: { data: k.data },
+                      })
+                    }
                     style={[styles.kolona, { height: lartesia }]}
                   >
                     {oret.slice(0, -1).map((o) => (
                       <View
                         key={o}
-                        style={[styles.vijaEOres, { top: (o * 60 - fillimi) * PX_PER_MINUTE }]}
+                        style={[
+                          styles.vijaEOres,
+                          { top: (o * 60 - fillimi) * PX_PER_MINUTE },
+                        ]}
                       />
                     ))}
 
                     {pushimetEKolones.map(({ id, pjesa }) => {
-                      const top = Math.max(0, (pjesa!.nga - fillimi) * PX_PER_MINUTE);
-                      const fund = Math.min(lartesia, (pjesa!.deri - fillimi) * PX_PER_MINUTE);
+                      const top = Math.max(
+                        0,
+                        (pjesa!.nga - fillimi) * PX_PER_MINUTE,
+                      );
+                      const fund = Math.min(
+                        lartesia,
+                        (pjesa!.deri - fillimi) * PX_PER_MINUTE,
+                      );
                       if (fund <= top) return null;
                       return (
-                        <View key={id} style={[styles.pushimi, { top, height: fund - top }]}>
-                          {pamja === "dita" && <Text style={styles.pushimiTeksti}>{t("kalendari.pushim")}</Text>}
+                        <View
+                          key={id}
+                          style={[styles.pushimi, { top, height: fund - top }]}
+                        >
+                          {pamja === "dita" && (
+                            <Text style={styles.pushimiTeksti}>
+                              {t("kalendari.pushim")}
+                            </Text>
+                          )}
                         </View>
                       );
                     })}
@@ -280,9 +407,13 @@ export default function Kalendari() {
                       />
                     ))}
 
-                    {eSotme && minutatTani >= fillimi && minutatTani <= fundi && (
-                      <VijaETanishme top={(minutatTani - fillimi) * PX_PER_MINUTE} />
-                    )}
+                    {eSotme &&
+                      minutatTani >= fillimi &&
+                      minutatTani <= fundi && (
+                        <VijaETanishme
+                          top={(minutatTani - fillimi) * PX_PER_MINUTE}
+                        />
+                      )}
                   </Pressable>
                 </View>
               );
@@ -338,14 +469,27 @@ function Blloku({
     <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={`${termini.klienti_emri}, ${termini.ora_lokale}`}
-      onPress={() => router.push({ pathname: "/termini/[id]", params: { id: termini.id, data: termini.data_lokale } })}
+      onPress={() =>
+        router.push({
+          pathname: "/termini/[id]",
+          params: { id: termini.id, data: termini.data_lokale },
+        })
+      }
       style={[
         styles.blloku,
-        { top, height: lartesia, backgroundColor: meta.sfondi, borderLeftColor: meta.ngjyra },
+        {
+          top,
+          height: lartesia,
+          backgroundColor: meta.sfondi,
+          borderLeftColor: meta.ngjyra,
+        },
         termini.statusi === "anuluar" && styles.bllokuAnuluar,
       ]}
     >
-      <Text style={[styles.bllokuOra, { color: meta.ngjyra }]} numberOfLines={1}>
+      <Text
+        style={[styles.bllokuOra, { color: meta.ngjyra }]}
+        numberOfLines={1}
+      >
         {termini.ora_lokale}
       </Text>
       {!kompakt && (
@@ -355,7 +499,7 @@ function Blloku({
           </Text>
           {lartesia > 52 && (
             <Text style={styles.bllokuSherbimi} numberOfLines={1}>
-              {termini.sherbimi_emri}
+              {emriNeGjuhe(termini.sherbimi_emri)}
             </Text>
           )}
         </>

@@ -4,7 +4,15 @@ import * as LidhjetExpo from "expo-linking";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import {
+  Linking,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali } from "../api/lokalet";
 import { useOrari } from "../api/orari";
@@ -13,7 +21,11 @@ import { useBesnikeria } from "../api/besnikeria";
 import { usePortofoli } from "../api/portofoli";
 import { usePromocionet } from "../api/promocionet";
 import { useStafi } from "../api/stafi";
-import { permbledhjaEVleresimeve, useVleresimetELokalit, useVleresimetNgaGoogle } from "../api/vleresimet";
+import {
+  permbledhjaEVleresimeve,
+  useVleresimetELokalit,
+  useVleresimetNgaGoogle,
+} from "../api/vleresimet";
 import Avatar from "./Avatar";
 import Butoni from "./Butoni";
 import EkraniINgarkimit from "./EkraniINgarkimit";
@@ -32,8 +44,14 @@ import { formatoCmimin, formatoKohezgjatjen } from "../lib/formatimi";
 import { pershkrimiIPromocionit, vlenSot } from "../lib/promocionet";
 import type { Lokali, Sherbimi } from "../lib/tipet";
 import { useHapUdhezimet } from "../api/udhezimet";
-import { FOTO_E_LOKALIT, FOTOT_E_STUDIOS, INSTAGRAMI, STUDIO_ID } from "../lib/studio";
+import {
+  FOTO_E_LOKALIT,
+  FOTOT_E_STUDIOS,
+  INSTAGRAMI,
+  STUDIO_ID,
+} from "../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
+import { emriNeGjuhe, pershkrimiNeGjuhe } from "../lib/emratNeGjuhe";
 
 type Props = {
   id: string;
@@ -70,8 +88,15 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
         <Stack.Screen options={{ title: "" }} />
         <Ikona emri={ikonat.anulo} madhesia={32} ngjyra={ngjyrat.tekstiDyte} />
         <Text style={styles.boshTitulli}>{t("profiliLokalit.nukUGjet")}</Text>
-        <Text style={styles.boshTeksti}>{t("profiliLokalit.nukUGjetTeksti")}</Text>
-        <Butoni titulli={t("profiliLokalit.kthehu")} varianti="dytesor" ikona={ikonat.kthe} onPress={() => router.back()} />
+        <Text style={styles.boshTeksti}>
+          {t("profiliLokalit.nukUGjetTeksti")}
+        </Text>
+        <Butoni
+          titulli={t("profiliLokalit.kthehu")}
+          varianti="dytesor"
+          ikona={ikonat.kthe}
+          onPress={() => router.back()}
+        />
       </View>
     );
   }
@@ -85,7 +110,8 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
   // Pa orar në TrimTime (shumica e lokaleve nga OpenStreetMap) nuk themi "Mbyllur": orari nuk dihet.
   const kaOrar = (orari.data ?? []).length > 0;
   // Vetëm klientët rezervojnë; pronari e sheh profilin si parapamje.
-  const mundTeRezervoje = !ngaOsm && modi === "klient" && sherbimetAktive.length > 0;
+  const mundTeRezervoje =
+    !ngaOsm && modi === "klient" && sherbimetAktive.length > 0;
   // Lokalet pa rezervim online: shiriti poshtë thërret lokalin ose hap udhëzimet.
   const meTelefon = !mundTeRezervoje && modi === "klient";
   const thirr = () => Linking.openURL(`tel:${l.telefoni?.replace(/\s/g, "")}`);
@@ -102,37 +128,58 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
   return (
     <View style={styles.container}>
       <Stack.Screen
-        options={{ title: "", headerTransparent: true, headerStyle: { backgroundColor: "transparent" }, headerTintColor: "#FFFFFF" }}
+        options={{
+          title: "",
+          headerTransparent: true,
+          headerStyle: { backgroundColor: "transparent" },
+          headerTintColor: "#FFFFFF",
+        }}
       />
       <ScrollView
         bounces={false}
         overScrollMode="never"
-        contentContainerStyle={{ paddingBottom: hapesira.xxl + insets.bottom + mbiTabet }}
+        contentContainerStyle={{
+          paddingBottom: hapesira.xxl + insets.bottom + mbiTabet,
+        }}
       >
         {l.id === STUDIO_ID ? (
           <KopertinaEStudios lartesia={440 + insets.top}>
             <Text style={[styles.rubrika, styles.mbiFoto]}>
               {l.qyteti} · {t("studio.etiketa")}
             </Text>
-            <Text style={[styles.emri, styles.mbiFoto, styles.emriIMadh]}>{l.emri}</Text>
+            <Text style={[styles.emri, styles.mbiFoto, styles.emriIMadh]}>
+              {l.emri}
+            </Text>
             <Statusi lokali={l} kaOrar={kaOrar} mbiFoto />
           </KopertinaEStudios>
         ) : (
-        /* Fotoja e lokalit, ose tabela e gjeneruar e berberisë kur fotoja mungon. */
-        <View style={[styles.kopertina, { height: 320 + insets.top }]}>
-          <KopertinaELokalit emri={l.emri} fotoUrl={l.kopertina_url} meHije style={StyleSheet.absoluteFill} />
-          <LinearGradient colors={["rgba(10,22,16,0.55)", "rgba(10,22,16,0)"]} style={styles.hijaLart} />
-          <View style={styles.koka}>
-            <Text style={[styles.rubrika, styles.mbiFoto]}>{l.qyteti}</Text>
-            <Text style={[styles.emri, styles.mbiFoto]}>{l.emri}</Text>
-            <Statusi lokali={l} kaOrar={kaOrar} mbiFoto />
+          /* Fotoja e lokalit, ose tabela e gjeneruar e berberisë kur fotoja mungon. */
+          <View style={[styles.kopertina, { height: 320 + insets.top }]}>
+            <KopertinaELokalit
+              emri={l.emri}
+              fotoUrl={l.kopertina_url}
+              meHije
+              style={StyleSheet.absoluteFill}
+            />
+            <LinearGradient
+              colors={["rgba(10,22,16,0.55)", "rgba(10,22,16,0)"]}
+              style={styles.hijaLart}
+            />
+            <View style={styles.koka}>
+              <Text style={[styles.rubrika, styles.mbiFoto]}>{l.qyteti}</Text>
+              <Text style={[styles.emri, styles.mbiFoto]}>{l.emri}</Text>
+              <Statusi lokali={l} kaOrar={kaOrar} mbiFoto />
+            </View>
           </View>
-        </View>
         )}
 
         <View style={styles.permbajtja}>
           <View style={styles.adresaRreshti}>
-            <Ikona emri={ikonat.harta} madhesia={16} ngjyra={ngjyrat.tekstiDyte} />
+            <Ikona
+              emri={ikonat.harta}
+              madhesia={16}
+              ngjyra={ngjyrat.tekstiDyte}
+            />
             <Text style={styles.adresa}>
               {l.adresa}, {l.qyteti}
             </Text>
@@ -152,22 +199,40 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
               onPress={udhezimet}
             />
             {l.id === STUDIO_ID ? (
-              <Veprimi ikona={ikonat.kamera} teksti="Instagram" onPress={() => void Linking.openURL(INSTAGRAMI)} />
+              <Veprimi
+                ikona={ikonat.kamera}
+                teksti="Instagram"
+                onPress={() => void Linking.openURL(INSTAGRAMI)}
+              />
             ) : null}
             <Veprimi
               ikona={ikonat.ndaj}
               teksti={t("profiliLokalit.ndaj")}
-              onPress={() => Share.share({ message: `${l.emri} · ${l.adresa}, ${l.qyteti}\n${LidhjetExpo.createURL(`/lokali/${l.id}`)}` })}
+              onPress={() =>
+                Share.share({
+                  message: `${l.emri} · ${l.adresa}, ${l.qyteti}\n${LidhjetExpo.createURL(`/lokali/${l.id}`)}`,
+                })
+              }
             />
           </View>
 
           {/* Rezervimi: kartë e palëvizshme nën butonat, jo shirit që noton mbi shërbimet. */}
           {mundTeRezervoje && (
             <View style={styles.fundi}>
-              {l.id === STUDIO_ID ? <Image source={FOTO_E_LOKALIT} style={styles.fundiFoto} contentFit="cover" /> : null}
+              {l.id === STUDIO_ID ? (
+                <Image
+                  source={FOTO_E_LOKALIT}
+                  style={styles.fundiFoto}
+                  contentFit="cover"
+                />
+              ) : null}
               <View style={styles.fundiTeksti}>
                 {l.cmimi_min !== null && (
-                  <Text style={styles.fundiCmimi}>{t("lokali.ngaCmimi", { cmimi: formatoCmimin(l.cmimi_min) })}</Text>
+                  <Text style={styles.fundiCmimi}>
+                    {t("lokali.ngaCmimi", {
+                      cmimi: formatoCmimin(l.cmimi_min),
+                    })}
+                  </Text>
                 )}
                 <Text style={styles.fundiShenim}>
                   {l.anulimi_deri_ore > 0
@@ -175,27 +240,50 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
                     : t("rezervimi.anulimiKurdo")}
                 </Text>
               </View>
-              <Butoni titulli={t("profiliLokalit.rezervo")} ikona={ikonat.kalendar} onPress={() => hapRezervimin()} style={styles.rezervo} />
+              <Butoni
+                titulli={t("profiliLokalit.rezervo")}
+                ikona={ikonat.kalendar}
+                onPress={() => hapRezervimin()}
+                style={styles.rezervo}
+              />
             </View>
           )}
 
           {meTelefon && (
             <View style={styles.fundi}>
               <View style={styles.fundiTeksti}>
-                <Text style={styles.fundiCmimi}>{l.telefoni ? t("lokali.meTelefon") : t("lokali.paTermin")}</Text>
-                <Text style={styles.fundiShenim}>{t("rezervimi.gabimLokali")}</Text>
+                <Text style={styles.fundiCmimi}>
+                  {l.telefoni ? t("lokali.meTelefon") : t("lokali.paTermin")}
+                </Text>
+                <Text style={styles.fundiShenim}>
+                  {t("rezervimi.gabimLokali")}
+                </Text>
               </View>
               {l.telefoni ? (
-                <Butoni titulli={t("profiliLokalit.thirr")} ikona={ikonat.telefoni} onPress={thirr} style={styles.rezervo} />
+                <Butoni
+                  titulli={t("profiliLokalit.thirr")}
+                  ikona={ikonat.telefoni}
+                  onPress={thirr}
+                  style={styles.rezervo}
+                />
               ) : (
-                <Butoni titulli={t("profiliLokalit.udhezimet")} ikona={ikonat.harta} onPress={udhezimet} style={styles.rezervo} />
+                <Butoni
+                  titulli={t("profiliLokalit.udhezimet")}
+                  ikona={ikonat.harta}
+                  onPress={udhezimet}
+                  style={styles.rezervo}
+                />
               )}
             </View>
           )}
 
-          {!ngaOsm && <Text style={styles.seksioni}>{t("profiliLokalit.sherbimet")}</Text>}
+          {!ngaOsm && (
+            <Text style={styles.seksioni}>{t("profiliLokalit.sherbimet")}</Text>
+          )}
           {ngaOsm ? null : sherbimetAktive.length === 0 ? (
-            <Text style={styles.paTeDhena}>{t("profiliLokalit.paSherbime")}</Text>
+            <Text style={styles.paTeDhena}>
+              {t("profiliLokalit.paSherbime")}
+            </Text>
           ) : (
             <View style={styles.grupi}>
               {sherbimetAktive.map((s, i) => (
@@ -204,27 +292,55 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
                   accessibilityRole={mundTeRezervoje ? "button" : undefined}
                   disabled={!mundTeRezervoje}
                   onPress={() => hapRezervimin(s.id)}
-                  style={({ pressed }) => [styles.sherbimi, i > 0 && styles.meKufi, pressed && styles.shtypur]}
+                  style={({ pressed }) => [
+                    styles.sherbimi,
+                    i > 0 && styles.meKufi,
+                    pressed && styles.shtypur,
+                  ]}
                 >
                   <View style={styles.sherbimiTeksti}>
-                    <Text style={styles.sherbimiEmri}>{s.emri}</Text>
-                    {s.pershkrimi ? <Text style={styles.sherbimiPershkrimi}>{s.pershkrimi}</Text> : null}
-                    <Text style={styles.sherbimiKoha}>{formatoKohezgjatjen(s.kohezgjatja_min)}</Text>
+                    <Text style={styles.sherbimiEmri}>
+                      {emriNeGjuhe(s.emri, s.emri_en)}
+                    </Text>
+                    {s.pershkrimi ? (
+                      <Text style={styles.sherbimiPershkrimi}>
+                        {pershkrimiNeGjuhe(s.pershkrimi, s.pershkrimi_en)}
+                      </Text>
+                    ) : null}
+                    <Text style={styles.sherbimiKoha}>
+                      {formatoKohezgjatjen(s.kohezgjatja_min)}
+                    </Text>
                   </View>
-                  <Text style={styles.sherbimiCmimi}>{formatoCmimin(s.cmimi_centa)}</Text>
-                  {mundTeRezervoje && <Ikona emri={ikonat.djathtas} madhesia={16} ngjyra={ngjyrat.tekstiZbehte} />}
+                  <Text style={styles.sherbimiCmimi}>
+                    {formatoCmimin(s.cmimi_centa)}
+                  </Text>
+                  {mundTeRezervoje && (
+                    <Ikona
+                      emri={ikonat.djathtas}
+                      madhesia={16}
+                      ngjyra={ngjyrat.tekstiZbehte}
+                    />
+                  )}
                 </Pressable>
               ))}
             </View>
           )}
 
-          {!ngaOsm && <Ofertat lokali={l} sherbimet={sherbimetAktive} kaKarte={modi === "klient"} />}
+          {!ngaOsm && (
+            <Ofertat
+              lokali={l}
+              sherbimet={sherbimetAktive}
+              kaKarte={modi === "klient"}
+            />
+          )}
 
           {!ngaOsm && <Punimet lokaliId={l.id} />}
 
           {berberet.length > 0 && (
             <>
-              <Text style={styles.seksioni}>{t("profiliLokalit.berberet")}</Text>
+              <Text style={styles.seksioni}>
+                {t("profiliLokalit.berberet")}
+              </Text>
               <ScrollView
                 bounces={false}
                 overScrollMode="never"
@@ -247,30 +363,41 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
 
           <Text style={styles.seksioni}>{t("profiliLokalit.orari")}</Text>
           {!kaOrar && orari.isSuccess ? (
-            <Text style={styles.paTeDhena}>{t("profiliLokalit.orariINjohur")}</Text>
+            <Text style={styles.paTeDhena}>
+              {t("profiliLokalit.orariINjohur")}
+            </Text>
           ) : (
-          <View style={styles.grupi}>
-            {RENDI_I_DITEVE.map((dita, i) => {
-              const intervalet = (orari.data ?? []).filter((o) => o.dita === dita);
-              const eSotme = dita === sot;
-              return (
-                <View key={dita} style={[styles.orariRreshti, i > 0 && styles.meKufi]}>
-                  <Text style={[styles.orariDita, eSotme && styles.eSotme]}>
-                    {t(celesiIDites(dita))}
-                    {eSotme ? ` · ${t("profiliLokalit.sot")}` : ""}
-                  </Text>
-                  <Text style={[styles.orariOret, eSotme && styles.eSotme]}>
-                    {intervalet.length === 0
-                      ? t("orari.mbyllur")
-                      : intervalet.map((o) => `${o.hapet}–${o.mbyllet}`).join(", ")}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+            <View style={styles.grupi}>
+              {RENDI_I_DITEVE.map((dita, i) => {
+                const intervalet = (orari.data ?? []).filter(
+                  (o) => o.dita === dita,
+                );
+                const eSotme = dita === sot;
+                return (
+                  <View
+                    key={dita}
+                    style={[styles.orariRreshti, i > 0 && styles.meKufi]}
+                  >
+                    <Text style={[styles.orariDita, eSotme && styles.eSotme]}>
+                      {t(celesiIDites(dita))}
+                      {eSotme ? ` · ${t("profiliLokalit.sot")}` : ""}
+                    </Text>
+                    <Text style={[styles.orariOret, eSotme && styles.eSotme]}>
+                      {intervalet.length === 0
+                        ? t("orari.mbyllur")
+                        : intervalet
+                            .map((o) => `${o.hapet}–${o.mbyllet}`)
+                            .join(", ")}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
           )}
 
-          {!ngaOsm && <VleresimetEFundit lokaliId={l.id} numri={l.nr_vleresimeve} />}
+          {!ngaOsm && (
+            <VleresimetEFundit lokaliId={l.id} numri={l.nr_vleresimeve} />
+          )}
 
           {l.pershkrimi ? (
             <>
@@ -281,39 +408,69 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
 
           {ngaOsm && (
             <Text style={styles.atribuimi}>
-              {l.burimi === "numrat" ? t("pergjithshme.atribuimiNumrat") : t("pergjithshme.atribuimiOsm")}
+              {l.burimi === "numrat"
+                ? t("pergjithshme.atribuimiNumrat")
+                : t("pergjithshme.atribuimiOsm")}
             </Text>
           )}
         </View>
       </ScrollView>
-
     </View>
   );
 }
 
 // "Hapur · ★ 4.9 (23)" me mono; vlerësimi hap të gjitha vlerësimet. Pa orar, statusi nuk shfaqet.
-function Statusi({ lokali: l, kaOrar, mbiFoto = false }: { lokali: Lokali; kaOrar: boolean; mbiFoto?: boolean }) {
-  const permbledhja = permbledhjaEVleresimeve(l, useVleresimetNgaGoogle(l.id).data ?? []);
+function Statusi({
+  lokali: l,
+  kaOrar,
+  mbiFoto = false,
+}: {
+  lokali: Lokali;
+  kaOrar: boolean;
+  mbiFoto?: boolean;
+}) {
+  const permbledhja = permbledhjaEVleresimeve(
+    l,
+    useVleresimetNgaGoogle(l.id).data ?? [],
+  );
   const { t } = useTranslation();
   const { ngjyrat, statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);
-  const ngjyra = l.i_hapur_tani ? (mbiFoto ? "#9FD3A9" : statusetMeta.konfirmuar.ngjyra) : mbiFoto ? "rgba(255,255,255,0.75)" : ngjyrat.tekstiDyte;
+  const ngjyra = l.i_hapur_tani
+    ? mbiFoto
+      ? "#9FD3A9"
+      : statusetMeta.konfirmuar.ngjyra
+    : mbiFoto
+      ? "rgba(255,255,255,0.75)"
+      : ngjyrat.tekstiDyte;
 
   return (
     <View style={styles.statusiRreshti}>
       {kaOrar && (
         <>
           <View style={[styles.pika, { backgroundColor: ngjyra }]} />
-          <Text style={[styles.statusi, { color: ngjyra }]}>{l.i_hapur_tani ? t("lokali.hapur") : t("lokali.mbyllur")}</Text>
+          <Text style={[styles.statusi, { color: ngjyra }]}>
+            {l.i_hapur_tani ? t("lokali.hapur") : t("lokali.mbyllur")}
+          </Text>
         </>
       )}
       {permbledhja && (
         <Pressable
           accessibilityRole="link"
-          onPress={() => router.push({ pathname: "/vleresimet/[lokaliId]", params: { lokaliId: l.id } })}
+          onPress={() =>
+            router.push({
+              pathname: "/vleresimet/[lokaliId]",
+              params: { lokaliId: l.id },
+            })
+          }
           hitSlop={8}
         >
-          <Text style={[styles.statusi, { color: mbiFoto ? "#FFFFFF" : ngjyrat.teksti }]}>
+          <Text
+            style={[
+              styles.statusi,
+              { color: mbiFoto ? "#FFFFFF" : ngjyrat.teksti },
+            ]}
+          >
             ★ {permbledhja.mesatarja.toFixed(1)} ({permbledhja.numri}) →
           </Text>
         </Pressable>
@@ -323,7 +480,15 @@ function Statusi({ lokali: l, kaOrar, mbiFoto = false }: { lokali: Lokali; kaOra
 }
 
 // Promocionet që vlejnë sot dhe karta e besnikërisë (me progresin e klientit kur ka hyrë).
-function Ofertat({ lokali, sherbimet, kaKarte }: { lokali: Lokali; sherbimet: Sherbimi[]; kaKarte: boolean }) {
+function Ofertat({
+  lokali,
+  sherbimet,
+  kaKarte,
+}: {
+  lokali: Lokali;
+  sherbimet: Sherbimi[];
+  kaKarte: boolean;
+}) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -346,11 +511,15 @@ function Ofertat({ lokali, sherbimet, kaKarte }: { lokali: Lokali; sherbimet: Sh
         {teVlefshme.map((p) => (
           <View key={p.id} style={styles.oferta}>
             <View style={styles.ofertaPerqindja}>
-              <Text style={styles.ofertaPerqindjaTeksti}>{t("promocionet.etiketa", { perqindja: p.perqindja })}</Text>
+              <Text style={styles.ofertaPerqindjaTeksti}>
+                {t("promocionet.etiketa", { perqindja: p.perqindja })}
+              </Text>
             </View>
             <View style={styles.ofertaTeksti}>
               <Text style={styles.ofertaTitulli}>{p.titulli}</Text>
-              <Text style={styles.ofertaPershkrimi}>{pershkrimiIPromocionit(p, t, sherbimet)}</Text>
+              <Text style={styles.ofertaPershkrimi}>
+                {pershkrimiIPromocionit(p, t, sherbimet)}
+              </Text>
             </View>
           </View>
         ))}
@@ -372,8 +541,14 @@ function Ofertat({ lokali, sherbimet, kaKarte }: { lokali: Lokali; sherbimet: Sh
       </View>
       {teVlefshme.length > 0 && (
         <View style={styles.ofertaShenim}>
-          <Ikona emri={ikonat.etiketa} madhesia={13} ngjyra={ngjyrat.tekstiZbehte} />
-          <Text style={styles.ofertaShenimTeksti}>{t("rezervimi.paguanNeLokal")}</Text>
+          <Ikona
+            emri={ikonat.etiketa}
+            madhesia={13}
+            ngjyra={ngjyrat.tekstiZbehte}
+          />
+          <Text style={styles.ofertaShenimTeksti}>
+            {t("rezervimi.paguanNeLokal")}
+          </Text>
         </View>
       )}
     </>
@@ -404,7 +579,12 @@ function Punimet({ lokaliId }: { lokaliId: string }) {
           contentContainerStyle={styles.punimet}
         >
           {FOTOT_E_STUDIOS.slice(1).map((burimi, i) => (
-            <Image key={i} source={burimi} style={styles.punimiIMadh} contentFit="cover" />
+            <Image
+              key={i}
+              source={burimi}
+              style={styles.punimiIMadh}
+              contentFit="cover"
+            />
           ))}
         </ScrollView>
       </>
@@ -429,17 +609,33 @@ function Punimet({ lokaliId }: { lokaliId: string }) {
             accessibilityLabel={f.pershkrimi ?? t("portofoli.titulli")}
             onPress={() => setHapur(i)}
           >
-            <Image source={{ uri: f.foto_url }} style={styles.punimi} contentFit="cover" transition={200} />
+            <Image
+              source={{ uri: f.foto_url }}
+              style={styles.punimi}
+              contentFit="cover"
+              transition={200}
+            />
           </Pressable>
         ))}
       </ScrollView>
-      <GaleriaEPlote key={hapur ?? -1} fotot={fotot} indeksi={hapur} onMbyll={() => setHapur(null)} />
+      <GaleriaEPlote
+        key={hapur ?? -1}
+        fotot={fotot}
+        indeksi={hapur}
+        onMbyll={() => setHapur(null)}
+      />
     </>
   );
 }
 
 // Dy vlerësimet më të fundit dhe lidhja për të gjitha.
-function VleresimetEFundit({ lokaliId, numri }: { lokaliId: string; numri: number }) {
+function VleresimetEFundit({
+  lokaliId,
+  numri,
+}: {
+  lokaliId: string;
+  numri: number;
+}) {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const vleresimet = useVleresimetELokalit(lokaliId);
@@ -449,11 +645,18 @@ function VleresimetEFundit({ lokaliId, numri }: { lokaliId: string; numri: numbe
   return (
     <>
       <View style={styles.seksioniRreshti}>
-        <Text style={[styles.seksioni, styles.seksioniNeRresht]}>{t("vleresimet.titulli")}</Text>
+        <Text style={[styles.seksioni, styles.seksioniNeRresht]}>
+          {t("vleresimet.titulli")}
+        </Text>
         {(numri > 2 || ngaGoogle.length > 0) && (
           <Pressable
             accessibilityRole="link"
-            onPress={() => router.push({ pathname: "/vleresimet/[lokaliId]", params: { lokaliId } })}
+            onPress={() =>
+              router.push({
+                pathname: "/vleresimet/[lokaliId]",
+                params: { lokaliId },
+              })
+            }
             hitSlop={8}
           >
             <Text style={styles.lidhja}>{t("vleresimet.shikoTeGjitha")}</Text>
@@ -462,7 +665,9 @@ function VleresimetEFundit({ lokaliId, numri }: { lokaliId: string; numri: numbe
       </View>
       {teFundit.length === 0 ? (
         ngaGoogle.length === 0 ? (
-          <Text style={styles.paTeDhena}>{vleresimet.isPending ? " " : t("vleresimet.paVleresime")}</Text>
+          <Text style={styles.paTeDhena}>
+            {vleresimet.isPending ? " " : t("vleresimet.paVleresime")}
+          </Text>
         ) : null
       ) : (
         <View style={styles.vleresimet}>
@@ -478,7 +683,15 @@ function VleresimetEFundit({ lokaliId, numri }: { lokaliId: string; numri: numbe
   );
 }
 
-function Veprimi({ ikona, teksti, onPress }: { ikona: EmriIkones; teksti: string; onPress: () => void }) {
+function Veprimi({
+  ikona,
+  teksti,
+  onPress,
+}: {
+  ikona: EmriIkones;
+  teksti: string;
+  onPress: () => void;
+}) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   return (

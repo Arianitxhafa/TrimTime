@@ -18,7 +18,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali } from "../../api/lokalet";
 import { useSherbimet } from "../../api/sherbimet";
 import { useStafi } from "../../api/stafi";
-import { useListaImeEPritjes, useShtoNeListenEPritjes } from "../../api/listaEPritjes";
+import {
+  useListaImeEPritjes,
+  useShtoNeListenEPritjes,
+} from "../../api/listaEPritjes";
 import { bashkangjitFotonEStilit } from "../../api/stili";
 import { useAuth } from "../../context/AuthContext";
 import { zgjidhFoton, type BurimiIFotos, type Fotoja } from "../../lib/fotot";
@@ -47,10 +50,17 @@ import { shtoNeKalendar } from "../../lib/kalendari";
 import { planifikoKujtesat } from "../../lib/kujtesat";
 import type { OraELire } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 const DITET_PERPARA = 14;
 
-type Suksesi = { data: string; ora: string; konfirmuar: boolean; fillonMe: string; kohezgjatjaMin: number };
+type Suksesi = {
+  data: string;
+  ora: string;
+  konfirmuar: boolean;
+  fillonMe: string;
+  kohezgjatjaMin: number;
+};
 
 export default function Rezervo() {
   const { t } = useTranslation();
@@ -77,11 +87,19 @@ export default function Rezervo() {
   const rezervo = useRezervoTermin();
 
   const ditet = useMemo(() => ditetEArdhshme(DITET_PERPARA), []);
-  const [sherbimiId, setSherbimiId] = useState<string | null>(sherbimiNgaParametri ?? null);
+  const [sherbimiId, setSherbimiId] = useState<string | null>(
+    sherbimiNgaParametri ?? null,
+  );
   const [berberiId, setBerberiId] = useState<string | null>(null);
-  const [data, setData] = useState(dataNgaParametri && ditet.includes(dataNgaParametri) ? dataNgaParametri : ditet[0]);
+  const [data, setData] = useState(
+    dataNgaParametri && ditet.includes(dataNgaParametri)
+      ? dataNgaParametri
+      : ditet[0],
+  );
   const [oraEZgjedhur, setOra] = useState<OraELire | null>(null);
-  const [oraNgaAsistenti, setOraNgaAsistenti] = useState<string | null>(oraNgaParametri ?? null);
+  const [oraNgaAsistenti, setOraNgaAsistenti] = useState<string | null>(
+    oraNgaParametri ?? null,
+  );
   const [shenime, setShenime] = useState("");
   const [suksesi, setSuksesi] = useState<Suksesi | null>(null);
   const { sesioni } = useAuth();
@@ -102,7 +120,11 @@ export default function Rezervo() {
 
   const oraret = useOraretELira({ lokaliId, sherbimiId, data, berberiId });
   // Ora e zgjedhur me dorë, ose ajo që solli asistenti (nëse është ende e lirë).
-  const ora = oraEZgjedhur ?? (oraNgaAsistenti ? (oraret.data?.find((o) => o.ora === oraNgaAsistenti) ?? null) : null);
+  const ora =
+    oraEZgjedhur ??
+    (oraNgaAsistenti
+      ? (oraret.data?.find((o) => o.ora === oraNgaAsistenti) ?? null)
+      : null);
   // Çmimi me promocionin e orës së zgjedhur (i njëjti llogaritje si gjatë rezervimit).
   const cmimi = useCmimiITerminit(lokaliId, sherbimiId, ora?.fillon_me ?? null);
 
@@ -142,7 +164,13 @@ export default function Rezervo() {
         onSuccess: (id) => {
           const konfirmuar = lokali.data!.pranimi_automatik;
           prekja.sukses();
-          setSuksesi({ data, ora: ora.ora, konfirmuar, fillonMe: ora.fillon_me, kohezgjatjaMin: sherbimi.kohezgjatja_min });
+          setSuksesi({
+            data,
+            ora: ora.ora,
+            konfirmuar,
+            fillonMe: ora.fillon_me,
+            kohezgjatjaMin: sherbimi.kohezgjatja_min,
+          });
           // Termini është i rezervuar; fotoja e stilit ngarkohet pas tij dhe nuk e bllokon rezervimin.
           if (fotoStili && sesioni) {
             setFotoNgarkohet(true);
@@ -173,7 +201,10 @@ export default function Rezervo() {
     return (
       <>
         <Stack.Screen options={{ title: t("rezervimi.titulli") }} />
-        <EkraniINgarkimit pyetjet={[lokali, sherbimet]} mungon={lokali.isSuccess && !lokali.data} />
+        <EkraniINgarkimit
+          pyetjet={[lokali, sherbimet]}
+          mungon={lokali.isSuccess && !lokali.data}
+        />
       </>
     );
   }
@@ -183,32 +214,65 @@ export default function Rezervo() {
     const dataTekst = formatoDaten(suksesi.data, t).toLowerCase();
     return (
       <View style={[styles.container, styles.qendra, styles.suksesi]}>
-        <Stack.Screen options={{ title: "", headerBackVisible: false, gestureEnabled: false }} />
+        <Stack.Screen
+          options={{
+            title: "",
+            headerBackVisible: false,
+            gestureEnabled: false,
+          }}
+        />
         <View style={styles.suksesiQendra}>
           <Unaza />
           <Animated.View style={styles.suksesiRrethi}>
-            <Ikona emri={ikonat.konfirmo} madhesia={46} ngjyra={ngjyrat.mbiAri} />
+            <Ikona
+              emri={ikonat.konfirmo}
+              madhesia={46}
+              ngjyra={ngjyrat.mbiAri}
+            />
           </Animated.View>
         </View>
         <Animated.View style={styles.suksesiTeksti}>
-          <Text style={styles.suksesiTitulli}>{t("rezervimi.suksesTitulli")}</Text>
+          <Text style={styles.suksesiTitulli}>
+            {t("rezervimi.suksesTitulli")}
+          </Text>
           <Text style={styles.suksesiPershkrimi}>
             {suksesi.konfirmuar
-              ? t("rezervimi.suksesKonfirmuar", { data: dataTekst, ora: suksesi.ora })
-              : t("rezervimi.suksesPritje", { data: dataTekst, ora: suksesi.ora })}
+              ? t("rezervimi.suksesKonfirmuar", {
+                  data: dataTekst,
+                  ora: suksesi.ora,
+                })
+              : t("rezervimi.suksesPritje", {
+                  data: dataTekst,
+                  ora: suksesi.ora,
+                })}
           </Text>
           <Animated.View style={styles.bileta}>
-            <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
-            <LinearGradient colors={["rgba(0,0,0,0.15)", "rgba(0,0,0,0.85)"]} style={StyleSheet.absoluteFill} />
+            <Image
+              source={FOTO_E_LOKALIT}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+            />
+            <LinearGradient
+              colors={["rgba(0,0,0,0.15)", "rgba(0,0,0,0.85)"]}
+              style={StyleSheet.absoluteFill}
+            />
             <Text style={styles.biletaOra}>{suksesi.ora}</Text>
-            <Text style={styles.biletaData}>{formatoDaten(suksesi.data, t)}</Text>
+            <Text style={styles.biletaData}>
+              {formatoDaten(suksesi.data, t)}
+            </Text>
             <Text style={styles.biletaLokali} numberOfLines={1}>
               {lokali.data.emri} · {sherbimi?.emri}
             </Text>
-            <ShiritiIBerberit gjeresia={56} lartesia={6} style={styles.biletaShtylla} />
+            <ShiritiIBerberit
+              gjeresia={56}
+              lartesia={6}
+              style={styles.biletaShtylla}
+            />
           </Animated.View>
           {fotoNgarkohet ? <ActivityIndicator color={ngjyrat.ari} /> : null}
-          {gabimiFotos ? <Text style={styles.suksesiGabim}>{t("stili.gabimNgarkimi")}</Text> : null}
+          {gabimiFotos ? (
+            <Text style={styles.suksesiGabim}>{t("stili.gabimNgarkimi")}</Text>
+          ) : null}
         </Animated.View>
         <Animated.View style={styles.suksesiButonat}>
           <Butoni
@@ -228,12 +292,18 @@ export default function Rezervo() {
               void shtoNeKalendar({
                 titulli: `${sherbimi?.emri ?? ""} · ${l.emri}`,
                 fillon,
-                mbaron: new Date(fillon.getTime() + suksesi.kohezgjatjaMin * 60_000),
+                mbaron: new Date(
+                  fillon.getTime() + suksesi.kohezgjatjaMin * 60_000,
+                ),
                 vendi: `${l.emri}, ${l.adresa}, ${l.qyteti}`,
               });
             }}
           />
-          <Butoni titulli={t("rezervimi.kthehu")} varianti="dytesor" onPress={() => router.back()} />
+          <Butoni
+            titulli={t("rezervimi.kthehu")}
+            varianti="dytesor"
+            onPress={() => router.back()}
+          />
         </Animated.View>
       </View>
     );
@@ -242,9 +312,17 @@ export default function Rezervo() {
   const afati = lokali.data.anulimi_deri_ore;
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
       <Stack.Screen options={{ title: lokali.data.emri }} />
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={styles.permbajtja}
+        keyboardShouldPersistTaps="handled"
+      >
         <KokaERezervimit
           emri={lokali.data.emri}
           adresa={`${lokali.data.adresa}, ${lokali.data.qyteti}`}
@@ -256,21 +334,31 @@ export default function Rezervo() {
             const aktiv = s.id === sherbimiId;
             return (
               <Animated.View key={s.id}>
-              <Pressable
-                accessibilityRole="radio"
-                accessibilityState={{ selected: aktiv }}
-                onPress={() => zgjidhSherbimin(s.id)}
-                style={[styles.sherbimi, i > 0 && styles.meKufi, aktiv && styles.sherbimiAktiv]}
-              >
-                <View style={[styles.radio, aktiv && styles.radioAktiv]}>
-                  {aktiv && <View style={styles.radioPika} />}
-                </View>
-                <View style={styles.sherbimiTeksti}>
-                  <Text style={styles.sherbimiEmri}>{s.emri}</Text>
-                  <Text style={styles.sherbimiKoha}>{formatoKohezgjatjen(s.kohezgjatja_min)}</Text>
-                </View>
-                <Text style={styles.sherbimiCmimi}>{formatoCmimin(s.cmimi_centa)}</Text>
-              </Pressable>
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: aktiv }}
+                  onPress={() => zgjidhSherbimin(s.id)}
+                  style={[
+                    styles.sherbimi,
+                    i > 0 && styles.meKufi,
+                    aktiv && styles.sherbimiAktiv,
+                  ]}
+                >
+                  <View style={[styles.radio, aktiv && styles.radioAktiv]}>
+                    {aktiv && <View style={styles.radioPika} />}
+                  </View>
+                  <View style={styles.sherbimiTeksti}>
+                    <Text style={styles.sherbimiEmri}>
+                      {emriNeGjuhe(s.emri, s.emri_en)}
+                    </Text>
+                    <Text style={styles.sherbimiKoha}>
+                      {formatoKohezgjatjen(s.kohezgjatja_min)}
+                    </Text>
+                  </View>
+                  <Text style={styles.sherbimiCmimi}>
+                    {formatoCmimin(s.cmimi_centa)}
+                  </Text>
+                </Pressable>
               </Animated.View>
             );
           })}
@@ -305,7 +393,11 @@ export default function Rezervo() {
             </ScrollView>
 
             <Text style={styles.seksioni}>{t("rezervimi.dita")}</Text>
-            <ZgjedhesiIDites ditet={ditet} zgjedhur={data} onZgjidh={zgjidhDiten} />
+            <ZgjedhesiIDites
+              ditet={ditet}
+              zgjedhur={data}
+              onZgjidh={zgjidhDiten}
+            />
 
             <Text style={styles.seksioni}>{t("rezervimi.ora")}</Text>
             <RrjetaEOrareve
@@ -316,7 +408,12 @@ export default function Rezervo() {
             />
 
             {oraret.data?.length === 0 && !oraret.isFetching && (
-              <ListaEPritjes lokaliId={lokaliId} sherbimiId={sherbimi.id} data={data} berberiId={berberiId} />
+              <ListaEPritjes
+                lokaliId={lokaliId}
+                sherbimiId={sherbimi.id}
+                data={data}
+                berberiId={berberiId}
+              />
             )}
 
             <View style={styles.stili}>
@@ -324,13 +421,24 @@ export default function Rezervo() {
               <Text style={styles.stiliTeksti}>{t("stili.teksti")}</Text>
               {fotoStili ? (
                 <View style={styles.stiliParapamja}>
-                  <Image source={{ uri: fotoStili.uri }} style={styles.stiliFoto} contentFit="cover" />
+                  <Image
+                    source={{ uri: fotoStili.uri }}
+                    style={styles.stiliFoto}
+                    contentFit="cover"
+                  />
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => setFotoStili(null)}
-                    style={({ pressed }) => [styles.stiliHiq, pressed && { opacity: 0.7 }]}
+                    style={({ pressed }) => [
+                      styles.stiliHiq,
+                      pressed && { opacity: 0.7 },
+                    ]}
                   >
-                    <Ikona emri={ikonat.mbyll} madhesia={14} ngjyra={ngjyrat.rrezik} />
+                    <Ikona
+                      emri={ikonat.mbyll}
+                      madhesia={14}
+                      ngjyra={ngjyrat.rrezik}
+                    />
                     <Text style={styles.stiliHiqTeksti}>{t("stili.hiq")}</Text>
                   </Pressable>
                 </View>
@@ -339,22 +447,44 @@ export default function Rezervo() {
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => merrFotonEStilit("kamera")}
-                    style={({ pressed }) => [styles.stiliButoni, pressed && { opacity: 0.7 }]}
+                    style={({ pressed }) => [
+                      styles.stiliButoni,
+                      pressed && { opacity: 0.7 },
+                    ]}
                   >
-                    <Ikona emri={ikonat.kamera} madhesia={18} ngjyra={ngjyrat.ari} />
-                    <Text style={styles.stiliButoniTeksti}>{t("stili.bejFoto")}</Text>
+                    <Ikona
+                      emri={ikonat.kamera}
+                      madhesia={18}
+                      ngjyra={ngjyrat.ari}
+                    />
+                    <Text style={styles.stiliButoniTeksti}>
+                      {t("stili.bejFoto")}
+                    </Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => merrFotonEStilit("galeria")}
-                    style={({ pressed }) => [styles.stiliButoni, pressed && { opacity: 0.7 }]}
+                    style={({ pressed }) => [
+                      styles.stiliButoni,
+                      pressed && { opacity: 0.7 },
+                    ]}
                   >
-                    <Ikona emri={ikonat.foto} madhesia={18} ngjyra={ngjyrat.ari} />
-                    <Text style={styles.stiliButoniTeksti}>{t("stili.ngaGaleria")}</Text>
+                    <Ikona
+                      emri={ikonat.foto}
+                      madhesia={18}
+                      ngjyra={ngjyrat.ari}
+                    />
+                    <Text style={styles.stiliButoniTeksti}>
+                      {t("stili.ngaGaleria")}
+                    </Text>
                   </Pressable>
                 </View>
               )}
-              {paLejeKamere ? <Text style={styles.suksesiGabim}>{t("portofoli.paLejeKamere")}</Text> : null}
+              {paLejeKamere ? (
+                <Text style={styles.suksesiGabim}>
+                  {t("portofoli.paLejeKamere")}
+                </Text>
+              ) : null}
             </View>
 
             <View style={styles.shenime}>
@@ -368,7 +498,9 @@ export default function Rezervo() {
             </View>
 
             <Text style={styles.info}>
-              {afati > 0 ? t("rezervimi.anulimiInfo", { ore: afati }) : t("rezervimi.anulimiKurdo")}{" "}
+              {afati > 0
+                ? t("rezervimi.anulimiInfo", { ore: afati })
+                : t("rezervimi.anulimiKurdo")}{" "}
               {t("rezervimi.paguanNeLokal")}
             </Text>
           </Animated.View>
@@ -376,7 +508,9 @@ export default function Rezervo() {
 
         {rezervo.isError && (
           <View style={styles.gabimi}>
-            <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(rezervo.error, t)} />
+            <GabimiIFormes
+              mesazhi={mesazhiIGabimitTeRezervimit(rezervo.error, t)}
+            />
           </View>
         )}
       </ScrollView>
@@ -392,7 +526,9 @@ export default function Rezervo() {
           </Text>
           <View style={styles.fundiCmimet}>
             {cmimi.data && cmimi.data.zbritja_centa > 0 && (
-              <Text style={styles.fundiCmimiIVjeter}>{formatoCmimin(cmimi.data.cmimi_baze_centa)}</Text>
+              <Text style={styles.fundiCmimiIVjeter}>
+                {formatoCmimin(cmimi.data.cmimi_baze_centa)}
+              </Text>
             )}
             {(() => {
               const teksti = cmimi.data
@@ -428,7 +564,12 @@ export default function Rezervo() {
 // Unazë e palëvizshme rreth shenjës së suksesit.
 function Unaza() {
   const { ngjyrat } = useTema();
-  return <View pointerEvents="none" style={[unaza.rrethi, { borderColor: ngjyrat.ari, opacity: 0.35 }]} />;
+  return (
+    <View
+      pointerEvents="none"
+      style={[unaza.rrethi, { borderColor: ngjyrat.ari, opacity: 0.35 }]}
+    />
+  );
 }
 
 const unaza = StyleSheet.create({
@@ -441,24 +582,43 @@ const unaza = StyleSheet.create({
   },
 });
 
-type ListaEPritjesProps = { lokaliId: string; sherbimiId: string; data: string; berberiId: string | null };
+type ListaEPritjesProps = {
+  lokaliId: string;
+  sherbimiId: string;
+  data: string;
+  berberiId: string | null;
+};
 
 // Kur dita është e plotë, klienti hyn në listën e pritjes dhe njoftohet kur lirohet një orë.
-function ListaEPritjes({ lokaliId, sherbimiId, data, berberiId }: ListaEPritjesProps) {
+function ListaEPritjes({
+  lokaliId,
+  sherbimiId,
+  data,
+  berberiId,
+}: ListaEPritjesProps) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const lista = useListaImeEPritjes();
   const shto = useShtoNeListenEPritjes();
-  const neListe = lista.data?.some((h) => h.lokali_id === lokaliId && h.sherbimi_id === sherbimiId && h.data === data);
+  const neListe = lista.data?.some(
+    (h) =>
+      h.lokali_id === lokaliId &&
+      h.sherbimi_id === sherbimiId &&
+      h.data === data,
+  );
 
   return (
     <View style={styles.pritja}>
       <View style={styles.pritjaKoka}>
         <Ikona emri={ikonat.zile} madhesia={18} ngjyra={ngjyrat.ari} />
-        <Text style={styles.pritjaTitulli}>{neListe ? t("listaEPritjes.neListe") : t("listaEPritjes.meNjofto")}</Text>
+        <Text style={styles.pritjaTitulli}>
+          {neListe ? t("listaEPritjes.neListe") : t("listaEPritjes.meNjofto")}
+        </Text>
       </View>
-      <Text style={styles.pritjaTeksti}>{t("listaEPritjes.meNjoftoTeksti")}</Text>
+      <Text style={styles.pritjaTeksti}>
+        {t("listaEPritjes.meNjoftoTeksti")}
+      </Text>
       {!neListe && (
         <Butoni
           titulli={t("listaEPritjes.meNjofto")}
@@ -468,7 +628,9 @@ function ListaEPritjes({ lokaliId, sherbimiId, data, berberiId }: ListaEPritjesP
           onPress={() => shto.mutate({ lokaliId, sherbimiId, data, berberiId })}
         />
       )}
-      {shto.isError && <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(shto.error, t)} />}
+      {shto.isError && (
+        <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(shto.error, t)} />
+      )}
     </View>
   );
 }
@@ -481,7 +643,13 @@ type BerberiProps = {
   onPress: () => void;
 };
 
-function Berberi({ emri, nentitulli, aktiv, kushdo = false, onPress }: BerberiProps) {
+function Berberi({
+  emri,
+  nentitulli,
+  aktiv,
+  kushdo = false,
+  onPress,
+}: BerberiProps) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   return (

@@ -20,6 +20,7 @@ import { planifikoKujtesat } from "../../lib/kujtesat";
 import type { OraELire, TerminiIKlientit } from "../../lib/tipet";
 import { hapesira, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 export default function Riplanifiko() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,7 +28,9 @@ export default function Riplanifiko() {
   const termini = terminet.data?.find((x) => x.id === id);
 
   if (!termini) {
-    return <EkraniINgarkimit pyetjet={[terminet]} mungon={terminet.isSuccess} />;
+    return (
+      <EkraniINgarkimit pyetjet={[terminet]} mungon={terminet.isSuccess} />
+    );
   }
   return <Zgjedhja termini={termini} />;
 }
@@ -38,7 +41,9 @@ function Zgjedhja({ termini }: { termini: TerminiIKlientit }) {
   const insets = useSafeAreaInsets();
   const riplanifiko = useRiplanifikoTerminin();
   const ditet = useMemo(() => ditetEArdhshme(14), []);
-  const [data, setData] = useState(ditet.includes(termini.data_lokale) ? termini.data_lokale : ditet[0]);
+  const [data, setData] = useState(
+    ditet.includes(termini.data_lokale) ? termini.data_lokale : ditet[0],
+  );
   const [ora, setOra] = useState<OraELire | null>(null);
 
   // I njëjti berber; termini që po zhvendoset nuk e bllokon orën e vet.
@@ -56,7 +61,10 @@ function Zgjedhja({ termini }: { termini: TerminiIKlientit }) {
       { terminiId: termini.id, fillonMe: ora.fillon_me },
       {
         onSuccess: () => {
-          planifikoKujtesat({ ...termini, fillon_me: ora.fillon_me, ora_lokale: ora.ora }, t);
+          planifikoKujtesat(
+            { ...termini, fillon_me: ora.fillon_me, ora_lokale: ora.ora },
+            t,
+          );
           router.back();
         },
         onError: () => setOra(null),
@@ -66,40 +74,51 @@ function Zgjedhja({ termini }: { termini: TerminiIKlientit }) {
 
   return (
     <View style={styles.container}>
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja}>
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={styles.permbajtja}
+      >
         <HyrjaMeRadhe>
-        <Text style={styles.teksti}>
-          {t("terminetEMia.ndryshoTeksti", {
-            berberi: termini.berberi_emri.split(" ")[0],
-            sherbimi: termini.sherbimi_emri,
-          })}
-        </Text>
-        <Text style={styles.aktuali}>
-          {formatoDaten(termini.data_lokale, t)} · {termini.ora_lokale} → {ora ? `${formatoDaten(data, t)} · ${ora.ora}` : "…"}
-        </Text>
+          <Text style={styles.teksti}>
+            {t("terminetEMia.ndryshoTeksti", {
+              berberi: termini.berberi_emri.split(" ")[0],
+              sherbimi: emriNeGjuhe(termini.sherbimi_emri),
+            })}
+          </Text>
+          <Text style={styles.aktuali}>
+            {formatoDaten(termini.data_lokale, t)} · {termini.ora_lokale} →{" "}
+            {ora ? `${formatoDaten(data, t)} · ${ora.ora}` : "…"}
+          </Text>
 
-        <ZgjedhesiIDites
-          ditet={ditet}
-          zgjedhur={data}
-          onZgjidh={(d) => {
-            setData(d);
-            setOra(null);
-          }}
-        />
-        <View style={styles.oraret}>
-          <RrjetaEOrareve
-            oraret={oraret.data}
-            ngarkohet={oraret.isFetching}
-            zgjedhur={ora?.fillon_me ?? null}
-            onZgjidh={setOra}
+          <ZgjedhesiIDites
+            ditet={ditet}
+            zgjedhur={data}
+            onZgjidh={(d) => {
+              setData(d);
+              setOra(null);
+            }}
           />
-        </View>
+          <View style={styles.oraret}>
+            <RrjetaEOrareve
+              oraret={oraret.data}
+              ngarkohet={oraret.isFetching}
+              zgjedhur={ora?.fillon_me ?? null}
+              onZgjidh={setOra}
+            />
+          </View>
 
-        {riplanifiko.isError && <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(riplanifiko.error, t)} />}
+          {riplanifiko.isError && (
+            <GabimiIFormes
+              mesazhi={mesazhiIGabimitTeRezervimit(riplanifiko.error, t)}
+            />
+          )}
         </HyrjaMeRadhe>
       </ScrollView>
 
-      <View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
+      <View
+        style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
+      >
         <Butoni
           titulli={t("terminetEMia.ruajOren")}
           joAktiv={!ora}

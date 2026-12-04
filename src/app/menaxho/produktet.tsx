@@ -1,7 +1,14 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProduktet } from "../../api/dyqani";
@@ -10,6 +17,7 @@ import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoCmimin } from "../../lib/formatimi";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 // Produktet e Studios për pronarin: të gjitha, edhe të fshehurat, me stokun. Shtyp për t'i ndryshuar.
 export default function ProduktetEStudios() {
@@ -26,33 +34,59 @@ export default function ProduktetEStudios() {
         overScrollMode="never"
         data={produktet.data ?? []}
         keyExtractor={(p) => p.id}
-        contentContainerStyle={[styles.lista, { paddingBottom: insets.bottom + 110 }]}
+        contentContainerStyle={[
+          styles.lista,
+          { paddingBottom: insets.bottom + 110 },
+        ]}
         renderItem={({ item: p, index }) => (
           <Animated.View>
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.push({ pathname: "/menaxho/produkti", params: { id: p.id } })}
-              style={({ pressed }) => [styles.rreshti, !p.aktiv && styles.joAktiv, pressed && styles.shtypur]}
+              onPress={() =>
+                router.push({
+                  pathname: "/menaxho/produkti",
+                  params: { id: p.id },
+                })
+              }
+              style={({ pressed }) => [
+                styles.rreshti,
+                !p.aktiv && styles.joAktiv,
+                pressed && styles.shtypur,
+              ]}
             >
               <View style={styles.fotoKutia}>
                 {p.foto_url ? (
-                  <Image source={{ uri: p.foto_url }} style={styles.foto} contentFit="contain" />
+                  <Image
+                    source={{ uri: p.foto_url }}
+                    style={styles.foto}
+                    contentFit="contain"
+                  />
                 ) : (
-                  <Ikona emri={ikonat.dhurate} madhesia={22} ngjyra={ngjyrat.tekstiZbehte} />
+                  <Ikona
+                    emri={ikonat.dhurate}
+                    madhesia={22}
+                    ngjyra={ngjyrat.tekstiZbehte}
+                  />
                 )}
               </View>
               <View style={styles.teksti}>
                 <Text style={styles.emri} numberOfLines={1}>
-                  {p.emri}
+                  {emriNeGjuhe(p.emri, p.emri_en)}
                 </Text>
                 <Text style={styles.detaje} numberOfLines={1}>
                   {t(`dyqani.kategoria_${p.kategoria}`)}
-                  {p.ne_stok !== null ? ` · ${t("dyqani.neStok", { numri: p.ne_stok })}` : ""}
+                  {p.ne_stok !== null
+                    ? ` · ${t("dyqani.neStok", { numri: p.ne_stok })}`
+                    : ""}
                   {!p.aktiv ? ` · ${t("dyqani.iFshehur")}` : ""}
                 </Text>
               </View>
               <Text style={styles.cmimi}>{formatoCmimin(p.cmimi_centa)}</Text>
-              <Ikona emri={ikonat.djathtas} madhesia={14} ngjyra={ngjyrat.tekstiZbehte} />
+              <Ikona
+                emri={ikonat.djathtas}
+                madhesia={14}
+                ngjyra={ngjyrat.tekstiZbehte}
+              />
             </Pressable>
           </Animated.View>
         )}
@@ -67,8 +101,14 @@ export default function ProduktetEStudios() {
           )
         }
       />
-      <View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
-        <Butoni titulli={t("dyqani.shtoProdukt")} ikona={ikonat.shto} onPress={() => router.push("/menaxho/produkti")} />
+      <View
+        style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
+      >
+        <Butoni
+          titulli={t("dyqani.shtoProdukt")}
+          ikona={ikonat.shto}
+          onPress={() => router.push("/menaxho/produkti")}
+        />
       </View>
     </View>
   );

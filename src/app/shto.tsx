@@ -40,6 +40,7 @@ import { formatoCmimin, formatoKohezgjatjen } from "../lib/formatimi";
 import type { OraELire } from "../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../theme";
 import HyrjaMeRadhe from "../components/HyrjaMeRadhe";
+import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 function kthehu() {
   if (router.canGoBack()) router.back();
@@ -263,7 +264,7 @@ export default function ShtoTermin() {
                         aktiv && styles.zgjedhjaTekstiAktiv,
                       ]}
                     >
-                      {s.emri}
+                      {emriNeGjuhe(s.emri, s.emri_en)}
                     </Text>
                     <Text
                       style={[

@@ -16,6 +16,7 @@ import { useStilet, useTema } from "../context/TemaContext";
 import { formatoCmimin } from "../lib/formatimi";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
+import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 // Shporta: artikujt me sasi, shënimi dhe "Porosit". Porosia merret dhe paguhet në Studio.
 export default function Shporta() {
@@ -43,7 +44,10 @@ export default function Shporta() {
   function dergo() {
     porosit.mutate(
       {
-        artikujt: shporta.artikujt.map((a) => ({ produkti_id: a.produkti.id, sasia: a.sasia })),
+        artikujt: shporta.artikujt.map((a) => ({
+          produkti_id: a.produkti.id,
+          sasia: a.sasia,
+        })),
         shenime: shenime.trim() || null,
       },
       {
@@ -59,7 +63,13 @@ export default function Shporta() {
 
   if (uPorosit) {
     return (
-      <View style={[styles.container, styles.suksesi, { paddingBottom: insets.bottom + hapesira.xl }]}>
+      <View
+        style={[
+          styles.container,
+          styles.suksesi,
+          { paddingBottom: insets.bottom + hapesira.xl },
+        ]}
+      >
         <Animated.View style={styles.suksesiRrethi}>
           <Ikona emri={ikonat.konfirmo} madhesia={46} ngjyra={ngjyrat.mbiAri} />
         </Animated.View>
@@ -78,7 +88,11 @@ export default function Shporta() {
               router.push("/porosite");
             }}
           />
-          <Butoni titulli={t("dyqani.vazhdo")} varianti="dytesor" onPress={() => router.back()} />
+          <Butoni
+            titulli={t("dyqani.vazhdo")}
+            varianti="dytesor"
+            onPress={() => router.back()}
+          />
         </Animated.View>
       </View>
     );
@@ -86,7 +100,15 @@ export default function Shporta() {
 
   return (
     <View style={styles.container}>
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 160 }]} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={[
+          styles.permbajtja,
+          { paddingBottom: insets.bottom + 160 },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
         {shporta.artikujt.length === 0 ? (
           <View style={styles.bosh}>
             <Ikona emri={ikonat.dhurate} madhesia={32} ngjyra={ngjyrat.ari} />
@@ -94,22 +116,29 @@ export default function Shporta() {
           </View>
         ) : (
           shporta.artikujt.map((a, i) => (
-            <Animated.View
-              key={a.produkti.id}
-              style={styles.artikulli}
-            >
+            <Animated.View key={a.produkti.id} style={styles.artikulli}>
               <View style={styles.fotoKutia}>
                 {a.produkti.foto_url ? (
-                  <Image source={{ uri: a.produkti.foto_url }} style={styles.foto} contentFit="contain" />
+                  <Image
+                    source={{ uri: a.produkti.foto_url }}
+                    style={styles.foto}
+                    contentFit="contain"
+                  />
                 ) : (
-                  <Ikona emri={ikonat.dhurate} madhesia={22} ngjyra={ngjyrat.tekstiZbehte} />
+                  <Ikona
+                    emri={ikonat.dhurate}
+                    madhesia={22}
+                    ngjyra={ngjyrat.tekstiZbehte}
+                  />
                 )}
               </View>
               <View style={styles.teksti}>
                 <Text style={styles.emri} numberOfLines={2}>
-                  {a.produkti.emri}
+                  {emriNeGjuhe(a.produkti.emri, a.produkti.emri_en)}
                 </Text>
-                <Text style={styles.cmimi}>{formatoCmimin(a.produkti.cmimi_centa * a.sasia)}</Text>
+                <Text style={styles.cmimi}>
+                  {formatoCmimin(a.produkti.cmimi_centa * a.sasia)}
+                </Text>
               </View>
               <View style={styles.sasia}>
                 <Pressable
@@ -121,7 +150,9 @@ export default function Shporta() {
                   }}
                   style={styles.sasiaButoni}
                 >
-                  <Text style={styles.sasiaShenja}>{a.sasia === 1 ? "×" : "−"}</Text>
+                  <Text style={styles.sasiaShenja}>
+                    {a.sasia === 1 ? "×" : "−"}
+                  </Text>
                 </Pressable>
                 <Text style={styles.sasiaNumri}>{a.sasia}</Text>
                 <Pressable
@@ -156,7 +187,9 @@ export default function Shporta() {
       </ScrollView>
 
       {shporta.artikujt.length > 0 ? (
-        <View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
+        <View
+          style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
+        >
           <GabimiIFormes mesazhi={gabimi} />
           <View style={styles.totaliRreshti}>
             <Text style={styles.totaliEtiketa}>{t("rezervimi.totali")}</Text>
@@ -164,7 +197,12 @@ export default function Shporta() {
               {formatoCmimin(shporta.totali)}
             </Animated.Text>
           </View>
-          <Butoni titulli={t("dyqani.porosit")} ikona={ikonat.konfirmo} ngarkohet={porosit.isPending} onPress={dergo} />
+          <Butoni
+            titulli={t("dyqani.porosit")}
+            ikona={ikonat.konfirmo}
+            ngarkohet={porosit.isPending}
+            onPress={dergo}
+          />
         </View>
       ) : null}
     </View>

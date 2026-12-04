@@ -14,7 +14,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../../api/lokalet";
-import { useFshiSherbimin, useRuajSherbimin, useSherbimet } from "../../api/sherbimet";
+import {
+  useFshiSherbimin,
+  useRuajSherbimin,
+  useSherbimet,
+} from "../../api/sherbimet";
 import Butoni from "../../components/Butoni";
 import DialogKonfirmimi from "../../components/DialogKonfirmimi";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
@@ -35,14 +39,29 @@ export default function FormaESherbimit() {
   const sherbimet = useSherbimet(lokaliId);
 
   if (!lokaliId || !sherbimet.data) {
-    return <EkraniINgarkimit pyetjet={[lokaliIm, sherbimet]} mungon={lokaliIm.isSuccess && !lokaliId} />;
+    return (
+      <EkraniINgarkimit
+        pyetjet={[lokaliIm, sherbimet]}
+        mungon={lokaliIm.isSuccess && !lokaliId}
+      />
+    );
   }
 
   const ekzistues = id ? sherbimet.data.find((s) => s.id === id) : undefined;
-  return <Forma lokaliId={lokaliId} sherbimi={ekzistues} renditjaERe={sherbimet.data.length} />;
+  return (
+    <Forma
+      lokaliId={lokaliId}
+      sherbimi={ekzistues}
+      renditjaERe={sherbimet.data.length}
+    />
+  );
 }
 
-type FormaProps = { lokaliId: string; sherbimi?: Sherbimi; renditjaERe: number };
+type FormaProps = {
+  lokaliId: string;
+  sherbimi?: Sherbimi;
+  renditjaERe: number;
+};
 
 function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
   const { t } = useTranslation();
@@ -53,9 +72,21 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
   const fshi = useFshiSherbimin(lokaliId);
 
   const [emri, setEmri] = useState(sherbimi?.emri ?? "");
-  const [cmimi, setCmimi] = useState(sherbimi ? String(sherbimi.cmimi_centa / 100).replace(".", ",") : "");
-  const [kohezgjatja, setKohezgjatja] = useState(sherbimi?.kohezgjatja_min ?? 30);
+  const [cmimi, setCmimi] = useState(
+    sherbimi ? String(sherbimi.cmimi_centa / 100).replace(".", ",") : "",
+  );
+  const [kohezgjatja, setKohezgjatja] = useState(
+    sherbimi?.kohezgjatja_min ?? 30,
+  );
   const [pershkrimi, setPershkrimi] = useState(sherbimi?.pershkrimi ?? "");
+  const [emriEn, setEmriEn] = useState(sherbimi?.emri_en ?? "");
+  const [pershkrimiEn, setPershkrimiEn] = useState(
+    sherbimi?.pershkrimi_en ?? "",
+  );
+  // Kolonat *_en dërgohen vetëm kur ekzistojnë (migrimi 20261209090000) ose kur janë plotësuar.
+  const kaAnglisht =
+    sherbimi?.emri_en !== undefined ||
+    Boolean(emriEn.trim() || pershkrimiEn.trim());
   const [aktiv, setAktiv] = useState(sherbimi?.aktiv ?? true);
   const [provuar, setProvuar] = useState(false);
   const [dialogu, setDialogu] = useState(false);
@@ -76,6 +107,12 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
         cmimi_centa: cmimiCenta,
         kohezgjatja_min: kohezgjatja,
         pershkrimi: pershkrimi.trim() || null,
+        ...(kaAnglisht
+          ? {
+              emri_en: emriEn.trim() || null,
+              pershkrimi_en: pershkrimiEn.trim() || null,
+            }
+          : {}),
         aktiv,
         ...(sherbimi ? {} : { renditja: renditjaERe }),
       },
@@ -91,81 +128,120 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
     : null;
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Stack.Screen options={{ title: t(sherbimi ? "sherbimet.ndrysho" : "sherbimet.iRi") }} />
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <Stack.Screen
+        options={{ title: t(sherbimi ? "sherbimet.ndrysho" : "sherbimet.iRi") }}
+      />
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={styles.permbajtja}
+        keyboardShouldPersistTaps="handled"
+      >
         <HyrjaMeRadhe>
-        <GabimiIFormes mesazhi={ruaj.isError ? t("pergjithshme.gabimPapritur") : gabimiFshirjes} />
-        <FushaTekstit
-          etiketa={t("sherbimet.emri")}
-          value={emri}
-          onChangeText={setEmri}
-          placeholder={t("sherbimet.emriShembull")}
-          maxLength={80}
-          gabimi={provuar ? gabimet.emri : null}
-        />
-        <FushaTekstit
-          etiketa={t("sherbimet.cmimi")}
-          value={cmimi}
-          onChangeText={setCmimi}
-          placeholder="8,50"
-          keyboardType="decimal-pad"
-          maxLength={8}
-          gabimi={provuar ? gabimet.cmimi : null}
-        />
-
-        <Text style={styles.etiketa}>{t("sherbimet.kohezgjatja")}</Text>
-        <View style={styles.kohet}>
-          {KOHEZGJATJET.map((min) => {
-            const zgjedhur = kohezgjatja === min;
-            return (
-              <Pressable
-                key={min}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: zgjedhur }}
-                onPress={() => setKohezgjatja(min)}
-                style={[styles.koha, zgjedhur && styles.kohaZgjedhur]}
-              >
-                <Text style={[styles.kohaTeksti, zgjedhur && styles.kohaTekstiZgjedhur]}>
-                  {formatoKohezgjatjen(min)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <FushaTekstit
-          etiketa={t("sherbimet.pershkrimi")}
-          value={pershkrimi}
-          onChangeText={setPershkrimi}
-          shumeRreshta
-          maxLength={500}
-        />
-
-        <View style={styles.aktiv}>
-          <Text style={styles.aktivTeksti}>{t("sherbimet.aktiv")}</Text>
-          <Switch
-            value={aktiv}
-            onValueChange={setAktiv}
-            trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-            thumbColor="#FFFFFF"
-            accessibilityLabel={t("sherbimet.aktiv")}
+          <GabimiIFormes
+            mesazhi={
+              ruaj.isError ? t("pergjithshme.gabimPapritur") : gabimiFshirjes
+            }
           />
-        </View>
-
-        {sherbimi && (
-          <Butoni
-            titulli={t("sherbimet.fshi")}
-            varianti="rrezik"
-            ngarkohet={fshi.isPending}
-            onPress={() => setDialogu(true)}
+          <FushaTekstit
+            etiketa={t("sherbimet.emri")}
+            value={emri}
+            onChangeText={setEmri}
+            placeholder={t("sherbimet.emriShembull")}
+            maxLength={80}
+            gabimi={provuar ? gabimet.emri : null}
           />
-        )}
+          <FushaTekstit
+            etiketa={t("sherbimet.emriEn")}
+            value={emriEn}
+            onChangeText={setEmriEn}
+            placeholder={t("sherbimet.emriEnShembull")}
+            maxLength={80}
+          />
+          <FushaTekstit
+            etiketa={t("sherbimet.cmimi")}
+            value={cmimi}
+            onChangeText={setCmimi}
+            placeholder="8,50"
+            keyboardType="decimal-pad"
+            maxLength={8}
+            gabimi={provuar ? gabimet.cmimi : null}
+          />
+
+          <Text style={styles.etiketa}>{t("sherbimet.kohezgjatja")}</Text>
+          <View style={styles.kohet}>
+            {KOHEZGJATJET.map((min) => {
+              const zgjedhur = kohezgjatja === min;
+              return (
+                <Pressable
+                  key={min}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: zgjedhur }}
+                  onPress={() => setKohezgjatja(min)}
+                  style={[styles.koha, zgjedhur && styles.kohaZgjedhur]}
+                >
+                  <Text
+                    style={[
+                      styles.kohaTeksti,
+                      zgjedhur && styles.kohaTekstiZgjedhur,
+                    ]}
+                  >
+                    {formatoKohezgjatjen(min)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <FushaTekstit
+            etiketa={t("sherbimet.pershkrimi")}
+            value={pershkrimi}
+            onChangeText={setPershkrimi}
+            shumeRreshta
+            maxLength={500}
+          />
+          <FushaTekstit
+            etiketa={t("sherbimet.pershkrimiEn")}
+            value={pershkrimiEn}
+            onChangeText={setPershkrimiEn}
+            shumeRreshta
+            maxLength={500}
+          />
+
+          <View style={styles.aktiv}>
+            <Text style={styles.aktivTeksti}>{t("sherbimet.aktiv")}</Text>
+            <Switch
+              value={aktiv}
+              onValueChange={setAktiv}
+              trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
+              thumbColor="#FFFFFF"
+              accessibilityLabel={t("sherbimet.aktiv")}
+            />
+          </View>
+
+          {sherbimi && (
+            <Butoni
+              titulli={t("sherbimet.fshi")}
+              varianti="rrezik"
+              ngarkohet={fshi.isPending}
+              onPress={() => setDialogu(true)}
+            />
+          )}
         </HyrjaMeRadhe>
       </ScrollView>
 
-      <View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
-        <Butoni titulli={t("sherbimet.ruaj")} ngarkohet={ruaj.isPending} onPress={ruajSherbimin} />
+      <View
+        style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
+      >
+        <Butoni
+          titulli={t("sherbimet.ruaj")}
+          ngarkohet={ruaj.isPending}
+          onPress={ruajSherbimin}
+        />
       </View>
 
       {sherbimi && (

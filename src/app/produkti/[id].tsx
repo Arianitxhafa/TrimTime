@@ -14,6 +14,7 @@ import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoCmimin } from "../../lib/formatimi";
 import { prekja } from "../../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
+import { emriNeGjuhe, pershkrimiNeGjuhe } from "../../lib/emratNeGjuhe";
 
 // Produkti: foto e madhe, kategoria, çmimi, përshkrimi, sasia dhe "Shto në shportë".
 export default function ProduktiDetaje() {
@@ -27,19 +28,35 @@ export default function ProduktiDetaje() {
   const [sasia, setSasia] = useState(1);
   const p = produktet.data?.find((x) => x.id === id);
 
-  if (!p) return <EkraniINgarkimit pyetjet={[produktet]} mungon={produktet.isSuccess} />;
+  if (!p)
+    return (
+      <EkraniINgarkimit pyetjet={[produktet]} mungon={produktet.isSuccess} />
+    );
 
   const kufiri = Math.min(20, p.ne_stok ?? 20);
   const mbaroi = p.ne_stok === 0;
 
   return (
     <View style={styles.container}>
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}>
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
+      >
         <Animated.View style={styles.fotoKutia}>
           {p.foto_url ? (
-            <Image source={{ uri: p.foto_url }} style={styles.foto} contentFit="contain" transition={250} />
+            <Image
+              source={{ uri: p.foto_url }}
+              style={styles.foto}
+              contentFit="contain"
+              transition={250}
+            />
           ) : (
-            <Ikona emri={ikonat.dhurate} madhesia={56} ngjyra={ngjyrat.tekstiZbehte} />
+            <Ikona
+              emri={ikonat.dhurate}
+              madhesia={56}
+              ngjyra={ngjyrat.tekstiZbehte}
+            />
           )}
         </Animated.View>
         <View style={styles.permbajtja}>
@@ -47,26 +64,30 @@ export default function ProduktiDetaje() {
             {t(`dyqani.kategoria_${p.kategoria}`)}
           </Animated.Text>
           <Animated.Text style={styles.emri}>
-            {p.emri}
+            {emriNeGjuhe(p.emri, p.emri_en)}
           </Animated.Text>
           <Animated.Text style={styles.cmimi}>
             {formatoCmimin(p.cmimi_centa)}
           </Animated.Text>
           {p.ne_stok !== null ? (
             <Text style={[styles.stoku, mbaroi && styles.stokuMbaroi]}>
-              {mbaroi ? t("dyqani.mbaroi") : t("dyqani.neStok", { numri: p.ne_stok })}
+              {mbaroi
+                ? t("dyqani.mbaroi")
+                : t("dyqani.neStok", { numri: p.ne_stok })}
             </Text>
           ) : null}
           {p.pershkrimi ? (
             <Animated.Text style={styles.pershkrimi}>
-              {p.pershkrimi}
+              {pershkrimiNeGjuhe(p.pershkrimi, p.pershkrimi_en)}
             </Animated.Text>
           ) : null}
           <Text style={styles.shenimi}>{t("dyqani.merreNeStudio")}</Text>
         </View>
       </ScrollView>
 
-      <View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
+      <View
+        style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
+      >
         <View style={styles.sasia}>
           <Pressable
             accessibilityRole="button"

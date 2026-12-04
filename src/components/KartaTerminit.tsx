@@ -7,6 +7,7 @@ import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Avatar from "./Avatar";
 import BadgeStatusi from "./BadgeStatusi";
 import Ikona, { ikonat } from "./Ikona";
+import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 type Props = {
   termini: TerminiILokalit;
@@ -18,7 +19,8 @@ export default function KartaTerminit({ termini, onPress }: Props) {
   const { ngjyrat, statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);
   const meta = statusetMeta[termini.statusi];
-  const eZbehur = termini.statusi !== "ne_pritje" && termini.statusi !== "konfirmuar";
+  const eZbehur =
+    termini.statusi !== "ne_pritje" && termini.statusi !== "konfirmuar";
 
   return (
     <Pressable
@@ -28,7 +30,9 @@ export default function KartaTerminit({ termini, onPress }: Props) {
       style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
     >
       <View style={styles.kolonaOres}>
-        <Text style={[styles.ora, eZbehur && styles.zbehur]}>{termini.ora_lokale}</Text>
+        <Text style={[styles.ora, eZbehur && styles.zbehur]}>
+          {termini.ora_lokale}
+        </Text>
         <View style={[styles.vija, { backgroundColor: meta.ngjyra }]} />
       </View>
 
@@ -36,30 +40,51 @@ export default function KartaTerminit({ termini, onPress }: Props) {
         <View style={styles.rreshtiSiper}>
           <Avatar emri={termini.klienti_emri} madhesia={40} />
           <View style={styles.emriKolona}>
-            <Text style={[styles.klienti, eZbehur && styles.zbehur]} numberOfLines={1}>
+            <Text
+              style={[styles.klienti, eZbehur && styles.zbehur]}
+              numberOfLines={1}
+            >
               {termini.klienti_emri}
             </Text>
             <View style={styles.rreshtiInfo}>
-              <Ikona emri={ikonat.gershere} madhesia={13} ngjyra={ngjyrat.tekstiDyte} />
+              <Ikona
+                emri={ikonat.gershere}
+                madhesia={13}
+                ngjyra={ngjyrat.tekstiDyte}
+              />
               <Text style={styles.info} numberOfLines={1}>
-                {termini.sherbimi_emri} · {termini.berberi_emri.split(" ")[0]}
+                {emriNeGjuhe(termini.sherbimi_emri)} ·{" "}
+                {termini.berberi_emri.split(" ")[0]}
               </Text>
             </View>
           </View>
-          <Ikona emri={ikonat.djathtas} madhesia={18} ngjyra={ngjyrat.tekstiZbehte} />
+          <Ikona
+            emri={ikonat.djathtas}
+            madhesia={18}
+            ngjyra={ngjyrat.tekstiZbehte}
+          />
         </View>
 
         <View style={styles.rreshtiPoshte}>
           <BadgeStatusi statusi={termini.statusi} />
-          {termini.arriti_me && (termini.statusi === "ne_pritje" || termini.statusi === "konfirmuar") ? (
+          {termini.arriti_me &&
+          (termini.statusi === "ne_pritje" ||
+            termini.statusi === "konfirmuar") ? (
             <View style={styles.arriti}>
-              <Ikona emri={ikonat.skano} madhesia={12} ngjyra={ngjyrat.mbiAri} />
+              <Ikona
+                emri={ikonat.skano}
+                madhesia={12}
+                ngjyra={ngjyrat.mbiAri}
+              />
               <Text style={styles.arritiTeksti}>{t("qr.arriti")}</Text>
             </View>
           ) : null}
-          {termini.foto_stili ? <Ikona emri={ikonat.kamera} madhesia={14} ngjyra={ngjyrat.ari} /> : null}
+          {termini.foto_stili ? (
+            <Ikona emri={ikonat.kamera} madhesia={14} ngjyra={ngjyrat.ari} />
+          ) : null}
           <Text style={styles.detaje}>
-            {formatoKohezgjatjen(termini.kohezgjatja_min)} · {formatoCmimin(termini.cmimi_centa)}
+            {formatoKohezgjatjen(termini.kohezgjatja_min)} ·{" "}
+            {formatoCmimin(termini.cmimi_centa)}
           </Text>
         </View>
       </View>

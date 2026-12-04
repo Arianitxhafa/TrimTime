@@ -1,4 +1,8 @@
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
+import {
+  CameraView,
+  useCameraPermissions,
+  type BarcodeScanningResult,
+} from "expo-camera";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,6 +19,7 @@ import { useModiAktiv } from "../hooks/useModiAktiv";
 import { prekja } from "../lib/prekja";
 import { lexoQr } from "../lib/qr";
 import { hapesira, type Ngjyrat } from "../theme";
+import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 type Rezultati =
   | { lloji: "checkin"; lokaliId: string; teDhenat: CheckIn }
@@ -45,14 +50,22 @@ export default function Skano() {
     if (qr?.lloji === "lokali") {
       prekja.sukses();
       if (modi !== "klient") {
-        router.replace({ pathname: "/lokali/[id]", params: { id: qr.lokaliId } });
+        router.replace({
+          pathname: "/lokali/[id]",
+          params: { id: qr.lokaliId },
+        });
         return;
       }
       checkIn.mutate(qr.lokaliId, {
-        onSuccess: (teDhenat) => setRezultati({ lloji: "checkin", lokaliId: qr.lokaliId, teDhenat }),
+        onSuccess: (teDhenat) =>
+          setRezultati({ lloji: "checkin", lokaliId: qr.lokaliId, teDhenat }),
         onError: (e) => {
           prekja.gabim();
-          setRezultati({ lloji: "gabim", mesazhi: mesazhiIGabimitTeRezervimit(e, t), lokaliId: qr.lokaliId });
+          setRezultati({
+            lloji: "gabim",
+            mesazhi: mesazhiIGabimitTeRezervimit(e, t),
+            lokaliId: qr.lokaliId,
+          });
         },
         onSettled: () => setDuke(false),
       });
@@ -85,7 +98,9 @@ export default function Skano() {
 
       {kaLeje && !rezultati ? (
         <View style={styles.mbulesa} pointerEvents="none">
-          <Text style={[styles.titulli, { marginTop: insets.top + 80 }]}>{t("qr.skanoTitulli")}</Text>
+          <Text style={[styles.titulli, { marginTop: insets.top + 80 }]}>
+            {t("qr.skanoTitulli")}
+          </Text>
           <Text style={styles.teksti}>{t("qr.skanoTeksti")}</Text>
           <View style={styles.korniza}>
             <View style={[styles.kendi, styles.kendiMajtasLart]} />
@@ -102,9 +117,15 @@ export default function Skano() {
             <Ikona emri={ikonat.skano} madhesia={34} ngjyra={ngjyrat.ari} />
           </View>
           <Text style={styles.titulli}>{t("qr.skanoTitulli")}</Text>
-          <Text style={styles.teksti}>{Platform.OS === "web" ? t("qr.vetemTelefon") : t("qr.paLeje")}</Text>
+          <Text style={styles.teksti}>
+            {Platform.OS === "web" ? t("qr.vetemTelefon") : t("qr.paLeje")}
+          </Text>
           {Platform.OS !== "web" && (
-            <Butoni titulli={t("qr.lejoKameren")} ikona={ikonat.kamera} onPress={() => void kerkoLejen()} />
+            <Butoni
+              titulli={t("qr.lejoKameren")}
+              ikona={ikonat.kamera}
+              onPress={() => void kerkoLejen()}
+            />
           )}
         </View>
       ) : null}
@@ -112,21 +133,33 @@ export default function Skano() {
       {rezultati ? (
         <View style={styles.qendra}>
           <Animated.View
-            style={[styles.rrethi, rezultati.lloji === "gabim" && styles.rrethiGabim]}
+            style={[
+              styles.rrethi,
+              rezultati.lloji === "gabim" && styles.rrethiGabim,
+            ]}
           >
             <Ikona
-              emri={rezultati.lloji === "checkin" ? ikonat.konfirmo : ikonat.gabim}
+              emri={
+                rezultati.lloji === "checkin" ? ikonat.konfirmo : ikonat.gabim
+              }
               madhesia={44}
-              ngjyra={rezultati.lloji === "checkin" ? ngjyrat.mbiAri : ngjyrat.rrezik}
+              ngjyra={
+                rezultati.lloji === "checkin" ? ngjyrat.mbiAri : ngjyrat.rrezik
+              }
             />
           </Animated.View>
           <Animated.View style={styles.rezultatiTeksti}>
             <Text style={styles.titulli}>
-              {rezultati.lloji === "checkin" ? t("qr.checkInTitulli") : rezultati.mesazhi}
+              {rezultati.lloji === "checkin"
+                ? t("qr.checkInTitulli")
+                : rezultati.mesazhi}
             </Text>
             {rezultati.lloji === "checkin" ? (
               <Text style={styles.teksti}>
-                {t("qr.checkInTeksti", { sherbimi: rezultati.teDhenat.sherbimi_emri, ora: rezultati.teDhenat.ora_lokale })}
+                {t("qr.checkInTeksti", {
+                  sherbimi: emriNeGjuhe(rezultati.teDhenat.sherbimi_emri),
+                  ora: rezultati.teDhenat.ora_lokale,
+                })}
               </Text>
             ) : null}
           </Animated.View>
@@ -136,12 +169,23 @@ export default function Skano() {
                 titulli={t("qr.hapLokalin")}
                 ikona={ikonat.lokali}
                 varianti={rezultati.lloji === "checkin" ? "dytesor" : "kryesor"}
-                onPress={() => router.replace({ pathname: "/lokali/[id]", params: { id: rezultati.lokaliId! } })}
+                onPress={() =>
+                  router.replace({
+                    pathname: "/lokali/[id]",
+                    params: { id: rezultati.lokaliId! },
+                  })
+                }
               />
             ) : (
-              <Butoni titulli={t("qr.skano")} ikona={ikonat.skano} onPress={() => setRezultati(null)} />
+              <Butoni
+                titulli={t("qr.skano")}
+                ikona={ikonat.skano}
+                onPress={() => setRezultati(null)}
+              />
             )}
-            {rezultati.lloji === "checkin" && <Butoni titulli={t("lejet.vazhdo")} onPress={mbyll} />}
+            {rezultati.lloji === "checkin" && (
+              <Butoni titulli={t("lejet.vazhdo")} onPress={mbyll} />
+            )}
           </View>
         </View>
       ) : null}
@@ -187,10 +231,34 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       height: 44,
       borderColor: ngjyrat.ari,
     },
-    kendiMajtasLart: { top: 0, left: 0, borderTopWidth: 5, borderLeftWidth: 5, borderTopLeftRadius: 18 },
-    kendiDjathtasLart: { top: 0, right: 0, borderTopWidth: 5, borderRightWidth: 5, borderTopRightRadius: 18 },
-    kendiMajtasPoshte: { bottom: 0, left: 0, borderBottomWidth: 5, borderLeftWidth: 5, borderBottomLeftRadius: 18 },
-    kendiDjathtasPoshte: { bottom: 0, right: 0, borderBottomWidth: 5, borderRightWidth: 5, borderBottomRightRadius: 18 },
+    kendiMajtasLart: {
+      top: 0,
+      left: 0,
+      borderTopWidth: 5,
+      borderLeftWidth: 5,
+      borderTopLeftRadius: 18,
+    },
+    kendiDjathtasLart: {
+      top: 0,
+      right: 0,
+      borderTopWidth: 5,
+      borderRightWidth: 5,
+      borderTopRightRadius: 18,
+    },
+    kendiMajtasPoshte: {
+      bottom: 0,
+      left: 0,
+      borderBottomWidth: 5,
+      borderLeftWidth: 5,
+      borderBottomLeftRadius: 18,
+    },
+    kendiDjathtasPoshte: {
+      bottom: 0,
+      right: 0,
+      borderBottomWidth: 5,
+      borderRightWidth: 5,
+      borderBottomRightRadius: 18,
+    },
     qendra: {
       flex: 1,
       alignItems: "center",

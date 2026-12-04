@@ -1,9 +1,19 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { mesazhiIGabimitTeRezervimit, useTerminetEMia } from "../../api/terminet";
+import {
+  mesazhiIGabimitTeRezervimit,
+  useTerminetEMia,
+} from "../../api/terminet";
 import { useVleresoTerminin } from "../../api/vleresimet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
@@ -16,26 +26,41 @@ import { formatoDaten } from "../../lib/datat";
 import type { TerminiIKlientit } from "../../lib/tipet";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 export default function Vlereso() {
-  const { terminiId, yjet } = useLocalSearchParams<{ terminiId: string; yjet?: string }>();
+  const { terminiId, yjet } = useLocalSearchParams<{
+    terminiId: string;
+    yjet?: string;
+  }>();
   const terminet = useTerminetEMia();
   const termini = terminet.data?.find((x) => x.id === terminiId);
 
   if (!termini) {
-    return <EkraniINgarkimit pyetjet={[terminet]} mungon={terminet.isSuccess} />;
+    return (
+      <EkraniINgarkimit pyetjet={[terminet]} mungon={terminet.isSuccess} />
+    );
   }
   return <Forma termini={termini} yjetFillestare={Number(yjet) || 0} />;
 }
 
-function Forma({ termini, yjetFillestare }: { termini: TerminiIKlientit; yjetFillestare: number }) {
+function Forma({
+  termini,
+  yjetFillestare,
+}: {
+  termini: TerminiIKlientit;
+  yjetFillestare: number;
+}) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const vlereso = useVleresoTerminin();
   // Yjet e prekur te karta "Si ishte qethja?" vijnë të zgjedhur.
-  const [yjet, setYjet] = useState(termini.vleresimi_yjet ?? (yjetFillestare >= 1 && yjetFillestare <= 5 ? yjetFillestare : 0));
+  const [yjet, setYjet] = useState(
+    termini.vleresimi_yjet ??
+      (yjetFillestare >= 1 && yjetFillestare <= 5 ? yjetFillestare : 0),
+  );
   const [komenti, setKomenti] = useState("");
 
   if (vlereso.isSuccess) {
@@ -47,51 +72,76 @@ function Forma({ termini, yjetFillestare }: { termini: TerminiIKlientit; yjetFil
         <Text style={styles.titulli}>{t("vleresimet.faleminderit")}</Text>
         <Yjet vlera={yjet} madhesia={22} />
         <View style={styles.suksesButoni}>
-          <Butoni titulli={t("termini.kthehu")} ikona={ikonat.kthe} onPress={() => router.back()} />
+          <Butoni
+            titulli={t("termini.kthehu")}
+            ikona={ikonat.kthe}
+            onPress={() => router.back()}
+          />
         </View>
       </View>
     );
   }
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
       <ScrollView
         bounces={false}
         overScrollMode="never"
-        contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}
+        contentContainerStyle={[
+          styles.permbajtja,
+          { paddingBottom: insets.bottom + hapesira.xxl },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         <HyrjaMeRadhe>
-        <Text style={styles.titulli}>{t("vleresimet.vleresoTitulli")}</Text>
-        <Text style={styles.nentitulli}>
-          {t("vleresimet.vleresoTeksti", { sherbimi: termini.sherbimi_emri, lokali: termini.lokali_emri })}
-          {" · "}
-          {formatoDaten(termini.data_lokale, t)}
-        </Text>
+          <Text style={styles.titulli}>{t("vleresimet.vleresoTitulli")}</Text>
+          <Text style={styles.nentitulli}>
+            {t("vleresimet.vleresoTeksti", {
+              sherbimi: emriNeGjuhe(termini.sherbimi_emri),
+              lokali: termini.lokali_emri,
+            })}
+            {" · "}
+            {formatoDaten(termini.data_lokale, t)}
+          </Text>
 
-        <View style={styles.yjet}>
-          <Yjet vlera={yjet} madhesia={40} onChange={setYjet} />
-          <Text style={styles.etiketa}>{yjet > 0 ? t(`vleresimet.yjet${yjet as 1 | 2 | 3 | 4 | 5}`) : " "}</Text>
-        </View>
+          <View style={styles.yjet}>
+            <Yjet vlera={yjet} madhesia={40} onChange={setYjet} />
+            <Text style={styles.etiketa}>
+              {yjet > 0
+                ? t(`vleresimet.yjet${yjet as 1 | 2 | 3 | 4 | 5}`)
+                : " "}
+            </Text>
+          </View>
 
-        <FushaTekstit
-          etiketa={t("vleresimet.komenti")}
-          placeholder={t("vleresimet.komentiShembull")}
-          value={komenti}
-          onChangeText={setKomenti}
-          maxLength={1000}
-          shumeRreshta
-        />
+          <FushaTekstit
+            etiketa={t("vleresimet.komenti")}
+            placeholder={t("vleresimet.komentiShembull")}
+            value={komenti}
+            onChangeText={setKomenti}
+            maxLength={1000}
+            shumeRreshta
+          />
 
-        <GabimiIFormes mesazhi={vlereso.isError ? mesazhiIGabimitTeRezervimit(vlereso.error, t) : null} />
+          <GabimiIFormes
+            mesazhi={
+              vlereso.isError
+                ? mesazhiIGabimitTeRezervimit(vlereso.error, t)
+                : null
+            }
+          />
 
-        <Butoni
-          titulli={t("vleresimet.dergo")}
-          ikona={ikonat.yll}
-          joAktiv={yjet === 0}
-          ngarkohet={vlereso.isPending}
-          onPress={() => vlereso.mutate({ terminiId: termini.id, yjet, komenti })}
-        />
+          <Butoni
+            titulli={t("vleresimet.dergo")}
+            ikona={ikonat.yll}
+            joAktiv={yjet === 0}
+            ngarkohet={vlereso.isPending}
+            onPress={() =>
+              vlereso.mutate({ terminiId: termini.id, yjet, komenti })
+            }
+          />
         </HyrjaMeRadhe>
       </ScrollView>
     </KeyboardAvoidingView>

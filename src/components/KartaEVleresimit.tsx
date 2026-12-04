@@ -2,7 +2,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { mesazhiIAsistentit, useSugjeroPergjigje } from "../api/asistenti";
-import { usePergjigjuVleresimit, type VleresimiNgaGoogle } from "../api/vleresimet";
+import {
+  usePergjigjuVleresimit,
+  type VleresimiNgaGoogle,
+} from "../api/vleresimet";
 import { eshteOnline } from "../lib/lidhja";
 import { STUDIO_ID } from "../lib/studio";
 import { useStilet, useTema } from "../context/TemaContext";
@@ -15,6 +18,7 @@ import FushaTekstit from "./FushaTekstit";
 import Ikona, { ikonat } from "./Ikona";
 import { GabimiIFormes } from "./KornizaAuth";
 import Yjet from "./Yjet";
+import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 type Props = {
   vleresimi: Vleresimi;
@@ -22,7 +26,10 @@ type Props = {
   mundTePergjigjet?: boolean;
 };
 
-export default function KartaEVleresimit({ vleresimi, mundTePergjigjet = false }: Props) {
+export default function KartaEVleresimit({
+  vleresimi,
+  mundTePergjigjet = false,
+}: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -32,7 +39,10 @@ export default function KartaEVleresimit({ vleresimi, mundTePergjigjet = false }
   const [teksti, setTeksti] = useState(vleresimi.pergjigjja ?? "");
 
   function ruaj() {
-    pergjigju.mutate({ vleresimiId: vleresimi.id, pergjigjja: teksti }, { onSuccess: () => setDuke(false) });
+    pergjigju.mutate(
+      { vleresimiId: vleresimi.id, pergjigjja: teksti },
+      { onSuccess: () => setDuke(false) },
+    );
   }
 
   return (
@@ -42,19 +52,24 @@ export default function KartaEVleresimit({ vleresimi, mundTePergjigjet = false }
         <View style={styles.kokaTeksti}>
           <Text style={styles.emri}>{vleresimi.klienti_emri}</Text>
           <Text style={styles.meta} numberOfLines={1}>
-            {formatoDaten(dataISO(new Date(vleresimi.krijuar_me)), t)} · {vleresimi.sherbimi_emri}
+            {formatoDaten(dataISO(new Date(vleresimi.krijuar_me)), t)} ·{" "}
+            {emriNeGjuhe(vleresimi.sherbimi_emri)}
           </Text>
         </View>
         <Yjet vlera={vleresimi.yjet} madhesia={13} />
       </View>
 
-      {vleresimi.komenti ? <Text style={styles.komenti}>{vleresimi.komenti}</Text> : null}
+      {vleresimi.komenti ? (
+        <Text style={styles.komenti}>{vleresimi.komenti}</Text>
+      ) : null}
 
       {vleresimi.pergjigjja && !duke ? (
         <View style={styles.pergjigjja}>
           <View style={styles.pergjigjjaKoka}>
             <Ikona emri={ikonat.pergjigju} madhesia={13} ngjyra={ngjyrat.ari} />
-            <Text style={styles.pergjigjjaTitulli}>{t("vleresimet.pergjigjjaELokalit")}</Text>
+            <Text style={styles.pergjigjjaTitulli}>
+              {t("vleresimet.pergjigjjaELokalit")}
+            </Text>
           </View>
           <Text style={styles.pergjigjjaTeksti}>{vleresimi.pergjigjja}</Text>
         </View>
@@ -80,7 +95,12 @@ export default function KartaEVleresimit({ vleresimi, mundTePergjigjet = false }
               ngarkohet={sugjero.isPending}
               onPress={() =>
                 sugjero.mutate(
-                  { lokaliId: STUDIO_ID, yjet: vleresimi.yjet, komenti: vleresimi.komenti, sherbimi: vleresimi.sherbimi_emri },
+                  {
+                    lokaliId: STUDIO_ID,
+                    yjet: vleresimi.yjet,
+                    komenti: vleresimi.komenti,
+                    sherbimi: vleresimi.sherbimi_emri,
+                  },
                   { onSuccess: setTeksti },
                 )
               }
@@ -96,18 +116,33 @@ export default function KartaEVleresimit({ vleresimi, mundTePergjigjet = false }
             />
             <View style={styles.butonat}>
               <View style={styles.butoni}>
-                <Butoni titulli={t("pergjithshme.anulo")} varianti="dytesor" onPress={() => setDuke(false)} />
+                <Butoni
+                  titulli={t("pergjithshme.anulo")}
+                  varianti="dytesor"
+                  onPress={() => setDuke(false)}
+                />
               </View>
               <View style={styles.butoni}>
-                <Butoni titulli={t("vleresimet.ruajPergjigjen")} ngarkohet={pergjigju.isPending} onPress={ruaj} />
+                <Butoni
+                  titulli={t("vleresimet.ruajPergjigjen")}
+                  ngarkohet={pergjigju.isPending}
+                  onPress={ruaj}
+                />
               </View>
             </View>
           </View>
         ) : (
-          <Pressable accessibilityRole="button" onPress={() => setDuke(true)} hitSlop={8} style={styles.lidhja}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setDuke(true)}
+            hitSlop={8}
+            style={styles.lidhja}
+          >
             <Ikona emri={ikonat.pergjigju} madhesia={14} ngjyra={ngjyrat.ari} />
             <Text style={styles.lidhjaTeksti}>
-              {vleresimi.pergjigjja ? t("vleresimet.ndryshoPergjigjen") : t("vleresimet.pergjigju")}
+              {vleresimi.pergjigjja
+                ? t("vleresimet.ndryshoPergjigjen")
+                : t("vleresimet.pergjigju")}
             </Text>
           </Pressable>
         ))}
@@ -116,11 +151,16 @@ export default function KartaEVleresimit({ vleresimi, mundTePergjigjet = false }
 }
 
 // Seksioni "Nga Google": nota mesatare e Google dhe vlerësimet, secili me etiketën "Google".
-export function VleresimetNgaGoogle({ vleresimet }: { vleresimet: VleresimiNgaGoogle[] }) {
+export function VleresimetNgaGoogle({
+  vleresimet,
+}: {
+  vleresimet: VleresimiNgaGoogle[];
+}) {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   if (vleresimet.length === 0) return null;
-  const mesatarja = vleresimet.reduce((s, v) => s + v.yjet, 0) / vleresimet.length;
+  const mesatarja =
+    vleresimet.reduce((s, v) => s + v.yjet, 0) / vleresimet.length;
   return (
     <View style={styles.google}>
       <View style={styles.googleKoka}>
@@ -149,7 +189,8 @@ function KartaEGoogle({ vleresimi: v }: { vleresimi: VleresimiNgaGoogle }) {
         <View style={styles.kokaTeksti}>
           <Text style={styles.emri}>{v.emri}</Text>
           <Text style={styles.meta} numberOfLines={1}>
-            Google · {t(`koha.m${data.getMonth()}` as "koha.m0")} {data.getFullYear()}
+            Google · {t(`koha.m${data.getMonth()}` as "koha.m0")}{" "}
+            {data.getFullYear()}
           </Text>
         </View>
         <Yjet vlera={v.yjet} madhesia={13} />

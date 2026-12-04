@@ -1,10 +1,21 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBesnikeria } from "../../api/besnikeria";
-import { useHistorikuIKlientit, useKlientet, useRuajKlientin } from "../../api/biznesi";
+import {
+  useHistorikuIKlientit,
+  useKlientet,
+  useRuajKlientin,
+} from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import Avatar from "../../components/Avatar";
 import BadgeStatusi from "../../components/BadgeStatusi";
@@ -19,6 +30,7 @@ import { formatoDaten } from "../../lib/datat";
 import { formatoCmimin } from "../../lib/formatimi";
 import type { KlientiILokalit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 export default function DetajetEKlientit() {
   const { celesi } = useLocalSearchParams<{ celesi: string }>();
@@ -28,12 +40,23 @@ export default function DetajetEKlientit() {
   const klienti = klientet.data?.find((x) => x.celesi === celesi);
 
   if (!lokaliId || !klienti) {
-    return <EkraniINgarkimit pyetjet={[lokaliIm, klientet]} mungon={(lokaliIm.isSuccess && !lokaliId) || klientet.isSuccess} />;
+    return (
+      <EkraniINgarkimit
+        pyetjet={[lokaliIm, klientet]}
+        mungon={(lokaliIm.isSuccess && !lokaliId) || klientet.isSuccess}
+      />
+    );
   }
   return <Detajet lokaliId={lokaliId} klienti={klienti} />;
 }
 
-function Detajet({ lokaliId, klienti }: { lokaliId: string; klienti: KlientiILokalit }) {
+function Detajet({
+  lokaliId,
+  klienti,
+}: {
+  lokaliId: string;
+  klienti: KlientiILokalit;
+}) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -48,27 +71,57 @@ function Detajet({ lokaliId, klienti }: { lokaliId: string; klienti: KlientiILok
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: klienti.emri }} />
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}>
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={[
+          styles.permbajtja,
+          { paddingBottom: insets.bottom + hapesira.xxl },
+        ]}
+      >
         <View style={styles.hero}>
           <Avatar emri={klienti.emri} madhesia={76} />
           <Text style={styles.emri}>{klienti.emri}</Text>
-          {klienti.telefoni ? <Text style={styles.telefoni}>{klienti.telefoni}</Text> : null}
+          {klienti.telefoni ? (
+            <Text style={styles.telefoni}>{klienti.telefoni}</Text>
+          ) : null}
           <Pressable
             accessibilityRole="button"
-            onPress={() => ruaj.mutate({ celesi: klienti.celesi, shenime: klienti.shenime, vip: !klienti.vip })}
+            onPress={() =>
+              ruaj.mutate({
+                celesi: klienti.celesi,
+                shenime: klienti.shenime,
+                vip: !klienti.vip,
+              })
+            }
             style={[styles.vip, klienti.vip && styles.vipAktiv]}
           >
-            <Ikona emri={ikonat.yll} madhesia={14} ngjyra={klienti.vip ? ngjyrat.mbiAri : ngjyrat.ari} />
-            <Text style={[styles.vipTeksti, klienti.vip && styles.vipTekstiAktiv]}>
+            <Ikona
+              emri={ikonat.yll}
+              madhesia={14}
+              ngjyra={klienti.vip ? ngjyrat.mbiAri : ngjyrat.ari}
+            />
+            <Text
+              style={[styles.vipTeksti, klienti.vip && styles.vipTekstiAktiv]}
+            >
               {klienti.vip ? t("klientet.hiqVip") : t("klientet.shenoVip")}
             </Text>
           </Pressable>
         </View>
 
         <View style={styles.statistikat}>
-          <Statistika vlera={String(klienti.vizita)} etiketa={t("klientet.vizitat")} />
-          <Statistika vlera={formatoCmimin(klienti.shpenzuar_centa)} etiketa={t("klientet.shpenzuar")} />
-          <Statistika vlera={String(klienti.nuk_erdhi)} etiketa={t("klientet.nukErdhi")} />
+          <Statistika
+            vlera={String(klienti.vizita)}
+            etiketa={t("klientet.vizitat")}
+          />
+          <Statistika
+            vlera={formatoCmimin(klienti.shpenzuar_centa)}
+            etiketa={t("klientet.shpenzuar")}
+          />
+          <Statistika
+            vlera={String(klienti.nuk_erdhi)}
+            etiketa={t("klientet.nukErdhi")}
+          />
         </View>
 
         {besnikeria.data ? (
@@ -83,7 +136,9 @@ function Detajet({ lokaliId, klienti }: { lokaliId: string; klienti: KlientiILok
               titulli={t("klientet.telefono")}
               varianti="dytesor"
               ikona={ikonat.telefoni}
-              onPress={() => Linking.openURL(`tel:${klienti.telefoni?.replace(/\s/g, "")}`)}
+              onPress={() =>
+                Linking.openURL(`tel:${klienti.telefoni?.replace(/\s/g, "")}`)
+              }
               style={styles.veprimi}
             />
           )}
@@ -93,14 +148,19 @@ function Detajet({ lokaliId, klienti }: { lokaliId: string; klienti: KlientiILok
             onPress={() =>
               router.push({
                 pathname: "/shto",
-                params: { emri: klienti.emri, telefoni: klienti.telefoni ?? "" },
+                params: {
+                  emri: klienti.emri,
+                  telefoni: klienti.telefoni ?? "",
+                },
               })
             }
             style={styles.veprimi}
           />
         </View>
 
-        <GabimiIFormes mesazhi={ruaj.isError ? t("pergjithshme.gabimPapritur") : null} />
+        <GabimiIFormes
+          mesazhi={ruaj.isError ? t("pergjithshme.gabimPapritur") : null}
+        />
         <FushaTekstit
           etiketa={t("klientet.shenime")}
           value={shenime}
@@ -115,7 +175,13 @@ function Detajet({ lokaliId, klienti }: { lokaliId: string; klienti: KlientiILok
             varianti="dytesor"
             ikona={ikonat.konfirmo}
             ngarkohet={ruaj.isPending}
-            onPress={() => ruaj.mutate({ celesi: klienti.celesi, shenime: shenime.trim() || null, vip: klienti.vip })}
+            onPress={() =>
+              ruaj.mutate({
+                celesi: klienti.celesi,
+                shenime: shenime.trim() || null,
+                vip: klienti.vip,
+              })
+            }
           />
         )}
 
@@ -127,18 +193,24 @@ function Detajet({ lokaliId, klienti }: { lokaliId: string; klienti: KlientiILok
         ) : (
           <View style={styles.grupi}>
             {historiku.data!.map((v, i) => (
-              <View key={v.id} style={[styles.vizitaRreshti, i > 0 && styles.meKufi]}>
+              <View
+                key={v.id}
+                style={[styles.vizitaRreshti, i > 0 && styles.meKufi]}
+              >
                 <View style={styles.vizitaTeksti}>
                   <Text style={styles.vizitaData}>
                     {formatoDaten(v.data_lokale, t)} · {v.ora_lokale}
                   </Text>
                   <Text style={styles.vizitaSherbimi} numberOfLines={1}>
-                    {v.sherbimi_emri} · {v.berberi_emri.split(" ")[0]}
+                    {emriNeGjuhe(v.sherbimi_emri)} ·{" "}
+                    {v.berberi_emri.split(" ")[0]}
                   </Text>
                 </View>
                 <View style={styles.vizitaDjathtas}>
                   <BadgeStatusi statusi={v.statusi} />
-                  <Text style={styles.vizitaCmimi}>{formatoCmimin(v.cmimi_centa)}</Text>
+                  <Text style={styles.vizitaCmimi}>
+                    {formatoCmimin(v.cmimi_centa)}
+                  </Text>
                 </View>
               </View>
             ))}

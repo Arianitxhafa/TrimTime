@@ -1,11 +1,23 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali } from "../../api/lokalet";
-import { useOraretEBerberit, useRezervoMeSherbime, type OraEBerberit, type StatusiIOres } from "../../api/rezervimi";
+import {
+  useOraretEBerberit,
+  useRezervoMeSherbime,
+  type OraEBerberit,
+  type StatusiIOres,
+} from "../../api/rezervimi";
 import { useSherbimet } from "../../api/sherbimet";
 import { mesazhiIGabimitTeRezervimit } from "../../api/terminet";
 import Butoni from "../../components/Butoni";
@@ -19,6 +31,7 @@ import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
 import { prekja } from "../../lib/prekja";
 import { STUDIO_ID } from "../../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 const DITE_PERPARA = 30;
 
@@ -43,27 +56,42 @@ export default function OrariIRezervimit() {
     data?: string;
     ora?: string;
   }>();
-  const idteESherbimeve = useMemo(() => sherbimetParam.split(",").filter(Boolean), [sherbimetParam]);
+  const idteESherbimeve = useMemo(
+    () => sherbimetParam.split(",").filter(Boolean),
+    [sherbimetParam],
+  );
   const sherbimet = useSherbimet(STUDIO_ID);
   const studio = useLokali(STUDIO_ID).data;
   const teZgjedhurat = idteESherbimeve
     .map((sid) => (sherbimet.data ?? []).find((s) => s.id === sid))
     .filter((s) => s !== undefined);
-  const kohezgjatja = teZgjedhurat.reduce((shuma, s) => shuma + s.kohezgjatja_min + s.pushimi_pas_min, 0);
+  const kohezgjatja = teZgjedhurat.reduce(
+    (shuma, s) => shuma + s.kohezgjatja_min + s.pushimi_pas_min,
+    0,
+  );
   const totali = teZgjedhurat.reduce((shuma, s) => shuma + s.cmimi_centa, 0);
 
   const sot = dataISO(new Date());
   const [data, setData] = useState(() =>
-    dataParam && /^\d{4}-\d{2}-\d{2}$/.test(dataParam) && dataParam >= sot && dataParam <= shtoDite(sot, DITE_PERPARA)
+    dataParam &&
+    /^\d{4}-\d{2}-\d{2}$/.test(dataParam) &&
+    dataParam >= sot &&
+    dataParam <= shtoDite(sot, DITE_PERPARA)
       ? dataParam
       : sot,
   );
   const [oraEZgjedhur, setOra] = useState<OraEBerberit | null>(null);
-  const [oraNgaAsistenti, setOraNgaAsistenti] = useState<string | null>(oraParam ?? null);
+  const [oraNgaAsistenti, setOraNgaAsistenti] = useState<string | null>(
+    oraParam ?? null,
+  );
   const oret = useOraretEBerberit(berberiId, data, kohezgjatja);
   const ora =
     oraEZgjedhur ??
-    (oraNgaAsistenti ? ((oret.data ?? []).find((o) => o.ora === oraNgaAsistenti && o.statusi === "e_lire") ?? null) : null);
+    (oraNgaAsistenti
+      ? ((oret.data ?? []).find(
+          (o) => o.ora === oraNgaAsistenti && o.statusi === "e_lire",
+        ) ?? null)
+      : null);
   const rezervo = useRezervoMeSherbime();
   const [uRezervua, setURezervua] = useState(false);
   const [kalendari, setKalendari] = useState(false);
@@ -80,7 +108,12 @@ export default function OrariIRezervimit() {
   function konfirmo() {
     if (!ora || !berberiId) return;
     rezervo.mutate(
-      { berberiId, sherbimet: idteESherbimeve, fillonMe: ora.fillon_me, shenime: null },
+      {
+        berberiId,
+        sherbimet: idteESherbimeve,
+        fillonMe: ora.fillon_me,
+        shenime: null,
+      },
       {
         onSuccess: () => {
           prekja.sukses();
@@ -96,8 +129,20 @@ export default function OrariIRezervimit() {
 
   if (uRezervua && ora) {
     return (
-      <View style={[styles.container, styles.suksesi, { paddingBottom: insets.bottom + hapesira.xl }]}>
-        <Stack.Screen options={{ title: "", headerBackVisible: false, gestureEnabled: false }} />
+      <View
+        style={[
+          styles.container,
+          styles.suksesi,
+          { paddingBottom: insets.bottom + hapesira.xl },
+        ]}
+      >
+        <Stack.Screen
+          options={{
+            title: "",
+            headerBackVisible: false,
+            gestureEnabled: false,
+          }}
+        />
         <Animated.View style={styles.suksesiRrethi}>
           <Ikona emri={ikonat.konfirmo} madhesia={46} ngjyra={ngjyrat.mbiAri} />
         </Animated.View>
@@ -106,8 +151,14 @@ export default function OrariIRezervimit() {
         </Animated.Text>
         <Animated.Text style={styles.suksesiTeksti}>
           {studio?.pranimi_automatik
-            ? t("rezervimi.suksesKonfirmuar", { data: formatoDaten(data, t).toLowerCase(), ora: ora.ora })
-            : t("rezervimi.suksesPritje", { data: formatoDaten(data, t).toLowerCase(), ora: ora.ora })}
+            ? t("rezervimi.suksesKonfirmuar", {
+                data: formatoDaten(data, t).toLowerCase(),
+                ora: ora.ora,
+              })
+            : t("rezervimi.suksesPritje", {
+                data: formatoDaten(data, t).toLowerCase(),
+                ora: ora.ora,
+              })}
         </Animated.Text>
         <Animated.View style={styles.bileta}>
           <Text style={styles.biletaOra}>{ora.ora}</Text>
@@ -115,9 +166,16 @@ export default function OrariIRezervimit() {
             {formatoDaten(data, t)} · {emri}
           </Text>
           <Text style={styles.biletaSherbimet} numberOfLines={2}>
-            {teZgjedhurat.map((s) => s.emri).join(" + ")} · {formatoCmimin(totali)}
+            {teZgjedhurat
+              .map((s) => emriNeGjuhe(s.emri, s.emri_en))
+              .join(" + ")}{" "}
+            · {formatoCmimin(totali)}
           </Text>
-          <ShiritiIBerberit gjeresia={56} lartesia={6} style={styles.biletaShtylla} />
+          <ShiritiIBerberit
+            gjeresia={56}
+            lartesia={6}
+            style={styles.biletaShtylla}
+          />
         </Animated.View>
         <Animated.View style={styles.suksesiButonat}>
           <Butoni
@@ -146,7 +204,14 @@ export default function OrariIRezervimit() {
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: t("rezervimi.orariTitulli") }} />
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 170 }]}>
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={[
+          styles.permbajtja,
+          { paddingBottom: insets.bottom + 170 },
+        ]}
+      >
         <Animated.View style={styles.ditet}>
           <Pressable
             accessibilityRole="button"
@@ -176,7 +241,11 @@ export default function OrariIRezervimit() {
             onPress={() => ndryshoDiten(1)}
             style={styles.shigjeta}
           >
-            <Ikona emri={ikonat.djathtas} madhesia={18} ngjyra={ngjyrat.teksti} />
+            <Ikona
+              emri={ikonat.djathtas}
+              madhesia={18}
+              ngjyra={ngjyrat.teksti}
+            />
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -201,7 +270,11 @@ export default function OrariIRezervimit() {
           <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
         ) : lista.length === 0 ? (
           <Animated.View style={styles.bosh}>
-            <Ikona emri={ikonat.ora} madhesia={26} ngjyra={ngjyrat.tekstiDyte} />
+            <Ikona
+              emri={ikonat.ora}
+              madhesia={26}
+              ngjyra={ngjyrat.tekstiDyte}
+            />
             <Text style={styles.boshTeksti}>{t("rezervimi.nukPunon")}</Text>
           </Animated.View>
         ) : (
@@ -249,8 +322,14 @@ export default function OrariIRezervimit() {
         />
       ) : null}
 
-      <Animated.View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
-        {rezervo.isError ? <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(rezervo.error, t)} /> : null}
+      <Animated.View
+        style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
+      >
+        {rezervo.isError ? (
+          <GabimiIFormes
+            mesazhi={mesazhiIGabimitTeRezervimit(rezervo.error, t)}
+          />
+        ) : null}
         {ora ? (
           <Animated.Text key={ora.fillon_me} style={styles.permbledhja}>
             {formatoDaten(data, t)} · {ora.ora} · {formatoCmimin(totali)}
@@ -267,7 +346,15 @@ export default function OrariIRezervimit() {
   );
 }
 
-function Ora({ ora, zgjedhur, onZgjidh }: { ora: OraEBerberit; zgjedhur: boolean; onZgjidh: () => void }) {
+function Ora({
+  ora,
+  zgjedhur,
+  onZgjidh,
+}: {
+  ora: OraEBerberit;
+  zgjedhur: boolean;
+  onZgjidh: () => void;
+}) {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const eLire = ora.statusi === "e_lire";
@@ -293,11 +380,20 @@ function Ora({ ora, zgjedhur, onZgjidh }: { ora: OraEBerberit; zgjedhur: boolean
         pressed && styles.oraShtypur,
       ]}
     >
-      <Text style={[styles.oraTeksti, tekstiIStatusit(styles, ora.statusi), zgjedhur && styles.oraTekstiZgjedhur]}>
+      <Text
+        style={[
+          styles.oraTeksti,
+          tekstiIStatusit(styles, ora.statusi),
+          zgjedhur && styles.oraTekstiZgjedhur,
+        ]}
+      >
         {ora.ora}
       </Text>
       {etiketa ? (
-        <Text style={[styles.oraStatusi, zgjedhur && styles.oraTekstiZgjedhur]} numberOfLines={1}>
+        <Text
+          style={[styles.oraStatusi, zgjedhur && styles.oraTekstiZgjedhur]}
+          numberOfLines={1}
+        >
           {etiketa}
         </Text>
       ) : null}
@@ -305,7 +401,10 @@ function Ora({ ora, zgjedhur, onZgjidh }: { ora: OraEBerberit; zgjedhur: boolean
   );
 }
 
-function stiliIStatusit(styles: ReturnType<typeof krijoStilet>, s: StatusiIOres) {
+function stiliIStatusit(
+  styles: ReturnType<typeof krijoStilet>,
+  s: StatusiIOres,
+) {
   switch (s) {
     case "e_lire":
       return styles.oraELire;
@@ -318,7 +417,10 @@ function stiliIStatusit(styles: ReturnType<typeof krijoStilet>, s: StatusiIOres)
   }
 }
 
-function tekstiIStatusit(styles: ReturnType<typeof krijoStilet>, s: StatusiIOres) {
+function tekstiIStatusit(
+  styles: ReturnType<typeof krijoStilet>,
+  s: StatusiIOres,
+) {
   switch (s) {
     case "e_lire":
       return null;
@@ -331,10 +433,21 @@ function tekstiIStatusit(styles: ReturnType<typeof krijoStilet>, s: StatusiIOres
   }
 }
 
-function Legjenda({ statusi, teksti }: { statusi: "e_lire" | "ne_pritje" | "e_rezervuar"; teksti: string }) {
+function Legjenda({
+  statusi,
+  teksti,
+}: {
+  statusi: "e_lire" | "ne_pritje" | "e_rezervuar";
+  teksti: string;
+}) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
-  const ngjyra = statusi === "e_lire" ? ngjyrat.siperfaqja : statusi === "ne_pritje" ? ngjyrat.ari : ngjyrat.rrezik;
+  const ngjyra =
+    statusi === "e_lire"
+      ? ngjyrat.siperfaqja
+      : statusi === "ne_pritje"
+        ? ngjyrat.ari
+        : ngjyrat.rrezik;
   return (
     <View style={styles.legjendaRreshti}>
       <View style={[styles.legjendaPika, { backgroundColor: ngjyra }]} />

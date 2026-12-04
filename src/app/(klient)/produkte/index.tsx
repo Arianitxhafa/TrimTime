@@ -2,10 +2,24 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { KATEGORITE_E_PRODUKTEVE, useProduktet, type KategoriaEProduktit, type Produkti } from "../../../api/dyqani";
+import {
+  KATEGORITE_E_PRODUKTEVE,
+  useProduktet,
+  type KategoriaEProduktit,
+  type Produkti,
+} from "../../../api/dyqani";
 import Ikona, { ikonat } from "../../../components/Ikona";
 import { useShporta } from "../../../context/ShportaContext";
 import { useStilet, useTema } from "../../../context/TemaContext";
@@ -13,6 +27,7 @@ import { useShtypja } from "../../../hooks/useShtypja";
 import { formatoCmimin } from "../../../lib/formatimi";
 import { prekja } from "../../../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../../../theme";
+import { emriNeGjuhe } from "../../../lib/emratNeGjuhe";
 
 type Renditja = "teRejat" | "cmimiRrites" | "cmimiZbrites";
 const RENDITJET: Renditja[] = ["teRejat", "cmimiRrites", "cmimiZbrites"];
@@ -34,10 +49,17 @@ export default function Produktet() {
   const lista = useMemo(() => {
     const k = kerkimi.trim().toLowerCase();
     const te = (produktet.data ?? []).filter(
-      (p) => p.aktiv && (!kategoria || p.kategoria === kategoria) && (!k || p.emri.toLowerCase().includes(k)),
+      (p) =>
+        p.aktiv &&
+        (!kategoria || p.kategoria === kategoria) &&
+        (!k ||
+          p.emri.toLowerCase().includes(k) ||
+          emriNeGjuhe(p.emri, p.emri_en).toLowerCase().includes(k)),
     );
-    if (renditja === "cmimiRrites") return [...te].sort((a, b) => a.cmimi_centa - b.cmimi_centa);
-    if (renditja === "cmimiZbrites") return [...te].sort((a, b) => b.cmimi_centa - a.cmimi_centa);
+    if (renditja === "cmimiRrites")
+      return [...te].sort((a, b) => a.cmimi_centa - b.cmimi_centa);
+    if (renditja === "cmimiZbrites")
+      return [...te].sort((a, b) => b.cmimi_centa - a.cmimi_centa);
     return te;
   }, [produktet.data, kerkimi, kategoria, renditja]);
 
@@ -45,7 +67,11 @@ export default function Produktet() {
     <View style={styles.koka}>
       <Animated.View style={styles.rreshtiISiperm}>
         <View style={styles.kerkimi}>
-          <Ikona emri={ikonat.kerko} madhesia={18} ngjyra={ngjyrat.tekstiDyte} />
+          <Ikona
+            emri={ikonat.kerko}
+            madhesia={18}
+            ngjyra={ngjyrat.tekstiDyte}
+          />
           <TextInput
             value={kerkimi}
             onChangeText={setKerkimi}
@@ -68,7 +94,13 @@ export default function Produktet() {
       </Animated.View>
 
       <Animated.View>
-        <ScrollView bounces={false} overScrollMode="never" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipet}>
+        <ScrollView
+          bounces={false}
+          overScrollMode="never"
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipet}
+        >
           {[null, ...KATEGORITE_E_PRODUKTEVE].map((k) => {
             const aktiv = kategoria === k;
             return (
@@ -82,7 +114,9 @@ export default function Produktet() {
                 }}
                 style={[styles.chip, aktiv && styles.chipAktiv]}
               >
-                <Text style={[styles.chipTeksti, aktiv && styles.chipTekstiAktiv]}>
+                <Text
+                  style={[styles.chipTeksti, aktiv && styles.chipTekstiAktiv]}
+                >
                   {k ? t(`dyqani.kategoria_${k}`) : t("dyqani.teGjitha")}
                 </Text>
               </Pressable>
@@ -104,7 +138,11 @@ export default function Produktet() {
             }}
             hitSlop={6}
           >
-            <Text style={[styles.renditja, renditja === r && styles.renditjaAktive]}>{t(`dyqani.${r}`)}</Text>
+            <Text
+              style={[styles.renditja, renditja === r && styles.renditjaAktive]}
+            >
+              {t(`dyqani.${r}`)}
+            </Text>
           </Pressable>
         ))}
       </Animated.View>
@@ -120,10 +158,16 @@ export default function Produktet() {
         keyExtractor={(p) => p.id}
         numColumns={2}
         columnWrapperStyle={styles.kolonat}
-        contentContainerStyle={{ paddingTop: insets.top + hapesira.md, paddingBottom: insets.bottom + 180, paddingHorizontal: hapesira.lg }}
+        contentContainerStyle={{
+          paddingTop: insets.top + hapesira.md,
+          paddingBottom: insets.bottom + 180,
+          paddingHorizontal: hapesira.lg,
+        }}
         ListHeaderComponent={koka}
         keyboardShouldPersistTaps="handled"
-        renderItem={({ item, index }) => <KartaEProduktit produkti={item} vonesa={Math.min(index, 8) * 50} />}
+        renderItem={({ item, index }) => (
+          <KartaEProduktit produkti={item} vonesa={Math.min(index, 8) * 50} />
+        )}
         ListEmptyComponent={
           produktet.isPending ? (
             <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
@@ -131,7 +175,9 @@ export default function Produktet() {
             <View style={styles.bosh}>
               <Ikona emri={ikonat.dhurate} madhesia={30} ngjyra={ngjyrat.ari} />
               <Text style={styles.boshTeksti}>
-                {(produktet.data ?? []).some((p) => p.aktiv) ? t("dyqani.asnjePerputhet") : t("dyqani.bosh")}
+                {(produktet.data ?? []).some((p) => p.aktiv)
+                  ? t("dyqani.asnjePerputhet")
+                  : t("dyqani.bosh")}
               </Text>
             </View>
           )
@@ -139,7 +185,9 @@ export default function Produktet() {
       />
 
       {shporta.numri > 0 ? (
-        <Animated.View style={[styles.shportaVendi, { bottom: insets.bottom + 96 }]}>
+        <Animated.View
+          style={[styles.shportaVendi, { bottom: insets.bottom + 96 }]}
+        >
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("dyqani.shporta")}
@@ -147,12 +195,19 @@ export default function Produktet() {
             style={({ pressed }) => [styles.shporta, pressed && styles.shtypur]}
           >
             <View style={styles.shportaNumri}>
-              <Animated.Text key={shporta.numri} style={styles.shportaNumriTeksti}>
+              <Animated.Text
+                key={shporta.numri}
+                style={styles.shportaNumriTeksti}
+              >
                 {shporta.numri}
               </Animated.Text>
             </View>
-            <Text style={styles.shportaTeksti}>{t("dyqani.shikoShporten")}</Text>
-            <Text style={styles.shportaTotali}>{formatoCmimin(shporta.totali)}</Text>
+            <Text style={styles.shportaTeksti}>
+              {t("dyqani.shikoShporten")}
+            </Text>
+            <Text style={styles.shportaTotali}>
+              {formatoCmimin(shporta.totali)}
+            </Text>
           </Pressable>
         </Animated.View>
       ) : null}
@@ -160,14 +215,21 @@ export default function Produktet() {
   );
 }
 
-function KartaEProduktit({ produkti: p, vonesa }: { produkti: Produkti; vonesa: number }) {
+function KartaEProduktit({
+  produkti: p,
+  vonesa,
+}: {
+  produkti: Produkti;
+  vonesa: number;
+}) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const shtypja = useShtypja(0.96);
   // "Tani" merret një herë, kur shfaqet karta.
   const [tani] = useState(() => Date.now());
-  const iRi = tani - new Date(p.krijuar_me).getTime() < DITE_TE_REJA * 86_400_000;
+  const iRi =
+    tani - new Date(p.krijuar_me).getTime() < DITE_TE_REJA * 86_400_000;
   const mbaroi = p.ne_stok === 0;
 
   return (
@@ -175,17 +237,28 @@ function KartaEProduktit({ produkti: p, vonesa }: { produkti: Produkti; vonesa: 
       <Animated.View style={shtypja.stili}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${p.emri}, ${formatoCmimin(p.cmimi_centa)}`}
+          accessibilityLabel={`${emriNeGjuhe(p.emri, p.emri_en)}, ${formatoCmimin(p.cmimi_centa)}`}
           onPressIn={shtypja.onPressIn}
           onPressOut={shtypja.onPressOut}
-          onPress={() => router.push({ pathname: "/produkti/[id]", params: { id: p.id } })}
+          onPress={() =>
+            router.push({ pathname: "/produkti/[id]", params: { id: p.id } })
+          }
           style={styles.karta}
         >
           <View style={styles.fotoKutia}>
             {p.foto_url ? (
-              <Image source={{ uri: p.foto_url }} style={styles.foto} contentFit="contain" transition={200} />
+              <Image
+                source={{ uri: p.foto_url }}
+                style={styles.foto}
+                contentFit="contain"
+                transition={200}
+              />
             ) : (
-              <Ikona emri={ikonat.dhurate} madhesia={36} ngjyra={ngjyrat.tekstiZbehte} />
+              <Ikona
+                emri={ikonat.dhurate}
+                madhesia={36}
+                ngjyra={ngjyrat.tekstiZbehte}
+              />
             )}
             {iRi && !mbaroi ? (
               <View style={styles.distinktivi}>
@@ -194,13 +267,15 @@ function KartaEProduktit({ produkti: p, vonesa }: { produkti: Produkti; vonesa: 
             ) : null}
             {mbaroi ? (
               <View style={[styles.distinktivi, styles.distinktiviMbaroi]}>
-                <Text style={styles.distinktiviTeksti}>{t("dyqani.mbaroi")}</Text>
+                <Text style={styles.distinktiviTeksti}>
+                  {t("dyqani.mbaroi")}
+                </Text>
               </View>
             ) : null}
           </View>
           <View style={styles.kartaTeksti}>
             <Text style={styles.emri} numberOfLines={1}>
-              {p.emri}
+              {emriNeGjuhe(p.emri, p.emri_en)}
             </Text>
             <Text style={styles.kategoria} numberOfLines={1}>
               {t(`dyqani.kategoria_${p.kategoria}`)}

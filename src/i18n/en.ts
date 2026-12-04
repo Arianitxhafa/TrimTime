@@ -33,16 +33,19 @@ export const en: Perkthimet = {
     titulli1: "Studio Burimi in your pocket",
     teksti1: "Services, prices, barbers and opening hours, all in one place.",
     titulli2: "Book in seconds",
-    teksti2: "Pick the service, the barber and a free time. No calls, no waiting.",
+    teksti2:
+      "Pick the service, the barber and a free time. No calls, no waiting.",
     titulli3: "Reminders and rewards",
-    teksti3: "A reminder before every appointment and visits that earn you a free cut.",
+    teksti3:
+      "A reminder before every appointment and visits that earn you a free cut.",
   },
   auth: {
     verifikoTitulli: "Verify your email",
     verifikoTeksti: "Enter the 6-digit code we sent to {{email}}.",
     kodi: "Verification code",
     verifiko: "Verify",
-    gabimKodi: "The code is incorrect or has expired. Try again or request a new one.",
+    gabimKodi:
+      "The code is incorrect or has expired. Try again or request a new one.",
     ridergoKodin: "Send a new code",
     ridergoPas: "New code in {{sekonda}} s",
     kodiURidergua: "Code sent.",
@@ -60,13 +63,15 @@ export const en: Perkthimet = {
     regjistrohu: "Sign up",
     harrove: "Forgot your password?",
     regjistrimiTitulli: "Create your account",
-    regjistrimiNentitulli: "Sign up with your details. Once the studio approves your account, you can book.",
+    regjistrimiNentitulli:
+      "Sign up with your details. Once the studio approves your account, you can book.",
     emri: "Full name",
     keLlogari: "Already have an account?",
     krijo: "Create account",
     kthehuTeHyrja: "Back to sign in",
     rivendosTitulli: "Reset password",
-    rivendosTeksti: "Enter your email and we'll send you a link to set a new password.",
+    rivendosTeksti:
+      "Enter your email and we'll send you a link to set a new password.",
     dergo: "Send link",
     uDergua: "If an account exists for this email, the link has been sent.",
     gabimEmail: "Enter a valid email.",
@@ -83,15 +88,19 @@ export const en: Perkthimet = {
     perserit: "Repeat password",
     ruajFjalekalimin: "Save password",
     uNdryshua: "Password changed",
-    uNdryshuaTeksti: "You're signed in. Next time, sign in with the new password.",
+    uNdryshuaTeksti:
+      "You're signed in. Next time, sign in with the new password.",
     lidhjaPavlefshme: "This link no longer works",
-    lidhjaPavlefshmeTeksti: "The link has expired or was already used. Request a new one from the sign-in screen.",
+    lidhjaPavlefshmeTeksti:
+      "The link has expired or was already used. Request a new one from the sign-in screen.",
     telefoni: "Phone number",
     prefiksi: "Prefix",
     gabimTelefoni: "Enter a valid phone number.",
     gabimTelefoniFjalekalimi: "The number or password is incorrect.",
-    gabimTelefoniEkziston: "This number is already registered. Sign in with it.",
-    gabimKonfirmimi: "The account was created, but the studio hasn't enabled phone sign-up yet. Try again later.",
+    gabimTelefoniEkziston:
+      "This number is already registered. Sign in with it.",
+    gabimKonfirmimi:
+      "The account was created, but the studio hasn't enabled phone sign-up yet. Try again later.",
     hyrMeEmail: "Work at the studio? Sign in with email",
     hyrMeTelefon: "Sign in with your phone number",
   },
@@ -148,34 +157,43 @@ export const en: Perkthimet = {
     gjuha: "Language",
     llogaria: "Account",
     fshiLlogarine: "Delete account",
-    fshiLlogarineTeksti: "Permanently deletes your account, upcoming appointments and your data.",
+    fshiLlogarineTeksti:
+      "Permanently deletes your account, upcoming appointments and your data.",
     fshirjaTitulli: "Delete your account?",
     fshirjaMesazhi:
       "This can't be undone. Your profile, reviews, loyalty cards, style photos and, if you're an owner, your shop with all its appointments will be deleted. Upcoming appointments are cancelled.",
     fshirjaKonfirmo: "Delete",
     fshirjaNeVazhdim: "Deleting…",
-    fshirjaGabim: "Your account wasn't deleted. Check your connection and try again.",
+    fshirjaGabim:
+      "Your account wasn't deleted. Check your connection and try again.",
     versioni: "Version {{versioni}} · by Arianit Xhafa",
   },
   privatesia: {
     titulli: "Privacy",
     perditesuar: "Updated November 29, 2026",
-    hyrja: "Studio Burimi uses this app for client bookings. We collect only what is needed to book and to remind you of appointments.",
+    hyrja:
+      "Studio Burimi uses this app for client bookings. We collect only what is needed to book and to remind you of appointments.",
     cfareTitulli: "What we store",
-    cfareTeksti: "Your phone number (or a staff email) and password (encrypted) for signing in; your name; your email if you add it; your appointments, orders, reviews and loyalty card; photos you upload yourself.",
+    cfareTeksti:
+      "Your phone number (or a staff email) and password (encrypted) for signing in; your name; your email if you add it; your appointments, orders, reviews and loyalty card; photos you upload yourself.",
     vendndodhjaTitulli: "Location",
-    vendndodhjaTeksti: "Used only on your phone, when you open the map, for the route and time to the studio. We don't store it on our servers or share it with anyone.",
+    vendndodhjaTeksti:
+      "Used only on your phone, when you open the map, for the route and time to the studio. We don't store it on our servers or share it with anyone.",
     kushTitulli: "Who sees it",
-    kushTeksti: "Studio Burimi staff see your name, phone, service and order. Your email isn't shown to anyone. Data is stored with Supabase; we don't sell it or use it for ads.",
+    kushTeksti:
+      "Studio Burimi staff see your name, phone, service and order. Your email isn't shown to anyone. Data is stored with Supabase; we don't sell it or use it for ads.",
     fshirjaTitulli: "Deletion",
     fshirjaTeksti:
-      "You can delete your account any time in Settings → Delete account. Your data is deleted permanently; past appointments stay with the shop only as \"Deleted account\".",
+      'You can delete your account any time in Settings → Delete account. Your data is deleted permanently; past appointments stay with the shop only as "Deleted account".',
     aiTitulli: "AI assistant",
-    aiTeksti: "“Book in your own words” understands your request on your phone. Only when the AI assistant is on are your text or selfie sent to Google Gemini, just for the answer, and Studio Burimi doesn't store them; on the free plan Google may use them to improve its services. Staff use AI to add bookings in their own words, for the daily briefing (without client names) and to suggest replies to reviews.",
+    aiTeksti:
+      "“Book in your own words” understands your request on your phone. Only when the AI assistant is on are your text or selfie sent to Google Gemini, just for the answer, and Studio Burimi doesn't store them; on the free plan Google may use them to improve its services. Staff use AI to add bookings in their own words, for the daily briefing (without client names) and to suggest replies to reviews.",
     osmTitulli: "Shops",
-    osmTeksti: "Data for shops that haven't signed up themselves comes from © OpenStreetMap contributors (ODbL) and the public Numrat.com directory.",
+    osmTeksti:
+      "Data for shops that haven't signed up themselves comes from © OpenStreetMap contributors (ODbL) and the public Numrat.com directory.",
     emailTitulli: "Email and notifications",
-    emailTeksti: "We use your email only for appointment and order confirmations and for the code when you forget your password. Notifications are reminders on your phone for your appointments; turn them off any time in Settings.",
+    emailTeksti:
+      "We use your email only for appointment and order confirmations and for the code when you forget your password. Notifications are reminders on your phone for your appointments; turn them off any time in Settings.",
   },
   ditet: {
     d0: "Sunday",
@@ -226,7 +244,8 @@ export const en: Perkthimet = {
     adresa: "Address",
     qyteti: "City",
     perdorVendndodhjen: "Use my location",
-    vendndodhjaWeb: "The map picker is in the phone app. Here you can use your browser's location.",
+    vendndodhjaWeb:
+      "The map picker is in the phone app. Here you can use your browser's location.",
     vendndodhjaZgjedhur: "Location selected",
     gabimEmri: "Enter the shop name (at least 2 letters).",
     gabimAdresa: "Enter the address.",
@@ -250,6 +269,9 @@ export const en: Perkthimet = {
     ndrysho: "Edit service",
     emri: "Name",
     emriShembull: "e.g. Skin fade",
+    emriEn: "Name in English (optional)",
+    emriEnShembull: "e.g. Modern haircut",
+    pershkrimiEn: "Description in English (optional)",
     cmimi: "Price (€)",
     kohezgjatja: "Duration",
     pershkrimi: "Description (optional)",
@@ -258,11 +280,12 @@ export const en: Perkthimet = {
     ruaj: "Save",
     fshi: "Delete service",
     fshiTitulli: "Delete this service?",
-    fshiMesazhi: "\"{{emri}}\" will be removed from the shop.",
+    fshiMesazhi: '"{{emri}}" will be removed from the shop.',
     fshiKonfirmo: "Yes, delete",
     gabimEmri: "Enter the service name.",
     gabimCmimi: "Enter a valid price, e.g. 8 or 8.50.",
-    gabimNePerdorim: "This service has bookings, so it can't be deleted. Hide it instead.",
+    gabimNePerdorim:
+      "This service has bookings, so it can't be deleted. Hide it instead.",
     shembullKlasike: "Classic haircut",
     shembullModerne: "Modern cut (fade)",
     shembullMjeker: "Beard trim",
@@ -283,7 +306,8 @@ export const en: Perkthimet = {
     caktivizo: "Deactivate",
     aktivizo: "Activate",
     bashkohuTitulli: "Join the team",
-    bashkohuTeksti: "Enter the 8-character code the Studio Burimi owner gave you.",
+    bashkohuTeksti:
+      "Enter the 8-character code the Studio Burimi owner gave you.",
     kodi: "Invite code",
     bashkohu: "Join",
     gabimKodi: "The code is invalid or has expired.",
@@ -313,7 +337,8 @@ export const en: Perkthimet = {
     makine: "Drive",
     kembe: "Walk",
     mbyllRrugen: "Close route",
-    paLejeRruga: "Allow location to see the route and travel time to the studio.",
+    paLejeRruga:
+      "Allow location to see the route and travel time to the studio.",
     gabimRruga: "Couldn't find a route. Try again.",
     atribuimiRruges: "Route: © OpenStreetMap contributors · FOSSGIS",
     profili: "Profile",
@@ -323,7 +348,8 @@ export const en: Perkthimet = {
     kerkoKetu: "Search this area",
     vendndodhjaIme: "My location",
     webTitulli: "The map is on your phone",
-    webTeksti: "Open the app on your phone for the map with the route to Studio Burimi.",
+    webTeksti:
+      "Open the app on your phone for the map with the route to Studio Burimi.",
     llojiIHartes: "Change map type",
     lejoVendndodhjen: "Allow location",
     nis: "Start",
@@ -368,7 +394,8 @@ export const en: Perkthimet = {
     kthehu: "Go back",
     paSherbime: "This shop hasn't added services yet.",
     larg: "{{distanca}} away",
-    orariINjohur: "Opening hours aren't known yet. Call or drop by before you go.",
+    orariINjohur:
+      "Opening hours aren't known yet. Call or drop by before you go.",
   },
   statuset: {
     ne_pritje: "Pending",
@@ -420,7 +447,8 @@ export const en: Perkthimet = {
     zgjidhOren: "Pick a time",
     suksesTitulli: "You're booked!",
     suksesKonfirmuar: "See you {{data}} at {{ora}}.",
-    suksesPritje: "Your request for {{data}} at {{ora}} was sent. The shop will confirm it soon.",
+    suksesPritje:
+      "Your request for {{data}} at {{ora}} was sent. The shop will confirm it soon.",
     shikoTerminet: "View my bookings",
     kthehu: "Back to the shop",
     gabimOraZene: "Someone just took this time. Please pick another one.",
@@ -430,7 +458,8 @@ export const en: Perkthimet = {
     hapiSherbimi: "Service",
     hapiOra: "Day and time",
     hapiKonfirmo: "Confirm",
-    gabimAprovimi: "Your account is waiting for the studio's approval. Try again once it's approved.",
+    gabimAprovimi:
+      "Your account is waiting for the studio's approval. Try again once it's approved.",
     berberet: "Barbers",
     zgjidhBerberin: "Choose your barber.",
     shikoStudion: "Services, hours and reviews",
@@ -446,7 +475,8 @@ export const en: Perkthimet = {
     eLire: "Free",
     nePritje: "Pending",
     eRezervuar: "Booked",
-    shenimiPritjes: "A pending slot may free up if the barber declines the request.",
+    shenimiPritjes:
+      "A pending slot may free up if the barber declines the request.",
     kthehuBallina: "Back to Home",
   },
   terminetEMia: {
@@ -464,7 +494,8 @@ export const en: Perkthimet = {
     udhezimet: "Directions",
     afatiKaloi: "For changes, contact the shop.",
     anuloTitulli: "Cancel this booking?",
-    anuloMesazhi: "Your booking at {{lokali}}, {{data}} at {{ora}}, will be cancelled.",
+    anuloMesazhi:
+      "Your booking at {{lokali}}, {{data}} at {{ora}}, will be cancelled.",
     anuloKonfirmo: "Yes, cancel",
     ndryshoTitulli: "Change time",
     ndryshoTeksti: "Pick a new time with {{berberi}} for {{sherbimi}}.",
@@ -518,7 +549,8 @@ export const en: Perkthimet = {
     telefono: "Call client",
     anulo: "Cancel appointment",
     anuloTitulli: "Cancel this appointment?",
-    anuloMesazhi: "{{klienti}}'s appointment at {{ora}} will be cancelled. The client will see the change.",
+    anuloMesazhi:
+      "{{klienti}}'s appointment at {{ora}} will be cancelled. The client will see the change.",
     anuloKonfirmo: "Yes, cancel",
     nukUGjet: "Appointment not found",
     nukUGjetTeksti: "It may have been deleted or the link is wrong.",
@@ -641,7 +673,8 @@ export const en: Perkthimet = {
     falas: "Free",
     zbritja: "−{{shuma}} · {{promocioni}}",
     shperblimi: "Free visit from the loyalty card",
-    paguanTeksti: "Record the payment when the client pays. The appointment is marked as completed.",
+    paguanTeksti:
+      "Record the payment when the client pays. The appointment is marked as completed.",
   },
   besnikeria: {
     titulli: "Loyalty card",
@@ -660,7 +693,8 @@ export const en: Perkthimet = {
     hiq: "Remove reward",
     gabimPaShperblim: "This client has no reward available yet.",
     boshTitulli: "No cards yet",
-    boshTeksti: "When shops you visit have a loyalty card, your progress shows up here.",
+    boshTeksti:
+      "When shops you visit have a loyalty card, your progress shows up here.",
   },
   vleresimet: {
     titulli: "Reviews",
@@ -719,7 +753,8 @@ export const en: Perkthimet = {
     fshiMesazhi: "Appointments already booked keep their price.",
     fshiKonfirmo: "Yes, delete",
     boshTitulli: "No promotions",
-    boshTeksti: "Fill quiet hours with discounts, e.g. −20% on Monday mornings.",
+    boshTeksti:
+      "Fill quiet hours with discounts, e.g. −20% on Monday mornings.",
     joAktiv: "Inactive",
     oferta: "Offers",
     etiketa: "−{{perqindja}}%",
@@ -733,7 +768,8 @@ export const en: Perkthimet = {
   listaEPritjes: {
     titulli: "Waitlist",
     meNjofto: "Notify me if a slot opens up",
-    meNjoftoTeksti: "We'll let you know as soon as someone cancels or moves an appointment that day.",
+    meNjoftoTeksti:
+      "We'll let you know as soon as someone cancels or moves an appointment that day.",
     neListe: "You're on the waitlist for this day",
     uLirua: "A slot opened up!",
     uLiruaTeksti: "Book it before someone else does.",
@@ -741,7 +777,8 @@ export const en: Perkthimet = {
     rezervo: "Book",
     largohu: "Leave",
     njoftimiTitulli: "A slot opened up!",
-    njoftimiTeksti: "At {{lokali}}, {{data}}. Book it before someone else does.",
+    njoftimiTeksti:
+      "At {{lokali}}, {{data}}. Book it before someone else does.",
   },
   studio: {
     etiketa: "Men's barber",
@@ -775,7 +812,8 @@ export const en: Perkthimet = {
   pritja: {
     koka: "Verification",
     titulli: "Your account is being reviewed.",
-    teksti: "Studio Burimi approves every new account. As soon as yours is approved, the app opens.",
+    teksti:
+      "Studio Burimi approves every new account. As soon as yours is approved, the app opens.",
     statusiAktual: "Current status",
     nePritje: "Pending",
     refuzuar: "Declined",
@@ -796,18 +834,25 @@ export const en: Perkthimet = {
     joTani: "Not now",
     gatiTitulli: "All set!",
     titulli: "Find your way to the studio",
-    vendndodhjaTeksti: "With your location we show the route to Studio Burimi and how many minutes away you are, walking or driving. Choose “Allow” and keep “Precise Location” on.",
-    njoftimetTeksti: "We remind you before your appointment and tell you when the studio confirms it or a time frees up.",
+    vendndodhjaTeksti:
+      "With your location we show the route to Studio Burimi and how many minutes away you are, walking or driving. Choose “Allow” and keep “Precise Location” on.",
+    njoftimetTeksti:
+      "We remind you before your appointment and tell you when the studio confirms it or a time frees up.",
     lejoVendndodhjen: "Allow location",
     lejuarSakte: "Allowed · precise",
-    perafert: "You only allowed approximate location. In Settings → Location, turn on “Precise Location”.",
-    perafertAndroid: "You only allowed approximate location. Tap “Allow” again and choose “Precise”.",
-    mohuar: "Without your location we can't show the route to the studio. Tap “Allow location” again and choose “Allow”.",
-    refuzuar: "Location is blocked. Open your phone's Settings and choose “While using the app”.",
+    perafert:
+      "You only allowed approximate location. In Settings → Location, turn on “Precise Location”.",
+    perafertAndroid:
+      "You only allowed approximate location. Tap “Allow” again and choose “Precise”.",
+    mohuar:
+      "Without your location we can't show the route to the studio. Tap “Allow location” again and choose “Allow”.",
+    refuzuar:
+      "Location is blocked. Open your phone's Settings and choose “While using the app”.",
     hapCilesimet: "Open Settings",
     vazhdo: "Continue",
     zgjidhMeDore: "I don't want to: pick my city by hand",
-    privatesia: "Your location is used only on your phone for the route to the studio and is never stored.",
+    privatesia:
+      "Your location is used only on your phone for the route to the studio and is never stored.",
   },
   portofoli: {
     titulli: "Portfolio",
@@ -819,12 +864,14 @@ export const en: Perkthimet = {
     pershkrimiShembull: "e.g. Skin fade with beard",
     ruaj: "Publish to portfolio",
     bosh: "No photos yet",
-    boshTeksti: "Photograph your best cuts; clients see them on the shop profile.",
+    boshTeksti:
+      "Photograph your best cuts; clients see them on the shop profile.",
     fshi: "Delete photo",
     fshiTitulli: "Delete this photo?",
     fshiMesazhi: "The photo is removed from the shop profile.",
     fshiKonfirmo: "Yes, delete",
-    paLejeKamere: "Allow camera access in your phone's Settings to take photos.",
+    paLejeKamere:
+      "Allow camera access in your phone's Settings to take photos.",
     nga: "by {{berberi}}",
   },
   stili: {
@@ -838,7 +885,8 @@ export const en: Perkthimet = {
   },
   qr: {
     titulli: "Shop QR code",
-    teksti: "Display it in your shop: clients scan it to open your profile and check in when they arrive.",
+    teksti:
+      "Display it in your shop: clients scan it to open your profile and check in when they arrive.",
     ndaj: "Share link",
     skano: "Scan QR",
     skanoTitulli: "Scan QR code",
@@ -847,7 +895,8 @@ export const en: Perkthimet = {
     lejoKameren: "Allow camera",
     iPanjohur: "This QR code isn't from Studio Burimi.",
     checkInTitulli: "Welcome!",
-    checkInTeksti: "Your barber knows you've arrived for {{sherbimi}} at {{ora}}.",
+    checkInTeksti:
+      "Your barber knows you've arrived for {{sherbimi}} at {{ora}}.",
     checkInPaTermin: "You don't have an appointment at this shop today.",
     hapLokalin: "Open shop profile",
     arriti: "Arrived",
@@ -889,14 +938,17 @@ export const en: Perkthimet = {
     meShume: "More",
     shtoNeShporte: "Add to cart",
     uPorosit: "Order sent!",
-    uPorositTeksti: "The studio will prepare it. You'll see when it's ready in My orders.",
+    uPorositTeksti:
+      "The studio will prepare it. You'll see when it's ready in My orders.",
     vazhdo: "Continue",
     shportaBosh: "Your cart is empty.",
     shenime: "Notes",
     shenimeShembull: "E.g. I'll pick it up tomorrow after 5 pm",
     porosit: "Order",
-    gabimStoku: "A product doesn't have that many in stock anymore. Lower the quantity and try again.",
-    gabimProdukti: "A product is no longer in the shop. Remove it from your cart.",
+    gabimStoku:
+      "A product doesn't have that many in stock anymore. Lower the quantity and try again.",
+    gabimProdukti:
+      "A product is no longer in the shop. Remove it from your cart.",
     paPorosi: "You haven't placed any orders yet.",
     paPorosiStafi: "No orders here.",
     statusi_e_re: "New",
@@ -916,6 +968,9 @@ export const en: Perkthimet = {
     ndryshoProduktin: "Edit product",
     emri: "Name",
     emriShembull: "E.g. Matte pomade",
+    emriEn: "Name in English (optional)",
+    emriEnShembull: "E.g. Matte pomade",
+    pershkrimiEn: "Description in English (optional)",
     cmimi: "Price (€)",
     stoku: "In stock (optional)",
     stokuShembull: "Empty = unlimited",
@@ -932,11 +987,14 @@ export const en: Perkthimet = {
   },
   rivendosja: {
     titulli: "New password",
-    nentitulliNumri: "Enter your phone number. A 6-digit code is sent to the email on your account.",
-    nentitulliKodi: "If this number has an email, the code was just sent. Check Spam too.",
+    nentitulliNumri:
+      "Enter your phone number. A 6-digit code is sent to the email on your account.",
+    nentitulliKodi:
+      "If this number has an email, the code was just sent. Check Spam too.",
     dergoKodin: "Send code",
     dergoSerish: "Send another code",
-    paEmail: "Without an email the code can't be sent. Add one in Settings → My details.",
+    paEmail:
+      "Without an email the code can't be sent. Add one in Settings → My details.",
     gabimDergimi: "The code wasn't sent. Try again in a moment.",
     kodi: "Code from the email",
     fjalekalimiIRi: "New password",
@@ -946,15 +1004,18 @@ export const en: Perkthimet = {
     nukPerputhen: "Passwords don't match.",
     kodiNukVlen: "The code is invalid or has expired. Ask for a new one.",
     emailOpsional: "Your email (optional)",
-    emailShenim: "Booking and order confirmations come here, plus the code if you forget your password. No one else sees it.",
+    emailShenim:
+      "Booking and order confirmations come here, plus the code if you forget your password. No one else sees it.",
   },
   offline: {
     shiriti: "No internet · showing saved data",
-    duhetInterneti: "You're offline. Connect to Wi-Fi or mobile data and try again.",
+    duhetInterneti:
+      "You're offline. Connect to Wi-Fi or mobile data and try again.",
   },
   lejaENjoftimeve: {
     titulli: "Turn on notifications",
-    teksti: "Notifications are off. Turn them on in Settings so we can remind you 24 hours and 2 hours before your booking, and ask how your haircut went.",
+    teksti:
+      "Notifications are off. Turn them on in Settings so we can remind you 24 hours and 2 hours before your booking, and ask how your haircut went.",
     joTani: "Not now",
     hapCilesimet: "Open Settings",
   },
@@ -973,7 +1034,8 @@ export const en: Perkthimet = {
     njoftimet: "Notifications",
     aktive: "On",
     joaktive: "Off",
-    njoftimetTeksti: "Turn on notifications to get reminders for your appointments.",
+    njoftimetTeksti:
+      "Turn on notifications to get reminders for your appointments.",
     fshiTeksti: "Permanently remove this account from the app.",
     dilTitulli: "Sign out?",
     dilMesazhi: "Do you want to sign out of your account?",
@@ -981,12 +1043,15 @@ export const en: Perkthimet = {
   },
   asistenti: {
     stafiTerminTitulli: "Add in your own words",
-    stafiTerminTeksti: "Type or dictate the booking as the client said it; AI fills in the fields.",
-    stafiTerminShembull: "E.g. Arben, 044 123 456, tomorrow at 3, fade with Bujar",
+    stafiTerminTeksti:
+      "Type or dictate the booking as the client said it; AI fills in the fields.",
+    stafiTerminShembull:
+      "E.g. Arben, 044 123 456, tomorrow at 3, fade with Bujar",
     ploteso: "Fill in with AI",
     kontrollo: "Check the fields and tap Save.",
     brifinguTitulli: "Daily briefing",
-    brifinguTeksti: "AI reads the day's bookings and tells you what needs attention and how to fill the free hours.",
+    brifinguTeksti:
+      "AI reads the day's bookings and tells you what needs attention and how to fill the free hours.",
     krijoBrifingun: "Create the briefing",
     rifresko: "Refresh the briefing",
     kujdes: "Watch out",
@@ -994,10 +1059,13 @@ export const en: Perkthimet = {
     sugjeroPergjigje: "Suggest a reply with AI",
     titulli: "Assistant",
     ballinaTitulli: "Book in your own words",
-    ballinaTeksti: "Type e.g. “Fade tomorrow after 5 pm” and we'll find the time.",
+    ballinaTeksti:
+      "Type e.g. “Fade tomorrow after 5 pm” and we'll find the time.",
     rezervoTitulli: "Book in your own words",
-    rezervoTeksti: "Say what you want and when. AI understands it and shows the free times.",
-    rezervoTekstiFalas: "Say what you want and when, and we'll show the free times.",
+    rezervoTeksti:
+      "Say what you want and when. AI understands it and shows the free times.",
+    rezervoTekstiFalas:
+      "Say what you want and when, and we'll show the free times.",
     placeholder: "E.g. fade tomorrow after 5 pm with Bujar",
     shembull1: "Fade tomorrow after 5 pm",
     shembull2: "Beard today",
@@ -1005,36 +1073,47 @@ export const en: Perkthimet = {
     gjej: "Find free times",
     kerkesa: "Your request",
     kuptova: "Understood:",
-    paKuptova: "I didn't understand. Write the service and the day, e.g. “haircut tomorrow afternoon”.",
+    paKuptova:
+      "I didn't understand. Write the service and the day, e.g. “haircut tomorrow afternoon”.",
     paOre: "No free times in that window. Try another day or choose yourself.",
     zgjidhVete: "Choose the barber and time yourself",
     stiliTitulli: "Which haircut suits me?",
-    stiliTeksti: "Take a selfie and AI suggests 3 haircuts for your face shape.",
+    stiliTeksti:
+      "Take a selfie and AI suggests 3 haircuts for your face shape.",
     bejSelfie: "Take a selfie",
     ngaGaleria: "From gallery",
-    privatesia: "The photo is sent to Google Gemini only for this answer and the studio doesn't store it. On the free plan Google may use it to improve its services.",
-    paLejeKamere: "Without camera access there's no selfie. Pick a photo from the gallery, or allow the camera in the phone's Settings.",
-    paFytyre: "The face isn't clearly visible. Try a front selfie in good light.",
+    privatesia:
+      "The photo is sent to Google Gemini only for this answer and the studio doesn't store it. On the free plan Google may use it to improve its services.",
+    paLejeKamere:
+      "Without camera access there's no selfie. Pick a photo from the gallery, or allow the camera in the phone's Settings.",
+    paFytyre:
+      "The face isn't clearly visible. Try a front selfie in good light.",
     formaEFytyres: "Face shape:",
     rezervoKete: "Book this haircut",
-    gabim_kufiri: "You've used the assistant a lot today. Try tomorrow or book yourself.",
-    gabim_pa_konfigurim: "The AI assistant isn't turned on yet. Book yourself, it works the same.",
+    gabim_kufiri:
+      "You've used the assistant a lot today. Try tomorrow or book yourself.",
+    gabim_pa_konfigurim:
+      "The AI assistant isn't turned on yet. Book yourself, it works the same.",
     gabim_refuzim: "The assistant can't handle this request. Try other words.",
     gabim_foto: "The photo is too large. Try another one.",
     gabim_i_zene: "The assistant is busy. Try again shortly.",
     gabim_pa_llogari: "Sign in again and try.",
-    gabim_rrjeti: "The assistant didn't answer. Check your internet or book yourself.",
+    gabim_rrjeti:
+      "The assistant didn't answer. Check your internet or book yourself.",
     fol: "Speak",
     ndaloZerin: "Stop and send",
     dukeDegjuar: "Listening… tap to stop ({{sekondat}})",
     dukeKuptuar: "Understanding your voice…",
-    paLejeMikrofoni: "Allow the microphone in your phone's Settings to talk to the assistant. Tap here.",
+    paLejeMikrofoni:
+      "Allow the microphone in your phone's Settings to talk to the assistant. Tap here.",
     gabim_zeri: "The recording is too long. Keep it short, up to 30 seconds.",
-    gabim_zeri_bosh: "Nothing was heard. Speak closer to the phone and try again.",
+    gabim_zeri_bosh:
+      "Nothing was heard. Speak closer to the phone and try again.",
   },
   gabimi: {
     titulli: "Something went wrong",
-    teksti: "This screen didn't open. Try again; if it happens again, restart the app.",
+    teksti:
+      "This screen didn't open. Try again; if it happens again, restart the app.",
     provo: "Try again",
   },
 };

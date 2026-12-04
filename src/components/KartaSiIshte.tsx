@@ -6,10 +6,15 @@ import { formatoDaten } from "../lib/datat";
 import type { TerminiIKlientit } from "../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
+import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 // "Si ishte qethja?": termini i fundit i përfunduar që s'është vlerësuar ende. Prekja e një ylli
 // hap vlerësimin me ato yje të zgjedhur.
-export default function KartaSiIshte({ terminet }: { terminet: TerminiIKlientit[] | undefined }) {
+export default function KartaSiIshte({
+  terminet,
+}: {
+  terminet: TerminiIKlientit[] | undefined;
+}) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -22,7 +27,8 @@ export default function KartaSiIshte({ terminet }: { terminet: TerminiIKlientit[
     <View style={styles.karta}>
       <Text style={styles.titulli}>{t("vleresimet.siIshte")}</Text>
       <Text style={styles.teksti} numberOfLines={2}>
-        {termini.sherbimi_emri} · {termini.berberi_emri} · {formatoDaten(termini.data_lokale, t)}
+        {emriNeGjuhe(termini.sherbimi_emri)} · {termini.berberi_emri} ·{" "}
+        {formatoDaten(termini.data_lokale, t)}
       </Text>
       <View style={styles.yjet} accessibilityRole="radiogroup">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -32,7 +38,10 @@ export default function KartaSiIshte({ terminet }: { terminet: TerminiIKlientit[
             accessibilityLabel={t(`vleresimet.yjet${n}` as "vleresimet.yjet1")}
             hitSlop={6}
             onPress={() =>
-              router.push({ pathname: "/vlereso/[terminiId]", params: { terminiId: termini.id, yjet: String(n) } })
+              router.push({
+                pathname: "/vlereso/[terminiId]",
+                params: { terminiId: termini.id, yjet: String(n) },
+              })
             }
             style={({ pressed }) => [styles.ylli, pressed && { opacity: 0.6 }]}
           >

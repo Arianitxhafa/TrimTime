@@ -11,6 +11,7 @@ import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 export default function MenaxhoSherbimet() {
   const { t } = useTranslation();
@@ -21,7 +22,12 @@ export default function MenaxhoSherbimet() {
   const sherbimet = useSherbimet(lokaliIm.data?.lokali.id);
 
   if (!sherbimet.data) {
-    return <EkraniINgarkimit pyetjet={[lokaliIm, sherbimet]} mungon={lokaliIm.isSuccess && !lokaliIm.data} />;
+    return (
+      <EkraniINgarkimit
+        pyetjet={[lokaliIm, sherbimet]}
+        mungon={lokaliIm.isSuccess && !lokaliIm.data}
+      />
+    );
   }
 
   return (
@@ -41,26 +47,49 @@ export default function MenaxhoSherbimet() {
         }
         renderItem={({ item, index }) => (
           <Animated.View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: "/menaxho/sherbimi", params: { id: item.id } })}
-            style={({ pressed }) => [styles.karta, !item.aktiv && styles.joAktiv, pressed && styles.shtypur]}
-          >
-            <View style={styles.kartaTeksti}>
-              <Text style={styles.emri}>{item.emri}</Text>
-              <Text style={styles.detaje}>
-                {formatoKohezgjatjen(item.kohezgjatja_min)}
-                {!item.aktiv ? ` · ${t("sherbimet.joAktiv")}` : ""}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.push({
+                  pathname: "/menaxho/sherbimi",
+                  params: { id: item.id },
+                })
+              }
+              style={({ pressed }) => [
+                styles.karta,
+                !item.aktiv && styles.joAktiv,
+                pressed && styles.shtypur,
+              ]}
+            >
+              <View style={styles.kartaTeksti}>
+                <Text style={styles.emri}>
+                  {emriNeGjuhe(item.emri, item.emri_en)}
+                </Text>
+                <Text style={styles.detaje}>
+                  {formatoKohezgjatjen(item.kohezgjatja_min)}
+                  {!item.aktiv ? ` · ${t("sherbimet.joAktiv")}` : ""}
+                </Text>
+              </View>
+              <Text style={styles.cmimi}>
+                {formatoCmimin(item.cmimi_centa)}
               </Text>
-            </View>
-            <Text style={styles.cmimi}>{formatoCmimin(item.cmimi_centa)}</Text>
-            <Ikona emri={ikonat.djathtas} madhesia={16} ngjyra={ngjyrat.tekstiZbehte} />
-          </Pressable>
+              <Ikona
+                emri={ikonat.djathtas}
+                madhesia={16}
+                ngjyra={ngjyrat.tekstiZbehte}
+              />
+            </Pressable>
           </Animated.View>
         )}
       />
-      <View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
-        <Butoni titulli={t("sherbimet.shto")} ikona={ikonat.shto} onPress={() => router.push("/menaxho/sherbimi")} />
+      <View
+        style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
+      >
+        <Butoni
+          titulli={t("sherbimet.shto")}
+          ikona={ikonat.shto}
+          onPress={() => router.push("/menaxho/sherbimi")}
+        />
       </View>
     </View>
   );

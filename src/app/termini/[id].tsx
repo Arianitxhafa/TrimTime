@@ -2,7 +2,15 @@ import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,7 +36,14 @@ import { dataISO, formatoDaten, oraEDates } from "../../lib/datat";
 import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
 import type { StatusiTerminit, TerminiILokalit } from "../../lib/tipet";
 import { FOTO_E_LOKALIT } from "../../lib/studio";
-import { hapesira, rrezja, shkronjat, statusetMetaErrta, type Ngjyrat } from "../../theme";
+import {
+  hapesira,
+  rrezja,
+  shkronjat,
+  statusetMetaErrta,
+  type Ngjyrat,
+} from "../../theme";
+import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
 function kthehu() {
   if (router.canGoBack()) router.back();
@@ -40,7 +55,10 @@ export default function DetajetTerminit() {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
-  const { id, data = dataISO(new Date()) } = useLocalSearchParams<{ id: string; data?: string }>();
+  const { id, data = dataISO(new Date()) } = useLocalSearchParams<{
+    id: string;
+    data?: string;
+  }>();
   const lokaliIm = useLokaliIm();
   const terminet = useTerminetELokalit(lokaliIm.data?.lokali.id, data);
   const ndrysho = useNdryshoStatusin();
@@ -49,36 +67,65 @@ export default function DetajetTerminit() {
   const termini = terminet.data?.find((x) => x.id === id);
 
   if (!termini && !terminet.isSuccess) {
-    return <EkraniINgarkimit pyetjet={[lokaliIm, terminet]} mungon={lokaliIm.isSuccess && !lokaliIm.data} />;
+    return (
+      <EkraniINgarkimit
+        pyetjet={[lokaliIm, terminet]}
+        mungon={lokaliIm.isSuccess && !lokaliIm.data}
+      />
+    );
   }
 
   if (!termini) {
     return (
       <View style={[styles.container, styles.qendra]}>
         <View style={styles.boshIkona}>
-          <Ikona emri={ikonat.anulo} madhesia={28} ngjyra={ngjyrat.tekstiDyte} />
+          <Ikona
+            emri={ikonat.anulo}
+            madhesia={28}
+            ngjyra={ngjyrat.tekstiDyte}
+          />
         </View>
         <Text style={styles.boshTitulli}>{t("termini.nukUGjet")}</Text>
         <Text style={styles.boshTeksti}>{t("termini.nukUGjetTeksti")}</Text>
-        <Butoni titulli={t("termini.kthehu")} ikona={ikonat.kthe} onPress={kthehu} />
+        <Butoni
+          titulli={t("termini.kthehu")}
+          ikona={ikonat.kthe}
+          onPress={kthehu}
+        />
       </View>
     );
   }
 
   const { statusi } = termini;
-  const ndryshoNe = (s: StatusiTerminit) => ndrysho.mutate({ terminiId: termini.id, statusi: s });
+  const ndryshoNe = (s: StatusiTerminit) =>
+    ndrysho.mutate({ terminiId: termini.id, statusi: s });
 
   return (
     <View style={styles.container}>
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}>
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={[
+          styles.permbajtja,
+          { paddingBottom: insets.bottom + hapesira.xxl },
+        ]}
+      >
         <Animated.View style={styles.hero}>
-          <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
-          <LinearGradient colors={["rgba(0,0,0,0.3)", "rgba(0,0,0,0.9)"]} style={StyleSheet.absoluteFill} />
+          <Image
+            source={FOTO_E_LOKALIT}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+          />
+          <LinearGradient
+            colors={["rgba(0,0,0,0.3)", "rgba(0,0,0,0.9)"]}
+            style={StyleSheet.absoluteFill}
+          />
           <View style={styles.heroKoka}>
             <View>
               <Text style={styles.heroOra}>{termini.ora_lokale}</Text>
               <Text style={styles.heroData}>
-                {formatoDaten(data, t)} · {formatoKohezgjatjen(termini.kohezgjatja_min)}
+                {formatoDaten(data, t)} ·{" "}
+                {formatoKohezgjatjen(termini.kohezgjatja_min)}
               </Text>
             </View>
             {/* `key` e rinis animacionin sa herë ndryshon statusi. */}
@@ -93,37 +140,59 @@ export default function DetajetTerminit() {
                 {termini.klienti_emri}
               </Text>
               <Text style={styles.heroSherbimi} numberOfLines={1}>
-                {termini.sherbimi_emri} · {termini.berberi_emri.split(" ")[0]}
+                {emriNeGjuhe(termini.sherbimi_emri)} ·{" "}
+                {termini.berberi_emri.split(" ")[0]}
               </Text>
             </View>
           </View>
           <Rrugetimi statusi={statusi} />
-          {termini.arriti_me && (statusi === "ne_pritje" || statusi === "konfirmuar") ? (
+          {termini.arriti_me &&
+          (statusi === "ne_pritje" || statusi === "konfirmuar") ? (
             <View style={styles.arriti}>
               <Ikona emri={ikonat.skano} madhesia={14} ngjyra="#0A0A0A" />
               <Text style={styles.arritiTeksti}>
-                {t("qr.arriti")} ·{" "}
-                {oraEDates(new Date(termini.arriti_me))}
+                {t("qr.arriti")} · {oraEDates(new Date(termini.arriti_me))}
               </Text>
             </View>
           ) : null}
         </Animated.View>
 
-        {ndrysho.isError && <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(ndrysho.error, t)} />}
+        {ndrysho.isError && (
+          <GabimiIFormes
+            mesazhi={mesazhiIGabimitTeRezervimit(ndrysho.error, t)}
+          />
+        )}
 
         <Animated.View style={styles.rrjeta}>
-          <Info ikona={ikonat.kalendar} etiketa={formatoDaten(data, t)} vlera={termini.ora_lokale} />
+          <Info
+            ikona={ikonat.kalendar}
+            etiketa={formatoDaten(data, t)}
+            vlera={termini.ora_lokale}
+          />
           <Info
             ikona={ikonat.kohezgjatja}
             etiketa={t("termini.kohezgjatja")}
             vlera={formatoKohezgjatjen(termini.kohezgjatja_min)}
           />
-          <Info ikona={ikonat.gershere} etiketa={t("termini.sherbimi")} vlera={termini.sherbimi_emri} gjere />
-          <Info ikona={ikonat.personi} etiketa={t("termini.berberi")} vlera={termini.berberi_emri} />
+          <Info
+            ikona={ikonat.gershere}
+            etiketa={t("termini.sherbimi")}
+            vlera={emriNeGjuhe(termini.sherbimi_emri)}
+            gjere
+          />
+          <Info
+            ikona={ikonat.personi}
+            etiketa={t("termini.berberi")}
+            vlera={termini.berberi_emri}
+          />
           <Info
             ikona={ikonat.cmimi}
             etiketa={t("termini.cmimi")}
-            vlera={termini.shperblim ? t("pagesa.falas") : formatoCmimin(termini.cmimi_centa)}
+            vlera={
+              termini.shperblim
+                ? t("pagesa.falas")
+                : formatoCmimin(termini.cmimi_centa)
+            }
           />
           <Info
             ikona={ikonat.telefoni}
@@ -133,7 +202,9 @@ export default function DetajetTerminit() {
           />
         </Animated.View>
 
-        {termini.foto_stili ? <FotoEStilit shtegu={termini.foto_stili} /> : null}
+        {termini.foto_stili ? (
+          <FotoEStilit shtegu={termini.foto_stili} />
+        ) : null}
 
         {termini.shenime ? (
           <View style={styles.shenime}>
@@ -152,78 +223,91 @@ export default function DetajetTerminit() {
         )}
 
         <Animated.View>
-        <Text style={styles.seksioni}>{t("termini.veprimet")}</Text>
-        <Animated.View style={styles.veprimet}>
-          {statusi === "ne_pritje" && (
-            <Butoni
-              titulli={t("termini.konfirmo")}
-              ikona={ikonat.konfirmo}
-              ngarkohet={ndrysho.isPending}
-              onPress={() => ndryshoNe("konfirmuar")}
-            />
-          )}
-
-          {statusi === "konfirmuar" && (
-            <>
+          <Text style={styles.seksioni}>{t("termini.veprimet")}</Text>
+          <Animated.View style={styles.veprimet}>
+            {statusi === "ne_pritje" && (
               <Butoni
-                titulli={t("termini.perfundo")}
-                ikona={ikonat.perfundo}
+                titulli={t("termini.konfirmo")}
+                ikona={ikonat.konfirmo}
                 ngarkohet={ndrysho.isPending}
-                onPress={() => ndryshoNe("perfunduar")}
+                onPress={() => ndryshoNe("konfirmuar")}
               />
+            )}
+
+            {statusi === "konfirmuar" && (
+              <>
+                <Butoni
+                  titulli={t("termini.perfundo")}
+                  ikona={ikonat.perfundo}
+                  ngarkohet={ndrysho.isPending}
+                  onPress={() => ndryshoNe("perfunduar")}
+                />
+                <Butoni
+                  titulli={t("termini.nukErdhi")}
+                  varianti="dytesor"
+                  ikona={ikonat.personi}
+                  onPress={() => ndryshoNe("nuk_erdhi")}
+                />
+              </>
+            )}
+
+            {/* Një termin i paguar rikthehet vetëm pasi të zhbëhet pagesa. */}
+            {((statusi === "perfunduar" && !termini.paguar_me) ||
+              statusi === "nuk_erdhi") && (
               <Butoni
-                titulli={t("termini.nukErdhi")}
+                titulli={t("termini.rikthe")}
                 varianti="dytesor"
-                ikona={ikonat.personi}
-                onPress={() => ndryshoNe("nuk_erdhi")}
+                ikona={ikonat.kthe}
+                onPress={() => ndryshoNe("konfirmuar")}
               />
-            </>
-          )}
+            )}
 
-          {/* Një termin i paguar rikthehet vetëm pasi të zhbëhet pagesa. */}
-          {((statusi === "perfunduar" && !termini.paguar_me) || statusi === "nuk_erdhi") && (
-            <Butoni
-              titulli={t("termini.rikthe")}
-              varianti="dytesor"
-              ikona={ikonat.kthe}
-              onPress={() => ndryshoNe("konfirmuar")}
-            />
-          )}
+            {(statusi === "ne_pritje" || statusi === "konfirmuar") && (
+              <Butoni
+                titulli={t("zhvendos.butoni")}
+                varianti="dytesor"
+                ikona={ikonat.zhvendos}
+                onPress={() =>
+                  router.push({
+                    pathname: "/termini/zhvendos",
+                    params: { id: termini.id, data },
+                  })
+                }
+              />
+            )}
 
-          {(statusi === "ne_pritje" || statusi === "konfirmuar") && (
-            <Butoni
-              titulli={t("zhvendos.butoni")}
-              varianti="dytesor"
-              ikona={ikonat.zhvendos}
-              onPress={() => router.push({ pathname: "/termini/zhvendos", params: { id: termini.id, data } })}
-            />
-          )}
+            {termini.klienti_telefoni && (
+              <Butoni
+                titulli={t("termini.telefono")}
+                varianti="dytesor"
+                ikona={ikonat.telefoni}
+                onPress={() =>
+                  Linking.openURL(
+                    `tel:${termini.klienti_telefoni?.replace(/\s/g, "")}`,
+                  )
+                }
+              />
+            )}
 
-          {termini.klienti_telefoni && (
-            <Butoni
-              titulli={t("termini.telefono")}
-              varianti="dytesor"
-              ikona={ikonat.telefoni}
-              onPress={() => Linking.openURL(`tel:${termini.klienti_telefoni?.replace(/\s/g, "")}`)}
-            />
-          )}
-
-          {(statusi === "ne_pritje" || statusi === "konfirmuar") && (
-            <Butoni
-              titulli={t("termini.anulo")}
-              varianti="rrezik"
-              ikona={ikonat.anulo}
-              onPress={() => setDialogu(true)}
-            />
-          )}
-        </Animated.View>
+            {(statusi === "ne_pritje" || statusi === "konfirmuar") && (
+              <Butoni
+                titulli={t("termini.anulo")}
+                varianti="rrezik"
+                ikona={ikonat.anulo}
+                onPress={() => setDialogu(true)}
+              />
+            )}
+          </Animated.View>
         </Animated.View>
       </ScrollView>
 
       <DialogKonfirmimi
         iDukshem={dialogu}
         titulli={t("termini.anuloTitulli")}
-        mesazhi={t("termini.anuloMesazhi", { klienti: termini.klienti_emri, ora: termini.ora_lokale })}
+        mesazhi={t("termini.anuloMesazhi", {
+          klienti: termini.klienti_emri,
+          ora: termini.ora_lokale,
+        })}
         tekstiKonfirmimit={t("termini.anuloKonfirmo")}
         rrezik
         onAnulo={() => setDialogu(false)}
@@ -259,13 +343,23 @@ function Rrugetimi({ statusi }: { statusi: StatusiTerminit }) {
                 styles.rrugetimiMbushja,
                 {
                   width: i <= indeksi ? "100%" : "0%",
-                  backgroundColor: iMbyllur ? statusetMeta[statusi].ngjyra : statusetMeta[h].ngjyra,
+                  backgroundColor: iMbyllur
+                    ? statusetMeta[statusi].ngjyra
+                    : statusetMeta[h].ngjyra,
                 },
               ]}
             />
           </View>
-          <Text style={[styles.rrugetimiTeksti, i <= indeksi && styles.rrugetimiTekstiAktiv]} numberOfLines={1}>
-            {iMbyllur && i === HAPAT.length - 1 ? t(`statuset.${statusi}`) : t(`statuset.${h}`)}
+          <Text
+            style={[
+              styles.rrugetimiTeksti,
+              i <= indeksi && styles.rrugetimiTekstiAktiv,
+            ]}
+            numberOfLines={1}
+          >
+            {iMbyllur && i === HAPAT.length - 1
+              ? t(`statuset.${statusi}`)
+              : t(`statuset.${h}`)}
           </Text>
         </View>
       ))}
@@ -287,8 +381,17 @@ function FotoEStilit({ shtegu }: { shtegu: string }) {
         <Text style={styles.shenimeTitulli}>{t("stili.fotoEStilit")}</Text>
       </View>
       {foto.data ? (
-        <Pressable accessibilityRole="imagebutton" accessibilityLabel={t("stili.fotoEStilit")} onPress={() => setEMadhe(true)}>
-          <Image source={{ uri: foto.data }} style={styles.fotoEStilit} contentFit="cover" transition={200} />
+        <Pressable
+          accessibilityRole="imagebutton"
+          accessibilityLabel={t("stili.fotoEStilit")}
+          onPress={() => setEMadhe(true)}
+        >
+          <Image
+            source={{ uri: foto.data }}
+            style={styles.fotoEStilit}
+            contentFit="cover"
+            transition={200}
+          />
         </Pressable>
       ) : (
         <View style={[styles.fotoEStilit, styles.qendra]}>
@@ -297,7 +400,16 @@ function FotoEStilit({ shtegu }: { shtegu: string }) {
       )}
       {foto.data ? (
         <GaleriaEPlote
-          fotot={[{ id: shtegu, lokali_id: "", berberi_id: null, foto_url: foto.data, pershkrimi: null, krijuar_me: "" }]}
+          fotot={[
+            {
+              id: shtegu,
+              lokali_id: "",
+              berberi_id: null,
+              foto_url: foto.data,
+              pershkrimi: null,
+              krijuar_me: "",
+            },
+          ]}
           indeksi={eMadhe ? 0 : null}
           onMbyll={() => setEMadhe(false)}
         />
@@ -326,10 +438,13 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
             <Text style={styles.pagesaTeksti}>
               {t("pagesa.zbritja", {
                 shuma: formatoCmimin(termini.zbritja_centa),
-                promocioni: termini.promocioni_titulli ?? t("promocionet.titulli"),
+                promocioni:
+                  termini.promocioni_titulli ?? t("promocionet.titulli"),
               })}
             </Text>
-            <Text style={styles.cmimiIVjeter}>{formatoCmimin(termini.cmimi_baze_centa)}</Text>
+            <Text style={styles.cmimiIVjeter}>
+              {formatoCmimin(termini.cmimi_baze_centa)}
+            </Text>
           </View>
         )}
         {termini.shperblim && (
@@ -343,19 +458,36 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
           <Ikona
             emri={iPaguar ? ikonat.perfundo : ikonat.ora}
             madhesia={18}
-            ngjyra={iPaguar ? statusetMeta.perfunduar.ngjyra : ngjyrat.tekstiZbehte}
+            ngjyra={
+              iPaguar ? statusetMeta.perfunduar.ngjyra : ngjyrat.tekstiZbehte
+            }
           />
-          <Text style={[styles.pagesaStatusiTeksti, iPaguar && { color: statusetMeta.perfunduar.ngjyra }]}>
+          <Text
+            style={[
+              styles.pagesaStatusiTeksti,
+              iPaguar && { color: statusetMeta.perfunduar.ngjyra },
+            ]}
+          >
             {iPaguar
-              ? t("pagesa.ePaguar", { menyra: t(termini.menyra_e_pageses === "karte" ? "pagesa.karte" : "pagesa.kesh") })
+              ? t("pagesa.ePaguar", {
+                  menyra: t(
+                    termini.menyra_e_pageses === "karte"
+                      ? "pagesa.karte"
+                      : "pagesa.kesh",
+                  ),
+                })
               : t("pagesa.paPaguar")}
           </Text>
           <Text style={styles.pagesaTotali}>
-            {termini.shperblim ? t("pagesa.falas") : formatoCmimin(termini.cmimi_centa)}
+            {termini.shperblim
+              ? t("pagesa.falas")
+              : formatoCmimin(termini.cmimi_centa)}
           </Text>
         </View>
 
-        {gabimi && <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(gabimi, t)} />}
+        {gabimi && (
+          <GabimiIFormes mesazhi={mesazhiIGabimitTeRezervimit(gabimi, t)} />
+        )}
 
         {iPaguar ? (
           <Butoni
@@ -363,7 +495,9 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
             varianti="dytesor"
             ikona={ikonat.kthe}
             ngarkohet={pagesa.isPending}
-            onPress={() => pagesa.mutate({ terminiId: termini.id, menyra: null })}
+            onPress={() =>
+              pagesa.mutate({ terminiId: termini.id, menyra: null })
+            }
           />
         ) : (
           <>
@@ -373,9 +507,13 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
                 <Butoni
                   titulli={t("pagesa.kesh")}
                   ikona={ikonat.kesh}
-                  ngarkohet={pagesa.isPending && pagesa.variables?.menyra === "kesh"}
+                  ngarkohet={
+                    pagesa.isPending && pagesa.variables?.menyra === "kesh"
+                  }
                   joAktiv={pagesa.isPending}
-                  onPress={() => pagesa.mutate({ terminiId: termini.id, menyra: "kesh" })}
+                  onPress={() =>
+                    pagesa.mutate({ terminiId: termini.id, menyra: "kesh" })
+                  }
                 />
               </View>
               <View style={styles.pagesaButoni}>
@@ -383,9 +521,13 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
                   titulli={t("pagesa.karte")}
                   varianti="dytesor"
                   ikona={ikonat.karte}
-                  ngarkohet={pagesa.isPending && pagesa.variables?.menyra === "karte"}
+                  ngarkohet={
+                    pagesa.isPending && pagesa.variables?.menyra === "karte"
+                  }
                   joAktiv={pagesa.isPending}
-                  onPress={() => pagesa.mutate({ terminiId: termini.id, menyra: "karte" })}
+                  onPress={() =>
+                    pagesa.mutate({ terminiId: termini.id, menyra: "karte" })
+                  }
                 />
               </View>
             </View>
@@ -396,19 +538,25 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
                 varianti="dytesor"
                 ikona={ikonat.dhurate}
                 ngarkohet={shperblimi.isPending}
-                onPress={() => shperblimi.mutate({ terminiId: termini.id, perdor: false })}
+                onPress={() =>
+                  shperblimi.mutate({ terminiId: termini.id, perdor: false })
+                }
               />
             ) : (termini.shperblime_te_disponueshme ?? 0) > 0 ? (
               <>
                 <Text style={styles.pagesaNdihma}>
-                  {t("besnikeria.gati", { numri: termini.shperblime_te_disponueshme })}
+                  {t("besnikeria.gati", {
+                    numri: termini.shperblime_te_disponueshme,
+                  })}
                 </Text>
                 <Butoni
                   titulli={t("besnikeria.perdor")}
                   varianti="dytesor"
                   ikona={ikonat.dhurate}
                   ngarkohet={shperblimi.isPending}
-                  onPress={() => shperblimi.mutate({ terminiId: termini.id, perdor: true })}
+                  onPress={() =>
+                    shperblimi.mutate({ terminiId: termini.id, perdor: true })
+                  }
                 />
               </>
             ) : null}

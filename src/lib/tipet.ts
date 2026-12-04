@@ -63,7 +63,10 @@ export type Sherbimi = {
   id: string;
   lokali_id: string;
   emri: string;
+  // Emri dhe përshkrimi në anglisht (opsionale; mungojnë para migrimit 20261209090000).
+  emri_en?: string | null;
   pershkrimi: string | null;
+  pershkrimi_en?: string | null;
   cmimi_centa: number;
   kohezgjatja_min: number;
   pushimi_pas_min: number;
@@ -71,8 +74,16 @@ export type Sherbimi = {
   renditja: number;
 };
 
-export type SherbimiIRi = Pick<Sherbimi, "emri" | "cmimi_centa" | "kohezgjatja_min"> &
-  Partial<Pick<Sherbimi, "pershkrimi" | "aktiv" | "pushimi_pas_min">>;
+export type SherbimiIRi = Pick<
+  Sherbimi,
+  "emri" | "cmimi_centa" | "kohezgjatja_min"
+> &
+  Partial<
+    Pick<
+      Sherbimi,
+      "pershkrimi" | "aktiv" | "pushimi_pas_min" | "emri_en" | "pershkrimi_en"
+    >
+  >;
 
 // Ora ruhet si "HH:MM" (Postgres e kthen "HH:MM:SS").
 export type IntervaliIOrarit = {
@@ -100,9 +111,16 @@ export type TeDhenatELokalit = {
   vendndodhja: Koordinata;
 };
 
-export type StatusiTerminit = "ne_pritje" | "konfirmuar" | "perfunduar" | "anuluar" | "nuk_erdhi";
+export type StatusiTerminit =
+  "ne_pritje" | "konfirmuar" | "perfunduar" | "anuluar" | "nuk_erdhi";
 
-export const STATUSET: StatusiTerminit[] = ["ne_pritje", "konfirmuar", "perfunduar", "anuluar", "nuk_erdhi"];
+export const STATUSET: StatusiTerminit[] = [
+  "ne_pritje",
+  "konfirmuar",
+  "perfunduar",
+  "anuluar",
+  "nuk_erdhi",
+];
 
 // Statuset që ende zënë kohën e berberit.
 export const STATUSET_AKTIVE: StatusiTerminit[] = ["ne_pritje", "konfirmuar"];

@@ -2,7 +2,14 @@ import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSherbimet } from "../../../api/sherbimet";
@@ -16,6 +23,7 @@ import { formatoCmimin, formatoKohezgjatjen } from "../../../lib/formatimi";
 import { prekja } from "../../../lib/prekja";
 import { STUDIO_ID } from "../../../lib/studio";
 import { hapesira, shkronjat, type Ngjyrat } from "../../../theme";
+import { emriNeGjuhe } from "../../../lib/emratNeGjuhe";
 
 const MAX_SHERBIME = 5;
 
@@ -26,7 +34,10 @@ export default function ProfiliIBerberit() {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
-  const { id, emri: emriNgaLista } = useLocalSearchParams<{ id: string; emri?: string }>();
+  const { id, emri: emriNgaLista } = useLocalSearchParams<{
+    id: string;
+    emri?: string;
+  }>();
   const stafi = useStafi(STUDIO_ID);
   const sherbimet = useSherbimet(STUDIO_ID);
   const [zgjedhur, setZgjedhur] = useState<string[]>([]);
@@ -34,9 +45,14 @@ export default function ProfiliIBerberit() {
   const berberi = (stafi.data ?? []).find((b) => b.profili_id === id);
   const emri = (berberi?.emri ?? emriNgaLista ?? "").split(" ")[0] || "—";
   const aktive = (sherbimet.data ?? []).filter((s) => s.aktiv);
-  const teZgjedhurat = zgjedhur.map((sid) => aktive.find((s) => s.id === sid)).filter((s) => s !== undefined);
+  const teZgjedhurat = zgjedhur
+    .map((sid) => aktive.find((s) => s.id === sid))
+    .filter((s) => s !== undefined);
   const totali = teZgjedhurat.reduce((shuma, s) => shuma + s.cmimi_centa, 0);
-  const kohezgjatja = teZgjedhurat.reduce((shuma, s) => shuma + s.kohezgjatja_min, 0);
+  const kohezgjatja = teZgjedhurat.reduce(
+    (shuma, s) => shuma + s.kohezgjatja_min,
+    0,
+  );
 
   function ndrysho(sid: string) {
     setZgjedhur((lista) => {
@@ -56,11 +72,22 @@ export default function ProfiliIBerberit() {
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: t("rezervimi.profiliIBerberit") }} />
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 150 }]}>
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={[
+          styles.permbajtja,
+          { paddingBottom: insets.bottom + 150 },
+        ]}
+      >
         <Animated.View style={styles.koka}>
           <Animated.View>
             {berberi?.foto_url ? (
-              <Image source={{ uri: berberi.foto_url }} style={styles.foto} contentFit="cover" />
+              <Image
+                source={{ uri: berberi.foto_url }}
+                style={styles.foto}
+                contentFit="cover"
+              />
             ) : (
               <LogoStudio madhesia={96} />
             )}
@@ -69,7 +96,9 @@ export default function ProfiliIBerberit() {
             <ShiritiIBerberit gjeresia={28} lartesia={8} iGjalle />
             <Text style={styles.emri}>{emri}</Text>
           </View>
-          <Text style={styles.nentitulli}>{t("rezervimi.zgjidhSherbimet")}</Text>
+          <Text style={styles.nentitulli}>
+            {t("rezervimi.zgjidhSherbimet")}
+          </Text>
         </Animated.View>
 
         {sherbimet.isPending ? (
@@ -84,27 +113,52 @@ export default function ProfiliIBerberit() {
                   <Pressable
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: aktiv }}
-                    accessibilityLabel={`${s.emri}, ${formatoCmimin(s.cmimi_centa)}`}
+                    accessibilityLabel={`${emriNeGjuhe(s.emri, s.emri_en)}, ${formatoCmimin(s.cmimi_centa)}`}
                     onPress={() => ndrysho(s.id)}
-                    style={({ pressed }) => [styles.sherbimi, aktiv && styles.sherbimiAktiv, pressed && styles.shtypur]}
+                    style={({ pressed }) => [
+                      styles.sherbimi,
+                      aktiv && styles.sherbimiAktiv,
+                      pressed && styles.shtypur,
+                    ]}
                   >
                     <View style={styles.sherbimiTeksti}>
-                      <Text style={[styles.sherbimiEmri, aktiv && styles.tekstiAktiv]}>
+                      <Text
+                        style={[
+                          styles.sherbimiEmri,
+                          aktiv && styles.tekstiAktiv,
+                        ]}
+                      >
                         {aktiv ? "◆ " : ""}
-                        {s.emri}
+                        {emriNeGjuhe(s.emri, s.emri_en)}
                       </Text>
-                      <Text style={[styles.sherbimiKoha, aktiv && styles.tekstiAktivDyte]}>
+                      <Text
+                        style={[
+                          styles.sherbimiKoha,
+                          aktiv && styles.tekstiAktivDyte,
+                        ]}
+                      >
                         {formatoKohezgjatjen(s.kohezgjatja_min)}
                       </Text>
                     </View>
-                    <Text style={[styles.sherbimiCmimi, aktiv && styles.tekstiAktiv]}>{formatoCmimin(s.cmimi_centa)}</Text>
+                    <Text
+                      style={[
+                        styles.sherbimiCmimi,
+                        aktiv && styles.tekstiAktiv,
+                      ]}
+                    >
+                      {formatoCmimin(s.cmimi_centa)}
+                    </Text>
                     <View style={[styles.plus, aktiv && styles.plusAktiv]}>
                       {aktiv ? (
                         <Animated.Text key={radha} style={styles.plusNumri}>
                           {radha}
                         </Animated.Text>
                       ) : (
-                        <Ikona emri={ikonat.shto} madhesia={16} ngjyra={ngjyrat.tekstiDyte} />
+                        <Ikona
+                          emri={ikonat.shto}
+                          madhesia={16}
+                          ngjyra={ngjyrat.tekstiDyte}
+                        />
                       )}
                     </View>
                   </Pressable>
@@ -119,7 +173,10 @@ export default function ProfiliIBerberit() {
         style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
       >
         {teZgjedhurat.length > 0 ? (
-          <Animated.Text key={`${totali}-${kohezgjatja}`} style={styles.permbledhja}>
+          <Animated.Text
+            key={`${totali}-${kohezgjatja}`}
+            style={styles.permbledhja}
+          >
             {t("rezervimi.permbledhja", {
               numri: teZgjedhurat.length,
               kohezgjatja: formatoKohezgjatjen(kohezgjatja),

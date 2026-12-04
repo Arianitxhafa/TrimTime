@@ -9,6 +9,7 @@ import { FOTO_E_LOKALIT } from "../lib/studio";
 import type { TerminiIKlientit } from "../lib/tipet";
 import { hapesira, rrezja, shkronjat } from "../theme";
 import ShiritiIBerberit from "./ShiritiIBerberit";
+import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 type Props = {
   termini: TerminiIKlientit;
@@ -18,10 +19,14 @@ type Props = {
 function saLarg(fillonMe: string, tani: number) {
   const minuta = Math.round((new Date(fillonMe).getTime() - tani) / 60_000);
   if (minuta <= 0) return null;
-  if (minuta < 60) return { celesi: "terminetEMia.pasMin", numri: minuta } as const;
+  if (minuta < 60)
+    return { celesi: "terminetEMia.pasMin", numri: minuta } as const;
   const ore = Math.round(minuta / 60);
   if (ore < 24) return { celesi: "terminetEMia.pasOresh", numri: ore } as const;
-  return { celesi: "terminetEMia.pasDitesh", numri: Math.round(ore / 24) } as const;
+  return {
+    celesi: "terminetEMia.pasDitesh",
+    numri: Math.round(ore / 24),
+  } as const;
 }
 
 // Karta e terminit të radhës te "Terminet": mbi foton e Studios, me numërim mbrapsht që
@@ -40,8 +45,15 @@ export default function TerminiIRadhes({ termini }: Props) {
 
   return (
     <Animated.View style={styles.karta}>
-      <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
-      <LinearGradient colors={["rgba(0,0,0,0.25)", "rgba(0,0,0,0.88)"]} style={StyleSheet.absoluteFill} />
+      <Image
+        source={FOTO_E_LOKALIT}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+      />
+      <LinearGradient
+        colors={["rgba(0,0,0,0.25)", "rgba(0,0,0,0.88)"]}
+        style={StyleSheet.absoluteFill}
+      />
 
       <View style={styles.koka}>
         {eSotme ? <View style={styles.pika} /> : null}
@@ -55,7 +67,8 @@ export default function TerminiIRadhes({ termini }: Props) {
         {formatoDaten(termini.data_lokale, t)} · {termini.ora_lokale}
       </Text>
       <Text style={styles.sherbimi} numberOfLines={1}>
-        {termini.sherbimi_emri} · {t("terminetEMia.me", { berberi: termini.berberi_emri.split(" ")[0] })}
+        {emriNeGjuhe(termini.sherbimi_emri)} ·{" "}
+        {t("terminetEMia.me", { berberi: termini.berberi_emri.split(" ")[0] })}
       </Text>
       <ShiritiIBerberit gjeresia={56} lartesia={6} style={styles.shtylla} />
     </Animated.View>

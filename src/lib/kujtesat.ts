@@ -4,6 +4,7 @@ import * as Notifications from "expo-notifications";
 import type { TFunction } from "i18next";
 import { Platform } from "react-native";
 import type { TerminiIKlientit } from "./tipet";
+import { emriNeGjuhe } from "./emratNeGjuhe";
 
 // Kujtesa lokale në telefon: 24 orë dhe 2 orë para terminit, dhe një orë pas tij "Si ishte
 // qethja?" për vlerësim. Nuk kërkojnë server, prandaj punojnë edhe në Expo Go.
@@ -78,7 +79,7 @@ async function planifiko(termini: TerminiPerKujtese, t: TFunction) {
           title: t(
             oret === 24 ? "kujtesat.titulliNeser" : "kujtesat.titulliSot",
             {
-              sherbimi: termini.sherbimi_emri,
+              sherbimi: emriNeGjuhe(termini.sherbimi_emri),
             },
           ),
           body: t("kujtesat.teksti", {
@@ -105,7 +106,7 @@ async function planifiko(termini: TerminiPerKujtese, t: TFunction) {
         content: {
           title: t("vleresimet.njoftimiTitulli"),
           body: t("vleresimet.njoftimiTeksti", {
-            sherbimi: termini.sherbimi_emri,
+            sherbimi: emriNeGjuhe(termini.sherbimi_emri),
             lokali: termini.lokali_emri,
           }),
           data: { terminiId: termini.id, url: `/vlereso/${termini.id}` },

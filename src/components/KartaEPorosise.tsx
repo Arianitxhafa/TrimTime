@@ -1,13 +1,18 @@
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { useNdryshoStatusinEPorosise, type Porosia, type StatusiIPorosise } from "../api/dyqani";
+import {
+  useNdryshoStatusinEPorosise,
+  type Porosia,
+  type StatusiIPorosise,
+} from "../api/dyqani";
 import { useStilet, useTema } from "../context/TemaContext";
 import { dataISO, formatoDaten, oraEDates } from "../lib/datat";
 import { formatoCmimin } from "../lib/formatimi";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Butoni from "./Butoni";
+import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 type Props = {
   porosia: Porosia;
@@ -17,7 +22,11 @@ type Props = {
 };
 
 // Karta e një porosie: numri, data, statusi, artikujt, totali dhe veprimet.
-export default function KartaEPorosise({ porosia: p, perStafin = false, vonesa = 0 }: Props) {
+export default function KartaEPorosise({
+  porosia: p,
+  perStafin = false,
+  vonesa = 0,
+}: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -49,8 +58,15 @@ export default function KartaEPorosise({ porosia: p, perStafin = false, vonesa =
           key={p.statusi}
           style={[styles.statusi, { borderColor: ngjyraEStatusit[p.statusi] }]}
         >
-          <View style={[styles.pika, { backgroundColor: ngjyraEStatusit[p.statusi] }]} />
-          <Text style={styles.statusiTeksti}>{t(`dyqani.statusi_${p.statusi}`)}</Text>
+          <View
+            style={[
+              styles.pika,
+              { backgroundColor: ngjyraEStatusit[p.statusi] },
+            ]}
+          />
+          <Text style={styles.statusiTeksti}>
+            {t(`dyqani.statusi_${p.statusi}`)}
+          </Text>
         </Animated.View>
       </View>
 
@@ -71,9 +87,11 @@ export default function KartaEPorosise({ porosia: p, perStafin = false, vonesa =
         {p.porosite_artikujt.map((a) => (
           <View key={a.id} style={styles.artikulli}>
             <Text style={styles.artikulliEmri} numberOfLines={1}>
-              {a.sasia} × {a.emri}
+              {a.sasia} × {emriNeGjuhe(a.emri)}
             </Text>
-            <Text style={styles.artikulliCmimi}>{formatoCmimin(a.cmimi_centa * a.sasia)}</Text>
+            <Text style={styles.artikulliCmimi}>
+              {formatoCmimin(a.cmimi_centa * a.sasia)}
+            </Text>
           </View>
         ))}
       </View>
@@ -87,15 +105,35 @@ export default function KartaEPorosise({ porosia: p, perStafin = false, vonesa =
       {perStafin && (p.statusi === "e_re" || p.statusi === "gati") ? (
         <View style={styles.veprimet}>
           {p.statusi === "e_re" ? (
-            <Butoni titulli={t("dyqani.shenoGati")} ngarkohet={ndrysho.isPending} onPress={() => ne("gati")} style={styles.veprimi} />
+            <Butoni
+              titulli={t("dyqani.shenoGati")}
+              ngarkohet={ndrysho.isPending}
+              onPress={() => ne("gati")}
+              style={styles.veprimi}
+            />
           ) : (
-            <Butoni titulli={t("dyqani.shenoMarre")} ngarkohet={ndrysho.isPending} onPress={() => ne("marre")} style={styles.veprimi} />
+            <Butoni
+              titulli={t("dyqani.shenoMarre")}
+              ngarkohet={ndrysho.isPending}
+              onPress={() => ne("marre")}
+              style={styles.veprimi}
+            />
           )}
-          <Butoni titulli={t("dyqani.anulo")} varianti="rrezik" onPress={() => ne("anuluar")} style={styles.veprimi} />
+          <Butoni
+            titulli={t("dyqani.anulo")}
+            varianti="rrezik"
+            onPress={() => ne("anuluar")}
+            style={styles.veprimi}
+          />
         </View>
       ) : null}
       {!perStafin && p.statusi === "e_re" ? (
-        <Butoni titulli={t("dyqani.anuloPorosine")} varianti="rrezik" ngarkohet={ndrysho.isPending} onPress={() => ne("anuluar")} />
+        <Butoni
+          titulli={t("dyqani.anuloPorosine")}
+          varianti="rrezik"
+          ngarkohet={ndrysho.isPending}
+          onPress={() => ne("anuluar")}
+        />
       ) : null}
     </Animated.View>
   );

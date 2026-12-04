@@ -36,6 +36,7 @@ import { eshteOnline } from "../lib/lidhja";
 import { prekja } from "../lib/prekja";
 import { STUDIO_ID } from "../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
+import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 const SHEMBUJT = [
   "asistenti.shembull1",
@@ -192,7 +193,7 @@ export default function Asistenti() {
                   {t("asistenti.kuptova")}{" "}
                   <Text style={styles.kuptovaVlera}>
                     {rezultati.kerkesa.kuptova ||
-                      `${rezultati.sherbimi?.emri ?? ""} · ${formatoDaten(rezultati.kerkesa.data, t)} · ${rezultati.kerkesa.ora_nga}–${rezultati.kerkesa.ora_deri}`}
+                      `${rezultati.sherbimi ? emriNeGjuhe(rezultati.sherbimi.emri, rezultati.sherbimi.emri_en) : ""} · ${formatoDaten(rezultati.kerkesa.data, t)} · ${rezultati.kerkesa.ora_nga}–${rezultati.kerkesa.ora_deri}`}
                   </Text>
                 </Text>
                 {rezultati.oret.length === 0 ? (
@@ -215,7 +216,7 @@ export default function Asistenti() {
                           {formatoDaten(o.data, t)}
                         </Text>
                         <Text style={styles.oraDetaje} numberOfLines={1}>
-                          {o.sherbimi.emri} ·{" "}
+                          {emriNeGjuhe(o.sherbimi.emri, o.sherbimi.emri_en)} ·{" "}
                           {formatoCmimin(o.sherbimi.cmimi_centa)}
                         </Text>
                       </View>

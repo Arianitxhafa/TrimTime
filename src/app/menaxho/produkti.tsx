@@ -2,7 +2,16 @@ import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   KATEGORITE_E_PRODUKTEVE,
@@ -29,7 +38,11 @@ export default function FormaEProduktit() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const produktet = useProduktet();
   if (!produktet.data) return <EkraniINgarkimit pyetjet={[produktet]} />;
-  return <Forma produkti={id ? produktet.data.find((p) => p.id === id) : undefined} />;
+  return (
+    <Forma
+      produkti={id ? produktet.data.find((p) => p.id === id) : undefined}
+    />
+  );
 }
 
 function Forma({ produkti }: { produkti?: Produkti }) {
@@ -41,10 +54,24 @@ function Forma({ produkti }: { produkti?: Produkti }) {
   const fshi = useFshiProduktin();
 
   const [emri, setEmri] = useState(produkti?.emri ?? "");
-  const [cmimi, setCmimi] = useState(produkti ? String(produkti.cmimi_centa / 100).replace(".", ",") : "");
-  const [kategoria, setKategoria] = useState<KategoriaEProduktit>(produkti?.kategoria ?? "stilim");
-  const [stoku, setStoku] = useState(produkti?.ne_stok != null ? String(produkti.ne_stok) : "");
+  const [cmimi, setCmimi] = useState(
+    produkti ? String(produkti.cmimi_centa / 100).replace(".", ",") : "",
+  );
+  const [kategoria, setKategoria] = useState<KategoriaEProduktit>(
+    produkti?.kategoria ?? "stilim",
+  );
+  const [stoku, setStoku] = useState(
+    produkti?.ne_stok != null ? String(produkti.ne_stok) : "",
+  );
   const [pershkrimi, setPershkrimi] = useState(produkti?.pershkrimi ?? "");
+  const [emriEn, setEmriEn] = useState(produkti?.emri_en ?? "");
+  const [pershkrimiEn, setPershkrimiEn] = useState(
+    produkti?.pershkrimi_en ?? "",
+  );
+  // Kolonat *_en dërgohen vetëm kur ekzistojnë (migrimi 20261209090000) ose kur janë plotësuar.
+  const kaAnglisht =
+    produkti?.emri_en !== undefined ||
+    Boolean(emriEn.trim() || pershkrimiEn.trim());
   const [aktiv, setAktiv] = useState(produkti?.aktiv ?? true);
   const [foto, setFoto] = useState<Fotoja | null>(null);
   const [provuar, setProvuar] = useState(false);
@@ -52,11 +79,19 @@ function Forma({ produkti }: { produkti?: Produkti }) {
   const [gabimiFotos, setGabimiFotos] = useState<string | null>(null);
 
   const cmimiCenta = lexoCmimin(cmimi);
-  const stokuNumer = stoku.trim() === "" ? null : /^\d{1,5}$/.test(stoku.trim()) ? Number(stoku.trim()) : NaN;
+  const stokuNumer =
+    stoku.trim() === ""
+      ? null
+      : /^\d{1,5}$/.test(stoku.trim())
+        ? Number(stoku.trim())
+        : NaN;
   const gabimet = {
     emri: emri.trim().length >= 2 ? null : t("dyqani.gabimEmri"),
     cmimi: cmimiCenta !== null ? null : t("sherbimet.gabimCmimi"),
-    stoku: stokuNumer === null || !Number.isNaN(stokuNumer) ? null : t("dyqani.gabimStokuNumer"),
+    stoku:
+      stokuNumer === null || !Number.isNaN(stokuNumer)
+        ? null
+        : t("dyqani.gabimStokuNumer"),
   };
 
   async function merrFoto(burimi: "kamera" | "galeria") {
@@ -68,7 +103,8 @@ function Forma({ produkti }: { produkti?: Produkti }) {
 
   function ruajProduktin() {
     setProvuar(true);
-    if (gabimet.emri || gabimet.cmimi || gabimet.stoku || cmimiCenta === null) return;
+    if (gabimet.emri || gabimet.cmimi || gabimet.stoku || cmimiCenta === null)
+      return;
     ruaj.mutate(
       {
         id: produkti?.id,
@@ -77,6 +113,12 @@ function Forma({ produkti }: { produkti?: Produkti }) {
         kategoria,
         ne_stok: stokuNumer,
         pershkrimi: pershkrimi.trim() || null,
+        ...(kaAnglisht
+          ? {
+              emri_en: emriEn.trim() || null,
+              pershkrimi_en: pershkrimiEn.trim() || null,
+            }
+          : {}),
         aktiv,
         foto,
       },
@@ -87,21 +129,63 @@ function Forma({ produkti }: { produkti?: Produkti }) {
   const fotoEShfaqur = foto?.uri ?? produkti?.foto_url ?? null;
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Stack.Screen options={{ title: t(produkti ? "dyqani.ndryshoProduktin" : "dyqani.produktIRi") }} />
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + 120 }]} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <Stack.Screen
+        options={{
+          title: t(produkti ? "dyqani.ndryshoProduktin" : "dyqani.produktIRi"),
+        }}
+      />
+      <ScrollView
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={[
+          styles.permbajtja,
+          { paddingBottom: insets.bottom + 120 },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
         <HyrjaMeRadhe>
-          <GabimiIFormes mesazhi={gabimiFotos ?? (ruaj.isError || fshi.isError ? t("pergjithshme.gabimPapritur") : null)} />
+          <GabimiIFormes
+            mesazhi={
+              gabimiFotos ??
+              (ruaj.isError || fshi.isError
+                ? t("pergjithshme.gabimPapritur")
+                : null)
+            }
+          />
           <View style={styles.fotoKutia}>
             {fotoEShfaqur ? (
-              <Image source={{ uri: fotoEShfaqur }} style={styles.foto} contentFit="contain" />
+              <Image
+                source={{ uri: fotoEShfaqur }}
+                style={styles.foto}
+                contentFit="contain"
+              />
             ) : (
-              <Ikona emri={ikonat.foto} madhesia={34} ngjyra={ngjyrat.tekstiZbehte} />
+              <Ikona
+                emri={ikonat.foto}
+                madhesia={34}
+                ngjyra={ngjyrat.tekstiZbehte}
+              />
             )}
           </View>
           <View style={styles.fotoButonat}>
-            <Butoni titulli={t("portofoli.bejFoto")} varianti="dytesor" ikona={ikonat.kamera} onPress={() => void merrFoto("kamera")} style={styles.gjysme} />
-            <Butoni titulli={t("portofoli.ngaGaleria")} varianti="dytesor" ikona={ikonat.foto} onPress={() => void merrFoto("galeria")} style={styles.gjysme} />
+            <Butoni
+              titulli={t("portofoli.bejFoto")}
+              varianti="dytesor"
+              ikona={ikonat.kamera}
+              onPress={() => void merrFoto("kamera")}
+              style={styles.gjysme}
+            />
+            <Butoni
+              titulli={t("portofoli.ngaGaleria")}
+              varianti="dytesor"
+              ikona={ikonat.foto}
+              onPress={() => void merrFoto("galeria")}
+              style={styles.gjysme}
+            />
           </View>
           <FushaTekstit
             etiketa={t("dyqani.emri")}
@@ -110,6 +194,13 @@ function Forma({ produkti }: { produkti?: Produkti }) {
             placeholder={t("dyqani.emriShembull")}
             maxLength={80}
             gabimi={provuar ? gabimet.emri : null}
+          />
+          <FushaTekstit
+            etiketa={t("dyqani.emriEn")}
+            value={emriEn}
+            onChangeText={setEmriEn}
+            placeholder={t("dyqani.emriEnShembull")}
+            maxLength={80}
           />
           <Text style={styles.etiketa}>{t("dyqani.kategoria")}</Text>
           <View style={styles.chipet}>
@@ -121,7 +212,14 @@ function Forma({ produkti }: { produkti?: Produkti }) {
                 onPress={() => setKategoria(k)}
                 style={[styles.chip, kategoria === k && styles.chipAktiv]}
               >
-                <Text style={[styles.chipTeksti, kategoria === k && styles.chipTekstiAktiv]}>{t(`dyqani.kategoria_${k}`)}</Text>
+                <Text
+                  style={[
+                    styles.chipTeksti,
+                    kategoria === k && styles.chipTekstiAktiv,
+                  ]}
+                >
+                  {t(`dyqani.kategoria_${k}`)}
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -149,21 +247,46 @@ function Forma({ produkti }: { produkti?: Produkti }) {
             maxLength={1000}
             shumeRreshta
           />
+          <FushaTekstit
+            etiketa={t("dyqani.pershkrimiEn")}
+            value={pershkrimiEn}
+            onChangeText={setPershkrimiEn}
+            maxLength={1000}
+            shumeRreshta
+          />
           <View style={styles.aktiv}>
             <View style={styles.aktivTeksti}>
               <Text style={styles.aktivTitulli}>{t("dyqani.neDyqan")}</Text>
-              <Text style={styles.aktivPershkrimi}>{t("dyqani.neDyqanTeksti")}</Text>
+              <Text style={styles.aktivPershkrimi}>
+                {t("dyqani.neDyqanTeksti")}
+              </Text>
             </View>
-            <Switch value={aktiv} onValueChange={setAktiv} trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }} thumbColor="#FFFFFF" />
+            <Switch
+              value={aktiv}
+              onValueChange={setAktiv}
+              trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
+              thumbColor="#FFFFFF"
+            />
           </View>
           {produkti ? (
-            <Butoni titulli={t("dyqani.fshiProduktin")} varianti="rrezik" ikona={ikonat.fshi} onPress={() => setDialogu(true)} />
+            <Butoni
+              titulli={t("dyqani.fshiProduktin")}
+              varianti="rrezik"
+              ikona={ikonat.fshi}
+              onPress={() => setDialogu(true)}
+            />
           ) : null}
         </HyrjaMeRadhe>
       </ScrollView>
 
-      <View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
-        <Butoni titulli={t("dyqani.ruaj")} ngarkohet={ruaj.isPending} onPress={ruajProduktin} />
+      <View
+        style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
+      >
+        <Butoni
+          titulli={t("dyqani.ruaj")}
+          ngarkohet={ruaj.isPending}
+          onPress={ruajProduktin}
+        />
       </View>
 
       <DialogKonfirmimi
@@ -175,7 +298,8 @@ function Forma({ produkti }: { produkti?: Produkti }) {
         onAnulo={() => setDialogu(false)}
         onKonfirmo={() => {
           setDialogu(false);
-          if (produkti) fshi.mutate(produkti.id, { onSuccess: () => router.back() });
+          if (produkti)
+            fshi.mutate(produkti.id, { onSuccess: () => router.back() });
         }}
       />
     </KeyboardAvoidingView>

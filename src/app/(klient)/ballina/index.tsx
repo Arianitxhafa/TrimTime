@@ -21,6 +21,7 @@ import { sinkronizoKujtesat } from "../../../lib/kujtesat";
 import { prekja } from "../../../lib/prekja";
 import { EMRI_I_STUDIOS, FOTO_E_LOKALIT, STUDIO_ID } from "../../../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
+import { emriNeGjuhe } from "../../../lib/emratNeGjuhe";
 
 // Ballina e klientit, "Clean Pro": gjithçka e qartë me një shikim. Sipër data dhe përshëndetja,
 // termini i radhës në kartën e errët (me statusin, "Ndrysho orën" dhe "Rruga"), dy veprimet e
@@ -123,7 +124,7 @@ export default function Ballina() {
               {formatoDaten(iRadhes.data_lokale, t)} · {iRadhes.ora_lokale}
             </Text>
             <Text style={styles.terminiCka} numberOfLines={1}>
-              {iRadhes.sherbimi_emri} ·{" "}
+              {emriNeGjuhe(iRadhes.sherbimi_emri)} ·{" "}
               {t("terminetEMia.me", {
                 berberi: iRadhes.berberi_emri.split(" ")[0],
               })}{" "}
@@ -223,7 +224,7 @@ export default function Ballina() {
               <Pressable
                 key={s.id}
                 accessibilityRole="button"
-                accessibilityLabel={`${s.emri}, ${formatoKohezgjatjen(s.kohezgjatja_min)}, ${formatoCmimin(s.cmimi_centa)}`}
+                accessibilityLabel={`${emriNeGjuhe(s.emri, s.emri_en)}, ${formatoKohezgjatjen(s.kohezgjatja_min)}, ${formatoCmimin(s.cmimi_centa)}`}
                 onPress={() => router.navigate("/studio")}
                 style={({ pressed }) => [
                   styles.rreshti,
@@ -233,7 +234,7 @@ export default function Ballina() {
               >
                 <View style={styles.rreshtiTeksti}>
                   <Text style={styles.rreshtiEmri} numberOfLines={1}>
-                    {s.emri}
+                    {emriNeGjuhe(s.emri, s.emri_en)}
                   </Text>
                   <Text style={styles.rreshtiKoha}>
                     {formatoKohezgjatjen(s.kohezgjatja_min)}
