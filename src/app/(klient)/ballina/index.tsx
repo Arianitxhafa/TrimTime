@@ -411,6 +411,9 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     // Karta e errët e terminit (në pamjen e errët bëhet e çelët).
     termini: {
       backgroundColor: ngjyrat.shiritiPoshte,
+      // Kornizë e hollë, që karta e errët të dallohet mbi sfondin navy.
+      borderWidth: 1.5,
+      borderColor: ngjyrat.kufiri,
       borderRadius: 24,
       borderCurve: "continuous",
       padding: hapesira.lg,

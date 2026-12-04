@@ -34,7 +34,7 @@ import LogoStudio from "./LogoStudio";
 // nuk e fshin llogarinë nga këtu, sepse me të do të fshihej edhe Studio.
 export default function EkraniCilesimeve() {
   const { t } = useTranslation();
-  const { ngjyrat, eshteErret, ndryshoZgjedhjen } = useTema();
+  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const { emriIShfaqur, dil, fshijLlogarine } = useAuth();
@@ -180,27 +180,6 @@ export default function EkraniCilesimeve() {
               onPress={() => zgjidhGjuhen(g.kodi)}
             />
           ))}
-        </View>
-      </Karta>
-
-      <Karta
-        ikona={ikonat.paleta}
-        titulli={t("cilesimetKlient.tema")}
-        pershkrimi={t("cilesimetKlient.temaTeksti")}
-      >
-        <View style={styles.zgjedhjet}>
-          <Zgjedhja
-            titulli={t("cilesimetKlient.light")}
-            ikona={ikonat.dielli}
-            aktive={!eshteErret}
-            onPress={() => ndryshoZgjedhjen("celet")}
-          />
-          <Zgjedhja
-            titulli={t("cilesimetKlient.dark")}
-            ikona={ikonat.hena}
-            aktive={eshteErret}
-            onPress={() => ndryshoZgjedhjen("erret")}
-          />
         </View>
       </Karta>
 
