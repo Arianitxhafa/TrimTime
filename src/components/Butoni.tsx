@@ -52,8 +52,8 @@ function stiliIVariantit(
         ikona: ngjyrat.mbiAri,
         kufiri: ngjyrat.gradientiAri[0],
         drita: ngjyrat.ari,
-        fortesiaEDrites: eshteErret ? 0.6 : 0.4,
-        shkelqimi: 0.32,
+        fortesiaEDrites: eshteErret ? 0.9 : 0.65,
+        shkelqimi: 0.55,
       };
     case "dytesor":
       return {
@@ -61,9 +61,9 @@ function stiliIVariantit(
         teksti: ngjyrat.teksti,
         ikona: ngjyrat.ari,
         kufiri: ngjyrat.ari,
-        drita: eshteErret ? ngjyrat.ari : "#000000",
-        fortesiaEDrites: eshteErret ? 0.25 : 0.08,
-        shkelqimi: eshteErret ? 0.1 : 0,
+        drita: ngjyrat.ari,
+        fortesiaEDrites: eshteErret ? 0.45 : 0.22,
+        shkelqimi: eshteErret ? 0.18 : 0,
       };
     case "rrezik":
       return {
@@ -72,7 +72,7 @@ function stiliIVariantit(
         ikona: ngjyrat.rrezik,
         kufiri: ngjyrat.rrezik,
         drita: ngjyrat.rrezik,
-        fortesiaEDrites: eshteErret ? 0.3 : 0.12,
+        fortesiaEDrites: eshteErret ? 0.5 : 0.25,
         shkelqimi: 0,
       };
   }
@@ -126,10 +126,10 @@ export default function Butoni({
         <View pointerEvents="none" style={styles.shkelqimiMbajtesi}>
           <LinearGradient
             colors={[`rgba(255,255,255,${s.shkelqimi})`, "rgba(255,255,255,0)"]}
-            locations={[0, 0.6]}
+            locations={[0, 0.7]}
             style={StyleSheet.absoluteFill}
           />
-          <View style={[styles.vijaEDrites, { opacity: s.shkelqimi + 0.25 }]} />
+          <View style={[styles.vijaEDrites, { opacity: Math.min(1, s.shkelqimi + 0.4) }]} />
         </View>
       ) : null}
       {ngarkohet ? (
@@ -155,8 +155,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 7 },
     elevation: 6,
   },
   // Reflektimi mbahet brenda këndeve të butonit, ndërsa drita (hija) mbetet jashtë tij.

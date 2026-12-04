@@ -322,8 +322,8 @@ function Reflektimi() {
   return (
     <LinearGradient
       pointerEvents="none"
-      colors={["rgba(255,255,255,0.32)", "rgba(255,255,255,0)"]}
-      locations={[0, 0.6]}
+      colors={["rgba(255,255,255,0.55)", "rgba(255,255,255,0)"]}
+      locations={[0, 0.7]}
       style={[StyleSheet.absoluteFill, { borderRadius: 14 }]}
     />
   );
@@ -415,8 +415,8 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     // Drita portokalli rreth butonave kryesorë të kartës.
     ndricuar: {
       borderWidth: 1.5,
-      shadowOpacity: 0.55,
-      shadowRadius: 12,
+      shadowOpacity: 0.85,
+      shadowRadius: 18,
       shadowOffset: { width: 0, height: 5 },
       elevation: 6,
     },
