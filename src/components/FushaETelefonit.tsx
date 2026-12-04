@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStilet, useTema } from "../context/TemaContext";
@@ -20,7 +28,14 @@ type Props = {
 
 // Numri i telefonit me prefiksin e shtetit: butoni i prefiksit hap një fletë me shtetet, si te
 // aplikacionet e berberive; numri shkruhet pa prefiks (p.sh. 048 169 820).
-export default function FushaETelefonit({ prefiksi, onPrefiksi, numri, onNumri, gabimi, onSubmitEditing }: Props) {
+export default function FushaETelefonit({
+  prefiksi,
+  onPrefiksi,
+  numri,
+  onNumri,
+  gabimi,
+  onSubmitEditing,
+}: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -47,9 +62,20 @@ export default function FushaETelefonit({ prefiksi, onPrefiksi, numri, onNumri, 
               {prefiksi.kodi} +{prefiksi.prefiksi}
             </Text>
           </View>
-          <Ikona emri={ikonat.poshte} madhesia={14} ngjyra={ngjyrat.tekstiDyte} />
+          <Ikona
+            emri={ikonat.poshte}
+            madhesia={14}
+            ngjyra={ngjyrat.tekstiDyte}
+          />
         </Pressable>
-        <View style={[styles.kutia, styles.numri, fokus && styles.kutiaFokus, gabimi ? styles.kutiaGabim : null]}>
+        <View
+          style={[
+            styles.kutia,
+            styles.numri,
+            fokus && styles.kutiaFokus,
+            gabimi ? styles.kutiaGabim : null,
+          ]}
+        >
           <TextInput
             value={numri}
             onChangeText={onNumri}
@@ -69,9 +95,20 @@ export default function FushaETelefonit({ prefiksi, onPrefiksi, numri, onNumri, 
       </View>
       {gabimi ? <Text style={styles.gabimi}>{gabimi}</Text> : null}
 
-      <Modal visible={hapur} transparent animationType="slide" onRequestClose={() => setHapur(false)}>
-        <Pressable style={styles.mbulesa} onPress={() => setHapur(false)} accessibilityLabel={t("pergjithshme.anulo")} />
-        <View style={[styles.fleta, { paddingBottom: insets.bottom + hapesira.md }]}>
+      <Modal
+        visible={hapur}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setHapur(false)}
+      >
+        <Pressable
+          style={styles.mbulesa}
+          onPress={() => setHapur(false)}
+          accessibilityLabel={t("pergjithshme.anulo")}
+        />
+        <View
+          style={[styles.fleta, { paddingBottom: insets.bottom + hapesira.md }]}
+        >
           <View style={styles.fletaKoka}>
             <Text style={styles.fletaTitulli}>{t("auth.prefiksi")}</Text>
             <Pressable
@@ -81,7 +118,11 @@ export default function FushaETelefonit({ prefiksi, onPrefiksi, numri, onNumri, 
               hitSlop={10}
               style={styles.mbyll}
             >
-              <Ikona emri={ikonat.mbyll} madhesia={16} ngjyra={ngjyrat.teksti} />
+              <Ikona
+                emri={ikonat.mbyll}
+                madhesia={16}
+                ngjyra={ngjyrat.teksti}
+              />
             </Pressable>
           </View>
           <FlatList
@@ -104,13 +145,32 @@ export default function FushaETelefonit({ prefiksi, onPrefiksi, numri, onNumri, 
                     }}
                     style={[styles.opsioni, aktiv && styles.opsioniAktiv]}
                   >
-                    <Text style={[styles.opsioniTeksti, aktiv && styles.opsioniTekstiAktiv]}>
+                    <Text
+                      style={[
+                        styles.opsioniTeksti,
+                        aktiv && styles.opsioniTekstiAktiv,
+                      ]}
+                    >
                       {item.kodi} +{item.prefiksi}
                     </Text>
-                    <Text style={[styles.opsioniShteti, aktiv && styles.opsioniTekstiAktiv]} numberOfLines={1}>
-                      {item.shteti}
+                    <Text
+                      style={[
+                        styles.opsioniShteti,
+                        aktiv && styles.opsioniTekstiAktiv,
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {t(`shtetet.${item.kodi}` as "shtetet.XK", {
+                        defaultValue: item.shteti,
+                      })}
                     </Text>
-                    {aktiv ? <Ikona emri={ikonat.konfirmo} madhesia={16} ngjyra={ngjyrat.mbiAri} /> : null}
+                    {aktiv ? (
+                      <Ikona
+                        emri={ikonat.konfirmo}
+                        madhesia={16}
+                        ngjyra={ngjyrat.mbiAri}
+                      />
+                    ) : null}
                   </Pressable>
                 </Animated.View>
               );

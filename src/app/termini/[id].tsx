@@ -24,7 +24,7 @@ import GaleriaEPlote from "../../components/GaleriaEPlote";
 import Ikona, { ikonat, type EmriIkones } from "../../components/Ikona";
 import { GabimiIFormes } from "../../components/KornizaAuth";
 import { useStilet, useTema } from "../../context/TemaContext";
-import { dataISO, formatoDaten } from "../../lib/datat";
+import { dataISO, formatoDaten, oraEDates } from "../../lib/datat";
 import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
 import type { StatusiTerminit, TerminiILokalit } from "../../lib/tipet";
 import { FOTO_E_LOKALIT } from "../../lib/studio";
@@ -103,7 +103,7 @@ export default function DetajetTerminit() {
               <Ikona emri={ikonat.skano} madhesia={14} ngjyra="#0A0A0A" />
               <Text style={styles.arritiTeksti}>
                 {t("qr.arriti")} ·{" "}
-                {new Date(termini.arriti_me).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                {oraEDates(new Date(termini.arriti_me))}
               </Text>
             </View>
           ) : null}

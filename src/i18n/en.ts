@@ -1,6 +1,20 @@
 import type { Perkthimet } from "./index";
 
 export const en: Perkthimet = {
+  shtetet: {
+    XK: "Kosovo",
+    AL: "Albania",
+    MK: "North Macedonia",
+    ME: "Montenegro",
+    RS: "Serbia",
+    DE: "Germany",
+    CH: "Switzerland",
+    AT: "Austria",
+    SE: "Sweden",
+    IT: "Italy",
+    GB: "United Kingdom",
+    US: "United States",
+  },
   pergjithshme: {
     vazhdo: "Continue",
     anulo: "Cancel",
@@ -8,6 +22,9 @@ export const en: Perkthimet = {
     seShpejti: "Coming soon",
     atribuimiOsm: "Shop data: © OpenStreetMap contributors",
     atribuimiNumrat: "Some shop data from the Numrat.com directory",
+    mbyll: "Close",
+    joKthehu: "No, go back",
+    emailShembull: "name@example.com",
   },
   onboarding: {
     kalo: "Skip",

@@ -1,14 +1,28 @@
+import { supabase } from "../lib/supabase";
 import Constants from "expo-constants";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  AppState,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../api/lokalet";
 import { useAuth } from "../context/AuthContext";
 import { useStilet, useTema } from "../context/TemaContext";
 import { gjuhaAktuale, gjuhet, ndryshoGjuhen, type Gjuha } from "../i18n";
-import { gjendjaENjoftimeve, kerkoLejenENjoftimeve, type GjendjaELejes } from "../lib/kujtesat";
+import {
+  gjendjaENjoftimeve,
+  kerkoLejenENjoftimeve,
+  type GjendjaELejes,
+} from "../lib/kujtesat";
 import { prekja } from "../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import { GabimiIFormes } from "./KornizaAuth";
@@ -40,7 +54,10 @@ export default function EkraniCilesimeve() {
           .then((g) => aktiv && setNjoftimet(g))
           .catch(() => {});
       lexo();
-      const abonimi = AppState.addEventListener("change", (g) => g === "active" && lexo());
+      const abonimi = AppState.addEventListener(
+        "change",
+        (g) => g === "active" && lexo(),
+      );
       return () => {
         aktiv = false;
         abonimi.remove();
@@ -53,11 +70,21 @@ export default function EkraniCilesimeve() {
     prekja.zgjedhje();
     setGjuha(kodi);
     setTimeout(() => ndryshoGjuhen(kodi), 0);
+    // Email-et e konfirmimit nga serveri ndjekin gjuhën e profilit.
+    void supabase.auth.getUser().then(({ data }) => {
+      if (data.user)
+        void supabase
+          .from("profilet")
+          .update({ gjuha: kodi })
+          .eq("id", data.user.id);
+    });
   }
 
   async function ndryshoNjoftimet() {
     if (njoftimet === "pa_pyetur") {
-      setNjoftimet(await kerkoLejenENjoftimeve().catch(() => "refuzuar" as const));
+      setNjoftimet(
+        await kerkoLejenENjoftimeve().catch(() => "refuzuar" as const),
+      );
       return;
     }
     // Pasi është vendosur një herë, leja ndryshohet vetëm te Cilësimet e telefonit.
@@ -65,10 +92,18 @@ export default function EkraniCilesimeve() {
   }
 
   function pyetPerDaljen() {
-    Alert.alert(t("cilesimetKlient.dilTitulli"), t("cilesimetKlient.dilMesazhi"), [
-      { text: t("pergjithshme.anulo"), style: "cancel" },
-      { text: t("cilesimetKlient.poDil"), style: "destructive", onPress: () => void dil() },
-    ]);
+    Alert.alert(
+      t("cilesimetKlient.dilTitulli"),
+      t("cilesimetKlient.dilMesazhi"),
+      [
+        { text: t("pergjithshme.anulo"), style: "cancel" },
+        {
+          text: t("cilesimetKlient.poDil"),
+          style: "destructive",
+          onPress: () => void dil(),
+        },
+      ],
+    );
   }
 
   function pyetPerFshirjen() {
@@ -96,7 +131,13 @@ export default function EkraniCilesimeve() {
       bounces={false}
       overScrollMode="never"
       style={styles.container}
-      contentContainerStyle={[styles.permbajtja, { paddingTop: insets.top + hapesira.lg, paddingBottom: insets.bottom + 110 }]}
+      contentContainerStyle={[
+        styles.permbajtja,
+        {
+          paddingTop: insets.top + hapesira.lg,
+          paddingBottom: insets.bottom + 110,
+        },
+      ]}
     >
       <View style={styles.logo}>
         <LogoStudio madhesia={72} />
@@ -118,21 +159,35 @@ export default function EkraniCilesimeve() {
       </Pressable>
       {roli ? (
         <Text style={styles.roli}>
-          {t(roli === "pronar" ? "stafi.pronar" : "stafi.berber")} · {t("cilesimetKlient.studio")}
+          {t(roli === "pronar" ? "stafi.pronar" : "stafi.berber")} ·{" "}
+          {t("cilesimetKlient.studio")}
         </Text>
       ) : null}
 
       <GabimiIFormes mesazhi={gabimi} />
 
-      <Karta ikona={ikonat.gjuha} titulli={t("cilesimet.gjuha")} pershkrimi={t("cilesimetKlient.gjuhaTeksti")}>
+      <Karta
+        ikona={ikonat.gjuha}
+        titulli={t("cilesimet.gjuha")}
+        pershkrimi={t("cilesimetKlient.gjuhaTeksti")}
+      >
         <View style={styles.zgjedhjet}>
           {gjuhet.map((g) => (
-            <Zgjedhja key={g.kodi} titulli={g.emri} aktive={gjuha === g.kodi} onPress={() => zgjidhGjuhen(g.kodi)} />
+            <Zgjedhja
+              key={g.kodi}
+              titulli={g.emri}
+              aktive={gjuha === g.kodi}
+              onPress={() => zgjidhGjuhen(g.kodi)}
+            />
           ))}
         </View>
       </Karta>
 
-      <Karta ikona={ikonat.paleta} titulli={t("cilesimetKlient.tema")} pershkrimi={t("cilesimetKlient.temaTeksti")}>
+      <Karta
+        ikona={ikonat.paleta}
+        titulli={t("cilesimetKlient.tema")}
+        pershkrimi={t("cilesimetKlient.temaTeksti")}
+      >
         <View style={styles.zgjedhjet}>
           <Zgjedhja
             titulli={t("cilesimetKlient.light")}
@@ -152,8 +207,14 @@ export default function EkraniCilesimeve() {
       <Karta
         ikona={ikonat.fatura}
         titulli={eshteStaf ? t("dyqani.porosite") : t("dyqani.porositeEMia")}
-        pershkrimi={eshteStaf ? t("cilesimetKlient.porositeStafi") : t("cilesimetKlient.porositeTeksti")}
-        onPress={() => router.push(eshteStaf ? "/menaxho/porosite" : "/porosite")}
+        pershkrimi={
+          eshteStaf
+            ? t("cilesimetKlient.porositeStafi")
+            : t("cilesimetKlient.porositeTeksti")
+        }
+        onPress={() =>
+          router.push(eshteStaf ? "/menaxho/porosite" : "/porosite")
+        }
       />
 
       <Karta
@@ -166,20 +227,36 @@ export default function EkraniCilesimeve() {
       <Karta
         ikona={ikonat.zile}
         titulli={t("cilesimetKlient.njoftimet")}
-        pershkrimi={njoftimet === "lejuar" ? t("cilesimetKlient.aktive") : njoftimet ? t("cilesimetKlient.joaktive") : " "}
+        pershkrimi={
+          njoftimet === "lejuar"
+            ? t("cilesimetKlient.aktive")
+            : njoftimet
+              ? t("cilesimetKlient.joaktive")
+              : " "
+        }
         onPress={() => void ndryshoNjoftimet()}
       >
-        <Text style={styles.shenim}>{t("cilesimetKlient.njoftimetTeksti")}</Text>
+        <Text style={styles.shenim}>
+          {t("cilesimetKlient.njoftimetTeksti")}
+        </Text>
       </Karta>
 
       {roli === "pronar" ? null : (
         <Karta
           ikona={ikonat.fshi}
-          titulli={dukeFshire ? t("cilesimet.fshirjaNeVazhdim") : t("cilesimet.fshiLlogarine")}
+          titulli={
+            dukeFshire
+              ? t("cilesimet.fshirjaNeVazhdim")
+              : t("cilesimet.fshiLlogarine")
+          }
           pershkrimi={t("cilesimetKlient.fshiTeksti")}
           rrezik
         >
-          <ButoniIKartes titulli={t("cilesimet.fshiLlogarine")} joAktiv={dukeFshire} onPress={pyetPerFshirjen} />
+          <ButoniIKartes
+            titulli={t("cilesimet.fshiLlogarine")}
+            joAktiv={dukeFshire}
+            onPress={pyetPerFshirjen}
+          />
         </Karta>
       )}
 
@@ -187,11 +264,18 @@ export default function EkraniCilesimeve() {
         <ButoniIKartes titulli={t("profili.dil")} onPress={pyetPerDaljen} />
       </Karta>
 
-      <Pressable accessibilityRole="link" onPress={() => router.push("/privatesia")} hitSlop={8} style={styles.privatesia}>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.push("/privatesia")}
+        hitSlop={8}
+        style={styles.privatesia}
+      >
         <Text style={styles.privatesiaTeksti}>{t("privatesia.titulli")}</Text>
       </Pressable>
       <Text style={styles.versioni}>
-        {t("cilesimet.versioni", { versioni: Constants.expoConfig?.version ?? "1.0.0" })}
+        {t("cilesimet.versioni", {
+          versioni: Constants.expoConfig?.version ?? "1.0.0",
+        })}
       </Text>
     </ScrollView>
   );
@@ -206,25 +290,52 @@ type KartaProps = {
   children?: ReactNode;
 };
 
-function Karta({ ikona, titulli, pershkrimi, rrezik = false, onPress, children }: KartaProps) {
+function Karta({
+  ikona,
+  titulli,
+  pershkrimi,
+  rrezik = false,
+  onPress,
+  children,
+}: KartaProps) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const koka = (
     <View style={styles.kartaKoka}>
       <View style={styles.kartaIkona}>
-        <Ikona emri={ikona} madhesia={20} ngjyra={rrezik ? ngjyrat.rrezik : ngjyrat.ari} />
+        <Ikona
+          emri={ikona}
+          madhesia={20}
+          ngjyra={rrezik ? ngjyrat.rrezik : ngjyrat.ari}
+        />
       </View>
       <View style={styles.kartaTeksti}>
-        <Text style={[styles.kartaTitulli, rrezik && { color: ngjyrat.rrezik }]}>{titulli}</Text>
-        {pershkrimi ? <Text style={styles.kartaPershkrimi}>{pershkrimi}</Text> : null}
+        <Text
+          style={[styles.kartaTitulli, rrezik && { color: ngjyrat.rrezik }]}
+        >
+          {titulli}
+        </Text>
+        {pershkrimi ? (
+          <Text style={styles.kartaPershkrimi}>{pershkrimi}</Text>
+        ) : null}
       </View>
-      {onPress ? <Ikona emri={ikonat.djathtas} madhesia={16} ngjyra={ngjyrat.tekstiDyte} /> : null}
+      {onPress ? (
+        <Ikona
+          emri={ikonat.djathtas}
+          madhesia={16}
+          ngjyra={ngjyrat.tekstiDyte}
+        />
+      ) : null}
     </View>
   );
 
   if (onPress) {
     return (
-      <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
+      >
         {koka}
         {children}
       </Pressable>
@@ -238,7 +349,17 @@ function Karta({ ikona, titulli, pershkrimi, rrezik = false, onPress, children }
   );
 }
 
-function Zgjedhja({ titulli, ikona, aktive, onPress }: { titulli: string; ikona?: EmriIkones; aktive: boolean; onPress: () => void }) {
+function Zgjedhja({
+  titulli,
+  ikona,
+  aktive,
+  onPress,
+}: {
+  titulli: string;
+  ikona?: EmriIkones;
+  aktive: boolean;
+  onPress: () => void;
+}) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   return (
@@ -249,25 +370,45 @@ function Zgjedhja({ titulli, ikona, aktive, onPress }: { titulli: string; ikona?
       style={[styles.zgjedhja, aktive && styles.zgjedhjaAktive]}
     >
       {ikona ? (
-        <View style={[styles.zgjedhjaIkona, aktive && styles.zgjedhjaIkonaAktive]}>
-          <Ikona emri={ikona} madhesia={16} ngjyra={aktive ? ngjyrat.mbiAri : ngjyrat.teksti} />
+        <View
+          style={[styles.zgjedhjaIkona, aktive && styles.zgjedhjaIkonaAktive]}
+        >
+          <Ikona
+            emri={ikona}
+            madhesia={16}
+            ngjyra={aktive ? ngjyrat.mbiAri : ngjyrat.teksti}
+          />
         </View>
       ) : null}
-      <Text style={[styles.zgjedhjaTeksti, aktive && styles.zgjedhjaTekstiAktiv]} numberOfLines={1}>
+      <Text
+        style={[styles.zgjedhjaTeksti, aktive && styles.zgjedhjaTekstiAktiv]}
+        numberOfLines={1}
+      >
         {titulli}
       </Text>
     </Pressable>
   );
 }
 
-function ButoniIKartes({ titulli, joAktiv = false, onPress }: { titulli: string; joAktiv?: boolean; onPress: () => void }) {
+function ButoniIKartes({
+  titulli,
+  joAktiv = false,
+  onPress,
+}: {
+  titulli: string;
+  joAktiv?: boolean;
+  onPress: () => void;
+}) {
   const styles = useStilet(krijoStilet);
   return (
     <Pressable
       accessibilityRole="button"
       disabled={joAktiv}
       onPress={onPress}
-      style={({ pressed }) => [styles.butoni, (pressed || joAktiv) && styles.shtypur]}
+      style={({ pressed }) => [
+        styles.butoni,
+        (pressed || joAktiv) && styles.shtypur,
+      ]}
     >
       <Text style={styles.butoniTeksti}>{titulli}</Text>
     </Pressable>

@@ -1,3 +1,4 @@
+import { gjuhaAktuale } from "../i18n";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import type { TFunction } from "i18next";
@@ -13,12 +14,18 @@ const ORET_PARA = [24, 2];
 // Njoftimi për vlerësim: një orë pasi mbaron termini.
 const VLERESIMI_PAS_MIN = 60;
 
-type KujtesatERuajtura = { fillon_me: string; idte: string[] };
+// `gjuha`: gjuha në të cilën janë shkruar kujtesat; kur ndryshon, planifikohen sërish.
+type KujtesatERuajtura = { fillon_me: string; idte: string[]; gjuha?: string };
 
 // Mjaftojnë këto fusha, që kujtesat të planifikohen menjëherë pas rezervimit.
 export type TerminiPerKujtese = Pick<
   TerminiIKlientit,
-  "id" | "fillon_me" | "ora_lokale" | "lokali_emri" | "sherbimi_emri" | "statusi"
+  | "id"
+  | "fillon_me"
+  | "ora_lokale"
+  | "lokali_emri"
+  | "sherbimi_emri"
+  | "statusi"
 > & { kohezgjatja_min?: number; vleresimi_yjet?: number | null };
 
 if (Platform.OS !== "web") {
@@ -44,7 +51,11 @@ async function anuloTeRuajturat(terminiId: string) {
   const teRuajtura = await AsyncStorage.getItem(PARASHTESA + terminiId);
   if (!teRuajtura) return;
   const { idte } = JSON.parse(teRuajtura) as KujtesatERuajtura;
-  await Promise.all(idte.map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => {})));
+  await Promise.all(
+    idte.map((id) =>
+      Notifications.cancelScheduledNotificationAsync(id).catch(() => {}),
+    ),
+  );
   await AsyncStorage.removeItem(PARASHTESA + terminiId);
 }
 
@@ -64,37 +75,65 @@ async function planifiko(termini: TerminiPerKujtese, t: TFunction) {
     idte.push(
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: t(oret === 24 ? "kujtesat.titulliNeser" : "kujtesat.titulliSot", {
-            sherbimi: termini.sherbimi_emri,
+          title: t(
+            oret === 24 ? "kujtesat.titulliNeser" : "kujtesat.titulliSot",
+            {
+              sherbimi: termini.sherbimi_emri,
+            },
+          ),
+          body: t("kujtesat.teksti", {
+            ora: termini.ora_lokale,
+            lokali: termini.lokali_emri,
           }),
-          body: t("kujtesat.teksti", { ora: termini.ora_lokale, lokali: termini.lokali_emri }),
           // `url` hapet kur përdoruesi prek njoftimin (shih useNjoftimetEPrekura).
           data: { terminiId: termini.id, url: "/terminet-e-mia" },
         },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(kur), channelId: KANALI },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: new Date(kur),
+          channelId: KANALI,
+        },
       }),
     );
   }
   // "Si ishte qethja?": prekja hap vlerësimin e këtij termini.
-  const pasVleresimit = fillimi + ((termini.kohezgjatja_min ?? 30) + VLERESIMI_PAS_MIN) * 60_000;
+  const pasVleresimit =
+    fillimi + ((termini.kohezgjatja_min ?? 30) + VLERESIMI_PAS_MIN) * 60_000;
   if (pasVleresimit > Date.now() + 60_000) {
     idte.push(
       await Notifications.scheduleNotificationAsync({
         content: {
           title: t("vleresimet.njoftimiTitulli"),
-          body: t("vleresimet.njoftimiTeksti", { sherbimi: termini.sherbimi_emri, lokali: termini.lokali_emri }),
+          body: t("vleresimet.njoftimiTeksti", {
+            sherbimi: termini.sherbimi_emri,
+            lokali: termini.lokali_emri,
+          }),
           data: { terminiId: termini.id, url: `/vlereso/${termini.id}` },
         },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(pasVleresimit), channelId: KANALI },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: new Date(pasVleresimit),
+          channelId: KANALI,
+        },
       }),
     );
   }
-  const teRuajtura: KujtesatERuajtura = { fillon_me: termini.fillon_me, idte };
-  await AsyncStorage.setItem(PARASHTESA + termini.id, JSON.stringify(teRuajtura));
+  const teRuajtura: KujtesatERuajtura = {
+    fillon_me: termini.fillon_me,
+    idte,
+    gjuha: gjuhaAktuale(),
+  };
+  await AsyncStorage.setItem(
+    PARASHTESA + termini.id,
+    JSON.stringify(teRuajtura),
+  );
 }
 
 // Thirret pas rezervimit: kërkon lejen e njoftimeve vetëm në këtë moment, kur ka kuptim.
-export async function planifikoKujtesat(termini: TerminiPerKujtese, t: TFunction) {
+export async function planifikoKujtesat(
+  termini: TerminiPerKujtese,
+  t: TFunction,
+) {
   try {
     if (!(await kaLeje(true))) return;
     await anuloTeRuajturat(termini.id);
@@ -127,7 +166,10 @@ export async function njoftoOrenELire(
   te: { lokaliId: string; data: string; sherbimiId?: string },
 ) {
   // Prekja e njoftimit hap rezervimin direkt te dita dhe shërbimi që klienti priste.
-  const parametrat = new URLSearchParams({ data: te.data, ...(te.sherbimiId ? { sherbimiId: te.sherbimiId } : {}) });
+  const parametrat = new URLSearchParams({
+    data: te.data,
+    ...(te.sherbimiId ? { sherbimiId: te.sherbimiId } : {}),
+  });
   const url = `/rezervo/${te.lokaliId}?${parametrat.toString()}`;
   try {
     if (!(await kaLeje(false))) return;
@@ -153,22 +195,32 @@ export async function anuloKujtesat(terminiId: string) {
 
 // Përputh kujtesat me terminet aktuale: shton për terminet e reja ose të zhvendosura
 // (edhe nga lokali) dhe heq për ato të anuluara. Nuk e kërkon lejen vetë.
-export async function sinkronizoKujtesat(terminet: TerminiPerKujtese[], t: TFunction) {
+export async function sinkronizoKujtesat(
+  terminet: TerminiPerKujtese[],
+  t: TFunction,
+) {
   try {
     if (!(await kaLeje(false))) return;
     for (const termini of terminet) {
-      const aktiv = termini.statusi === "ne_pritje" || termini.statusi === "konfirmuar";
+      const aktiv =
+        termini.statusi === "ne_pritje" || termini.statusi === "konfirmuar";
       const teRuajtura = await AsyncStorage.getItem(PARASHTESA + termini.id);
-      const fillon = teRuajtura ? (JSON.parse(teRuajtura) as KujtesatERuajtura).fillon_me : null;
+      const ruajtur = teRuajtura
+        ? (JSON.parse(teRuajtura) as KujtesatERuajtura)
+        : null;
+      const fillon = ruajtur?.fillon_me ?? null;
+      const gjuhaTjeter = ruajtur?.gjuha !== gjuhaAktuale();
       const kaKaluar = new Date(termini.fillon_me).getTime() < Date.now();
       // Pas terminit mbetet vetëm njoftimi i vlerësimit; hiqet kur termini anulohet, klienti
       // nuk erdhi ose e ka vlerësuar tashmë.
       const paVleresim =
-        termini.statusi === "anuluar" || termini.statusi === "nuk_erdhi" || termini.vleresimi_yjet != null;
+        termini.statusi === "anuluar" ||
+        termini.statusi === "nuk_erdhi" ||
+        termini.vleresimi_yjet != null;
 
       if (paVleresim || (!aktiv && !kaKaluar)) {
         if (teRuajtura) await anuloTeRuajturat(termini.id);
-      } else if (!kaKaluar && fillon !== termini.fillon_me) {
+      } else if (!kaKaluar && (fillon !== termini.fillon_me || gjuhaTjeter)) {
         await anuloTeRuajturat(termini.id);
         await planifiko(termini, t);
       }

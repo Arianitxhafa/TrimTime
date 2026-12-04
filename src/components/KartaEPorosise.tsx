@@ -3,7 +3,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useNdryshoStatusinEPorosise, type Porosia, type StatusiIPorosise } from "../api/dyqani";
 import { useStilet, useTema } from "../context/TemaContext";
-import { dataISO, formatoDaten } from "../lib/datat";
+import { dataISO, formatoDaten, oraEDates } from "../lib/datat";
 import { formatoCmimin } from "../lib/formatimi";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
@@ -42,7 +42,7 @@ export default function KartaEPorosise({ porosia: p, perStafin = false, vonesa =
         <View style={styles.kokaTeksti}>
           <Text style={styles.numri}>#{p.id.slice(0, 6).toUpperCase()}</Text>
           <Text style={styles.data}>
-            {formatoDaten(dataISO(krijuar), t)} · {krijuar.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+            {formatoDaten(dataISO(krijuar), t)} · {oraEDates(krijuar)}
           </Text>
         </View>
         <Animated.View

@@ -34,3 +34,8 @@ export function formatoDaten(iso: string, t: TFunction): string {
   const d = ngaISO(iso);
   return `${emriShkurterIDites(iso, t)}, ${d.getDate()} ${t(`koha.m${d.getMonth()}` as CelesiIMuajit)}`;
 }
+
+// "HH:MM" (24 orë) e një momenti, njësoj në shqip dhe anglisht, pavarësisht gjuhës së telefonit.
+export function oraEDates(d: Date): string {
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}

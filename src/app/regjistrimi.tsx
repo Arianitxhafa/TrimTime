@@ -119,7 +119,7 @@ export default function Regjistrimi() {
         ikona={ikonat.email}
         value={email}
         onChangeText={setEmail}
-        placeholder="emri@shembull.com"
+        placeholder={t("pergjithshme.emailShembull")}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
