@@ -6,7 +6,7 @@ export type Ngjyrat = {
   siperfaqja: string;
   siperfaqja2: string;
   kufiri: string;
-  // Ngjyra kryesore e veprimeve (butonat, ikonat aktive): petroli i Studios.
+  // Ngjyra kryesore e veprimeve (butonat, ikonat aktive): bordo e lëkurës së karriges.
   ari: string;
   ariIErret: string;
   teksti: string;
@@ -46,75 +46,76 @@ export type Ngjyrat = {
   shiritiPoshteIkona: string;
 };
 
-// Studio Burimi: "Grafit dhe petrol". Pamja e çelët: sfond gri shumë i çelët, karta të bardha,
-// tekst grafit dhe petroli (#0F766E) te butonat dhe ikonat.
+// Studio Burimi: "Lëkurë dhe bronz", ngjyrat e karriges së berberit: bordo e lëkurës te butonat dhe
+// bronzi i dorezave te çmimet dhe theksimet. Pamja e çelët: krem kocke, karta të bardha, tekst kafe
+// shumë e errët dhe bordo e thellë (#7A1F25).
 export const ngjyratCelta: Ngjyrat = {
-  sfondi: "#F4F6F7",
+  sfondi: "#F4EFE7",
   siperfaqja: "#FFFFFF",
-  siperfaqja2: "#EDF0F2",
-  kufiri: "#D5DBE0",
-  ari: "#0F766E",
-  ariIErret: "#DDF3F0",
-  teksti: "#101418",
-  tekstiDyte: "#4A5560",
-  tekstiZbehte: "#5B6670",
+  siperfaqja2: "#EFE8DE",
+  kufiri: "#E2D8CB",
+  ari: "#7A1F25",
+  ariIErret: "#F5E4E1",
+  teksti: "#1E1413",
+  tekstiDyte: "#5E4F48",
+  tekstiZbehte: "#6F5F57",
   rrezik: "#B3261E",
   rrezikSfond: "#FBE9E6",
   rrezikKufiri: "#F2C9C2",
   mbiAri: "#FFFFFF",
-  mbulesa: "rgba(16,20,24,0.42)",
-  gradientiAri: ["#14B8A6", "#0F766E", "#0B5F58"],
+  mbulesa: "rgba(30,20,19,0.45)",
+  gradientiAri: ["#9B2C33", "#7A1F25", "#5E161B"],
   xham: "rgba(255,255,255,0.9)",
-  kufiriXham: "rgba(16,20,24,0.08)",
-  hijaEFotos: ["rgba(0,0,0,0)", "rgba(0,0,0,0.78)"],
-  theksi: "#0F766E",
-  vija: "#D5DBE0",
-  bronzi: "#0F766E",
+  kufiriXham: "rgba(30,20,19,0.08)",
+  hijaEFotos: ["rgba(0,0,0,0)", "rgba(20,12,10,0.8)"],
+  theksi: "#8B6A23",
+  vija: "#E2D8CB",
+  bronzi: "#8B6A23",
   shiriti: ["#C62F34", "#FFFFFF", "#1F5BC6"],
-  tabelat: ["#101418", "#1B2027", "#0F766E", "#2A323C"],
+  tabelat: ["#1E1413", "#2C2220", "#7A1F25", "#3A2C28"],
   jeshile: "#2E7D4F",
   portokalli: "#B7791F",
   blu: "#1F5BC6",
   vjollce: "#7A4E9E",
   roze: "#B83A5E",
-  // Karta e terminit në Ballinë mbetet grafit edhe në dritë.
-  shiritiPoshte: "#101418",
-  shiritiPoshteIkona: "#9AA4AF",
+  // Karta e terminit në Ballinë mbetet si lëkurë e errët edhe në dritë.
+  shiritiPoshte: "#1E1413",
+  shiritiPoshteIkona: "#B8A89A",
 };
 
-// Pamja e errët: grafit (#111418), karta pak më të çelura dhe petroli (#0D9488) te butonat, që
-// teksti i bardhë mbi to të lexohet; theksimet në tekst janë petrol i ndritshëm (#2DD4BF).
+// Pamja e errët: kafe e zezë si lëkura (#15100F), karta pak më të çelura, bordo më e ndezur (#B8434A)
+// që të dallohet mbi sfondin e errët, me tekst krem, dhe bronz (#C9A04E) te çmimet dhe theksimet.
 export const ngjyratErrta: Ngjyrat = {
-  sfondi: "#111418",
-  siperfaqja: "#1B2027",
-  siperfaqja2: "#242A33",
-  kufiri: "#2F3742",
-  ari: "#0D9488",
-  ariIErret: "rgba(45,212,191,0.14)",
-  teksti: "#F2F4F6",
-  tekstiDyte: "#C2C9D1",
-  tekstiZbehte: "#9AA4AF",
-  rrezik: "#FF7A6B",
-  rrezikSfond: "#3A1A1C",
-  rrezikKufiri: "#5C2629",
-  mbiAri: "#FFFFFF",
+  sfondi: "#15100F",
+  siperfaqja: "#221A18",
+  siperfaqja2: "#2C2220",
+  kufiri: "#3A2C28",
+  ari: "#B8434A",
+  ariIErret: "rgba(201,160,78,0.14)",
+  teksti: "#F4EDE4",
+  tekstiDyte: "#CFC2B6",
+  tekstiZbehte: "#B8A89A",
+  rrezik: "#FF8A7A",
+  rrezikSfond: "#3A1A1A",
+  rrezikKufiri: "#5C2626",
+  mbiAri: "#F4EDE4",
   mbulesa: "rgba(0,0,0,0.6)",
-  gradientiAri: ["#2DD4BF", "#0D9488", "#0B6F66"],
-  xham: "rgba(27,32,39,0.9)",
-  kufiriXham: "rgba(255,255,255,0.1)",
-  hijaEFotos: ["rgba(0,0,0,0)", "rgba(8,10,12,0.86)"],
-  theksi: "#2DD4BF",
-  vija: "#2F3742",
-  bronzi: "#2DD4BF",
+  gradientiAri: ["#C9545B", "#B8434A", "#8E2C33"],
+  xham: "rgba(34,26,24,0.9)",
+  kufiriXham: "rgba(244,237,228,0.1)",
+  hijaEFotos: ["rgba(0,0,0,0)", "rgba(12,8,7,0.86)"],
+  theksi: "#C9A04E",
+  vija: "#3A2C28",
+  bronzi: "#C9A04E",
   shiriti: ["#E5484D", "#F4F1EA", "#2F6FDE"],
-  tabelat: ["#1B2027", "#242A33", "#111418", "#2A323C"],
+  tabelat: ["#221A18", "#2C2220", "#15100F", "#3A2C28"],
   jeshile: "#3DBE6E",
   portokalli: "#FFB04D",
   blu: "#7FB2FF",
   vjollce: "#C9A4F0",
   roze: "#F28BAA",
-  shiritiPoshte: "#0B0D10",
-  shiritiPoshteIkona: "#9AA4AF",
+  shiritiPoshte: "#0E0A09",
+  shiritiPoshteIkona: "#B8A89A",
 };
 
 // Si Apple: pa hije në errësirë; vetëm një hije shumë e lehtë te kartat në dritë.
