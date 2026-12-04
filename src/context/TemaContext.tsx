@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Appearance, Platform } from "react-native";
 import {
   createContext,
   useContext,
@@ -50,6 +51,13 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const eshteErret = zgjedhja === "erret";
+
+  // Pamja e sistemit ndjek temën e aplikacionit: kështu shiriti Liquid Glass, tastiera dhe dritaret e
+  // iOS janë të çelëta kur aplikacioni është i çelët, edhe nëse telefoni është në Dark Mode (përndryshe
+  // xhami i shiritit del i errët dhe ikonat çokollatë nuk shihen).
+  useEffect(() => {
+    if (Platform.OS !== "web") Appearance.setColorScheme(eshteErret ? "dark" : "light");
+  }, [eshteErret]);
 
   const vlera = useMemo<VleraKontekstit>(
     () => ({

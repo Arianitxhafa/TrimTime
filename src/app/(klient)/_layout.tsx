@@ -16,7 +16,7 @@ import type { NeListenEPritjes } from "../../lib/tipet";
 
 export default function KlientLayout() {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
+  const { ngjyrat, eshteErret } = useTema();
   const klienti = useQueryClient();
   const { numri } = useShporta();
   // Shërbimet ngarkohen këtu që emrat e tyre në anglisht të njihen në çdo tab.
@@ -87,7 +87,16 @@ export default function KlientLayout() {
     // tab-it edhe kur gishti mbahet e zhvendoset mbi to; tintColor mbetet si rezervë.
     <NativeTabs
       tintColor={ngjyrat.ari}
-      iconColor={ngjyrat.tekstiZbehte}
+      // Në pamjen e çelët ikonat dhe etiketat joaktive marrin ngjyrën e tekstit (çokollatë), që të
+      // dallohen qartë mbi xhamin e çelët; tab-i aktiv është bakër dhe me shkronja të trasha.
+      iconColor={{
+        default: eshteErret ? ngjyrat.tekstiZbehte : ngjyrat.teksti,
+        selected: ngjyrat.ari,
+      }}
+      labelStyle={{
+        default: { color: eshteErret ? ngjyrat.tekstiZbehte : ngjyrat.teksti },
+        selected: { color: ngjyrat.ari, fontWeight: "700" },
+      }}
       backgroundColor={ngjyrat.siperfaqja}
     >
       <NativeTabs.Trigger name="ballina">
@@ -96,7 +105,7 @@ export default function KlientLayout() {
           md={ikonat.shtepia.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari, fontWeight: "700" }}>
           {t("tabs.ballina")}
         </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
@@ -106,7 +115,7 @@ export default function KlientLayout() {
           md={ikonat.kalendar.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari, fontWeight: "700" }}>
           {t("tabs.rezervo")}
         </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
@@ -116,7 +125,7 @@ export default function KlientLayout() {
           md={ikonat.cante.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari, fontWeight: "700" }}>
           {t("tabs.produkte")}
         </NativeTabs.Trigger.Label>
         {numri > 0 ? (
@@ -129,7 +138,7 @@ export default function KlientLayout() {
           md={ikonat.ora.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari, fontWeight: "700" }}>
           {t("tabs.terminet")}
         </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
@@ -139,7 +148,7 @@ export default function KlientLayout() {
           md={ikonat.cilesimet.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari, fontWeight: "700" }}>
           {t("tabs.cilesimet")}
         </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>

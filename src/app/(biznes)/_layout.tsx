@@ -14,7 +14,7 @@ import { dataISO } from "../../lib/datat";
 
 export default function BiznesLayout() {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
+  const { ngjyrat, eshteErret } = useTema();
   // Të gjitha tab-et kanë të njëjtën ngjyrë, atë të Studios: e zezë në dritë, e bardhë kockë në errësirë.
 
   // Rezervimet e sotme që presin konfirmim shfaqen si numër mbi tab-in Sot, në kohë reale.
@@ -64,7 +64,16 @@ export default function BiznesLayout() {
   return (
     <NativeTabs
       tintColor={ngjyrat.ari}
-      iconColor={ngjyrat.tekstiZbehte}
+      // Në pamjen e çelët ikonat dhe etiketat joaktive marrin ngjyrën e tekstit (çokollatë), që të
+      // dallohen qartë mbi xhamin e çelët; tab-i aktiv është bakër dhe me shkronja të trasha.
+      iconColor={{
+        default: eshteErret ? ngjyrat.tekstiZbehte : ngjyrat.teksti,
+        selected: ngjyrat.ari,
+      }}
+      labelStyle={{
+        default: { color: eshteErret ? ngjyrat.tekstiZbehte : ngjyrat.teksti },
+        selected: { color: ngjyrat.ari, fontWeight: "700" },
+      }}
       backgroundColor={ngjyrat.siperfaqja}
       badgeBackgroundColor={ngjyrat.theksi}
     >
@@ -74,7 +83,7 @@ export default function BiznesLayout() {
           md={ikonat.sot.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari, fontWeight: "700" }}>
           {t("tabs.sot")}
         </NativeTabs.Trigger.Label>
         {nePritje > 0 ? (
@@ -89,7 +98,7 @@ export default function BiznesLayout() {
           md={ikonat.kalendar.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari, fontWeight: "700" }}>
           {t("tabs.kalendari")}
         </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
@@ -99,7 +108,7 @@ export default function BiznesLayout() {
           md={ikonat.klientet.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari, fontWeight: "700" }}>
           {t("tabs.klientet")}
         </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
@@ -109,7 +118,7 @@ export default function BiznesLayout() {
           md={ikonat.lokali.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari, fontWeight: "700" }}>
           {t("tabs.lokali")}
         </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
@@ -119,7 +128,7 @@ export default function BiznesLayout() {
           md={ikonat.cilesimet.android}
           selectedColor={ngjyrat.ari}
         />
-        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari }}>
+        <NativeTabs.Trigger.Label selectedStyle={{ color: ngjyrat.ari, fontWeight: "700" }}>
           {t("tabs.cilesimet")}
         </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
