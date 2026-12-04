@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
@@ -171,9 +172,15 @@ export default function Ballina() {
               }}
               style={({ pressed }) => [
                 styles.terminiButoni,
+                styles.ndricuar,
+                {
+                  borderColor: ngjyrat.gradientiAri[0],
+                  shadowColor: ngjyrat.ari,
+                },
                 pressed && styles.shtypur,
               ]}
             >
+              <Reflektimi />
               <Ikona
                 emri={ikonat.kalendar}
                 madhesia={16}
@@ -310,6 +317,18 @@ export default function Ballina() {
   );
 }
 
+// Reflektimi i bardhë sipër një butoni portokalli, si te butoni kryesor i aplikacionit.
+function Reflektimi() {
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      colors={["rgba(255,255,255,0.32)", "rgba(255,255,255,0)"]}
+      locations={[0, 0.6]}
+      style={[StyleSheet.absoluteFill, { borderRadius: 14 }]}
+    />
+  );
+}
+
 // Butoni brenda kartës së terminit; `kryesor` është i mbushur me portokalli si te pamja.
 function VeprimINeKarte({
   ikona,
@@ -333,10 +352,18 @@ function VeprimINeKarte({
       }}
       style={({ pressed }) => [
         styles.veprimi,
-        kryesor && { backgroundColor: ngjyrat.ari, borderColor: ngjyrat.ari },
+        kryesor && [
+          styles.ndricuar,
+          {
+            backgroundColor: ngjyrat.ari,
+            borderColor: ngjyrat.gradientiAri[0],
+            shadowColor: ngjyrat.ari,
+          },
+        ],
         pressed && styles.shtypur,
       ]}
     >
+      {kryesor ? <Reflektimi /> : null}
       <Ikona emri={ikona} madhesia={15} ngjyra={ngjyrat.mbiAri} />
       <Text style={styles.veprimiTeksti} numberOfLines={1}>
         {teksti}
@@ -384,6 +411,14 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     permbajtja: {
       paddingHorizontal: hapesira.xl,
       gap: hapesira.lg,
+    },
+    // Drita portokalli rreth butonave kryesorë të kartës.
+    ndricuar: {
+      borderWidth: 1.5,
+      shadowOpacity: 0.55,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 5 },
+      elevation: 6,
     },
     shtypur: {
       opacity: 0.7,
