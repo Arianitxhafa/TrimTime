@@ -2,13 +2,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali } from "../../../api/lokalet";
 import { useOrari } from "../../../api/orari";
@@ -25,11 +19,7 @@ import { formatoDaten } from "../../../lib/datat";
 import { formatoCmimin, formatoKohezgjatjen } from "../../../lib/formatimi";
 import { sinkronizoKujtesat } from "../../../lib/kujtesat";
 import { prekja } from "../../../lib/prekja";
-import {
-  EMRI_I_STUDIOS,
-  FOTO_E_LOKALIT,
-  STUDIO_ID,
-} from "../../../lib/studio";
+import { EMRI_I_STUDIOS, FOTO_E_LOKALIT, STUDIO_ID } from "../../../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
 
 // Ballina e klientit, "Clean Pro": gjithçka e qartë me një shikim. Sipër data dhe përshëndetja,
@@ -144,6 +134,7 @@ export default function Ballina() {
             </Text>
             <View style={styles.terminiVeprimet}>
               <VeprimINeKarte
+                kryesor
                 ikona={iRadhes.mund_te_ndryshohet ? ikonat.ora : ikonat.shenime}
                 teksti={
                   iRadhes.mund_te_ndryshohet
@@ -186,7 +177,7 @@ export default function Ballina() {
               <Ikona
                 emri={ikonat.kalendar}
                 madhesia={16}
-                ngjyra={ngjyrat.ari}
+                ngjyra={ngjyrat.mbiAri}
               />
               <Text style={styles.terminiButoniTeksti}>
                 {t("ballina.rezervo")}
@@ -315,19 +306,21 @@ export default function Ballina() {
           <Ikona emri={ikonat.harta} madhesia={16} ngjyra={ngjyrat.theksi} />
         </Pressable>
       </Pressable>
-
     </ScrollView>
   );
 }
 
+// Butoni brenda kartës së terminit; `kryesor` është i mbushur me portokalli si te pamja.
 function VeprimINeKarte({
   ikona,
   teksti,
   onPress,
+  kryesor = false,
 }: {
   ikona: EmriIkones;
   teksti: string;
   onPress: () => void;
+  kryesor?: boolean;
 }) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -338,7 +331,11 @@ function VeprimINeKarte({
         prekja.lehte();
         onPress();
       }}
-      style={({ pressed }) => [styles.veprimi, pressed && styles.shtypur]}
+      style={({ pressed }) => [
+        styles.veprimi,
+        kryesor && { backgroundColor: ngjyrat.ari, borderColor: ngjyrat.ari },
+        pressed && styles.shtypur,
+      ]}
     >
       <Ikona emri={ikona} madhesia={15} ngjyra={ngjyrat.mbiAri} />
       <Text style={styles.veprimiTeksti} numberOfLines={1}>
@@ -378,7 +375,6 @@ function Pllaka({
   );
 }
 
-
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     container: {
@@ -414,7 +410,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     // Karta e errët e terminit (në pamjen e errët bëhet e çelët).
     termini: {
-      backgroundColor: ngjyrat.ari,
+      backgroundColor: ngjyrat.shiritiPoshte,
       borderRadius: 24,
       borderCurve: "continuous",
       padding: hapesira.lg,
@@ -484,11 +480,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginTop: hapesira.md,
       borderRadius: 14,
       borderCurve: "continuous",
-      backgroundColor: ngjyrat.mbiAri,
+      backgroundColor: ngjyrat.ari,
     },
     terminiButoniTeksti: {
       ...shkronjat.etiketeBold,
-      color: ngjyrat.ari,
+      color: ngjyrat.mbiAri,
       fontSize: 15,
     },
     pllakat: {
