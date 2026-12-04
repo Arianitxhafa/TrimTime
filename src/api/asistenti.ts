@@ -228,6 +228,9 @@ export async function merrFotonPerAsistentin(
   if (!asset) return null;
 
   const konteksti = ImageManipulator.ImageManipulator.manipulate(asset.uri);
+  // Kamera e përparme e ruan foton të pasqyruar ndryshe nga ç'e sheh klienti gjatë selfie-t; e
+  // kthejmë që fotoja të duket si në ekran (si në pasqyrë).
+  if (burimi === "kamera") konteksti.flip("horizontal");
   konteksti.resize({ width: 1024, height: null });
   const imazhi = await konteksti.renderAsync();
   const rezultati = await imazhi.saveAsync({
