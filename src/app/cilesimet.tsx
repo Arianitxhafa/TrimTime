@@ -20,15 +20,21 @@ import Ikona, { ikonat, type EmriIkones } from "../components/Ikona";
 import { GabimiIFormes } from "../components/KornizaAuth";
 import { useAuth } from "../context/AuthContext";
 import { usePreferencat } from "../context/PreferencatContext";
-import { useStilet, useTema } from "../context/TemaContext";
+import { useStilet, useTema, type ZgjedhjaTemes } from "../context/TemaContext";
 import { gjuhaAktuale, gjuhet, ndryshoGjuhen, type Gjuha } from "../i18n";
 import { kaBiometri, verifiko } from "../lib/biometria";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 
+const opsionetETemes = [
+  { vlera: "sistemi", titulli: "cilesimet.temaSistemi", pershkrimi: "cilesimet.temaSistemiPershkrimi", ikona: ikonat.pajisja },
+  { vlera: "celet", titulli: "cilesimet.temaCelet", pershkrimi: "cilesimet.temaCeletPershkrimi", ikona: ikonat.dielli },
+  { vlera: "erret", titulli: "cilesimet.temaErret", pershkrimi: "cilesimet.temaErretPershkrimi", ikona: ikonat.hena },
+] as const satisfies readonly { vlera: ZgjedhjaTemes; titulli: string; pershkrimi: string; ikona: EmriIkones }[];
+
 export default function Cilesimet() {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
+  const { zgjedhja, ndryshoZgjedhjen, ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const { kycjaBiometrike, ndryshoKycjen } = usePreferencat();
   const [gabimiBiometrise, setGabimiBiometrise] = useState<string | null>(null);
@@ -83,6 +89,21 @@ export default function Cilesimet() {
       style={styles.container}
       contentContainerStyle={styles.permbajtja}
     >
+      <Text style={styles.seksioni}>{t("cilesimet.pamja")}</Text>
+      <View accessibilityRole="radiogroup" style={styles.grupi}>
+        {opsionetETemes.map((opsioni, i) => (
+          <RreshtiZgjedhjes
+            key={opsioni.vlera}
+            ikona={opsioni.ikona}
+            titulli={t(opsioni.titulli)}
+            pershkrimi={t(opsioni.pershkrimi)}
+            aktiv={zgjedhja === opsioni.vlera}
+            meKufi={i > 0}
+            onPress={() => ndryshoZgjedhjen(opsioni.vlera)}
+          />
+        ))}
+      </View>
+
       {Platform.OS !== "web" && (
         <Animated.View>
           <Text style={[styles.seksioni, styles.seksioniTjeter]}>
