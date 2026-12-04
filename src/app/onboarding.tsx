@@ -7,7 +7,6 @@ import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useAnimatedSty
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import Butoni from "../components/Butoni";
-import LogoStudio from "../components/LogoStudio";
 import ShiritiIBerberit from "../components/ShiritiIBerberit";
 import { usePreferencat } from "../context/PreferencatContext";
 import { useStilet } from "../context/TemaContext";
@@ -69,9 +68,6 @@ export default function Onboarding() {
       />
 
       <View style={[styles.koka, { paddingTop: insets.top + hapesira.sm }]}>
-        <Animated.View>
-          <LogoStudio madhesia={64} />
-        </Animated.View>
         {!eFundit && (
           <Pressable accessibilityRole="button" onPress={perfundoOnboarding} hitSlop={12} style={styles.kaloButoni}>
             <Text style={styles.kalo}>{t("onboarding.kalo")}</Text>
@@ -167,10 +163,12 @@ const krijoStilet = (_ngjyrat: Ngjyrat) =>
       flex: 1,
       backgroundColor: "#0A0A0A",
     },
+    // Vetëm butoni "Kalo", djathtas; lartësia mbetet e njëjtë edhe kur ai fshihet në faqen e fundit.
     koka: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
+      justifyContent: "flex-end",
+      minHeight: 44,
       paddingHorizontal: hapesira.xl,
     },
     kaloButoni: {
