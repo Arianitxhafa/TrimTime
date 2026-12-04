@@ -148,8 +148,6 @@ export const en: Perkthimet = {
   cilesimet: {
     titulli: "Settings",
     pamja: "Appearance",
-    temaSistemi: "System",
-    temaSistemiPershkrimi: "Follows your phone's setting",
     temaCelet: "Light",
     temaCeletPershkrimi: "Light gray with white cards and teal",
     temaErret: "Dark",
@@ -1023,7 +1021,6 @@ export const en: Perkthimet = {
     gjuhaTeksti: "Choose the app language.",
     tema: "Theme",
     temaTeksti: "Choose the app design.",
-    sistemi: "System",
     light: "Light",
     dark: "Dark",
     porositeTeksti: "See my orders",

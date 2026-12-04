@@ -190,12 +190,6 @@ export default function EkraniCilesimeve() {
       >
         <View style={styles.zgjedhjet}>
           <Zgjedhja
-            titulli={t("cilesimetKlient.sistemi")}
-            ikona={ikonat.pajisja}
-            aktive={zgjedhja === "sistemi"}
-            onPress={() => ndryshoZgjedhjen("sistemi")}
-          />
-          <Zgjedhja
             titulli={t("cilesimetKlient.light")}
             ikona={ikonat.dielli}
             aktive={zgjedhja === "celet"}

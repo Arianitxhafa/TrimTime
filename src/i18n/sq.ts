@@ -143,8 +143,6 @@ export const sq = {
   cilesimet: {
     titulli: "Cilësimet",
     pamja: "Pamja",
-    temaSistemi: "Sipas sistemit",
-    temaSistemiPershkrimi: "Ndjek cilësimet e telefonit",
     temaCelet: "I çelët",
     temaCeletPershkrimi: "Gri e çelët me karta të bardha dhe petrol",
     temaErret: "I errët",
@@ -1020,7 +1018,6 @@ export const sq = {
     gjuhaTeksti: "Zgjidh gjuhën e aplikacionit.",
     tema: "Tema",
     temaTeksti: "Zgjidh dizajnin e aplikacionit.",
-    sistemi: "Sistemi",
     light: "E çelët",
     dark: "E errët",
     porositeTeksti: "Shiko porositë e mia",

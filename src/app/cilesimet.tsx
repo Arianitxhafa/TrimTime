@@ -27,7 +27,6 @@ import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 
 const opsionetETemes = [
-  { vlera: "sistemi", titulli: "cilesimet.temaSistemi", pershkrimi: "cilesimet.temaSistemiPershkrimi", ikona: ikonat.pajisja },
   { vlera: "celet", titulli: "cilesimet.temaCelet", pershkrimi: "cilesimet.temaCeletPershkrimi", ikona: ikonat.dielli },
   { vlera: "erret", titulli: "cilesimet.temaErret", pershkrimi: "cilesimet.temaErretPershkrimi", ikona: ikonat.hena },
 ] as const satisfies readonly { vlera: ZgjedhjaTemes; titulli: string; pershkrimi: string; ikona: EmriIkones }[];

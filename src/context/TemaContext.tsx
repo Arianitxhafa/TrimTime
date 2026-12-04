@@ -7,7 +7,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useColorScheme } from "react-native";
 import {
   ngjyratCelta,
   ngjyratErrta,
@@ -17,7 +16,7 @@ import {
   type StatusetMeta,
 } from "../theme";
 
-export type ZgjedhjaTemes = "sistemi" | "celet" | "erret";
+export type ZgjedhjaTemes = "celet" | "erret";
 
 const CELESI_RUAJTJES = "trimtime.tema";
 
@@ -32,13 +31,13 @@ type VleraKontekstit = {
 const TemaContext = createContext<VleraKontekstit | null>(null);
 
 function eshteZgjedhjeEVlefshme(vlera: string | null): vlera is ZgjedhjaTemes {
-  return vlera === "sistemi" || vlera === "celet" || vlera === "erret";
+  return vlera === "celet" || vlera === "erret";
 }
 
 export function TemaProvider({ children }: { children: ReactNode }) {
-  const skemaESistemit = useColorScheme();
-  // Si parazgjedhje pamja ndjek telefonin; te Cilësimet zgjidhet "E çelët" ose "E errët".
-  const [zgjedhja, setZgjedhja] = useState<ZgjedhjaTemes>("sistemi");
+  // Pamja e errët është parazgjedhja; te Cilësimet zgjidhet "E çelët" ose "E errët".
+  // Një "sistemi" i ruajtur më parë nuk vlen më, ndaj kthehet në të errëtën.
+  const [zgjedhja, setZgjedhja] = useState<ZgjedhjaTemes>("erret");
   const [ngarkuar, setNgarkuar] = useState(false);
 
   useEffect(() => {
@@ -50,8 +49,7 @@ export function TemaProvider({ children }: { children: ReactNode }) {
       .finally(() => setNgarkuar(true));
   }, []);
 
-  const eshteErret =
-    zgjedhja === "sistemi" ? skemaESistemit !== "light" : zgjedhja === "erret";
+  const eshteErret = zgjedhja === "erret";
 
   const vlera = useMemo<VleraKontekstit>(
     () => ({
