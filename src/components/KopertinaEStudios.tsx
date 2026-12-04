@@ -35,7 +35,7 @@ export default function KopertinaEStudios({ lartesia, children }: Props) {
         <View style={styles.hapesire} />
         {children}
         <View style={styles.shtylla}>
-          <ShiritiIBerberit gjeresia={96} lartesia={8} />
+          <ShiritiIBerberit gjeresia={96} lartesia={8} iGjalle />
         </View>
       </View>
     </View>

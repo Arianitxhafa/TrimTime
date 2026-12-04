@@ -1,4 +1,9 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import type { Vleresimi } from "../lib/tipet";
 
@@ -37,7 +42,15 @@ function useInvalidoVleresimet() {
 export function useVleresoTerminin() {
   const invalido = useInvalidoVleresimet();
   return useMutation({
-    mutationFn: async ({ terminiId, yjet, komenti }: { terminiId: string; yjet: number; komenti: string }) => {
+    mutationFn: async ({
+      terminiId,
+      yjet,
+      komenti,
+    }: {
+      terminiId: string;
+      yjet: number;
+      komenti: string;
+    }) => {
       const { error } = await supabase.rpc("vlereso_terminin", {
         p_termini_id: terminiId,
         p_yjet: yjet,
@@ -53,7 +66,13 @@ export function useVleresoTerminin() {
 export function usePergjigjuVleresimit() {
   const invalido = useInvalidoVleresimet();
   return useMutation({
-    mutationFn: async ({ vleresimiId, pergjigjja }: { vleresimiId: string; pergjigjja: string }) => {
+    mutationFn: async ({
+      vleresimiId,
+      pergjigjja,
+    }: {
+      vleresimiId: string;
+      pergjigjja: string;
+    }) => {
       const { error } = await supabase.rpc("pergjigju_vleresimit", {
         p_vleresimi_id: vleresimiId,
         p_pergjigjja: pergjigjja,
@@ -65,7 +84,13 @@ export function usePergjigjuVleresimit() {
 }
 
 // Vlerësimet nga profili i Studios në Google Maps, të shfaqura me etiketën "Google".
-export type VleresimiNgaGoogle = { id: string; emri: string; yjet: number; teksti: string | null; data: string };
+export type VleresimiNgaGoogle = {
+  id: string;
+  emri: string;
+  yjet: number;
+  teksti: string | null;
+  data: string;
+};
 
 export function useVleresimetNgaGoogle(lokaliId: string | undefined) {
   return useQuery({
@@ -85,4 +110,22 @@ export function useVleresimetNgaGoogle(lokaliId: string | undefined) {
       return (data ?? []) as VleresimiNgaGoogle[];
     },
   });
+}
+
+// Mesatarja dhe numri i të gjitha vlerësimeve: ato në aplikacion (nga lokali) dhe ato nga Google.
+export function permbledhjaEVleresimeve(
+  lokali:
+    | { vleresimi_mesatar: number | null; nr_vleresimeve: number }
+    | null
+    | undefined,
+  ngaGoogle: VleresimiNgaGoogle[],
+): { mesatarja: number; numri: number } | null {
+  const numriApp =
+    lokali?.vleresimi_mesatar != null ? lokali.nr_vleresimeve : 0;
+  const shumaApp =
+    numriApp > 0 ? Number(lokali!.vleresimi_mesatar) * numriApp : 0;
+  const numri = numriApp + ngaGoogle.length;
+  if (numri === 0) return null;
+  const shuma = shumaApp + ngaGoogle.reduce((s, v) => s + v.yjet, 0);
+  return { mesatarja: shuma / numri, numri };
 }

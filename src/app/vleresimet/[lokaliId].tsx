@@ -1,12 +1,25 @@
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali, useLokaliIm } from "../../api/lokalet";
-import { useVleresimetELokalit, useVleresimetNgaGoogle } from "../../api/vleresimet";
+import {
+  permbledhjaEVleresimeve,
+  useVleresimetELokalit,
+  useVleresimetNgaGoogle,
+} from "../../api/vleresimet";
 import Butoni from "../../components/Butoni";
 import Ikona, { ikonat } from "../../components/Ikona";
-import KartaEVleresimit, { VleresimetNgaGoogle } from "../../components/KartaEVleresimit";
+import KartaEVleresimit, {
+  VleresimetNgaGoogle,
+} from "../../components/KartaEVleresimit";
 import Yjet from "../../components/Yjet";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
@@ -22,16 +35,21 @@ export default function Vleresimet() {
   const lokaliIm = useLokaliIm();
   const vleresimet = useVleresimetELokalit(lokaliId);
   const ngaGoogle = useVleresimetNgaGoogle(lokaliId).data ?? [];
-  const eshtePronar = lokaliIm.data?.roli === "pronar" && lokaliIm.data.lokali.id === lokaliId;
+  const eshtePronar =
+    lokaliIm.data?.roli === "pronar" && lokaliIm.data.lokali.id === lokaliId;
   const lista = vleresimet.data?.pages.flat() ?? [];
-  const mesatarja = lokali.data?.vleresimi_mesatar;
+  // Koka numëron bashkë vlerësimet në aplikacion dhe ato nga Google.
+  const permbledhja = permbledhjaEVleresimeve(lokali.data, ngaGoogle);
 
   return (
     <FlatList
       bounces={false}
       overScrollMode="never"
       style={styles.container}
-      contentContainerStyle={[styles.permbajtja, { paddingBottom: insets.bottom + hapesira.xxl }]}
+      contentContainerStyle={[
+        styles.permbajtja,
+        { paddingBottom: insets.bottom + hapesira.xxl },
+      ]}
       data={lista}
       keyExtractor={(v) => v.id}
       keyboardShouldPersistTaps="handled"
@@ -44,23 +62,28 @@ export default function Vleresimet() {
         />
       }
       ListHeaderComponent={
-        mesatarja != null ? (
+        permbledhja ? (
           <View style={styles.koka}>
-            <Text style={styles.mesatarja}>{Number(mesatarja).toFixed(1)}</Text>
-            <Yjet vlera={Number(mesatarja)} madhesia={20} />
+            <Text style={styles.mesatarja}>
+              {permbledhja.mesatarja.toFixed(1)}
+            </Text>
+            <Yjet vlera={permbledhja.mesatarja} madhesia={20} />
             <Text style={styles.numri}>
               {t("vleresimet.mesatarja", {
-                mesatarja: Number(mesatarja).toFixed(1),
-                numri: lokali.data?.nr_vleresimeve ?? 0,
+                mesatarja: permbledhja.mesatarja.toFixed(1),
+                numri: permbledhja.numri,
               })}
             </Text>
           </View>
         ) : undefined
       }
-      renderItem={({ item }) => <KartaEVleresimit vleresimi={item} mundTePergjigjet={eshtePronar} />}
+      renderItem={({ item }) => (
+        <KartaEVleresimit vleresimi={item} mundTePergjigjet={eshtePronar} />
+      )}
       onEndReachedThreshold={0.4}
       onEndReached={() => {
-        if (vleresimet.hasNextPage && !vleresimet.isFetchingNextPage) vleresimet.fetchNextPage();
+        if (vleresimet.hasNextPage && !vleresimet.isFetchingNextPage)
+          vleresimet.fetchNextPage();
       }}
       ListFooterComponent={
         vleresimet.isFetchingNextPage ? (
@@ -76,15 +99,24 @@ export default function Vleresimet() {
           <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
         ) : vleresimet.isError ? (
           <View style={styles.bosh}>
-            <Text style={styles.boshTeksti}>{t("pergjithshme.gabimPapritur")}</Text>
-            <Butoni titulli={t("zbulo.provoPerseri")} varianti="dytesor" ikona={ikonat.kthe} onPress={() => vleresimet.refetch()} />
+            <Text style={styles.boshTeksti}>
+              {t("pergjithshme.gabimPapritur")}
+            </Text>
+            <Butoni
+              titulli={t("zbulo.provoPerseri")}
+              varianti="dytesor"
+              ikona={ikonat.kthe}
+              onPress={() => vleresimet.refetch()}
+            />
           </View>
-        ) : (
+        ) : ngaGoogle.length > 0 ? undefined : (
           <View style={styles.bosh}>
             <View style={styles.boshIkona}>
               <Ikona emri={ikonat.yll} madhesia={28} ngjyra={ngjyrat.ari} />
             </View>
-            <Text style={styles.boshTitulli}>{t("vleresimet.paVleresime")}</Text>
+            <Text style={styles.boshTitulli}>
+              {t("vleresimet.paVleresime")}
+            </Text>
             <Text style={styles.boshTeksti}>{t("vleresimet.boshTeksti")}</Text>
           </View>
         )

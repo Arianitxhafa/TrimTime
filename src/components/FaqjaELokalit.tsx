@@ -13,7 +13,7 @@ import { useBesnikeria } from "../api/besnikeria";
 import { usePortofoli } from "../api/portofoli";
 import { usePromocionet } from "../api/promocionet";
 import { useStafi } from "../api/stafi";
-import { useVleresimetELokalit, useVleresimetNgaGoogle } from "../api/vleresimet";
+import { permbledhjaEVleresimeve, useVleresimetELokalit, useVleresimetNgaGoogle } from "../api/vleresimet";
 import Avatar from "./Avatar";
 import Butoni from "./Butoni";
 import EkraniINgarkimit from "./EkraniINgarkimit";
@@ -293,6 +293,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
 
 // "Hapur · ★ 4.9 (23)" me mono; vlerësimi hap të gjitha vlerësimet. Pa orar, statusi nuk shfaqet.
 function Statusi({ lokali: l, kaOrar, mbiFoto = false }: { lokali: Lokali; kaOrar: boolean; mbiFoto?: boolean }) {
+  const permbledhja = permbledhjaEVleresimeve(l, useVleresimetNgaGoogle(l.id).data ?? []);
   const { t } = useTranslation();
   const { ngjyrat, statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);
@@ -306,14 +307,14 @@ function Statusi({ lokali: l, kaOrar, mbiFoto = false }: { lokali: Lokali; kaOra
           <Text style={[styles.statusi, { color: ngjyra }]}>{l.i_hapur_tani ? t("lokali.hapur") : t("lokali.mbyllur")}</Text>
         </>
       )}
-      {l.vleresimi_mesatar != null && l.nr_vleresimeve > 0 && (
+      {permbledhja && (
         <Pressable
           accessibilityRole="link"
           onPress={() => router.push({ pathname: "/vleresimet/[lokaliId]", params: { lokaliId: l.id } })}
           hitSlop={8}
         >
           <Text style={[styles.statusi, { color: mbiFoto ? "#FFFFFF" : ngjyrat.teksti }]}>
-            ★ {Number(l.vleresimi_mesatar).toFixed(1)} ({l.nr_vleresimeve}) →
+            ★ {permbledhja.mesatarja.toFixed(1)} ({permbledhja.numri}) →
           </Text>
         </Pressable>
       )}

@@ -66,7 +66,7 @@ export default function ProfiliIBerberit() {
             )}
           </Animated.View>
           <View style={styles.emriRreshti}>
-            <ShiritiIBerberit gjeresia={28} lartesia={8} />
+            <ShiritiIBerberit gjeresia={28} lartesia={8} iGjalle />
             <Text style={styles.emri}>{emri}</Text>
           </View>
           <Text style={styles.nentitulli}>{t("rezervimi.zgjidhSherbimet")}</Text>
