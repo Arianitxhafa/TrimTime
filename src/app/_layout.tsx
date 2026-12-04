@@ -23,16 +23,16 @@ import { shkronjat } from "../theme";
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Kur një ekran prishet gjatë vizatimit, në vend të ekranit të bardhë del ky mesazh me "Provo përsëri".
-// Është jashtë provider-ëve të temës, ndaj ngjyrat janë ato çokollatë + bakër të Studios.
+// Është jashtë provider-ëve të temës, ndaj ngjyrat janë ato e kuqja e shtyllës + e zeza të Studios.
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
-    <View style={{ flex: 1, backgroundColor: "#1A110C", alignItems: "center", justifyContent: "center", padding: 32, gap: 12 }}>
+    <View style={{ flex: 1, backgroundColor: "#121212", alignItems: "center", justifyContent: "center", padding: 32, gap: 12 }}>
       <Text style={{ fontSize: 24, fontWeight: "800", color: "#FFFFFF", textAlign: "center" }}>{perkthe("gabimi.titulli")}</Text>
-      <Text style={{ fontSize: 16, color: "#D6C3B1", textAlign: "center", lineHeight: 22 }}>{perkthe("gabimi.teksti")}</Text>
+      <Text style={{ fontSize: 16, color: "#CFCCC6", textAlign: "center", lineHeight: 22 }}>{perkthe("gabimi.teksti")}</Text>
       <Pressable
         accessibilityRole="button"
         onPress={() => void retry()}
-        style={{ marginTop: 12, backgroundColor: "#B8642A", borderRadius: 26, paddingHorizontal: 28, paddingVertical: 14 }}
+        style={{ marginTop: 12, backgroundColor: "#E03A3A", borderRadius: 26, paddingHorizontal: 28, paddingVertical: 14 }}
       >
         <Text style={{ color: "#FFFFFF", fontSize: 17, fontWeight: "700" }}>{perkthe("gabimi.provo")}</Text>
       </Pressable>
