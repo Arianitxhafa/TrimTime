@@ -1,18 +1,9 @@
-import { LinearGradient } from "expo-linear-gradient";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
 import { useTema } from "../context/TemaContext";
 import { useShtypja } from "../hooks/useShtypja";
 import { prekja } from "../lib/prekja";
-import { rrezja, shkronjat, type Ngjyrat } from "../theme";
+import { hijet, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { type EmriIkones } from "./Ikona";
 
 type Varianti = "kryesor" | "dytesor" | "rrezik";
@@ -27,62 +18,25 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-type StiliIVariantit = {
-  sfondi: string;
-  teksti: string;
-  ikona: string;
-  kufiri: string;
-  // Drita rreth butonit (hija me ngjyrë).
-  drita: string;
-  fortesiaEDrites: number;
-  // Reflektimi i bardhë sipër (0 = pa reflektim).
-  shkelqimi: number;
-};
-
-function stiliIVariantit(
+function ngjyratEVariantit(
   ngjyrat: Ngjyrat,
   varianti: Varianti,
-  eshteErret: boolean,
-): StiliIVariantit {
+): { sfondi: string; teksti: string; kufiri: string } {
   switch (varianti) {
     case "kryesor":
-      return {
-        sfondi: ngjyrat.ari,
-        teksti: ngjyrat.mbiAri,
-        ikona: ngjyrat.mbiAri,
-        kufiri: ngjyrat.gradientiAri[0],
-        drita: ngjyrat.ari,
-        fortesiaEDrites: eshteErret ? 0.9 : 0.65,
-        shkelqimi: 0.55,
-      };
+      // Kornizë portokalli pak më e errët se butoni, që buza të dallohet.
+      return { sfondi: ngjyrat.ari, teksti: ngjyrat.mbiAri, kufiri: ngjyrat.gradientiAri[2] };
     case "dytesor":
-      return {
-        sfondi: eshteErret ? ngjyrat.siperfaqja2 : ngjyrat.siperfaqja,
-        teksti: ngjyrat.teksti,
-        ikona: ngjyrat.ari,
-        kufiri: ngjyrat.ari,
-        drita: ngjyrat.ari,
-        fortesiaEDrites: eshteErret ? 0.45 : 0.22,
-        shkelqimi: eshteErret ? 0.18 : 0,
-      };
+      return { sfondi: ngjyrat.siperfaqja2, teksti: ngjyrat.teksti, kufiri: ngjyrat.kufiri };
     case "rrezik":
-      return {
-        sfondi: ngjyrat.rrezikSfond,
-        teksti: ngjyrat.rrezik,
-        ikona: ngjyrat.rrezik,
-        kufiri: ngjyrat.rrezik,
-        drita: ngjyrat.rrezik,
-        fortesiaEDrites: eshteErret ? 0.5 : 0.25,
-        shkelqimi: 0,
-      };
+      return { sfondi: ngjyrat.siperfaqja2, teksti: ngjyrat.rrezik, kufiri: ngjyrat.rrezikKufiri };
   }
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-// Butoni i aplikacionit, i theksuar në të dyja pamjet: veprimi kryesor është portokalli me reflektim
-// të bardhë sipër dhe dritë portokalli rreth tij; veprimet dytësore kanë kufi portokalli; rreziku
-// kufi të kuq. Kënde të vazhdueshme si në iOS, shtypet me dridhje.
+// Butoni në stilin e Apple: ar shampanjë (i zi në dritë) ose gri e sistemit për veprimet dytësore,
+// me kënde të vazhdueshme si në iOS. Shtypet me animacion dhe dridhje.
 export default function Butoni({
   titulli,
   onPress,
@@ -92,8 +46,8 @@ export default function Butoni({
   ngarkohet = false,
   style,
 }: Props) {
-  const { ngjyrat, eshteErret } = useTema();
-  const s = stiliIVariantit(ngjyrat, varianti, eshteErret);
+  const { ngjyrat } = useTema();
+  const s = ngjyratEVariantit(ngjyrat, varianti);
   const shtypja = useShtypja();
 
   return (
@@ -111,31 +65,17 @@ export default function Butoni({
       }}
       style={[
         styles.butoni,
-        {
-          backgroundColor: s.sfondi,
-          borderColor: s.kufiri,
-          shadowColor: s.drita,
-          shadowOpacity: joAktiv ? 0 : s.fortesiaEDrites,
-        },
+        { backgroundColor: s.sfondi, borderColor: s.kufiri },
+        varianti === "kryesor" && !joAktiv && hijet.ari,
         joAktiv && styles.joAktiv,
         shtypja.stili,
         style,
       ]}
     >
-      {s.shkelqimi > 0 ? (
-        <View pointerEvents="none" style={styles.shkelqimiMbajtesi}>
-          <LinearGradient
-            colors={[`rgba(255,255,255,${s.shkelqimi})`, "rgba(255,255,255,0)"]}
-            locations={[0, 0.7]}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={[styles.vijaEDrites, { opacity: Math.min(1, s.shkelqimi + 0.4) }]} />
-        </View>
-      ) : null}
       {ngarkohet ? (
         <ActivityIndicator color={s.teksti} />
       ) : (
-        ikona && <Ikona emri={ikona} madhesia={18} ngjyra={s.ikona} />
+        ikona && <Ikona emri={ikona} madhesia={18} ngjyra={s.teksti} />
       )}
       <Text style={[styles.teksti, { color: s.teksti }]} numberOfLines={1}>
         {titulli}
@@ -155,28 +95,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 7 },
-    elevation: 6,
-  },
-  // Reflektimi mbahet brenda këndeve të butonit, ndërsa drita (hija) mbetet jashtë tij.
-  shkelqimiMbajtesi: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: rrezja.md - 1.5,
-    borderCurve: "continuous",
-    overflow: "hidden",
-  },
-  vijaEDrites: {
-    position: "absolute",
-    top: 0,
-    left: "12%",
-    right: "12%",
-    height: 1,
-    backgroundColor: "#FFFFFF",
   },
   joAktiv: {
     opacity: 0.4,
