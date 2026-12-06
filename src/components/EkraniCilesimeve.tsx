@@ -28,10 +28,12 @@ import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import { GabimiIFormes } from "./KornizaAuth";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
 import LogoStudio from "./LogoStudio";
+import { mesazhiIFshirjes } from "../lib/fshirja";
 
 // Cilësimet, njësoj për klientin dhe stafin: logoja, emri, gjuha, tema, porositë, fjalëkalimi,
-// njoftimet, fshirja e llogarisë dhe dalja. Stafi sheh rolin e vet dhe porositë e Studios; pronari
-// nuk e fshin llogarinë nga këtu, sepse me të do të fshihej edhe Studio.
+// njoftimet, fshirja e llogarisë dhe dalja. Stafi sheh rolin e vet dhe porositë e Studios; klienti sheh
+// edhe hyrjen për kodin e ftesës. Studio nuk fshihet kurrë me një llogari: serveri ia kalon terminet
+// një pronari tjetër dhe nuk e lejon pronarin e fundit aktiv të largohet (TT012).
 export default function EkraniCilesimeve() {
   const { t } = useTranslation();
   const { ngjyrat, zgjedhja, ndryshoZgjedhjen } = useTema();
@@ -117,8 +119,8 @@ export default function EkraniCilesimeve() {
           setGabimi(null);
           try {
             await fshijLlogarine();
-          } catch {
-            setGabimi(t("cilesimet.fshirjaGabim"));
+          } catch (e) {
+            setGabimi(t(mesazhiIFshirjes(e)));
             setDukeFshire(false);
           }
         },
@@ -217,6 +219,15 @@ export default function EkraniCilesimeve() {
         }
       />
 
+      {eshteStaf ? null : (
+        <Karta
+          ikona={ikonat.qr}
+          titulli={t("cilesimetKlient.stafi")}
+          pershkrimi={t("cilesimetKlient.stafiTeksti")}
+          onPress={() => router.push("/bashkohu")}
+        />
+      )}
+
       <Karta
         ikona={ikonat.dryni}
         titulli={t("cilesimetKlient.fjalekalimi")}
@@ -241,24 +252,22 @@ export default function EkraniCilesimeve() {
         </Text>
       </Karta>
 
-      {roli === "pronar" ? null : (
-        <Karta
-          ikona={ikonat.fshi}
-          titulli={
-            dukeFshire
-              ? t("cilesimet.fshirjaNeVazhdim")
-              : t("cilesimet.fshiLlogarine")
-          }
-          pershkrimi={t("cilesimetKlient.fshiTeksti")}
-          rrezik
-        >
-          <ButoniIKartes
-            titulli={t("cilesimet.fshiLlogarine")}
-            joAktiv={dukeFshire}
-            onPress={pyetPerFshirjen}
-          />
-        </Karta>
-      )}
+      <Karta
+        ikona={ikonat.fshi}
+        titulli={
+          dukeFshire
+            ? t("cilesimet.fshirjaNeVazhdim")
+            : t("cilesimet.fshiLlogarine")
+        }
+        pershkrimi={t("cilesimetKlient.fshiTeksti")}
+        rrezik
+      >
+        <ButoniIKartes
+          titulli={t("cilesimet.fshiLlogarine")}
+          joAktiv={dukeFshire}
+          onPress={pyetPerFshirjen}
+        />
+      </Karta>
 
       <Karta ikona={ikonat.dil} titulli={t("profili.dil")}>
         <ButoniIKartes titulli={t("profili.dil")} onPress={pyetPerDaljen} />

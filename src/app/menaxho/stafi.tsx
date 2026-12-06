@@ -77,21 +77,48 @@ export default function MenaxhoStafin() {
         <View style={styles.ftesa}>
           {fto.data ? (
             <>
-              <KartaQr vlera={qrIFteses(fto.data)} titulli={lokali.emri} nentitulli={fto.data} madhesia={180} />
+              <KartaQr
+                vlera={qrIFteses(fto.data.kodi)}
+                titulli={lokali.emri}
+                nentitulli={fto.data.kodi}
+                madhesia={180}
+              />
               <Text style={styles.kodi} selectable>
-                {fto.data}
+                {fto.data.kodi}
+              </Text>
+              <Text style={styles.ftesaRoli}>
+                {fto.data.roli === "pronar" ? t("stafi.kodiPronar") : t("stafi.kodiBerber")}
               </Text>
               <Text style={styles.ftesaTeksti}>{t("stafi.ftoTeksti")}</Text>
               <Butoni
                 titulli={t("stafi.ndaj")}
                 ikona={ikonat.klientet}
                 onPress={() =>
-                  Share.share({ message: t("stafi.mesazhiNdarjes", { lokali: lokali.emri, kodi: fto.data }) })
+                  Share.share({
+                    message: t("stafi.mesazhiNdarjes", { lokali: lokali.emri, kodi: fto.data.kodi }),
+                  })
                 }
               />
+              <Butoni titulli={t("stafi.kodTjeter")} varianti="dytesor" onPress={() => fto.reset()} />
             </>
           ) : (
-            <Butoni titulli={t("stafi.fto")} ikona={ikonat.shto} ngarkohet={fto.isPending} onPress={() => fto.mutate()} />
+            <>
+              <Butoni
+                titulli={t("stafi.ftoPronar")}
+                ikona={ikonat.shto}
+                ngarkohet={fto.isPending && fto.variables === "pronar"}
+                joAktiv={fto.isPending}
+                onPress={() => fto.mutate("pronar")}
+              />
+              <Butoni
+                titulli={t("stafi.fto")}
+                varianti="dytesor"
+                ikona={ikonat.shto}
+                ngarkohet={fto.isPending && fto.variables === "berber"}
+                joAktiv={fto.isPending}
+                onPress={() => fto.mutate("berber")}
+              />
+            </>
           )}
         </View>
       )}
@@ -175,6 +202,12 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       letterSpacing: 6,
       textAlign: "center",
       fontVariant: ["tabular-nums"],
+    },
+    ftesaRoli: {
+      ...shkronjat.etiketeBold,
+      color: ngjyrat.teksti,
+      fontSize: 15,
+      textAlign: "center",
     },
     ftesaTeksti: {
       color: ngjyrat.tekstiDyte,

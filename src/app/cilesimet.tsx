@@ -25,6 +25,7 @@ import { gjuhaAktuale, gjuhet, ndryshoGjuhen, type Gjuha } from "../i18n";
 import { kaBiometri, verifiko } from "../lib/biometria";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
+import { mesazhiIFshirjes } from "../lib/fshirja";
 
 const opsionetETemes = [
   { vlera: "celet", titulli: "cilesimet.temaCelet", pershkrimi: "cilesimet.temaCeletPershkrimi", ikona: ikonat.dielli },
@@ -49,8 +50,8 @@ export default function Cilesimet() {
     try {
       await fshijLlogarine();
       prekja.sukses();
-    } catch {
-      setGabimiFshirjes(t("cilesimet.fshirjaGabim"));
+    } catch (e) {
+      setGabimiFshirjes(t(mesazhiIFshirjes(e)));
       setDukeFshire(false);
     }
   }

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
-import type { AnetariIStafit } from "../lib/tipet";
+import type { AnetariIStafit, RoliNeLokal } from "../lib/tipet";
 import { celesat } from "./klienti";
 
 export function useStafi(lokaliId: string | undefined) {
@@ -15,12 +15,13 @@ export function useStafi(lokaliId: string | undefined) {
   });
 }
 
+// Kodi i ftesës jep rolin e zgjedhur: "pronar" (bashkëpronar) ose "berber".
 export function useKrijoFtesen(lokaliId: string) {
   return useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase.rpc("krijo_ftesen", { p_lokali_id: lokaliId });
+    mutationFn: async (roli: RoliNeLokal) => {
+      const { data, error } = await supabase.rpc("krijo_ftesen", { p_lokali_id: lokaliId, p_roli: roli });
       if (error) throw error;
-      return data as string;
+      return { kodi: data as string, roli };
     },
   });
 }

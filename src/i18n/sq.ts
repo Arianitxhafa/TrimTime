@@ -159,6 +159,8 @@ export const sq = {
     fshirjaNeVazhdim: "Duke fshirë…",
     fshirjaGabim:
       "Llogaria nuk u fshi. Kontrollo internetin dhe provo përsëri.",
+    fshirjaPronariIFundit:
+      "Je pronari i vetëm aktiv i Studios. Fto një pronar tjetër para se ta fshish llogarinë.",
     versioni: "Versioni {{versioni}} · nga Arianit Xhafa",
   },
   privatesia: {
@@ -294,8 +296,12 @@ export const sq = {
     berber: "Berber",
     joAktiv: "Joaktiv",
     fto: "Fto një berber",
+    ftoPronar: "Fto një pronar",
+    kodiPronar: "Ky kod e shton si pronar",
+    kodiBerber: "Ky kod e shton si berber",
+    kodTjeter: "Krijo një kod tjetër",
     ftoTeksti:
-      "Dërgoji këtë kod berberit. Ai e shkruan te Lokali → Bashkohu. Kodi vlen 7 ditë dhe përdoret një herë.",
+      "Dërgoja këtë kod personit. Ai regjistrohet në aplikacion dhe e shkruan te Cilësimet → Punon te Studio? Kodi vlen 7 ditë dhe përdoret një herë.",
     ndaj: "Ndaj kodin",
     mesazhiNdarjes: "Bashkohu me stafin e {{lokali}} me kodin: {{kodi}}",
     caktivizo: "Çaktivizo",
@@ -1030,6 +1036,8 @@ export const sq = {
     porositeStafi: "Porositë e klientëve nga dyqani",
     studio: "Studio Burimi",
     fjalekalimi: "Ndrysho fjalëkalimin",
+    stafi: "Punon te Studio?",
+    stafiTeksti: "Shkruaj kodin e ftesës që të dha pronari",
     fjalekalimiTeksti: "Ruaj fjalëkalimin",
     fjalekalimiShenim: "Zgjidh një fjalëkalim të ri me të paktën 8 karaktere.",
     njoftimet: "Njoftimet",

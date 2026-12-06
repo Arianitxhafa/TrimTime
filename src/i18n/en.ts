@@ -164,6 +164,8 @@ export const en: Perkthimet = {
     fshirjaNeVazhdim: "Deleting…",
     fshirjaGabim:
       "Your account wasn't deleted. Check your connection and try again.",
+    fshirjaPronariIFundit:
+      "You're the Studio's only active owner. Invite another owner before deleting your account.",
     versioni: "Version {{versioni}} · by Arianit Xhafa",
   },
   privatesia: {
@@ -299,8 +301,12 @@ export const en: Perkthimet = {
     berber: "Barber",
     joAktiv: "Inactive",
     fto: "Invite a barber",
+    ftoPronar: "Invite an owner",
+    kodiPronar: "This code adds them as an owner",
+    kodiBerber: "This code adds them as a barber",
+    kodTjeter: "Create another code",
     ftoTeksti:
-      "Send this code to the barber. They enter it under Shop → Join. It's valid for 7 days and works once.",
+      "Send this code to the person. They sign up in the app and enter it under Settings → Work at the Studio? It's valid for 7 days and works once.",
     ndaj: "Share code",
     mesazhiNdarjes: "Join the {{lokali}} team with the code: {{kodi}}",
     caktivizo: "Deactivate",
@@ -1033,6 +1039,8 @@ export const en: Perkthimet = {
     porositeStafi: "Client orders from the shop",
     studio: "Studio Burimi",
     fjalekalimi: "Change password",
+    stafi: "Work at the Studio?",
+    stafiTeksti: "Enter the invite code an owner gave you",
     fjalekalimiTeksti: "Save password",
     fjalekalimiShenim: "Choose a new password with at least 8 characters.",
     njoftimet: "Notifications",
