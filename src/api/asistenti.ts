@@ -98,21 +98,33 @@ async function thirrAsistentin<T>(trupi: Record<string, unknown>): Promise<T> {
   throw new GabimIAsistentit("rrjeti");
 }
 
-// Lexuesi falas kthen një kategori; ajo lidhet me shërbimin e Studios sipas emrit.
-const FJALET: Record<Exclude<KategoriaELexuar, "asnje">, RegExp> = {
-  fade: /fade|moderne/i,
-  mjeker: /mjek/i,
-  femije: /fëmij|femij|kids/i,
-  ngjyrosje: /ngjyr|colou?r/i,
-  qethje: /klasike|prerje|qethje|haircut/i,
+// Lexuesi falas kthen një kategori; ajo lidhet me shërbimin e Studios sipas emrit. Studio s'ka
+// shërbim të veçantë për fade ose për fëmijë, ndaj ato bien te Qethja.
+const FJALET: Record<Exclude<KategoriaELexuar, "asnje">, RegExp[]> = {
+  fade: [/fade|moderne/i, /qethj|prerje|haircut/i],
+  mjeker: [/^(?!.*ngjyr).*mjek/i, /beard/i],
+  femije: [/fëmij|femij|kids/i, /qethj|prerje|haircut/i],
+  ngjyrosje: [/ngjyr.*flok|hair colou?r/i, /ngjyr|colou?r/i],
+  qethje: [/qethj|klasike|prerje|haircut/i],
 };
 
 function sherbimiPerKategorine(
   kategoria: KategoriaELexuar,
   sherbimet: Sherbimi[],
+  teksti: string,
 ): Sherbimi | null {
   if (kategoria === "asnje") return null;
-  return sherbimet.find((s) => FJALET[kategoria].test(s.emri)) ?? null;
+  const aktive = sherbimet.filter((s) => s.aktiv);
+  // "Ngjyrosje mjekre" është ngjyrosja e mjekrrës, jo e flokëve.
+  if (kategoria === "ngjyrosje" && /mjek|beard/i.test(teksti)) {
+    const eMjekrres = aktive.find((s) => /ngjyr.*mjek/i.test(s.emri));
+    if (eMjekrres) return eMjekrres;
+  }
+  for (const re of FJALET[kategoria]) {
+    const gjetur = aktive.find((s) => re.test(s.emri));
+    if (gjetur) return gjetur;
+  }
+  return null;
 }
 
 // "Fade nesër pas 17:00 me Bujarin" → shërbimi, berberi, dita dhe orët e lira në atë interval.
@@ -133,7 +145,7 @@ export function useRezervoMeFjale() {
         });
       } else {
         const lexuar = kuptoKerkesen(p.teksti);
-        const sherbimi = sherbimiPerKategorine(lexuar.kategoria, p.sherbimet);
+        const sherbimi = sherbimiPerKategorine(lexuar.kategoria, p.sherbimet, p.teksti);
         const berberi = p.berberet.find((b) => {
           const emri = b.emri.split(" ")[0]?.toLowerCase();
           return (
