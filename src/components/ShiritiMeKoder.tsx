@@ -49,7 +49,6 @@ const DALJA = Easing.bezier(0.23, 1, 0.32, 1);
 const RREZJA = SHIRITI.rrethi / 2;
 const QENDRA_Y = SHIRITI.ngritja + QENDRA_E_RRETHIT;
 const LARTESIA_E_PIKES = QENDRA_Y + RREZJA + 2;
-const PIKEZA = 7;
 
 const ShtegAnimuar = Animated.createAnimatedComponent(Path);
 
@@ -121,8 +120,6 @@ export default function ShiritiMeKoder({
   // Pozicionet maten në tab-e (0–4), që të mbeten të sakta kur ndryshon gjerësia e ekranit.
   const koka = useSharedValue(aktivi);
   const bishti = useSharedValue(aktivi);
-  const pikeza = useSharedValue(0);
-  const vendiIPikezes = useSharedValue(aktivi);
   const iFundit = useRef(aktivi);
 
   useEffect(() => {
@@ -132,16 +129,7 @@ export default function ShiritiMeKoder({
     const rruga = { duration: KOHA_E_KOKES, easing: LEVIZJA };
     koka.set(withTiming(aktivi, rruga));
     bishti.set(withDelay(VONESA_E_BISHTIT, withTiming(aktivi, rruga)));
-    // Pikëza që shkëputet nga bishti dhe zhduket.
-    vendiIPikezes.set(nga + Math.sign(aktivi - nga) * 0.32);
-    pikeza.set(
-      withSequence(
-        withTiming(0, { duration: 0 }),
-        withDelay(400, withTiming(1, { duration: 50 })),
-        withTiming(0, { duration: 240, easing: LEVIZJA }),
-      ),
-    );
-  }, [aktivi, koka, bishti, pikeza, vendiIPikezes]);
+  }, [aktivi, koka, bishti]);
 
   const fillimi = ANASH + qeliza / 2;
   const formaEAnimuar = useAnimatedProps(() => ({
@@ -160,14 +148,6 @@ export default function ShiritiMeKoder({
       ],
     };
   });
-  const stiliIPikezes = useAnimatedStyle(() => ({
-    opacity: pikeza.get() > 0 ? 1 : 0,
-    transform: [
-      { translateX: fillimi + qeliza * vendiIPikezes.get() - PIKEZA / 2 },
-      { scale: pikeza.get() },
-    ],
-  }));
-
   // Në Android tastiera e ngre fundin e ekranit: shiriti fshihet që të mos rrijë mbi të.
   if (tastiera) return null;
 
@@ -219,10 +199,6 @@ export default function ShiritiMeKoder({
       >
         <ShtegAnimuar animatedProps={formaEAnimuar} fill={ngjyrat.ari} />
       </Svg>
-      <Animated.View
-        style={[styles.pikeza, stiliIPikezes]}
-        pointerEvents="none"
-      />
 
       <View style={styles.rreshti} pointerEvents="box-none">
         {tabet.map((tab, i) => (
@@ -369,15 +345,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       position: "absolute",
       left: 0,
       top: 0,
-    },
-    pikeza: {
-      position: "absolute",
-      left: 0,
-      top: QENDRA_Y - PIKEZA / 2,
-      width: PIKEZA,
-      height: PIKEZA,
-      borderRadius: PIKEZA / 2,
-      backgroundColor: ngjyrat.ari,
     },
     rreshti: {
       position: "absolute",
