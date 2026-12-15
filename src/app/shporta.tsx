@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePorosit } from "../api/dyqani";
 import Butoni from "../components/Butoni";
 import FushaTekstit from "../components/FushaTekstit";
+import FotoEProduktit from "../components/FotoEProduktit";
 import Ikona, { ikonat } from "../components/Ikona";
 import { GabimiIFormes } from "../components/KornizaAuth";
 import { useShporta } from "../context/ShportaContext";
@@ -118,19 +118,7 @@ export default function Shporta() {
           shporta.artikujt.map((a, i) => (
             <Animated.View key={a.produkti.id} style={styles.artikulli}>
               <View style={styles.fotoKutia}>
-                {a.produkti.foto_url ? (
-                  <Image
-                    source={{ uri: a.produkti.foto_url }}
-                    style={styles.foto}
-                    contentFit="contain"
-                  />
-                ) : (
-                  <Ikona
-                    emri={ikonat.dhurate}
-                    madhesia={22}
-                    ngjyra={ngjyrat.tekstiZbehte}
-                  />
-                )}
+                <FotoEProduktit produkti={a.produkti} madhesiaEIkones={22} />
               </View>
               <View style={styles.teksti}>
                 <Text style={styles.emri} numberOfLines={2}>
@@ -248,10 +236,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
-    },
-    foto: {
-      width: "86%",
-      height: "86%",
     },
     teksti: {
       flex: 1,

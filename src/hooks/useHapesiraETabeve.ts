@@ -1,16 +1,16 @@
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-// Masat e shiritit të poshtëm me prerje (src/components/ShiritiMePrerje.tsx).
+// Masat e shiritit të poshtëm me kodër (src/components/ShiritiMeKoder.tsx).
 export const SHIRITI = {
   anash: 12,
   poshte: 8,
-  lartesia: 66,
+  lartesia: 64,
   // Në iPhone pa buton fizik, shiriti përfshin edhe vijën e sistemit (home indicator).
   vendiIVijes: 18,
-  rrethi: 58,
-  // Sa del rrethi mbi buzën e sipërme të shiritit.
-  ngritja: 20,
+  rrethi: 52,
+  // Sa del kodra mbi buzën e sipërme të shiritit.
+  ngritja: 16,
 } as const;
 
 export function useMasatEShiritit() {

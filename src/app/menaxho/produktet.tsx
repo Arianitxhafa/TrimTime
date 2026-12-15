@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
@@ -13,6 +12,7 @@ import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProduktet } from "../../api/dyqani";
 import Butoni from "../../components/Butoni";
+import FotoEProduktit from "../../components/FotoEProduktit";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoCmimin } from "../../lib/formatimi";
@@ -55,19 +55,7 @@ export default function ProduktetEStudios() {
               ]}
             >
               <View style={styles.fotoKutia}>
-                {p.foto_url ? (
-                  <Image
-                    source={{ uri: p.foto_url }}
-                    style={styles.foto}
-                    contentFit="contain"
-                  />
-                ) : (
-                  <Ikona
-                    emri={ikonat.dhurate}
-                    madhesia={22}
-                    ngjyra={ngjyrat.tekstiZbehte}
-                  />
-                )}
+                <FotoEProduktit produkti={p} madhesiaEIkones={22} />
               </View>
               <View style={styles.teksti}>
                 <Text style={styles.emri} numberOfLines={1}>
@@ -150,10 +138,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
-    },
-    foto: {
-      width: "86%",
-      height: "86%",
     },
     teksti: {
       flex: 1,

@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,7 +25,8 @@ import DialogKonfirmimi from "../../components/DialogKonfirmimi";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import FushaTekstit from "../../components/FushaTekstit";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
-import Ikona, { ikonat } from "../../components/Ikona";
+import FotoEProduktit from "../../components/FotoEProduktit";
+import { ikonat } from "../../components/Ikona";
 import { GabimiIFormes } from "../../components/KornizaAuth";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { lexoCmimin } from "../../lib/formatimi";
@@ -126,8 +126,6 @@ function Forma({ produkti }: { produkti?: Produkti }) {
     );
   }
 
-  const fotoEShfaqur = foto?.uri ?? produkti?.foto_url ?? null;
-
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -157,19 +155,7 @@ function Forma({ produkti }: { produkti?: Produkti }) {
             }
           />
           <View style={styles.fotoKutia}>
-            {fotoEShfaqur ? (
-              <Image
-                source={{ uri: fotoEShfaqur }}
-                style={styles.foto}
-                contentFit="contain"
-              />
-            ) : (
-              <Ikona
-                emri={ikonat.foto}
-                madhesia={34}
-                ngjyra={ngjyrat.tekstiZbehte}
-              />
-            )}
+            <FotoEProduktit produkti={produkti} uri={foto?.uri} ikona={ikonat.foto} madhesiaEIkones={34} />
           </View>
           <View style={styles.fotoButonat}>
             <Butoni
@@ -326,10 +312,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
-    },
-    foto: {
-      width: "86%",
-      height: "86%",
     },
     fotoButonat: {
       flexDirection: "row",

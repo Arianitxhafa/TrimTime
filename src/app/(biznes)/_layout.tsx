@@ -39,7 +39,6 @@ export default function BiznesLayout() {
           titulli: t("tabs.klientet"),
           ikona: ikonat.klientet,
         },
-        // Butoni në mes.
         {
           emri: "kalendari",
           titulli: t("tabs.kalendari"),

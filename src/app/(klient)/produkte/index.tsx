@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,6 +20,7 @@ import {
   type KategoriaEProduktit,
   type Produkti,
 } from "../../../api/dyqani";
+import FotoEProduktit from "../../../components/FotoEProduktit";
 import Ikona, { ikonat } from "../../../components/Ikona";
 import { useShporta } from "../../../context/ShportaContext";
 import { useStilet, useTema } from "../../../context/TemaContext";
@@ -225,7 +225,6 @@ function KartaEProduktit({
   vonesa: number;
 }) {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const shtypja = useShtypja(0.96);
   // "Tani" merret një herë, kur shfaqet karta.
@@ -248,20 +247,7 @@ function KartaEProduktit({
           style={styles.karta}
         >
           <View style={styles.fotoKutia}>
-            {p.foto_url ? (
-              <Image
-                source={{ uri: p.foto_url }}
-                style={styles.foto}
-                contentFit="contain"
-                transition={200}
-              />
-            ) : (
-              <Ikona
-                emri={ikonat.dhurate}
-                madhesia={36}
-                ngjyra={ngjyrat.tekstiZbehte}
-              />
-            )}
+            <FotoEProduktit produkti={p} madhesiaEIkones={36} />
             {iRi && !mbaroi ? (
               <View style={styles.distinktivi}>
                 <Text style={styles.distinktiviTeksti}>{t("dyqani.iRi")}</Text>
@@ -404,10 +390,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       backgroundColor: ngjyrat.ariIErret,
       alignItems: "center",
       justifyContent: "center",
-    },
-    foto: {
-      width: "82%",
-      height: "88%",
     },
     distinktivi: {
       position: "absolute",

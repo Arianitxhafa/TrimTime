@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,9 +7,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProduktet } from "../../api/dyqani";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
-import Ikona, { ikonat } from "../../components/Ikona";
+import FotoEProduktit from "../../components/FotoEProduktit";
+import { ikonat } from "../../components/Ikona";
 import { useShporta } from "../../context/ShportaContext";
-import { useStilet, useTema } from "../../context/TemaContext";
+import { useStilet } from "../../context/TemaContext";
 import { formatoCmimin } from "../../lib/formatimi";
 import { prekja } from "../../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
@@ -19,7 +19,6 @@ import { emriNeGjuhe, pershkrimiNeGjuhe } from "../../lib/emratNeGjuhe";
 // Produkti: foto e madhe, kategoria, çmimi, përshkrimi, sasia dhe "Shto në shportë".
 export default function ProduktiDetaje() {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -44,20 +43,7 @@ export default function ProduktiDetaje() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
       >
         <Animated.View style={styles.fotoKutia}>
-          {p.foto_url ? (
-            <Image
-              source={{ uri: p.foto_url }}
-              style={styles.foto}
-              contentFit="contain"
-              transition={250}
-            />
-          ) : (
-            <Ikona
-              emri={ikonat.dhurate}
-              madhesia={56}
-              ngjyra={ngjyrat.tekstiZbehte}
-            />
-          )}
+          <FotoEProduktit produkti={p} madhesiaEIkones={56} />
         </Animated.View>
         <View style={styles.permbajtja}>
           <Animated.Text style={styles.kategoria}>
@@ -150,10 +136,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
-    },
-    foto: {
-      width: "86%",
-      height: "86%",
     },
     permbajtja: {
       paddingHorizontal: hapesira.xl,

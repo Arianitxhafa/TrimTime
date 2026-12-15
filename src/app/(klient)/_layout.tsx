@@ -61,7 +61,6 @@ export default function KlientLayout() {
           ikona: ikonat.cante,
           numri: numri,
         },
-        // Butoni në mes.
         {
           emri: "studio",
           titulli: t("tabs.rezervo"),
