@@ -24,13 +24,6 @@ export default function Ikona({ emri, madhesia = 20, ngjyra, style }: Props) {
 export const ikonat = {
   kalendar: { ios: "calendar", android: "calendar_month" },
   gershere: { ios: "scissors", android: "content_cut" },
-  mjekrra: { ios: "mustache.fill", android: "face" },
-  ngjyrosja: { ios: "paintbrush.fill", android: "brush" },
-  larja: { ios: "drop.fill", android: "water_drop" },
-  peshqiret: { ios: "square.stack.3d.up.fill", android: "dry_cleaning" },
-  avulli: { ios: "humidity.fill", android: "spa" },
-  krehri: { ios: "comb.fill", android: "face_retouching_natural" },
-  fenirimi: { ios: "wind", android: "air" },
   ora: { ios: "clock", android: "schedule" },
   oraPlote: { ios: "clock.fill", android: "schedule" },
   kerko: { ios: "magnifyingglass", android: "search" },

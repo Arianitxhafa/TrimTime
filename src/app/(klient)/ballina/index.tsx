@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHapesiraETabeve } from "../../../hooks/useHapesiraETabeve";
 import { useLokali } from "../../../api/lokalet";
 import { useOrari } from "../../../api/orari";
-import ListaECmimeve from "../../../components/ListaECmimeve";
 import { useSherbimet } from "../../../api/sherbimet";
 import { useTerminetEMia } from "../../../api/terminet";
 import { useHapUdhezimet } from "../../../api/udhezimet";
@@ -18,7 +17,11 @@ import { celesiIDites } from "../../../components/RedaktoriIOrarit";
 import { useAuth } from "../../../context/AuthContext";
 import { useStilet, useTema } from "../../../context/TemaContext";
 import { formatoDaten } from "../../../lib/datat";
-import { formatoCmimin } from "../../../lib/formatimi";
+import {
+  formatoCmimin,
+  formatoCmiminESherbimit,
+  formatoKohezgjatjen,
+} from "../../../lib/formatimi";
 import { sinkronizoKujtesat } from "../../../lib/kujtesat";
 import { prekja } from "../../../lib/prekja";
 import { EMRI_I_STUDIOS, FOTO_E_LOKALIT, STUDIO_ID } from "../../../lib/studio";
@@ -43,9 +46,9 @@ export default function Ballina() {
   useEffect(() => {
     if (terminet.data) void sinkronizoKujtesat(terminet.data, t);
   }, [terminet.data, t]);
-  const sherbimet = (useSherbimet(STUDIO_ID).data ?? []).filter(
-    (s) => s.aktiv,
-  );
+  const sherbimet = (useSherbimet(STUDIO_ID).data ?? [])
+    .filter((s) => s.aktiv)
+    .slice(0, 4);
   const [sot] = useState(() => new Date());
 
   const tani = terminet.dataUpdatedAt;
@@ -222,10 +225,33 @@ export default function Ballina() {
               <Text style={styles.lidhja}>{t("ballina.teGjitha")}</Text>
             </Pressable>
           </View>
-          <ListaECmimeve
-            sherbimet={sherbimet}
-            onPress={() => router.navigate("/studio")}
-          />
+          <View style={styles.lista}>
+            {sherbimet.map((s, i) => (
+              <Pressable
+                key={s.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${emriNeGjuhe(s.emri, s.emri_en)}, ${formatoKohezgjatjen(s.kohezgjatja_min)}, ${formatoCmiminESherbimit(s)}`}
+                onPress={() => router.navigate("/studio")}
+                style={({ pressed }) => [
+                  styles.rreshti,
+                  i > 0 && styles.rreshtiKufi,
+                  pressed && styles.shtypur,
+                ]}
+              >
+                <View style={styles.rreshtiTeksti}>
+                  <Text style={styles.rreshtiEmri} numberOfLines={1}>
+                    {emriNeGjuhe(s.emri, s.emri_en)}
+                  </Text>
+                  <Text style={styles.rreshtiKoha}>
+                    {formatoKohezgjatjen(s.kohezgjatja_min)}
+                  </Text>
+                </View>
+                <Text style={styles.rreshtiCmimi}>
+                  {formatoCmiminESherbimit(s)}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
       ) : null}
 
@@ -512,6 +538,43 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       ...shkronjat.etiketeBold,
       color: ngjyrat.theksi,
       fontSize: 14,
+    },
+    lista: {
+      backgroundColor: ngjyrat.siperfaqja,
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+      borderRadius: 20,
+      borderCurve: "continuous",
+      overflow: "hidden",
+    },
+    rreshti: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: hapesira.md,
+      paddingVertical: hapesira.md,
+      paddingHorizontal: hapesira.lg,
+    },
+    rreshtiKufi: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: ngjyrat.kufiri,
+    },
+    rreshtiTeksti: {
+      flex: 1,
+      gap: 2,
+    },
+    rreshtiEmri: {
+      color: ngjyrat.teksti,
+      fontSize: 16,
+      fontWeight: "600",
+    },
+    rreshtiKoha: {
+      color: ngjyrat.tekstiZbehte,
+      fontSize: 13,
+    },
+    rreshtiCmimi: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 16,
     },
     studio: {
       flexDirection: "row",
