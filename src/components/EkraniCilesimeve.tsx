@@ -1,3 +1,4 @@
+import { useHapesiraETabeve } from "../hooks/useHapesiraETabeve";
 import { supabase } from "../lib/supabase";
 import Constants from "expo-constants";
 import { router, useFocusEffect } from "expo-router";
@@ -39,6 +40,7 @@ export default function EkraniCilesimeve() {
   const { ngjyrat, zgjedhja, ndryshoZgjedhjen } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
+  const hapesiraETabeve = useHapesiraETabeve();
   const { emriIShfaqur, dil, fshijLlogarine } = useAuth();
   const roli = useLokaliIm().data?.roli ?? null;
   const eshteStaf = roli !== null;
@@ -137,7 +139,7 @@ export default function EkraniCilesimeve() {
         styles.permbajtja,
         {
           paddingTop: insets.top + hapesira.lg,
-          paddingBottom: insets.bottom + 110,
+          paddingBottom: hapesiraETabeve,
         },
       ]}
     >

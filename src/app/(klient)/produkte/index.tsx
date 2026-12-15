@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHapesiraETabeve } from "../../../hooks/useHapesiraETabeve";
 import {
   KATEGORITE_E_PRODUKTEVE,
   useProduktet,
@@ -40,6 +41,7 @@ export default function Produktet() {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
+  const hapesiraETabeve = useHapesiraETabeve();
   const produktet = useProduktet();
   const shporta = useShporta();
   const [kerkimi, setKerkimi] = useState("");
@@ -160,7 +162,7 @@ export default function Produktet() {
         columnWrapperStyle={styles.kolonat}
         contentContainerStyle={{
           paddingTop: insets.top + hapesira.md,
-          paddingBottom: insets.bottom + 180,
+          paddingBottom: hapesiraETabeve + 80,
           paddingHorizontal: hapesira.lg,
         }}
         ListHeaderComponent={koka}
@@ -186,7 +188,7 @@ export default function Produktet() {
 
       {shporta.numri > 0 ? (
         <Animated.View
-          style={[styles.shportaVendi, { bottom: insets.bottom + 96 }]}
+          style={[styles.shportaVendi, { bottom: hapesiraETabeve - 4 }]}
         >
           <Pressable
             accessibilityRole="button"

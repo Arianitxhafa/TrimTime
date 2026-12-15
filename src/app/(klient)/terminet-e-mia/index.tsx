@@ -11,6 +11,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { useHapesiraETabeve } from "../../../hooks/useHapesiraETabeve";
 import {
   useLargohuNgaLista,
   useListaImeEPritjes,
@@ -45,6 +46,7 @@ export default function TerminetEMia() {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
+  const hapesiraETabeve = useHapesiraETabeve();
   const terminet = useTerminetEMia();
   const anulo = useAnuloTerminin();
   const [skeda, setSkeda] = useState<Skeda>("teArdhshme");
@@ -83,7 +85,7 @@ export default function TerminetEMia() {
         data={lista}
         keyExtractor={(x) => x.id}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.lista}
+        contentContainerStyle={[styles.lista, { paddingBottom: hapesiraETabeve }]}
         ItemSeparatorComponent={() => <View style={{ height: hapesira.md }} />}
         refreshControl={
           <RefreshControl

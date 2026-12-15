@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHapesiraETabeve } from "../hooks/useHapesiraETabeve";
 import { useStafi } from "../api/stafi";
 import Ikona, { ikonat } from "./Ikona";
 import LogoStudio from "./LogoStudio";
@@ -29,6 +30,7 @@ export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar 
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
+  const hapesiraETabeve = useHapesiraETabeve();
   const stafi = useStafi(STUDIO_ID);
   const berberet = (stafi.data ?? []).filter((b) => b.aktiv);
 
@@ -37,7 +39,7 @@ export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar 
       bounces={false}
       overScrollMode="never"
       style={styles.container}
-      contentContainerStyle={{ paddingTop: (nenStatusBar ? insets.top : 0) + hapesira.lg, paddingBottom: insets.bottom + 110, paddingHorizontal: hapesira.xl }}
+      contentContainerStyle={{ paddingTop: (nenStatusBar ? insets.top : 0) + hapesira.lg, paddingBottom: nenStatusBar ? hapesiraETabeve : insets.bottom + hapesira.xxl, paddingHorizontal: hapesira.xl }}
     >
       <Animated.Text style={styles.etiketa}>
         {t("rezervimi.berberet")}

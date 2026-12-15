@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
 import { usePushimet, useTerminetEPeriudhes } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import { useOrari } from "../../api/orari";
@@ -65,6 +66,7 @@ export default function Kalendari() {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
+  const hapesiraETabeve = useHapesiraETabeve();
   const { width } = useWindowDimensions();
   const lokaliIm = useLokaliIm();
   const lokaliId = lokaliIm.data?.lokali.id;
@@ -302,7 +304,7 @@ export default function Kalendari() {
         bounces={false}
         overScrollMode="never"
         style={styles.trupi}
-        contentContainerStyle={{ paddingBottom: hapesira.xxl }}
+        contentContainerStyle={{ paddingBottom: hapesiraETabeve }}
       >
         <Animated.View
           key={`${pamja}-${nga}-${berberiIJaves ?? ""}`}

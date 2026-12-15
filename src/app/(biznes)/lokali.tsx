@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from "re
 import { LinearGradient } from "expo-linear-gradient";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
 import { useShtypja } from "../../hooks/useShtypja";
 import { usePorositeEStudios, useProduktet } from "../../api/dyqani";
 import { useLokaliIm, usePerditesoLokalin } from "../../api/lokalet";
@@ -74,6 +75,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
+  const hapesiraETabeve = useHapesiraETabeve();
   const sherbimet = useSherbimet(lokali.id);
   const orari = useOrari(lokali.id);
   const perditeso = usePerditesoLokalin(lokali.id);
@@ -91,7 +93,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
       bounces={false}
       overScrollMode="never"
       style={styles.container}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}
+      contentContainerStyle={{ paddingBottom: hapesiraETabeve }}
     >
       <View style={[styles.kopertina, { height: 240 + insets.top }]}>
         <Animated.View style={StyleSheet.absoluteFill}>

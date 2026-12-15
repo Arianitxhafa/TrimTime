@@ -16,6 +16,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
 import { useLokaliIm } from "../../api/lokalet";
 import { useTerminetELokalit } from "../../api/terminet";
 import BrifinguIDites from "../../components/BrifinguIDites";
@@ -54,6 +55,7 @@ export default function Sot() {
   const { ngjyrat, statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
+  const hapesiraETabeve = useHapesiraETabeve();
   const lokaliIm = useLokaliIm();
   const lokali = lokaliIm.data?.lokali;
   const { emriIShfaqur } = useAuth();
@@ -325,7 +327,7 @@ export default function Sot() {
       style={styles.container}
       contentContainerStyle={[
         styles.lista,
-        { paddingTop: insets.top + hapesira.lg, paddingBottom: hapesira.xxl },
+        { paddingTop: insets.top + hapesira.lg, paddingBottom: hapesiraETabeve },
       ]}
       data={teFiltruara}
       keyExtractor={(item) => item.id}

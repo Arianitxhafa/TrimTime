@@ -13,6 +13,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
 import { useKlientet } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import Avatar from "../../components/Avatar";
@@ -33,6 +34,7 @@ export default function Klientet() {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
+  const hapesiraETabeve = useHapesiraETabeve();
   const lokaliIm = useLokaliIm();
   const klientet = useKlientet(lokaliIm.data?.lokali.id);
   const [kerkimi, setKerkimi] = useState("");
@@ -99,7 +101,7 @@ export default function Klientet() {
         overScrollMode="never"
         data={teFiltruar}
         keyExtractor={(x) => x.celesi}
-        contentContainerStyle={styles.lista}
+        contentContainerStyle={[styles.lista, { paddingBottom: hapesiraETabeve }]}
         keyboardShouldPersistTaps="handled"
         ItemSeparatorComponent={() => <View style={styles.ndarja} />}
         refreshControl={
@@ -239,7 +241,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     lista: {
       paddingHorizontal: hapesira.xl,
-      paddingBottom: hapesira.xxl,
     },
     ndarja: {
       height: 1,
