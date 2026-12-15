@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import MapView from "react-native-maps";
+import MapView from "./HartaBaze";
 import { useStilet, useTema } from "../context/TemaContext";
 import type { Koordinata } from "../lib/tipet";
 import { gjejAdresen, merrVendndodhjen, type AdresaEGjetur } from "../lib/vendndodhja";
