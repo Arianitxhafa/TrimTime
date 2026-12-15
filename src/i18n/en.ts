@@ -300,7 +300,7 @@ export const en: Perkthimet = {
     kodiBerber: "This code adds them as a barber",
     kodTjeter: "Create another code",
     ftoTeksti:
-      "Send this code to the person. They sign up in the app and enter it under Settings → Work at the Studio? It's valid for 7 days and works once.",
+      "Show this code to the person. They sign up in the app and scan the QR code with the phone's camera. It's valid for 7 days and works once.",
     ndaj: "Share code",
     mesazhiNdarjes: "Join the {{lokali}} team with the code: {{kodi}}",
     caktivizo: "Deactivate",
@@ -1026,8 +1026,6 @@ export const en: Perkthimet = {
     porositeStafi: "Client orders from the shop",
     studio: "Studio Burimi",
     fjalekalimi: "Change password",
-    stafi: "Work at the Studio?",
-    stafiTeksti: "Enter the invite code an owner gave you",
     fjalekalimiTeksti: "Save password",
     fjalekalimiShenim: "Choose a new password with at least 8 characters.",
     njoftimet: "Notifications",

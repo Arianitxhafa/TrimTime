@@ -295,7 +295,7 @@ export const sq = {
     kodiBerber: "Ky kod e shton si berber",
     kodTjeter: "Krijo një kod tjetër",
     ftoTeksti:
-      "Dërgoja këtë kod personit. Ai regjistrohet në aplikacion dhe e shkruan te Cilësimet → Punon te Studio? Kodi vlen 7 ditë dhe përdoret një herë.",
+      "Tregoja këtë kod personit. Ai regjistrohet në aplikacion dhe e skanon kodin QR me kamerën e telefonit. Kodi vlen 7 ditë dhe përdoret një herë.",
     ndaj: "Ndaj kodin",
     mesazhiNdarjes: "Bashkohu me stafin e {{lokali}} me kodin: {{kodi}}",
     caktivizo: "Çaktivizo",
@@ -1023,8 +1023,6 @@ export const sq = {
     porositeStafi: "Porositë e klientëve nga dyqani",
     studio: "Studio Burimi",
     fjalekalimi: "Ndrysho fjalëkalimin",
-    stafi: "Punon te Studio?",
-    stafiTeksti: "Shkruaj kodin e ftesës që të dha pronari",
     fjalekalimiTeksti: "Ruaj fjalëkalimin",
     fjalekalimiShenim: "Zgjidh një fjalëkalim të ri me të paktën 8 karaktere.",
     njoftimet: "Njoftimet",

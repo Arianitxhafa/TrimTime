@@ -32,8 +32,7 @@ import LogoStudio from "./LogoStudio";
 import { mesazhiIFshirjes } from "../lib/fshirja";
 
 // Cilësimet, njësoj për klientin dhe stafin: logoja, emri, gjuha, tema, porositë, fjalëkalimi,
-// njoftimet, fshirja e llogarisë dhe dalja. Stafi sheh rolin e vet dhe porositë e Studios; klienti sheh
-// edhe hyrjen për kodin e ftesës. Studio nuk fshihet kurrë me një llogari: serveri ia kalon terminet
+// njoftimet, fshirja e llogarisë dhe dalja. Stafi sheh rolin e vet dhe porositë e Studios. Studio nuk fshihet kurrë me një llogari: serveri ia kalon terminet
 // një pronari tjetër dhe nuk e lejon pronarin e fundit aktiv të largohet (TT012).
 export default function EkraniCilesimeve() {
   const { t } = useTranslation();
@@ -220,15 +219,6 @@ export default function EkraniCilesimeve() {
           router.push(eshteStaf ? "/menaxho/porosite" : "/porosite")
         }
       />
-
-      {eshteStaf ? null : (
-        <Karta
-          ikona={ikonat.qr}
-          titulli={t("cilesimetKlient.stafi")}
-          pershkrimi={t("cilesimetKlient.stafiTeksti")}
-          onPress={() => router.push("/bashkohu")}
-        />
-      )}
 
       <Karta
         ikona={ikonat.dryni}
