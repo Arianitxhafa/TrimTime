@@ -105,7 +105,7 @@ function KartaEBerberit({ berberi, vonesa }: { berberi: AnetariIStafit; vonesa: 
           )}
           <View style={styles.kartaTeksti}>
             <View style={styles.emriRreshti}>
-              <ShiritiIBerberit gjeresia={28} lartesia={8} iGjalle />
+              <ShiritiIBerberit gjeresia={28} lartesia={8} />
               <Text style={styles.emri} numberOfLines={1}>
                 {berberi.emri.split(" ")[0] || "—"}
               </Text>

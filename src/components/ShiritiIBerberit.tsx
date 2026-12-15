@@ -3,6 +3,7 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  Platform,
   StyleSheet,
   View,
   type StyleProp,
@@ -12,8 +13,6 @@ import {
 type Props = {
   gjeresia?: number;
   lartesia?: number;
-  // Vijat rrotullohen pa ndalim, si shtylla e berberit te dera (vetëm te Ballina).
-  iGjalle?: boolean;
   // Gjerësia e një vije; zakonisht sipas lartësisë (për shtyllat e larta, më e ngushtë).
   gjeresiaEVijes?: number;
   style?: StyleProp<ViewStyle>;
@@ -23,12 +22,11 @@ const NGJYRAT = ["#E5484D", "#F4F1EA", "#2F6FDE", "#F4F1EA"] as const;
 // Sa zgjat një cikël i plotë i katër vijave.
 const KOHA_E_CIKLIT_MS = 1400;
 
-// Shtylla e berberit: vija të kuqe, të bardha dhe blu, si te dera e Studios. Zakonisht e palëvizshme;
-// me `iGjalle` vijat lëvizin vazhdimisht, përveç kur telefoni ka "Zvogëlo lëvizjen".
+// Shtylla e berberit: vija të kuqe, të bardha dhe blu, si te dera e Studios. Vijat lëvizin
+// pa ndalim kudo në aplikacion, përveç kur telefoni ka "Zvogëlo lëvizjen".
 export default function ShiritiIBerberit({
   gjeresia = 120,
   lartesia = 10,
-  iGjalle = false,
   gjeresiaEVijes,
   style,
 }: Props) {
@@ -55,7 +53,7 @@ export default function ShiritiIBerberit({
   }, []);
 
   useEffect(() => {
-    if (!iGjalle || paLevizje) {
+    if (paLevizje) {
       zhvendosja.setValue(0);
       return;
     }
@@ -64,12 +62,13 @@ export default function ShiritiIBerberit({
         toValue: -cikli,
         duration: KOHA_E_CIKLIT_MS,
         easing: Easing.linear,
-        useNativeDriver: true,
+        // Në web cikli me "native driver" ndalet pas rrotullimit të parë.
+        useNativeDriver: Platform.OS !== "web",
       }),
     );
     cikliIPafund.start();
     return () => cikliIPafund.stop();
-  }, [iGjalle, paLevizje, cikli, zhvendosja]);
+  }, [paLevizje, cikli, zhvendosja]);
 
   return (
     <View
