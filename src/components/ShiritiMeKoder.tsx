@@ -12,11 +12,12 @@ import {
 import Animated, {
   Easing,
   interpolate,
+  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withSequence,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { useStilet, useTema } from "../context/TemaContext";
@@ -40,9 +41,47 @@ const GJYSMA_E_KODRES = 52;
 // Qendra e rrethit nën buzën e sipërme të shiritit, dhe sa më poshtë rrinë ikonat e tjera.
 const QENDRA_E_RRETHIT = 20;
 const ULJA_E_IKONES = 11;
-const KOHA_MS = 320;
-const LEVIZJA = Easing.bezier(0.77, 0, 0.175, 1);
+// Koka e pikës niset e para dhe bishti e ndjek: largësia mes tyre e shtrin pikën.
+const KOHA_E_KOKES = 440;
+const VONESA_E_BISHTIT = 110;
+const LEVIZJA = Easing.bezier(0.65, 0, 0.25, 1);
 const DALJA = Easing.bezier(0.23, 1, 0.32, 1);
+const RREZJA = SHIRITI.rrethi / 2;
+const QENDRA_Y = SHIRITI.ngritja + QENDRA_E_RRETHIT;
+const LARTESIA_E_PIKES = QENDRA_Y + RREZJA + 2;
+const PIKEZA = 7;
+
+const ShtegAnimuar = Animated.createAnimatedComponent(Path);
+
+// Sa e shtrirë është pika: 0 në vend (rreth i plotë), 1 në mes të rrugës.
+function shtrirja(koka: number, bishti: number): number {
+  "worklet";
+  return Math.min(1, Math.abs(koka - bishti) / (RREZJA * 1.5));
+}
+
+// Pika e ujit: gjysmë elipsi përpara dhe një bisht që ngushtohet prapa. Kur koka dhe bishti janë në
+// të njëjtin vend, del rreth i plotë.
+function formaEPikes(koka: number, bishti: number): string {
+  "worklet";
+  const K = 0.5523;
+  const drejtimi = koka >= bishti ? 1 : -1;
+  const sh = shtrirja(koka, bishti);
+  const rx = RREZJA * (1 - 0.1 * sh);
+  const ry = RREZJA * (1 - 0.38 * sh);
+  const y = QENDRA_Y;
+  const para = koka + drejtimi * rx;
+  const prapa = koka - drejtimi * (rx + RREZJA * 1.15 * sh);
+  const majaY = K * ry * (1 - 0.82 * sh);
+  const krahu = drejtimi * K * rx;
+  const krahuPrapa = krahu * (1 + 0.4 * sh);
+  return (
+    `M${koka} ${y - ry}` +
+    ` C${koka + krahu} ${y - ry} ${para} ${y - K * ry} ${para} ${y}` +
+    ` C${para} ${y + K * ry} ${koka + krahu} ${y + ry} ${koka} ${y + ry}` +
+    ` C${koka - krahuPrapa} ${y + ry} ${prapa} ${y + majaY} ${prapa} ${y}` +
+    ` C${prapa} ${y - majaY} ${koka - krahuPrapa} ${y - ry} ${koka} ${y - ry}Z`
+  );
+}
 
 // Kodra: ngrihet butë nga buza e shiritit, mbi tab-in e hapur. Dy pikselët poshtë mbulojnë kufirin.
 const FUNDI_I_KODRES = SHIRITI.ngritja + 2;
@@ -55,8 +94,8 @@ type Props = Pick<BottomTabBarProps, "state" | "emitter" | "navigateToTab"> & {
   tabet: Tabi[];
 };
 
-// Shiriti i poshtëm i aplikacionit: pesë ikona dhe një rreth me ngjyrën e Studios, që rrëshqet
-// bashkë me kodrën te tab-i i prekur. Rri pezull; ekranet lënë vend me useHapesiraETabeve.
+// Shiriti i poshtëm i aplikacionit: pesë ikona dhe një rreth me ngjyrën e Studios, që rrjedh si pikë
+// uji te tab-i i prekur, bashkë me kodrën. Rri pezull; ekranet lënë vend me useHapesiraETabeve.
 export default function ShiritiMeKoder({
   state,
   emitter,
@@ -79,36 +118,53 @@ export default function ShiritiMeKoder({
     tabet.findIndex((tab) => tab.emri === fokusi),
   );
 
-  // Pozicioni matet në tab-e (0–4), që të mbetet i saktë kur ndryshon gjerësia e ekranit.
-  const pozicioni = useSharedValue(aktivi);
-  const shkalla = useSharedValue(1);
+  // Pozicionet maten në tab-e (0–4), që të mbeten të sakta kur ndryshon gjerësia e ekranit.
+  const koka = useSharedValue(aktivi);
+  const bishti = useSharedValue(aktivi);
+  const pikeza = useSharedValue(0);
+  const vendiIPikezes = useSharedValue(aktivi);
   const iFundit = useRef(aktivi);
 
   useEffect(() => {
-    if (iFundit.current === aktivi) return;
+    const nga = iFundit.current;
+    if (nga === aktivi) return;
     iFundit.current = aktivi;
-    pozicioni.set(withTiming(aktivi, { duration: KOHA_MS, easing: LEVIZJA }));
-    // Rrethi mblidhet pak gjatë rrugës dhe hapet kur arrin.
-    shkalla.set(
+    const rruga = { duration: KOHA_E_KOKES, easing: LEVIZJA };
+    koka.set(withTiming(aktivi, rruga));
+    bishti.set(withDelay(VONESA_E_BISHTIT, withTiming(aktivi, rruga)));
+    // Pikëza që shkëputet nga bishti dhe zhduket.
+    vendiIPikezes.set(nga + Math.sign(aktivi - nga) * 0.32);
+    pikeza.set(
       withSequence(
-        withTiming(0.82, { duration: KOHA_MS / 2, easing: DALJA }),
-        withTiming(1, { duration: KOHA_MS / 2, easing: DALJA }),
+        withTiming(0, { duration: 0 }),
+        withDelay(400, withTiming(1, { duration: 50 })),
+        withTiming(0, { duration: 240, easing: LEVIZJA }),
       ),
     );
-  }, [aktivi, pozicioni, shkalla]);
+  }, [aktivi, koka, bishti, pikeza, vendiIPikezes]);
 
-  const stiliIKodres = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: ANASH + qeliza * (pozicioni.get() + 0.5) - gjysma },
-    ],
+  const fillimi = ANASH + qeliza / 2;
+  const formaEAnimuar = useAnimatedProps(() => ({
+    d: formaEPikes(
+      fillimi + qeliza * koka.get(),
+      fillimi + qeliza * bishti.get(),
+    ),
   }));
-  const stiliIRrethit = useAnimatedStyle(() => ({
+  const stiliIKodres = useAnimatedStyle(() => {
+    const mesi = koka.get() * 0.75 + bishti.get() * 0.25;
+    const sh = shtrirja(qeliza * koka.get(), qeliza * bishti.get());
+    return {
+      transform: [
+        { translateX: fillimi + qeliza * mesi - gjysma },
+        { scaleY: 1 - 0.55 * sh },
+      ],
+    };
+  });
+  const stiliIPikezes = useAnimatedStyle(() => ({
+    opacity: pikeza.get() > 0 ? 1 : 0,
     transform: [
-      {
-        translateX:
-          ANASH + qeliza * (pozicioni.get() + 0.5) - SHIRITI.rrethi / 2,
-      },
-      { scale: shkalla.get() },
+      { translateX: fillimi + qeliza * vendiIPikezes.get() - PIKEZA / 2 },
+      { scale: pikeza.get() },
     ],
   }));
 
@@ -155,8 +211,16 @@ export default function ShiritiMeKoder({
           />
         </Svg>
       </Animated.View>
+      <Svg
+        width={gjeresia}
+        height={LARTESIA_E_PIKES}
+        style={styles.pika}
+        pointerEvents="none"
+      >
+        <ShtegAnimuar animatedProps={formaEAnimuar} fill={ngjyrat.ari} />
+      </Svg>
       <Animated.View
-        style={[styles.rrethi, stiliIRrethit]}
+        style={[styles.pikeza, stiliIPikezes]}
         pointerEvents="none"
       />
 
@@ -172,7 +236,11 @@ export default function ShiritiMeKoder({
             onPress={() => hap(tab.emri)}
             style={({ pressed }) => [styles.tabi, pressed && styles.shtypur]}
           >
-            <IkonaETabit tab={tab} indeksi={i} pozicioni={pozicioni} />
+            <IkonaETabit
+              tab={tab}
+              eHapur={i === aktivi}
+              ana={Math.sign(aktivi - i)}
+            />
           </Pressable>
         ))}
       </View>
@@ -180,31 +248,59 @@ export default function ShiritiMeKoder({
   );
 }
 
-// Ikona ngrihet dhe zbardhet ndërsa rrethi i vjen poshtë, dhe kthehet kur rrethi largohet.
+// Ikona e tab-it të prekur ngrihet, zbardhet kur arrin pika dhe lëkundet si zile; ajo që lihet anohet
+// pak nga pika që largohet dhe kthehet në vend.
 function IkonaETabit({
   tab,
-  indeksi,
-  pozicioni,
+  eHapur,
+  ana,
 }: {
   tab: Tabi;
-  indeksi: number;
-  pozicioni: SharedValue<number>;
+  eHapur: boolean;
+  // Nga cila anë është tab-i i hapur: -1 majtas, 1 djathtas.
+  ana: number;
 }) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
+  const ngritja = useSharedValue(eHapur ? 1 : 0);
+  const kendi = useSharedValue(0);
+  const ishte = useRef(eHapur);
 
-  const vendi = useAnimatedStyle(() => {
-    const larg = Math.min(1, Math.abs(pozicioni.get() - indeksi));
-    return { transform: [{ translateY: larg * ULJA_E_IKONES }] };
-  });
-  const eBardha = useAnimatedStyle(() => {
-    const larg = Math.abs(pozicioni.get() - indeksi);
-    return { opacity: interpolate(larg, [0.2, 0.5], [1, 0], "clamp") };
-  });
-  const meNgjyre = useAnimatedStyle(() => {
-    const larg = Math.abs(pozicioni.get() - indeksi);
-    return { opacity: interpolate(larg, [0.2, 0.5], [0, 1], "clamp") };
-  });
+  useEffect(() => {
+    if (ishte.current === eHapur) return;
+    ishte.current = eHapur;
+    const hap = (vlera: number, duration: number) =>
+      withTiming(vlera, { duration, easing: Easing.inOut(Easing.quad) });
+    if (eHapur) {
+      ngritja.set(
+        withDelay(230, withTiming(1, { duration: 240, easing: DALJA })),
+      );
+      kendi.set(
+        withDelay(
+          400,
+          withSequence(hap(20, 110), hap(-15, 140), hap(8, 120), hap(0, 110)),
+        ),
+      );
+    } else {
+      ngritja.set(
+        withDelay(90, withTiming(0, { duration: 260, easing: DALJA })),
+      );
+      kendi.set(withSequence(hap(ana * 9, 120), hap(0, 220)));
+    }
+  }, [eHapur, ana, ngritja, kendi]);
+
+  const vendi = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: (1 - ngritja.get()) * ULJA_E_IKONES },
+      { rotate: `${kendi.get()}deg` },
+    ],
+  }));
+  const eBardha = useAnimatedStyle(() => ({
+    opacity: interpolate(ngritja.get(), [0.1, 0.7], [0, 1], "clamp"),
+  }));
+  const meNgjyre = useAnimatedStyle(() => ({
+    opacity: interpolate(ngritja.get(), [0.1, 0.7], [1, 0], "clamp"),
+  }));
 
   return (
     <Animated.View style={[styles.ikona, vendi]}>
@@ -267,14 +363,20 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       position: "absolute",
       left: 0,
       top: 0,
+      transformOrigin: "bottom",
     },
-    rrethi: {
+    pika: {
       position: "absolute",
       left: 0,
-      top: SHIRITI.ngritja + QENDRA_E_RRETHIT - SHIRITI.rrethi / 2,
-      width: SHIRITI.rrethi,
-      height: SHIRITI.rrethi,
-      borderRadius: SHIRITI.rrethi / 2,
+      top: 0,
+    },
+    pikeza: {
+      position: "absolute",
+      left: 0,
+      top: QENDRA_Y - PIKEZA / 2,
+      width: PIKEZA,
+      height: PIKEZA,
+      borderRadius: PIKEZA / 2,
       backgroundColor: ngjyrat.ari,
     },
     rreshti: {
