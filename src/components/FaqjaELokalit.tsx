@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali } from "../api/lokalet";
 import { useOrari } from "../api/orari";
+import ListaECmimeve from "./ListaECmimeve";
 import { useSherbimet } from "../api/sherbimet";
 import { useBesnikeria } from "../api/besnikeria";
 import { usePortofoli } from "../api/portofoli";
@@ -40,7 +41,7 @@ import { useAuth } from "../context/AuthContext";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { dataISO } from "../lib/datat";
-import { formatoCmimin, formatoKohezgjatjen } from "../lib/formatimi";
+import { formatoCmimin } from "../lib/formatimi";
 import { pershkrimiIPromocionit, vlenSot } from "../lib/promocionet";
 import type { Lokali, Sherbimi } from "../lib/tipet";
 import { useHapUdhezimet } from "../api/udhezimet";
@@ -285,45 +286,10 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
               {t("profiliLokalit.paSherbime")}
             </Text>
           ) : (
-            <View style={styles.grupi}>
-              {sherbimetAktive.map((s, i) => (
-                <Pressable
-                  key={s.id}
-                  accessibilityRole={mundTeRezervoje ? "button" : undefined}
-                  disabled={!mundTeRezervoje}
-                  onPress={() => hapRezervimin(s.id)}
-                  style={({ pressed }) => [
-                    styles.sherbimi,
-                    i > 0 && styles.meKufi,
-                    pressed && styles.shtypur,
-                  ]}
-                >
-                  <View style={styles.sherbimiTeksti}>
-                    <Text style={styles.sherbimiEmri}>
-                      {emriNeGjuhe(s.emri, s.emri_en)}
-                    </Text>
-                    {s.pershkrimi ? (
-                      <Text style={styles.sherbimiPershkrimi}>
-                        {pershkrimiNeGjuhe(s.pershkrimi, s.pershkrimi_en)}
-                      </Text>
-                    ) : null}
-                    <Text style={styles.sherbimiKoha}>
-                      {formatoKohezgjatjen(s.kohezgjatja_min)}
-                    </Text>
-                  </View>
-                  <Text style={styles.sherbimiCmimi}>
-                    {formatoCmimin(s.cmimi_centa)}
-                  </Text>
-                  {mundTeRezervoje && (
-                    <Ikona
-                      emri={ikonat.djathtas}
-                      madhesia={16}
-                      ngjyra={ngjyrat.tekstiZbehte}
-                    />
-                  )}
-                </Pressable>
-              ))}
-            </View>
+            <ListaECmimeve
+              sherbimet={sherbimetAktive}
+              onPress={mundTeRezervoje ? (s) => hapRezervimin(s.id) : undefined}
+            />
           )}
 
           {!ngaOsm && (
@@ -958,35 +924,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     meKufi: {
       borderTopWidth: 1,
       borderTopColor: ngjyrat.kufiri,
-    },
-    sherbimi: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: hapesira.md,
-      padding: hapesira.lg,
-    },
-    sherbimiTeksti: {
-      flex: 1,
-      gap: 3,
-    },
-    sherbimiEmri: {
-      color: ngjyrat.teksti,
-      fontSize: 16,
-      fontWeight: "700",
-    },
-    sherbimiPershkrimi: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 13,
-      lineHeight: 18,
-    },
-    sherbimiKoha: {
-      color: ngjyrat.tekstiZbehte,
-      fontSize: 13,
-    },
-    sherbimiCmimi: {
-      color: ngjyrat.teksti,
-      fontSize: 16,
-      fontWeight: "800",
     },
     berberetScroll: {
       marginHorizontal: -hapesira.xl,

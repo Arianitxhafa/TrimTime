@@ -19,7 +19,12 @@ export function useSherbimet(lokaliId: string | undefined) {
           .eq("lokali_id", lokaliId!)
           .order("renditja")
           .order("krijuar_me");
-      let { data, error } = await lexo(`${KOLONAT}, emri_en, pershkrimi_en`);
+      let { data, error } = await lexo(
+        `${KOLONAT}, emri_en, pershkrimi_en, cmimet_tjera_centa`,
+      );
+      // 42703: kolona cmimet_tjera_centa nuk ekziston ende (migrimi 20261213090000).
+      if (error?.code === "42703")
+        ({ data, error } = await lexo(`${KOLONAT}, emri_en, pershkrimi_en`));
       // 42703: kolonat *_en nuk ekzistojnë ende (migrimi 20261209090000 s'është ekzekutuar).
       if (error?.code === "42703") ({ data, error } = await lexo(KOLONAT));
       if (error) throw error;

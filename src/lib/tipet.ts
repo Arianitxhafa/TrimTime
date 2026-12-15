@@ -71,6 +71,8 @@ export type Sherbimi = {
   pershkrimi: string | null;
   pershkrimi_en?: string | null;
   cmimi_centa: number;
+  // Çmimet e tjera të mundshme, p.sh. Shatiri: 10 €, 15 €, 20 € (mungon para migrimit 20261213090000).
+  cmimet_tjera_centa?: number[] | null;
   kohezgjatja_min: number;
   pushimi_pas_min: number;
   aktiv: boolean;
@@ -84,7 +86,12 @@ export type SherbimiIRi = Pick<
   Partial<
     Pick<
       Sherbimi,
-      "pershkrimi" | "aktiv" | "pushimi_pas_min" | "emri_en" | "pershkrimi_en"
+      | "pershkrimi"
+      | "aktiv"
+      | "pushimi_pas_min"
+      | "emri_en"
+      | "pershkrimi_en"
+      | "cmimet_tjera_centa"
     >
   >;
 

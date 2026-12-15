@@ -36,7 +36,7 @@ import ZgjedhesiIDites from "../components/ZgjedhesiIDites";
 import { useStilet } from "../context/TemaContext";
 import { ditetEArdhshme } from "../lib/datat";
 import { eshteOnline } from "../lib/lidhja";
-import { formatoCmimin, formatoKohezgjatjen } from "../lib/formatimi";
+import { formatoCmiminESherbimit, formatoKohezgjatjen } from "../lib/formatimi";
 import type { OraELire } from "../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../theme";
 import HyrjaMeRadhe from "../components/HyrjaMeRadhe";
@@ -273,7 +273,7 @@ export default function ShtoTermin() {
                       ]}
                     >
                       {formatoKohezgjatjen(s.kohezgjatja_min)} ·{" "}
-                      {formatoCmimin(s.cmimi_centa)}
+                      {formatoCmiminESherbimit(s)}
                     </Text>
                   </Pressable>
                 );

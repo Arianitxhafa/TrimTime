@@ -9,7 +9,7 @@ import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
-import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
+import { formatoCmiminESherbimit, formatoKohezgjatjen } from "../../lib/formatimi";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
@@ -71,7 +71,7 @@ export default function MenaxhoSherbimet() {
                 </Text>
               </View>
               <Text style={styles.cmimi}>
-                {formatoCmimin(item.cmimi_centa)}
+                {formatoCmiminESherbimit(item)}
               </Text>
               <Ikona
                 emri={ikonat.djathtas}

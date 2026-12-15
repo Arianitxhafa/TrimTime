@@ -25,7 +25,7 @@ import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import FushaTekstit from "../../components/FushaTekstit";
 import { GabimiIFormes } from "../../components/KornizaAuth";
 import { useStilet, useTema } from "../../context/TemaContext";
-import { formatoKohezgjatjen, lexoCmimin } from "../../lib/formatimi";
+import { formatoCmimin, formatoKohezgjatjen, lexoCmimet, lexoCmimin } from "../../lib/formatimi";
 import type { Sherbimi } from "../../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
@@ -75,6 +75,11 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
   const [cmimi, setCmimi] = useState(
     sherbimi ? String(sherbimi.cmimi_centa / 100).replace(".", ",") : "",
   );
+  const [cmimetTjera, setCmimetTjera] = useState(
+    (sherbimi?.cmimet_tjera_centa ?? [])
+      .map((c) => formatoCmimin(c).replace(" €", ""))
+      .join(", "),
+  );
   const [kohezgjatja, setKohezgjatja] = useState(
     sherbimi?.kohezgjatja_min ?? 30,
   );
@@ -92,14 +97,17 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
   const [dialogu, setDialogu] = useState(false);
 
   const cmimiCenta = lexoCmimin(cmimi);
+  const cmimetTjeraCenta = lexoCmimet(cmimetTjera);
   const gabimet = {
     emri: emri.trim().length >= 2 ? null : t("sherbimet.gabimEmri"),
     cmimi: cmimiCenta !== null ? null : t("sherbimet.gabimCmimi"),
+    cmimetTjera:
+      cmimetTjeraCenta !== null ? null : t("sherbimet.gabimCmimetTjera"),
   };
 
   function ruajSherbimin() {
     setProvuar(true);
-    if (gabimet.emri || cmimiCenta === null) return;
+    if (gabimet.emri || cmimiCenta === null || cmimetTjeraCenta === null) return;
     ruaj.mutate(
       {
         id: sherbimi?.id,
@@ -111,6 +119,14 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
           ? {
               emri_en: emriEn.trim() || null,
               pershkrimi_en: pershkrimiEn.trim() || null,
+            }
+          : {}),
+        // Kolona dërgohet vetëm kur ekziston ose kur është plotësuar.
+        ...(sherbimi?.cmimet_tjera_centa !== undefined ||
+        cmimetTjeraCenta.length > 0
+          ? {
+              cmimet_tjera_centa:
+                cmimetTjeraCenta.length > 0 ? cmimetTjeraCenta : null,
             }
           : {}),
         aktiv,
@@ -170,6 +186,15 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
             keyboardType="decimal-pad"
             maxLength={8}
             gabimi={provuar ? gabimet.cmimi : null}
+          />
+          <FushaTekstit
+            etiketa={t("sherbimet.cmimetTjera")}
+            value={cmimetTjera}
+            onChangeText={setCmimetTjera}
+            placeholder="15, 20"
+            keyboardType="numbers-and-punctuation"
+            maxLength={40}
+            gabimi={provuar ? gabimet.cmimetTjera : null}
           />
 
           <Text style={styles.etiketa}>{t("sherbimet.kohezgjatja")}</Text>

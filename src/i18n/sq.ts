@@ -270,6 +270,8 @@ export const sq = {
     emriEnShembull: "p.sh. Modern haircut",
     pershkrimiEn: "Përshkrimi në anglisht (opsionale)",
     cmimi: "Çmimi (€)",
+    cmimetTjera: "Çmime të tjera të mundshme (opsionale)",
+    gabimCmimetTjera: "Shkruaj çmimet të ndara me presje, p.sh. 15, 20.",
     kohezgjatja: "Kohëzgjatja",
     pershkrimi: "Përshkrimi (opsional)",
     aktiv: "I disponueshëm për rezervim",

@@ -31,7 +31,7 @@ import Ikona, { ikonat } from "../components/Ikona";
 import { GabimiIFormes } from "../components/KornizaAuth";
 import { useStilet, useTema } from "../context/TemaContext";
 import { formatoDaten } from "../lib/datat";
-import { formatoCmimin } from "../lib/formatimi";
+import { formatoCmiminESherbimit } from "../lib/formatimi";
 import { eshteOnline } from "../lib/lidhja";
 import { prekja } from "../lib/prekja";
 import { STUDIO_ID } from "../lib/studio";
@@ -217,7 +217,7 @@ export default function Asistenti() {
                         </Text>
                         <Text style={styles.oraDetaje} numberOfLines={1}>
                           {emriNeGjuhe(o.sherbimi.emri, o.sherbimi.emri_en)} ·{" "}
-                          {formatoCmimin(o.sherbimi.cmimi_centa)}
+                          {formatoCmiminESherbimit(o.sherbimi)}
                         </Text>
                       </View>
                       <Ikona

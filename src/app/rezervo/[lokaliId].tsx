@@ -45,7 +45,7 @@ import RrjetaEOrareve from "../../components/RrjetaEOrareve";
 import ZgjedhesiIDites from "../../components/ZgjedhesiIDites";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { ditetEArdhshme, formatoDaten } from "../../lib/datat";
-import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
+import { formatoCmimin, formatoCmiminESherbimit, formatoKohezgjatjen } from "../../lib/formatimi";
 import { shtoNeKalendar } from "../../lib/kalendari";
 import { planifikoKujtesat } from "../../lib/kujtesat";
 import type { OraELire } from "../../lib/tipet";
@@ -356,7 +356,7 @@ export default function Rezervo() {
                     </Text>
                   </View>
                   <Text style={styles.sherbimiCmimi}>
-                    {formatoCmimin(s.cmimi_centa)}
+                    {formatoCmiminESherbimit(s)}
                   </Text>
                 </Pressable>
               </Animated.View>

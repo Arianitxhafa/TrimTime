@@ -275,6 +275,8 @@ export const en: Perkthimet = {
     emriEnShembull: "e.g. Modern haircut",
     pershkrimiEn: "Description in English (optional)",
     cmimi: "Price (€)",
+    cmimetTjera: "Other possible prices (optional)",
+    gabimCmimetTjera: "Enter prices separated by commas, e.g. 15, 20.",
     kohezgjatja: "Duration",
     pershkrimi: "Description (optional)",
     aktiv: "Available for booking",

@@ -19,7 +19,7 @@ import Ikona, { ikonat } from "../../../components/Ikona";
 import LogoStudio from "../../../components/LogoStudio";
 import ShiritiIBerberit from "../../../components/ShiritiIBerberit";
 import { useStilet, useTema } from "../../../context/TemaContext";
-import { formatoCmimin, formatoKohezgjatjen } from "../../../lib/formatimi";
+import { formatoCmimin, formatoCmiminESherbimit, formatoKohezgjatjen } from "../../../lib/formatimi";
 import { prekja } from "../../../lib/prekja";
 import { STUDIO_ID } from "../../../lib/studio";
 import { hapesira, shkronjat, type Ngjyrat } from "../../../theme";
@@ -113,7 +113,7 @@ export default function ProfiliIBerberit() {
                   <Pressable
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: aktiv }}
-                    accessibilityLabel={`${emriNeGjuhe(s.emri, s.emri_en)}, ${formatoCmimin(s.cmimi_centa)}`}
+                    accessibilityLabel={`${emriNeGjuhe(s.emri, s.emri_en)}, ${formatoCmiminESherbimit(s)}`}
                     onPress={() => ndrysho(s.id)}
                     style={({ pressed }) => [
                       styles.sherbimi,
@@ -146,7 +146,7 @@ export default function ProfiliIBerberit() {
                         aktiv && styles.tekstiAktiv,
                       ]}
                     >
-                      {formatoCmimin(s.cmimi_centa)}
+                      {formatoCmiminESherbimit(s)}
                     </Text>
                     <View style={[styles.plus, aktiv && styles.plusAktiv]}>
                       {aktiv ? (
