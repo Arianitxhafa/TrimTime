@@ -194,7 +194,6 @@ function Navigimi() {
           <Stack.Screen name="vleresimet/[lokaliId]" options={{ title: t("vleresimet.titulli") }} />
           <Stack.Screen name="skano" options={{ headerShown: false, presentation: "fullScreenModal", animation: "fade" }} />
 
-          <Stack.Screen name="cilesimet" options={{ title: t("cilesimet.titulli") }} />
           <Stack.Screen name="profili-im" options={{ title: t("profili.teDhenat") }} />
           <Stack.Screen name="ndrysho-fjalekalimin" options={{ title: t("cilesimetKlient.fjalekalimi") }} />
         </Stack.Protected>

@@ -142,16 +142,8 @@ export const sq = {
   },
   cilesimet: {
     titulli: "Cilësimet",
-    pamja: "Pamja",
-    temaCelet: "I çelët",
-    temaCeletPershkrimi: "E bardhë letre me të kuqen e shtyllës",
-    temaErret: "I errët",
-    temaErretPershkrimi: "E zezë boje me të kuqen e shtyllës",
     gjuha: "Gjuha",
-    llogaria: "Llogaria",
     fshiLlogarine: "Fshi llogarinë",
-    fshiLlogarineTeksti:
-      "Fshin përgjithmonë llogarinë, terminet e ardhshme dhe të dhënat e tua.",
     fshirjaTitulli: "Ta fshijmë llogarinë?",
     fshirjaMesazhi:
       "Kjo nuk mund të kthehet. Fshihen profili, vlerësimet, kartat e besnikërisë, fotot e stilit dhe, nëse je pronar, lokali yt me të gjitha terminet. Terminet e ardhshme anulohen.",

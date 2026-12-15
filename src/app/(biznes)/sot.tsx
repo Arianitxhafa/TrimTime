@@ -132,39 +132,27 @@ export default function Sot() {
           <Text style={styles.data}>
             {formatoDaten(data, t)} · {lokali.emri}
           </Text>
-          <Text style={styles.titulli} numberOfLines={1}>
+          <Text
+            style={styles.titulli}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
             {t(pershendetja())}
             {emriIPare ? `, ${emriIPare}` : ""}
           </Text>
         </View>
-        <View style={styles.kokaButonat}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("cilesimet.titulli")}
-            onPress={() => router.push("/cilesimet")}
-            style={({ pressed }) => [
-              styles.butoniCilesimet,
-              pressed && styles.shtypur,
-            ]}
-          >
-            <Ikona
-              emri={ikonat.cilesimet}
-              madhesia={20}
-              ngjyra={ngjyrat.teksti}
-            />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("sot.shtoTermin")}
-            onPress={() => router.push({ pathname: "/shto", params: { data } })}
-            style={({ pressed }) => [
-              styles.butoniShto,
-              pressed && styles.shtypur,
-            ]}
-          >
-            <Ikona emri={ikonat.shto} madhesia={22} ngjyra={ngjyrat.mbiAri} />
-          </Pressable>
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("sot.shtoTermin")}
+          onPress={() => router.push({ pathname: "/shto", params: { data } })}
+          style={({ pressed }) => [
+            styles.butoniShto,
+            pressed && styles.shtypur,
+          ]}
+        >
+          <Ikona emri={ikonat.shto} madhesia={22} ngjyra={ngjyrat.mbiAri} />
+        </Pressable>
       </View>
       <ShiritiIBerberit gjeresia={64} lartesia={6} style={styles.shtylla} />
 
@@ -327,7 +315,10 @@ export default function Sot() {
       style={styles.container}
       contentContainerStyle={[
         styles.lista,
-        { paddingTop: insets.top + hapesira.lg, paddingBottom: hapesiraETabeve },
+        {
+          paddingTop: insets.top + hapesira.lg,
+          paddingBottom: hapesiraETabeve,
+        },
       ]}
       data={teFiltruara}
       keyExtractor={(item) => item.id}
@@ -487,20 +478,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontSize: 26,
       letterSpacing: -0.6,
       fontWeight: "800",
-    },
-    kokaButonat: {
-      flexDirection: "row",
-      gap: hapesira.sm,
-    },
-    butoniCilesimet: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      backgroundColor: ngjyrat.siperfaqja,
-      borderWidth: 1,
-      borderColor: ngjyrat.kufiri,
-      alignItems: "center",
-      justifyContent: "center",
     },
     butoniShto: {
       width: 48,

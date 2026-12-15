@@ -147,16 +147,8 @@ export const en: Perkthimet = {
   },
   cilesimet: {
     titulli: "Settings",
-    pamja: "Appearance",
-    temaCelet: "Light",
-    temaCeletPershkrimi: "Paper white with barber-pole red",
-    temaErret: "Dark",
-    temaErretPershkrimi: "Ink black with barber-pole red",
     gjuha: "Language",
-    llogaria: "Account",
     fshiLlogarine: "Delete account",
-    fshiLlogarineTeksti:
-      "Permanently deletes your account, upcoming appointments and your data.",
     fshirjaTitulli: "Delete your account?",
     fshirjaMesazhi:
       "This can't be undone. Your profile, reviews, loyalty cards, style photos and, if you're an owner, your shop with all its appointments will be deleted. Upcoming appointments are cancelled.",
