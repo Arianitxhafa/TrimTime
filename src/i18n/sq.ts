@@ -906,13 +906,6 @@ export const sq = {
     shfaqQr: "Kodi QR",
     vetemTelefon: "Skanimi punon vetëm në telefon.",
   },
-  biometria: {
-    titulli: "Kyçe me Face ID / gjurmë",
-    teksti: "Kërkohet Face ID ose gjurma e gishtit sa herë hapet aplikacioni.",
-    shkyc: "Shkyç Studio Burimi",
-    kycur: "Studio Burimi është i kyçur",
-    paHardware: "Ky telefon nuk ka Face ID ose gjurmë gishti të regjistruar.",
-  },
   dyqani: {
     kerko: "Kërko produkte",
     produktet: "Produktet",

@@ -27,8 +27,6 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.CAMERA",
-        "android.permission.USE_BIOMETRIC",
-        "android.permission.USE_FINGERPRINT",
         "android.permission.READ_CALENDAR",
         "android.permission.WRITE_CALENDAR"
       ]
@@ -73,12 +71,6 @@
           "cameraPermission": "Studio Burimi përdor kamerën për të fotografuar qethjet dhe për të skanuar kodet QR.",
           "microphonePermission": false,
           "recordAudioAndroid": false
-        }
-      ],
-      [
-        "expo-local-authentication",
-        {
-          "faceIDPermission": "Studio Burimi përdor Face ID për të hapur aplikacionin në mënyrë të sigurt."
         }
       ],
       [

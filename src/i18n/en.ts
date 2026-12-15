@@ -908,13 +908,6 @@ export const en: Perkthimet = {
     shfaqQr: "QR code",
     vetemTelefon: "Scanning only works on a phone.",
   },
-  biometria: {
-    titulli: "Lock with Face ID / fingerprint",
-    teksti: "Face ID or fingerprint is required every time the app opens.",
-    shkyc: "Unlock Studio Burimi",
-    kycur: "Studio Burimi is locked",
-    paHardware: "This phone has no Face ID or fingerprint set up.",
-  },
   dyqani: {
     kerko: "Search products",
     produktet: "Products",

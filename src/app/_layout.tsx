@@ -9,7 +9,6 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { klientiIQuery, MOSHA_E_CACHE, ruajtesiICache } from "../api/klienti";
 import { useLokaliIm } from "../api/lokalet";
-import KycjaBiometrike from "../components/KycjaBiometrike";
 import ShiritiOffline from "../components/ShiritiOffline";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { useGjuhaNeProfil } from "../hooks/useGjuhaNeProfil";
@@ -116,7 +115,7 @@ function Navigimi() {
   // shkon te route-i i parë i lejuar; për ekranet e hyrjes ai duhet të jetë "/hyrja".
   const hyrjaPerTeLejuarit = !onboardingIPare ? "/onboarding" : "/hyrja";
   return (
-    <KycjaBiometrike aktive={kaHyre}>
+    <>
       <StatusBar style={eshteErret ? "light" : "dark"} />
       <Stack
         screenOptions={{
@@ -205,6 +204,6 @@ function Navigimi() {
       </Stack>
       {/* Pas Stack-ut, që të dalë mbi çdo ekran. */}
       <ShiritiOffline />
-    </KycjaBiometrike>
+    </>
   );
 }

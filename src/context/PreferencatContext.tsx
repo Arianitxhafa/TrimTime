@@ -13,7 +13,6 @@ const CELESI_ONBOARDING = "trimtime.onboarding";
 // v3: vendndodhja e saktë është e detyrueshme për hartën e Studio Burimit; ekrani u shfaqet një herë
 // edhe përdoruesve që e kaluan versionin e mëparshëm.
 const CELESI_LEJET = "trimtime.lejet.v3";
-const CELESI_KYCJA = "trimtime.kycja";
 
 type VleraKontekstit = {
   onboardingIPare: boolean;
@@ -21,9 +20,6 @@ type VleraKontekstit = {
   // Ekrani i lejeve (njoftimet, vendndodhja) shfaqet një herë pas hyrjes së parë.
   lejetEPara: boolean;
   perfundoLejet: () => void;
-  // Kyçja me Face ID / gjurmë gishti kur hapet aplikacioni.
-  kycjaBiometrike: boolean;
-  ndryshoKycjen: (aktive: boolean) => void;
 };
 
 const PreferencatContext = createContext<VleraKontekstit | null>(null);
@@ -31,18 +27,16 @@ const PreferencatContext = createContext<VleraKontekstit | null>(null);
 export function PreferencatProvider({ children }: { children: ReactNode }) {
   const [onboardingIPare, setOnboardingIPare] = useState(false);
   const [lejetEPara, setLejetEPara] = useState(false);
-  const [kycjaBiometrike, setKycjaBiometrike] = useState(false);
   const [ngarkuar, setNgarkuar] = useState(false);
 
   useEffect(() => {
     Promise.all([
-      AsyncStorage.multiGet([CELESI_ONBOARDING, CELESI_LEJET, CELESI_KYCJA]),
+      AsyncStorage.multiGet([CELESI_ONBOARDING, CELESI_LEJET]),
       ngarkoGjuhenERuajtur(),
     ])
-      .then(([[[, onboarding], [, lejet], [, kycja]]]) => {
+      .then(([[[, onboarding], [, lejet]]]) => {
         setOnboardingIPare(onboarding === "po");
         setLejetEPara(lejet === "po");
-        setKycjaBiometrike(kycja === "po");
       })
       .catch(() => {})
       .finally(() => setNgarkuar(true));
@@ -60,13 +54,8 @@ export function PreferencatProvider({ children }: { children: ReactNode }) {
         setLejetEPara(true);
         AsyncStorage.setItem(CELESI_LEJET, "po").catch(() => {});
       },
-      kycjaBiometrike,
-      ndryshoKycjen: (aktive) => {
-        setKycjaBiometrike(aktive);
-        AsyncStorage.setItem(CELESI_KYCJA, aktive ? "po" : "jo").catch(() => {});
-      },
     }),
-    [onboardingIPare, lejetEPara, kycjaBiometrike],
+    [onboardingIPare, lejetEPara],
   );
 
   if (!ngarkuar) return null;

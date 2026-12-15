@@ -76,7 +76,6 @@ export const ikonat = {
   foto: { ios: "photo.on.rectangle", android: "photo_library" },
   qr: { ios: "qrcode", android: "qr_code_2" },
   skano: { ios: "qrcode.viewfinder", android: "qr_code_scanner" },
-  biometria: { ios: "faceid", android: "fingerprint" },
   vendi: { ios: "location.fill", android: "my_location" },
   shtepia: { ios: "house.fill", android: "home" },
   cante: { ios: "bag.fill", android: "shopping_bag" },

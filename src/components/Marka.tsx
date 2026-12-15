@@ -17,11 +17,6 @@ export default function Marka({ madhesia = 30 }: { madhesia?: number }) {
   );
 }
 
-// Mbetet që ekranet ekzistuese të mos ndryshojnë; në stilin e Apple koka e ekranit është e pastër.
-export function Drita(_props: { lartesia?: number }) {
-  return null;
-}
-
 const styles = StyleSheet.create({
   marka: {
     flexDirection: "row",

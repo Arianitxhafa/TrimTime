@@ -8,18 +8,15 @@ import {
   Alert,
   AppState,
   Linking,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../api/lokalet";
 import { useAuth } from "../context/AuthContext";
-import { usePreferencat } from "../context/PreferencatContext";
 import { useStilet, useTema } from "../context/TemaContext";
 import { gjuhaAktuale, gjuhet, ndryshoGjuhen, type Gjuha } from "../i18n";
 import {
@@ -27,7 +24,6 @@ import {
   kerkoLejenENjoftimeve,
   type GjendjaELejes,
 } from "../lib/kujtesat";
-import { kaBiometri, verifiko } from "../lib/biometria";
 import { prekja } from "../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import { GabimiIFormes } from "./KornizaAuth";
@@ -51,8 +47,6 @@ export default function EkraniCilesimeve() {
   const [gjuha, setGjuha] = useState<Gjuha>(gjuhaAktuale);
   const [njoftimet, setNjoftimet] = useState<GjendjaELejes | null>(null);
   const [dukeFshire, setDukeFshire] = useState(false);
-  const { kycjaBiometrike, ndryshoKycjen } = usePreferencat();
-  const [gabimiBiometrise, setGabimiBiometrise] = useState<string | null>(null);
   const [gabimi, setGabimi] = useState<string | null>(null);
 
   // Leja e njoftimeve lexohet sa herë hapet ekrani ose kthehet nga Cilësimet e telefonit.
@@ -99,23 +93,6 @@ export default function EkraniCilesimeve() {
     }
     // Pasi është vendosur një herë, leja ndryshohet vetëm te Cilësimet e telefonit.
     void Linking.openSettings();
-  }
-
-  // Para aktivizimit, përdoruesi verifikohet një herë, që të mos kyçet jashtë aplikacionit.
-  async function ndryshoBiometrine(aktive: boolean) {
-    setGabimiBiometrise(null);
-    if (!aktive) {
-      ndryshoKycjen(false);
-      return;
-    }
-    if (!(await kaBiometri())) {
-      setGabimiBiometrise(t("biometria.paHardware"));
-      return;
-    }
-    if (await verifiko(t("biometria.titulli"))) {
-      prekja.sukses();
-      ndryshoKycjen(true);
-    }
   }
 
   function pyetPerDaljen() {
@@ -259,23 +236,6 @@ export default function EkraniCilesimeve() {
         pershkrimi={t("cilesimetKlient.fjalekalimiTeksti")}
         onPress={() => router.push("/ndrysho-fjalekalimin")}
       />
-
-      {Platform.OS !== "web" && (eshteStaf || kycjaBiometrike) ? (
-        <Karta
-          ikona={ikonat.biometria}
-          titulli={t("biometria.titulli")}
-          pershkrimi={gabimiBiometrise ?? t("biometria.teksti")}
-        >
-          <Switch
-            value={kycjaBiometrike}
-            onValueChange={(aktive) => void ndryshoBiometrine(aktive)}
-            trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-            thumbColor="#FFFFFF"
-            accessibilityLabel={t("biometria.titulli")}
-            style={styles.celesi}
-          />
-        </Karta>
-      ) : null}
 
       <Karta
         ikona={ikonat.zile}
@@ -623,9 +583,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontSize: 15,
       fontWeight: "700",
       textDecorationLine: "underline",
-    },
-    celesi: {
-      alignSelf: "flex-start",
     },
     versioni: {
       color: ngjyrat.tekstiZbehte,
