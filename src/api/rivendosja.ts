@@ -40,19 +40,20 @@ export function useRuajEmailinERikuperimit() {
   });
 }
 
-// Funksioni "dergo-kodin" në server dërgon kodin 6-shifror te email-i i rikuperimit. Përgjigjja
-// është e njëjtë edhe kur numri s'ka llogari ose email.
-export async function kerkoKodin(telefoni: string, gjuha: string) {
-  const { error } = await supabase.functions.invoke("dergo-kodin", { body: { telefoni, gjuha } });
+// Funksioni "dergo-kodin" në server dërgon kodin 6-shifror me email. Identiteti është email-i i
+// llogarisë ose numri (llogaritë e vjetra). Përgjigjja është e njëjtë edhe kur s'ka llogari.
+export async function kerkoKodin(identiteti: string, gjuha: string) {
+  const { error } = await supabase.functions.invoke("dergo-kodin", { body: { identiteti, gjuha } });
   if (error) throw error;
 }
 
 export type PergjigjaERivendosjes = "ok" | "kodi_gabim" | "fjalekalimi_i_shkurter";
 
 // Klienti (pa hyrë) vendos fjalëkalimin e ri me kodin nga email-i.
-export async function rivendosMeKod(telefoni: string, kodi: string, fjalekalimi: string): Promise<PergjigjaERivendosjes> {
+export async function rivendosMeKod(identiteti: string, kodi: string, fjalekalimi: string): Promise<PergjigjaERivendosjes> {
+  // p_telefoni pranon edhe email-in e llogarisë (shih migrimin 20261223090000).
   const { data, error } = await supabase.rpc("rivendos_fjalekalimin_me_kod", {
-    p_telefoni: telefoni,
+    p_telefoni: identiteti,
     p_kodi: kodi,
     p_fjalekalimi: fjalekalimi,
   });

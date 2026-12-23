@@ -6,3 +6,8 @@ export function dergoKonfirmimin(lloji: "termin" | "porosi", id: string | null |
   if (!id) return;
   void supabase.functions.invoke("dergo-konfirmimin", { body: { lloji, id } }).catch(() => {});
 }
+
+// Email mirëseardhjeje pas regjistrimit ("dergo-konfirmimin" me lloji "mireseardhje"), në sfond.
+export function dergoMireseardhjen() {
+  void supabase.functions.invoke("dergo-konfirmimin", { body: { lloji: "mireseardhje" } }).catch(() => {});
+}

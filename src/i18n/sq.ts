@@ -61,7 +61,7 @@ export const sq = {
     harrove: "Ke harruar fjalëkalimin?",
     regjistrimiTitulli: "Krijo llogarinë",
     regjistrimiNentitulli:
-      "Regjistrohu me të dhënat e tua. Pasi Studio ta aprovojë llogarinë, mund të rezervosh.",
+      "Regjistrohu me email-in tënd. Pas regjistrimit mund të rezervosh menjëherë.",
     emri: "Emri dhe mbiemri",
     keLlogari: "Ke llogari?",
     krijo: "Krijo llogarinë",
@@ -96,7 +96,10 @@ export const sq = {
     gabimTelefoniEkziston: "Ky numër është i regjistruar tashmë. Hyr me të.",
     gabimKonfirmimi:
       "Llogaria u krijua, por Studio ende s'e ka hapur regjistrimin me telefon. Provo më vonë.",
-    hyrMeEmail: "Punon te Studio? Hyr me email",
+    hyrMeEmail: "Hyr me email",
+    telefoniOpsional: "Numri i telefonit (opsional)",
+    telefoniShenim: "Që Studio të të thërrasë nëse ndryshon diçka te termini.",
+    gabimTelefoniOpsional: "Numri nuk duket i saktë. Korrigjoje ose lëre bosh.",
     hyrMeTelefon: "Hyr me numrin e telefonit",
   },
   tabs: {
@@ -984,6 +987,11 @@ export const sq = {
     titulli: "Fjalëkalim i ri",
     nentitulliNumri:
       "Shkruaj numrin e telefonit. Kodi 6-shifror vjen te email-i që ke vendosur në llogari.",
+    nentitulliEmail:
+      "Shkruaj email-in e llogarisë. Do të të dërgojmë një kod 6-shifror.",
+    nentitulliKodiEmail: "Nëse ky email ka llogari, kodi sapo u dërgua. Shiko edhe te Spam.",
+    meTelefon: "Llogaria jote është me numër telefoni?",
+    meEmail: "Llogaria jote është me email?",
     nentitulliKodi:
       "Nëse numri ka email, kodi sapo u dërgua. Shiko edhe te Spam.",
     dergoKodin: "Dërgo kodin",

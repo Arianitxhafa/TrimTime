@@ -138,7 +138,6 @@ function Navigimi() {
           <Stack.Screen name="hyrja" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen name="regjistrimi" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen name="verifiko" options={{ headerShown: false, animation: "fade" }} />
-          <Stack.Screen name="rivendos" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen name="rivendos-me-kod" options={{ headerShown: false, animation: "fade" }} />
         </Stack.Protected>
 

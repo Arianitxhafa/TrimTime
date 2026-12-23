@@ -64,7 +64,7 @@ export const en: Perkthimet = {
     harrove: "Forgot your password?",
     regjistrimiTitulli: "Create your account",
     regjistrimiNentitulli:
-      "Sign up with your details. Once the studio approves your account, you can book.",
+      "Sign up with your email. You can book right after signing up.",
     emri: "Full name",
     keLlogari: "Already have an account?",
     krijo: "Create account",
@@ -101,7 +101,10 @@ export const en: Perkthimet = {
       "This number is already registered. Sign in with it.",
     gabimKonfirmimi:
       "The account was created, but the studio hasn't enabled phone sign-up yet. Try again later.",
-    hyrMeEmail: "Work at the studio? Sign in with email",
+    hyrMeEmail: "Sign in with email",
+    telefoniOpsional: "Phone number (optional)",
+    telefoniShenim: "So the studio can call you if something changes with your booking.",
+    gabimTelefoniOpsional: "That number doesn't look right. Fix it or leave it empty.",
     hyrMeTelefon: "Sign in with your phone number",
   },
   tabs: {
@@ -987,6 +990,10 @@ export const en: Perkthimet = {
     titulli: "New password",
     nentitulliNumri:
       "Enter your phone number. A 6-digit code is sent to the email on your account.",
+    nentitulliEmail: "Enter your account email. We'll send you a 6-digit code.",
+    nentitulliKodiEmail: "If this email has an account, the code was just sent. Check Spam too.",
+    meTelefon: "Is your account a phone number?",
+    meEmail: "Is your account an email?",
     nentitulliKodi:
       "If this number has an email, the code was just sent. Check Spam too.",
     dergoKodin: "Send code",

@@ -24,6 +24,7 @@ type Props = {
   onNumri: (numri: string) => void;
   gabimi?: string | null;
   onSubmitEditing?: () => void;
+  etiketa?: string;
 };
 
 // Numri i telefonit me prefiksin e shtetit: butoni i prefiksit hap një fletë me shtetet, si te
@@ -35,6 +36,7 @@ export default function FushaETelefonit({
   onNumri,
   gabimi,
   onSubmitEditing,
+  etiketa,
 }: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
@@ -45,7 +47,7 @@ export default function FushaETelefonit({
 
   return (
     <View style={styles.fusha}>
-      <Text style={styles.etiketa}>{t("auth.telefoni")}</Text>
+      <Text style={styles.etiketa}>{etiketa ?? t("auth.telefoni")}</Text>
       <View style={styles.rreshti}>
         <Pressable
           accessibilityRole="button"

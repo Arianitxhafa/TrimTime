@@ -1,6 +1,7 @@
 // Studio Burimi · "dergo-kodin": dërgon me email kodin për fjalëkalim të ri.
 //
-// Klienti (pa hyrë) dërgon numrin e telefonit. Nëse llogaria ka email rikuperimi, baza krijon një
+// Klienti (pa hyrë) dërgon email-in e llogarisë ose, te llogaritë e vjetra, numrin e telefonit
+// ({ identiteti } ose { telefoni }). Nëse llogaria ka email, baza krijon një
 // kod 6-shifror (pergatit_kodin_e_rikuperimit) dhe ky funksion ia dërgon me Gmail (SMTP, porta 465).
 // Përgjigjja është gjithmonë e njëjtë, që askush të mos mësojë cilat numra kanë llogari.
 //
@@ -29,11 +30,11 @@ Deno.serve(async (kerkesa) => {
   if (kerkesa.method === "OPTIONS") return new Response("ok", { headers: KOKAT });
   if (kerkesa.method !== "POST") return pergjigju(405);
 
-  let telefoni = "";
+  let identiteti = "";
   let gjuha = "sq";
   try {
     const trupi = await kerkesa.json();
-    telefoni = String(trupi.telefoni ?? "").slice(0, 32);
+    identiteti = String(trupi.identiteti ?? trupi.telefoni ?? "").trim().slice(0, 254);
     gjuha = trupi.gjuha === "en" ? "en" : "sq";
   } catch {
     return pergjigju(400);
@@ -42,7 +43,7 @@ Deno.serve(async (kerkesa) => {
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
-  const { data, error } = await supabase.rpc("pergatit_kodin_e_rikuperimit", { p_telefoni: telefoni });
+  const { data, error } = await supabase.rpc("pergatit_kodin_e_rikuperimit", { p_telefoni: identiteti });
   if (error) {
     console.error("pergatit_kodin_e_rikuperimit", error.message);
     return pergjigju(500);

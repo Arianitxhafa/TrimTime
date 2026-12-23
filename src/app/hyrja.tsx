@@ -13,12 +13,11 @@ import { supabase } from "../lib/supabase";
 import { emailNgaTelefoni, numriNderkombetar, PREFIKSET, type Prefiksi } from "../lib/telefoni";
 import { type Ngjyrat } from "../theme";
 
-// Hyrja: klientët me telefon + fjalëkalim. Stafi dhe llogaritë e vjetra (të krijuara me email)
-// kalojnë te "Hyr me email".
+// Hyrja me email + fjalëkalim. Llogaritë e vjetra me numër telefoni kalojnë te "Hyr me numrin e telefonit".
 export default function Hyrja() {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
-  const [meEmail, setMeEmail] = useState(false);
+  const [meEmail, setMeEmail] = useState(true);
   const [prefiksi, setPrefiksi] = useState<Prefiksi>(PREFIKSET[0]);
   const [numri, setNumri] = useState("");
   const [email, setEmail] = useState("");
@@ -112,15 +111,12 @@ export default function Hyrja() {
         onSubmitEditing={hyr}
         gabimi={provuar ? gabimet.fjalekalimi : null}
       />
-      {meEmail ? (
-        <Link href={{ pathname: "/rivendos", params: { email: email.trim() } }} style={styles.harrove}>
-          {t("auth.harrove")}
-        </Link>
-      ) : (
-        <Link href="/rivendos-me-kod" style={styles.harrove}>
-          {t("auth.harrove")}
-        </Link>
-      )}
+      <Link
+        href={{ pathname: "/rivendos-me-kod", params: meEmail ? { email: email.trim() } : { menyra: "telefon" } }}
+        style={styles.harrove}
+      >
+        {t("auth.harrove")}
+      </Link>
       <Butoni titulli={t("auth.hyr")} onPress={hyr} ngarkohet={ngarkohet} style={styles.butoni} />
       <Pressable
         accessibilityRole="button"

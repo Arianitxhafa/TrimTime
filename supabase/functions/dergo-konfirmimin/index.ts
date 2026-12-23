@@ -3,6 +3,7 @@
 // Aplikacioni e thërret pasi rezervimi/porosia ka dalë me sukses, me sesionin e klientit:
 //   { lloji: "termin", id }  → termini (me të gjitha shërbimet e rezervuara bashkë)
 //   { lloji: "porosi", id }  → porosia nga dyqani
+//   { lloji: "mireseardhje" } → mirëseardhja pas regjistrimit (llogaria u krijua me sukses)
 // Funksioni kontrollon që termini/porosia është e klientit që e thërret, merr email-in e tij
 // (email-i i rikuperimit, ose email-i i llogarisë kur është i vërtetë) dhe e dërgon me Gmail.
 // Pa email, s'dërgon asgjë. Dështimi i email-it nuk e prish rezervimin.
@@ -58,7 +59,8 @@ Deno.serve(async (kerkesa) => {
   } catch {
     return pergjigju({ ok: false }, 400);
   }
-  if (!["termin", "porosi"].includes(lloji) || !/^[0-9a-f-]{36}$/i.test(id)) return pergjigju({ ok: false }, 400);
+  if (!["termin", "porosi", "mireseardhje"].includes(lloji)) return pergjigju({ ok: false }, 400);
+  if (lloji !== "mireseardhje" && !/^[0-9a-f-]{36}$/i.test(id)) return pergjigju({ ok: false }, 400);
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
@@ -80,7 +82,44 @@ Deno.serve(async (kerkesa) => {
   let subjekti = "";
   let rreshtat: string[] = [];
 
-  if (lloji === "termin") {
+  if (lloji === "mireseardhje") {
+    // Vetëm për llogari të sapokrijuara, që thirrja të mos përdoret për të dërguar emaile pa fund.
+    if (Date.now() - new Date(user.created_at).getTime() > 15 * 60 * 1000) return pergjigju({ ok: true, derguar: false });
+    subjekti = en ? "Welcome to Studio Burimi" : "Mirë se erdhe në Studio Burimi";
+    rreshtat = en
+      ? [
+          `Hi ${emri},`,
+          "",
+          "Your Studio Burimi account was created successfully.",
+          "",
+          "In the app you can now:",
+          "· book with your favourite barber in a few taps",
+          "· cancel or change a booking under My bookings",
+          "· order products and pick them up at the studio",
+          "· collect visits and earn rewards",
+          "",
+          `You sign in with this email: ${email}`,
+          "",
+          "See you at the studio!",
+          "Studio Burimi",
+        ]
+      : [
+          `Përshëndetje ${emri},`,
+          "",
+          "Llogaria jote në Studio Burimi u krijua me sukses.",
+          "",
+          "Tani në aplikacion mund të:",
+          "· rezervosh te berberi yt me disa prekje",
+          "· anulosh ose ndryshosh terminin te Terminet e mia",
+          "· porositësh produkte dhe t'i marrësh në Studio",
+          "· mbledhësh vizita dhe të fitosh shpërblime",
+          "",
+          `Hyn me këtë email: ${email}`,
+          "",
+          "Të presim në Studio!",
+          "Studio Burimi",
+        ];
+  } else if (lloji === "termin") {
     const { data: termini } = await db
       .from("terminet")
       .select("id, lokali_id, berberi_id, klienti_id, krijuar_me, statusi")
