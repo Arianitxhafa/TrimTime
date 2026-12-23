@@ -179,9 +179,9 @@ Deno.serve(async (kerkesa) => {
   const derguesi = Deno.env.get("GMAIL_USER");
   const serveri = Deno.env.get("SMTP_HOST") ?? "smtp.gmail.com";
   const porta = Number(Deno.env.get("SMTP_PORT") ?? "465");
-  const perdoruesi = Deno.env.get("SMTP_USER") ?? derguesi;
+  const llogariaSmtp = Deno.env.get("SMTP_USER") ?? derguesi;
   const fjalekalimi = Deno.env.get("SMTP_PASSWORD") ?? Deno.env.get("GMAIL_APP_PASSWORD");
-  if (!derguesi || !perdoruesi || !fjalekalimi) {
+  if (!derguesi || !llogariaSmtp || !fjalekalimi) {
     console.error("Mungojnë sekretet GMAIL_USER dhe GMAIL_APP_PASSWORD (ose SMTP_PASSWORD)");
     return pergjigju({ ok: false }, 500);
   }
@@ -191,7 +191,7 @@ Deno.serve(async (kerkesa) => {
       host: serveri,
       port: porta,
       secure: porta === 465,
-      auth: { user: perdoruesi, pass: fjalekalimi },
+      auth: { user: llogariaSmtp, pass: fjalekalimi },
     });
     await transporti.sendMail({
       from: `"Studio Burimi" <${derguesi}>`,
