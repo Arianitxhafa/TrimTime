@@ -147,7 +147,7 @@ export default function OrariIRezervimit() {
           <Ikona emri={ikonat.konfirmo} madhesia={46} ngjyra={ngjyrat.mbiAri} />
         </Animated.View>
         <Animated.Text style={styles.suksesiTitulli}>
-          {t("rezervimi.suksesTitulli")}
+          {t(studio?.pranimi_automatik ? "rezervimi.suksesTitulli" : "rezervimi.suksesTitulliPritje")}
         </Animated.Text>
         <Animated.Text style={styles.suksesiTeksti}>
           {studio?.pranimi_automatik

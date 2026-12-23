@@ -442,9 +442,10 @@ export const sq = {
     konfirmo: "Konfirmo rezervimin",
     zgjidhOren: "Zgjidh orën",
     suksesTitulli: "Termini u rezervua!",
+    suksesTitulliPritje: "Kërkesa u dërgua!",
     suksesKonfirmuar: "Të presim {{data}} në orën {{ora}}.",
     suksesPritje:
-      "Rezervimi u dërgua për {{data}} në orën {{ora}}. Lokali do ta konfirmojë së shpejti.",
+      "Rezervimi u dërgua për {{data}} në orën {{ora}}. Studio do ta konfirmojë së shpejti.",
     shikoTerminet: "Shiko terminet e mia",
     kthehu: "Kthehu te lokali",
     gabimOraZene: "Kjo orë sapo u zu nga dikush tjetër. Zgjidh një orë tjetër.",

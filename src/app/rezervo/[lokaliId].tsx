@@ -233,7 +233,7 @@ export default function Rezervo() {
         </View>
         <Animated.View style={styles.suksesiTeksti}>
           <Text style={styles.suksesiTitulli}>
-            {t("rezervimi.suksesTitulli")}
+            {t(suksesi.konfirmuar ? "rezervimi.suksesTitulli" : "rezervimi.suksesTitulliPritje")}
           </Text>
           <Text style={styles.suksesiPershkrimi}>
             {suksesi.konfirmuar

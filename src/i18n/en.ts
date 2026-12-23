@@ -446,6 +446,7 @@ export const en: Perkthimet = {
     konfirmo: "Confirm booking",
     zgjidhOren: "Pick a time",
     suksesTitulli: "You're booked!",
+    suksesTitulliPritje: "Request sent!",
     suksesKonfirmuar: "See you {{data}} at {{ora}}.",
     suksesPritje:
       "Your request for {{data}} at {{ora}} was sent. The shop will confirm it soon.",

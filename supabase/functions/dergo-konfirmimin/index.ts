@@ -83,7 +83,7 @@ Deno.serve(async (kerkesa) => {
   if (lloji === "termin") {
     const { data: termini } = await db
       .from("terminet")
-      .select("id, lokali_id, berberi_id, klienti_id, krijuar_me")
+      .select("id, lokali_id, berberi_id, klienti_id, krijuar_me, statusi")
       .eq("id", id)
       .eq("klienti_id", user.id)
       .maybeSingle();
@@ -113,13 +113,26 @@ Deno.serve(async (kerkesa) => {
       return (en && s?.emri_en) || s?.emri || "—";
     });
 
-    subjekti = en
-      ? `Booking confirmed: ${data(fillimi, gjuha)} at ${ora(fillimi)}`
-      : `Termini u rezervua: ${data(fillimi, gjuha)} në ${ora(fillimi)}`;
+    // Termini në pritje nuk paraqitet si i konfirmuar: Studio e konfirmon më vonë.
+    const nePritje = termini.statusi === "ne_pritje";
+    const studio = lokali?.emri ?? "Studio Burimi";
+    subjekti = nePritje
+      ? en
+        ? `Booking request sent: ${data(fillimi, gjuha)} at ${ora(fillimi)}`
+        : `Kërkesa për termin u dërgua: ${data(fillimi, gjuha)} në ${ora(fillimi)}`
+      : en
+        ? `Booking confirmed: ${data(fillimi, gjuha)} at ${ora(fillimi)}`
+        : `Termini u konfirmua: ${data(fillimi, gjuha)} në ${ora(fillimi)}`;
     rreshtat = [
       en ? `Hi ${emri},` : `Përshëndetje ${emri},`,
       "",
-      en ? `Your booking at ${lokali?.emri ?? "Studio Burimi"} was made successfully.` : `Termini yt te ${lokali?.emri ?? "Studio Burimi"} u rezervua me sukses.`,
+      nePritje
+        ? en
+          ? `Your booking request at ${studio} was sent. It isn't confirmed yet: you'll see it as Confirmed in the app once ${studio} accepts it.`
+          : `Kërkesa jote për termin te ${studio} u dërgua. Ende nuk është e konfirmuar: kur ${studio} ta pranojë, e sheh si të konfirmuar në aplikacion.`
+        : en
+          ? `Your booking at ${studio} is confirmed.`
+          : `Termini yt te ${studio} është i konfirmuar.`,
       "",
       `${en ? "Date" : "Data"}: ${data(fillimi, gjuha)}`,
       `${en ? "Time" : "Ora"}: ${ora(fillimi)}–${ora(lista[lista.length - 1].mbaron_me)}`,
