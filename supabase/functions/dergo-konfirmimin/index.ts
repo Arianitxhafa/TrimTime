@@ -7,7 +7,8 @@
 // (email-i i rikuperimit, ose email-i i llogarisë kur është i vërtetë) dhe e dërgon me Gmail.
 // Pa email, s'dërgon asgjë. Dështimi i email-it nuk e prish rezervimin.
 //
-// Sekretet (Supabase → Edge Functions → Secrets): GMAIL_USER, GMAIL_APP_PASSWORD.
+// Sekretet (Supabase → Edge Functions → Secrets): GMAIL_USER, GMAIL_APP_PASSWORD,
+// ose për Brevo SMTP_HOST, SMTP_USER, SMTP_PASSWORD (shih dergo-kodin).
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import nodemailer from "npm:nodemailer@6.9.16";
@@ -174,19 +175,23 @@ Deno.serve(async (kerkesa) => {
     ];
   }
 
+  // Gmail direkt (GMAIL_APP_PASSWORD) ose një shërbim SMTP si Brevo (SMTP_HOST, SMTP_USER, SMTP_PASSWORD).
   const derguesi = Deno.env.get("GMAIL_USER");
-  const fjalekalimi = Deno.env.get("GMAIL_APP_PASSWORD");
-  if (!derguesi || !fjalekalimi) {
-    console.error("Mungojnë sekretet GMAIL_USER / GMAIL_APP_PASSWORD");
+  const serveri = Deno.env.get("SMTP_HOST") ?? "smtp.gmail.com";
+  const porta = Number(Deno.env.get("SMTP_PORT") ?? "465");
+  const perdoruesi = Deno.env.get("SMTP_USER") ?? derguesi;
+  const fjalekalimi = Deno.env.get("SMTP_PASSWORD") ?? Deno.env.get("GMAIL_APP_PASSWORD");
+  if (!derguesi || !perdoruesi || !fjalekalimi) {
+    console.error("Mungojnë sekretet GMAIL_USER dhe GMAIL_APP_PASSWORD (ose SMTP_PASSWORD)");
     return pergjigju({ ok: false }, 500);
   }
 
   try {
     const transporti = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-      auth: { user: derguesi, pass: fjalekalimi },
+      host: serveri,
+      port: porta,
+      secure: porta === 465,
+      auth: { user: perdoruesi, pass: fjalekalimi },
     });
     await transporti.sendMail({
       from: `"Studio Burimi" <${derguesi}>`,
