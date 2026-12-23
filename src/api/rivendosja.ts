@@ -60,3 +60,14 @@ export async function rivendosMeKod(identiteti: string, kodi: string, fjalekalim
   if (error) throw error;
   return data as PergjigjaERivendosjes;
 }
+
+export type PergjigjaEKalimit = "ok" | "email_gabim" | "email_i_zene" | "jo_telefon";
+
+// Llogaria e vjetër me numër telefoni bëhet llogari me email (shih migrimin 20261223100000).
+// Pas kalimit rifreskohet sesioni, që aplikacioni ta shohë email-in e ri të llogarisë.
+export async function kaloNeEmail(email: string): Promise<PergjigjaEKalimit> {
+  const { data, error } = await supabase.rpc("kalo_ne_email", { p_email: email.trim().toLowerCase() });
+  if (error) throw error;
+  if (data === "ok") await supabase.auth.refreshSession();
+  return data as PergjigjaEKalimit;
+}
