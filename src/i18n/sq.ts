@@ -132,7 +132,11 @@ export const sq = {
     kartat: "Kartat e besnikërisë",
     teDhenat: "Të dhënat e mia",
     telefoni: "Telefoni",
-    telefoniTeksti: "Lokali e përdor vetëm për t'ju kontaktuar për terminin.",
+    telefoniTeksti: "Studio e përdor vetëm për të të kontaktuar për terminin.",
+    emailILlogarise: "Email-i i llogarisë",
+    kaloNeEmailShenim:
+      "Llogaria jote është me numër telefoni. Shto email-in: prej tani hyn me email dhe të njëjtin fjalëkalim, si llogaritë e reja.",
+    gabimEmailIZene: "Ky email ka tashmë një llogari tjetër. Shkruaj një email tjetër.",
     gabimTelefoni: "Shkruaj një numër telefoni të vlefshëm.",
     ruaj: "Ruaj",
     jeBerber: "Punon te Studio Burimi? Bashkohu me kod",

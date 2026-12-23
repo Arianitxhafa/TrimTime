@@ -137,7 +137,11 @@ export const en: Perkthimet = {
     kartat: "Loyalty cards",
     teDhenat: "My details",
     telefoni: "Phone",
-    telefoniTeksti: "Shops only use it to contact you about your appointment.",
+    telefoniTeksti: "The studio only uses it to contact you about your appointment.",
+    emailILlogarise: "Account email",
+    kaloNeEmailShenim:
+      "Your account uses a phone number. Add your email: from now on you sign in with email and the same password, like new accounts.",
+    gabimEmailIZene: "This email already has another account. Enter a different email.",
     gabimTelefoni: "Enter a valid phone number.",
     ruaj: "Save",
     jeBerber: "Work at Studio Burimi? Join with a code",
