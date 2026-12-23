@@ -92,7 +92,7 @@ export default function MenaxhoStafin() {
               <Text style={styles.ftesaTeksti}>{t("stafi.ftoTeksti")}</Text>
               <Butoni
                 titulli={t("stafi.ndaj")}
-                ikona={ikonat.klientet}
+                ikona={ikonat.ndaj}
                 onPress={() =>
                   Share.share({
                     message: t("stafi.mesazhiNdarjes", { lokali: lokali.emri, kodi: fto.data.kodi }),
