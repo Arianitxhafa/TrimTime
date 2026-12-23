@@ -12,11 +12,12 @@ import { prekja } from "../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import HyrjaMeRadhe from "../components/HyrjaMeRadhe";
 import EkraniINgarkimit from "../components/EkraniINgarkimit";
-import { useEmailIRikuperimit, useRuajEmailinERikuperimit } from "../api/rivendosja";
+import { kaloNeEmail, useEmailIRikuperimit } from "../api/rivendosja";
 import { emailIVlefshem } from "../lib/gabimetEAuth";
 import { eshteEmailITelefonit, telefoniNgaEmaili } from "../lib/telefoni";
 
-// Emri, telefoni dhe email-i i rikuperimit (për fjalëkalimin e harruar te llogaritë me telefon).
+// Emri dhe telefoni. Llogaritë e vjetra me numër telefoni shtojnë këtu email-in dhe kalojnë në
+// hyrje me email, si llogaritë e reja (kalo_ne_email).
 export default function ProfiliIm() {
   const rikuperimi = useEmailIRikuperimit();
   if (rikuperimi.isPending) return <EkraniINgarkimit pyetjet={[rikuperimi]} />;
@@ -30,7 +31,6 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
   const [emri, setEmri] = useState(profili?.emri || (emriIShfaqur.includes("@") ? "" : emriIShfaqur));
   const [telefoni, setTelefoni] = useState(profili?.telefoni ?? "");
   const [email, setEmail] = useState(emailIRikuperimit);
-  const ruajEmailin = useRuajEmailinERikuperimit();
   const meTelefon = eshteEmailITelefonit(sesioni?.user.email);
   const [provuar, setProvuar] = useState(false);
   const [ngarkohet, setNgarkohet] = useState(false);
@@ -49,7 +49,11 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
     setNgarkohet(true);
     try {
       await ruajProfilin({ emri: emri.trim(), telefoni: telefoni.trim() || null });
-      if (meTelefon && email.trim() !== emailIRikuperimit) await ruajEmailin.mutateAsync(email.trim() || null);
+      if (meTelefon && email.trim()) {
+        const pergjigja = await kaloNeEmail(email);
+        if (pergjigja === "email_i_zene") return setGabimi(t("profili.gabimEmailIZene"));
+        if (pergjigja === "email_gabim") return setGabimi(t("auth.gabimEmail"));
+      }
       prekja.sukses();
       router.back();
     } catch {
@@ -93,7 +97,7 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
         {meTelefon ? (
           <>
             <FushaTekstit
-              etiketa={t("rivendosja.emailOpsional")}
+              etiketa={t("profili.emailILlogarise")}
               ikona={ikonat.email}
               value={email}
               onChangeText={setEmail}
@@ -104,7 +108,7 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
               textContentType="emailAddress"
               gabimi={provuar ? gabimet.email : null}
             />
-            <Text style={styles.shenim}>{t("rivendosja.emailShenim")}</Text>
+            <Text style={styles.shenim}>{t("profili.kaloNeEmailShenim")}</Text>
           </>
         ) : null}
         <Butoni titulli={t("profili.ruaj")} onPress={ruaj} ngarkohet={ngarkohet} />
