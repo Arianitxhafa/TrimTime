@@ -30,7 +30,8 @@ import { useAuth } from "../../context/AuthContext";
 import { FOTO_E_LOKALIT } from "../../lib/studio";
 import ZgjedhesiIDites from "../../components/ZgjedhesiIDites";
 import { useStilet, useTema } from "../../context/TemaContext";
-import { dataISO, ditetEArdhshme, formatoDaten } from "../../lib/datat";
+import { ditetEArdhshme, formatoDaten, ngaISO } from "../../lib/datat";
+import { useSot } from "../../hooks/useSot";
 import { formatoCmimin } from "../../lib/formatimi";
 import { STATUSET, type StatusiTerminit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
@@ -64,8 +65,11 @@ export default function Sot() {
     ? ""
     : emriIShfaqur.split(" ")[0];
 
-  const ditet = useMemo(() => ditetEArdhshme(14), []);
-  const [data, setData] = useState(ditet[0]);
+  const sot = useSot();
+  const ditet = useMemo(() => ditetEArdhshme(14, ngaISO(sot)), [sot]);
+  const [data, setData] = useState(sot);
+  // Ka ndërruar dita me aplikacionin hapur: kalon vetë te dita e re.
+  if (data < sot) setData(sot);
   const [filtri, setFiltri] = useState<Filtri>("te_gjitha");
   const [kerkimi, setKerkimi] = useState("");
 
@@ -82,7 +86,7 @@ export default function Sot() {
   const iRadhes = lista.find(
     (x) =>
       (x.statusi === "konfirmuar" || x.statusi === "ne_pritje") &&
-      (data !== dataISO(new Date()) || x.fillon_me >= tani),
+      (data !== sot || x.fillon_me >= tani),
   );
 
   const teFiltruara = useMemo(() => {

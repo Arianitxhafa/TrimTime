@@ -1,4 +1,5 @@
-import { onlineManager } from "@tanstack/react-query";
+import { focusManager, onlineManager } from "@tanstack/react-query";
+import { AppState, Platform } from "react-native";
 import * as Network from "expo-network";
 import { useSyncExternalStore } from "react";
 
@@ -28,4 +29,12 @@ export function useEshteOnline(): boolean {
     () => onlineManager.isOnline(),
     () => true,
   );
+}
+
+// Kur aplikacioni kthehet nga sfondi, të dhënat e vjetra rifreskohen vetë. Në telefon React Query s'e
+// di vetë këtë (në web e kupton nga dritarja e shfletuesit).
+if (Platform.OS !== "web") {
+  AppState.addEventListener("change", (gjendja) => {
+    focusManager.setFocused(gjendja === "active");
+  });
 }

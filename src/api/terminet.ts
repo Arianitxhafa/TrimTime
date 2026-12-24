@@ -1,3 +1,4 @@
+import { AppState } from "react-native";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
@@ -316,22 +317,28 @@ export function useTerminetLiveILokalit(lokaliId: string | undefined) {
 
   useEffect(() => {
     if (!lokaliId) return;
+    const rifresko = () => {
+      klienti.invalidateQueries({ queryKey: ["terminet-e-lokalit", lokaliId] });
+      klienti.invalidateQueries({ queryKey: ["terminet-e-periudhes", lokaliId] });
+      klienti.invalidateQueries({ queryKey: ["klientet", lokaliId] });
+      klienti.invalidateQueries({ queryKey: ["analitika", lokaliId] });
+      klienti.invalidateQueries({ queryKey: ["oraret-e-lira"] });
+    };
     const kanali = supabase
       .channel(`terminet-${lokaliId}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "terminet", filter: `lokali_id=eq.${lokaliId}` },
-        () => {
-          klienti.invalidateQueries({ queryKey: ["terminet-e-lokalit", lokaliId] });
-          klienti.invalidateQueries({ queryKey: ["terminet-e-periudhes", lokaliId] });
-          klienti.invalidateQueries({ queryKey: ["klientet", lokaliId] });
-          klienti.invalidateQueries({ queryKey: ["analitika", lokaliId] });
-          klienti.invalidateQueries({ queryKey: ["oraret-e-lira"] });
-        },
+        rifresko,
       )
       .subscribe();
+    // Në sfond telefoni e ndërpret lidhjen live, ndaj ndryshimet e humbura merren sapo hapet sërish.
+    const abonimi = AppState.addEventListener("change", (gjendja) => {
+      if (gjendja === "active") rifresko();
+    });
 
     return () => {
+      abonimi.remove();
       supabase.removeChannel(kanali);
     };
   }, [lokaliId, klienti]);
