@@ -13,8 +13,8 @@ export const FOTO_E_LOKALIT = require("../../assets/studio/lokali.jpg");
 // onboarding-u i kanë gati pa internet. Fotot që stafi ngarkon te Portofoli shfaqen te "Punimet".
 export const FOTOT_E_STUDIOS = [
   require("../../assets/studio/lokali.jpg"),
-  require("../../assets/studio/punim-1.jpg"),
+  require("../../assets/studio/qethja-1.jpg"),
   require("../../assets/studio/punim-2.jpg"),
   require("../../assets/studio/punim-3.jpg"),
-  require("../../assets/studio/punim-4.jpg"),
+  require("../../assets/studio/qethja-4.jpg"),
 ] as const;
