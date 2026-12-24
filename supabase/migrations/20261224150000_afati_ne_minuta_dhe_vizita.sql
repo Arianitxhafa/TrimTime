@@ -1,7 +1,7 @@
 -- Studio Burimi · afati i anulimit në minuta dhe një kartë për vizitë
 --
 -- 1. Afati i anulimit ishte vetëm me orë të plota (2 orë). Tani ruhet në minuta dhe fillon me
---    30 minuta; pronari e ndryshon te Menaxho. Kolona e vjetër anulimi_deri_ore mbetet vetëm për
+--    60 minuta (1 orë); pronari e ndryshon te Menaxho. Kolona e vjetër anulimi_deri_ore mbetet vetëm për
 --    versionet e vjetra të aplikacionit dhe s'përdoret më nga serveri.
 -- 2. terminet_e_mia kthen edhe `vizita`, që aplikacioni t'i shfaqë shërbimet e rezervuara bashkë
 --    si një termin të vetëm.
@@ -10,7 +10,7 @@
 begin;
 
 alter table public.lokalet
-  add column if not exists anulimi_deri_min integer not null default 30
+  add column if not exists anulimi_deri_min integer not null default 60
     check (anulimi_deri_min between 0 and 4320);
 
 -- Pamja që lexon aplikacioni: kolona e re shtohet në fund, të tjerat mbeten si ishin.
@@ -262,5 +262,5 @@ grant execute on function public.terminet_e_mia() to authenticated, service_role
 
 commit;
 
--- Kontrolli: pritet 30.
+-- Kontrolli: pritet 60.
 select anulimi_deri_min from public.lokalet;
