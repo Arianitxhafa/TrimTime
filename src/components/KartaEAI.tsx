@@ -33,7 +33,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderWidth: 1,
       borderColor: ngjyrat.ari,
       padding: hapesira.lg,
-      gap: hapesira.md,
+      gap: hapesira.lg,
     },
     koka: {
       flexDirection: "row",

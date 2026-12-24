@@ -175,50 +175,54 @@ export default function ShtoTermin() {
             />
           )}
 
-          <KartaEAI
-            titulli={t("asistenti.stafiTerminTitulli")}
-            pershkrimi={t("asistenti.stafiTerminTeksti")}
-          >
-            <FushaTekstit
-              etiketa={t("asistenti.kerkesa")}
-              value={fjalet}
-              onChangeText={setFjalet}
-              placeholder={t("asistenti.stafiTerminShembull")}
-              maxLength={400}
-              shumeRreshta
-            />
-            <Butoni
-              titulli={t("asistenti.ploteso")}
-              ikona={ikonat.asistenti}
-              varianti="dytesor"
-              ngarkohet={plotesoMeAI.isPending}
-              joAktiv={!fjalet.trim()}
-              onPress={() => plotesoNgaFjalet()}
-            />
-            {/* Me zë: stafi dikton terminin dhe AI e plotëson formularin. */}
-            {aiAktiv ? (
-              <ButoniIZerit
-                onTeksti={plotesoNgaFjalet}
-                joAktiv={plotesoMeAI.isPending}
+          <View style={styles.kartaEAI}>
+            <KartaEAI
+              titulli={t("asistenti.stafiTerminTitulli")}
+              pershkrimi={t("asistenti.stafiTerminTeksti")}
+            >
+              <View style={styles.fushaEAI}>
+                <FushaTekstit
+                  etiketa={t("asistenti.kerkesa")}
+                  value={fjalet}
+                  onChangeText={setFjalet}
+                  placeholder={t("asistenti.stafiTerminShembull")}
+                  maxLength={400}
+                  shumeRreshta
+                />
+              </View>
+              <Butoni
+                titulli={t("asistenti.ploteso")}
+                ikona={ikonat.asistenti}
+                varianti="dytesor"
+                ngarkohet={plotesoMeAI.isPending}
+                joAktiv={!fjalet.trim()}
+                onPress={() => plotesoNgaFjalet()}
               />
-            ) : null}
-            {plotesoMeAI.isError ? (
-              <GabimiIFormes
-                mesazhi={mesazhiIAsistentit(
-                  plotesoMeAI.error,
-                  t,
-                  eshteOnline(),
-                )}
-              />
-            ) : null}
-            {plotesoMeAI.data ? (
-              <Text style={styles.kuptova}>
-                {plotesoMeAI.data.e_qarte
-                  ? `${t("asistenti.kuptova")} ${plotesoMeAI.data.kuptova} ${t("asistenti.kontrollo")}`
-                  : t("asistenti.paKuptova")}
-              </Text>
-            ) : null}
-          </KartaEAI>
+              {/* Me zë: stafi dikton terminin dhe AI e plotëson formularin. */}
+              {aiAktiv ? (
+                <ButoniIZerit
+                  onTeksti={plotesoNgaFjalet}
+                  joAktiv={plotesoMeAI.isPending}
+                />
+              ) : null}
+              {plotesoMeAI.isError ? (
+                <GabimiIFormes
+                  mesazhi={mesazhiIAsistentit(
+                    plotesoMeAI.error,
+                    t,
+                    eshteOnline(),
+                  )}
+                />
+              ) : null}
+              {plotesoMeAI.data ? (
+                <Text style={styles.kuptova}>
+                  {plotesoMeAI.data.e_qarte
+                    ? `${t("asistenti.kuptova")} ${plotesoMeAI.data.kuptova} ${t("asistenti.kontrollo")}`
+                    : t("asistenti.paKuptova")}
+                </Text>
+              ) : null}
+            </KartaEAI>
+          </View>
 
           <FushaTekstit
             etiketa={t("terminIRi.klienti")}
@@ -378,6 +382,14 @@ export default function ShtoTermin() {
 
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
+    // Karta e AI-së ndahet qartë nga forma poshtë saj.
+    kartaEAI: {
+      marginBottom: hapesira.xxl,
+    },
+    // Fusha e ka hapësirën e vet poshtë; pa këtë do t'i shtohej edhe ajo e kartës.
+    fushaEAI: {
+      marginBottom: -hapesira.lg,
+    },
     kuptova: {
       color: ngjyrat.tekstiDyte,
       fontSize: 14,
@@ -396,13 +408,13 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontSize: 13,
       fontWeight: "700",
       marginTop: hapesira.sm,
-      marginBottom: hapesira.sm,
+      marginBottom: hapesira.md,
     },
     zgjedhjet: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: hapesira.sm,
-      marginBottom: hapesira.md,
+      gap: hapesira.md,
+      marginBottom: hapesira.xl,
     },
     zgjedhja: {
       paddingHorizontal: 14,
@@ -430,7 +442,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.mbiAri,
     },
     ditet: {
-      marginBottom: hapesira.md,
+      marginBottom: hapesira.lg,
     },
     gabimi: {
       color: ngjyrat.rrezik,
@@ -440,7 +452,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginBottom: hapesira.md,
     },
     shenime: {
-      marginTop: hapesira.lg,
+      marginTop: hapesira.xl,
     },
     fundi: {
       flexDirection: "row",
