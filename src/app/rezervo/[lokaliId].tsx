@@ -53,7 +53,7 @@ import type { OraELire } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { emriNeGjuhe, qytetiNeGjuhe } from "../../lib/emratNeGjuhe";
 
-const DITET_PERPARA = 14;
+const DITET_PERPARA = 30;
 
 type Suksesi = {
   data: string;

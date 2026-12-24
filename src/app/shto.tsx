@@ -65,7 +65,7 @@ export default function ShtoTermin() {
   const stafi = useStafi(lokaliId);
   const shto = useShtoTerminNgaStafi();
 
-  const ditet = useMemo(() => ditetEArdhshme(14), []);
+  const ditet = useMemo(() => ditetEArdhshme(30), []);
   const [klienti, setKlienti] = useState(parametrat.emri ?? "");
   const [telefoni, setTelefoni] = useState(parametrat.telefoni ?? "");
   const [sherbimiId, setSherbimiId] = useState<string | null>(null);

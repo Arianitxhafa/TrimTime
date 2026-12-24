@@ -41,7 +41,7 @@ function Zgjedhja({ termini }: { termini: TerminiIKlientit }) {
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const riplanifiko = useRiplanifikoTerminin();
-  const ditet = useMemo(() => ditetEArdhshme(14), []);
+  const ditet = useMemo(() => ditetEArdhshme(30), []);
   const [data, setData] = useState(
     ditet.includes(termini.data_lokale) ? termini.data_lokale : ditet[0],
   );
