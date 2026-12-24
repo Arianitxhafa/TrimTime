@@ -22,7 +22,7 @@ Mund ta fshish llogarinë kurdo te Cilësimet → Fshi llogarinë. Të dhënat e
 
 ## Asistenti AI
 
-“Rezervo me fjalë” e kupton kërkesën në telefon. Vetëm kur asistenti AI është aktiv, teksti ose selfie dërgohen te Google Gemini vetëm për përgjigjen dhe nuk ruhen nga Studio Burimi; në planin falas Google mund t'i përdorë për të përmirësuar shërbimet e veta. Stafi e përdor AI për të shtuar termine me fjalë, për brifingun e ditës (pa emra klientësh) dhe për të sugjeruar përgjigje te vlerësimet.
+“Rezervo me fjalë” e kupton kërkesën në telefon. Vetëm kur asistenti AI është aktiv, teksti ose selfie dërgohen te Google Gemini vetëm për përgjigjen dhe nuk ruhen nga Studio Burimi; në planin falas Google mund t'i përdorë për të përmirësuar shërbimet e veta. Stafi e përdor AI për të shtuar termine me fjalë (dërgohet teksti që shkruan ose dikton, edhe emri dhe telefoni i klientit nëse i përmend), për brifingun e ditës (pa emra klientësh) dhe për të sugjeruar përgjigje te vlerësimet.
 
 ## Email-i dhe njoftimet
 
@@ -52,7 +52,7 @@ You can delete your account any time in Settings → Delete account. Your data i
 
 ## AI assistant
 
-“Book in your own words” understands your request on your phone. Only when the AI assistant is on are your text or selfie sent to Google Gemini, just for the answer, and Studio Burimi doesn't store them; on the free plan Google may use them to improve its services. Staff use AI to add bookings in their own words, for the daily briefing (without client names) and to suggest replies to reviews.
+“Book in your own words” understands your request on your phone. Only when the AI assistant is on are your text or selfie sent to Google Gemini, just for the answer, and Studio Burimi doesn't store them; on the free plan Google may use them to improve its services. Staff use AI to add bookings in their own words (the text they type or dictate is sent, including the client's name and phone if they mention them), for the daily briefing (without client names) and to suggest replies to reviews.
 
 ## Email and notifications
 

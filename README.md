@@ -19,7 +19,7 @@ Projekt i lëndës **Zhvillimi i aplikacioneve mobile** (Universiteti "Isa Bolet
 - **Terminet e mia:** të ardhshmet dhe të kaluarat, anulimi dhe ndryshimi i orës brenda afatit, kujtesat 24 orë dhe 2 orë para.
 - **Dyqani:** produktet me kërkim, kategori dhe renditje, shporta, porosia (merret dhe paguhet në Studio) dhe *Porositë e mia*.
 - **Harta:** rruga më e shkurtër deri te Studio, me kohën dhe distancën me makinë dhe në këmbë krah për krah; “Nis” e drejton klientin brenda aplikacionit, me kthesat dhe me zë.
-- **Njoftimet:** push dhe email kur Studio e konfirmon, e anulon ose e zhvendos terminin.
+- **Njoftimet:** push dhe email kur Studio e konfirmon, e anulon ose e zhvendos terminin, dhe kur porosia është gati ose anulohet. Stafi njoftohet për kërkesat dhe porositë e reja.
 - **Vlerësimet:** 1–5 yje dhe koment pas terminit; njoftim një orë pasi mbaron termini.
 - **Cilësimet:** gjuha (shqip/anglisht), tema (e çelët/e errët), porositë, fjalëkalimi, njoftimet, fshirja e llogarisë, privatësia.
 
@@ -106,7 +106,7 @@ Emrat në kod, skedarët dhe commit-et janë në shqip.
 
 Gjatë zhvillimit kemi përdorur **Claude Code (Anthropic)** si asistent programimi: për të shkruar dhe rishikuar kodin, migrimet SQL, tekstet dhe këtë README, sipas kërkesave tona. Çdo ndryshim e kemi provuar në telefon (Expo Go) dhe e kemi kontrolluar me TypeScript dhe lint para commit-it. Vendimet për produktin (çka bën aplikacioni, dizajni, rrjedha e rezervimit) janë tonat, në bazë të bisedave me Studio Burimin.
 
-Brenda aplikacionit, AI përdoret te **Asistenti** i klientit dhe te ndihmësit e stafit (Google Gemini, përmes Edge Function, me kufi ditor për çdo përdorues). Teksti ose fotoja dërgohen vetëm për përgjigjen dhe Studio nuk i ruan; emrat e klientëve nuk i dërgohen kurrë AI-së.
+Brenda aplikacionit, AI përdoret te **Asistenti** i klientit dhe te ndihmësit e stafit (Google Gemini, përmes Edge Function, me kufi ditor për çdo përdorues). Teksti ose fotoja dërgohen vetëm për përgjigjen dhe Studio nuk i ruan; brifingu i ditës i lexon terminet pa emra klientësh. Te “Shto me fjalë” dërgohet teksti që shkruan ose dikton stafi, edhe emri dhe telefoni i klientit nëse i përmend.
 
 ---
 

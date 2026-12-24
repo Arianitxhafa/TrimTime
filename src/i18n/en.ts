@@ -183,7 +183,7 @@ export const en: Perkthimet = {
       'You can delete your account any time in Settings → Delete account. Your data is deleted permanently; past appointments stay with the shop only as "Deleted account".',
     aiTitulli: "AI assistant",
     aiTeksti:
-      "“Book in your own words” understands your request on your phone. Only when the AI assistant is on are your text or selfie sent to Google Gemini, just for the answer, and Studio Burimi doesn't store them; on the free plan Google may use them to improve its services. Staff use AI to add bookings in their own words, for the daily briefing (without client names) and to suggest replies to reviews.",
+      "“Book in your own words” understands your request on your phone. Only when the AI assistant is on are your text or selfie sent to Google Gemini, just for the answer, and Studio Burimi doesn't store them; on the free plan Google may use them to improve its services. Staff use AI to add bookings in their own words (the text they type or dictate is sent, including the client's name and phone if they mention them), for the daily briefing (without client names) and to suggest replies to reviews.",
     osmTitulli: "Shops",
     osmTeksti:
       "Data for shops that haven't signed up themselves comes from © OpenStreetMap contributors (ODbL) and the public Numrat.com directory.",

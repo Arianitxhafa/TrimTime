@@ -179,7 +179,7 @@ export const sq = {
       'Mund ta fshish llogarinë kurdo te Cilësimet → Fshi llogarinë. Të dhënat e tua fshihen përgjithmonë; terminet e kaluara mbeten te lokali vetëm si "Llogari e fshirë".',
     aiTitulli: "Asistenti AI",
     aiTeksti:
-      "“Rezervo me fjalë” e kupton kërkesën në telefon. Vetëm kur asistenti AI është aktiv, teksti ose selfie dërgohen te Google Gemini vetëm për përgjigjen dhe nuk ruhen nga Studio Burimi; në planin falas Google mund t'i përdorë për të përmirësuar shërbimet e veta. Stafi e përdor AI për të shtuar termine me fjalë, për brifingun e ditës (pa emra klientësh) dhe për të sugjeruar përgjigje te vlerësimet.",
+      "“Rezervo me fjalë” e kupton kërkesën në telefon. Vetëm kur asistenti AI është aktiv, teksti ose selfie dërgohen te Google Gemini vetëm për përgjigjen dhe nuk ruhen nga Studio Burimi; në planin falas Google mund t'i përdorë për të përmirësuar shërbimet e veta. Stafi e përdor AI për të shtuar termine me fjalë (dërgohet teksti që shkruan ose dikton, edhe emri dhe telefoni i klientit nëse i përmend), për brifingun e ditës (pa emra klientësh) dhe për të sugjeruar përgjigje te vlerësimet.",
     osmTitulli: "Lokalet",
     osmTeksti:
       "Të dhënat e lokaleve që nuk janë regjistruar vetë vijnë nga © OpenStreetMap contributors (ODbL) dhe nga katalogu publik Numrat.com.",
