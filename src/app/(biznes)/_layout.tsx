@@ -1,27 +1,23 @@
 import Tabet from "../../components/Tabet";
 import { useTranslation } from "react-i18next";
+import { useNdryshimetEAfert } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import { usePromocionet } from "../../api/promocionet";
 import { useSherbimet } from "../../api/sherbimet";
-import {
-  useTerminetELokalit,
-  useTerminetLiveILokalit,
-} from "../../api/terminet";
+import { useTerminetLiveILokalit } from "../../api/terminet";
 import { ikonat } from "../../components/Ikona";
-import { dataISO } from "../../lib/datat";
 
 export default function BiznesLayout() {
   const { t } = useTranslation();
 
-  // Rezervimet e sotme që presin konfirmim shfaqen si numër mbi tab-in Sot, në kohë reale.
+  // Rezervimet e ardhshme (të çdo dite) që presin konfirmim shfaqen si numër mbi tab-in Sot, në kohë reale.
   const lokaliIm = useLokaliIm();
   const lokaliId = lokaliIm.data?.lokali.id;
-  const terminetESotme = useTerminetELokalit(lokaliId, dataISO(new Date()));
   useTerminetLiveILokalit(lokaliId);
   // Shërbimet ngarkohen këtu që emrat e tyre në anglisht të njihen në çdo tab.
   useSherbimet(lokaliId);
   usePromocionet(lokaliId);
-  const nePritje = (terminetESotme.data ?? []).filter(
+  const nePritje = useNdryshimetEAfert(lokaliId).filter(
     (x) => x.statusi === "ne_pritje",
   ).length;
 
