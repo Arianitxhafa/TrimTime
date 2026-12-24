@@ -1,9 +1,10 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { t as perkthe } from "i18next";
 import Constants from "expo-constants";
-import { Stack, type ErrorBoundaryProps } from "expo-router";
+import { router, Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import { merrFtesenNePritje } from "../lib/ftesaNePritje";
 import { useEffect, useRef } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -90,6 +91,15 @@ function Navigimi() {
     if (!perdoruesiPerNjoftime) return;
     // Pak pas hyrjes, që pyetja të dalë mbi Ballinën dhe jo mbi splash screen-in.
     const k = setTimeout(() => void pyetPerNjoftimet().catch(() => {}), 800);
+    return () => clearTimeout(k);
+  }, [perdoruesiPerNjoftime]);
+
+  // Berberi që shkroi kodin e ftesës te hyrja/regjistrimi: pas hyrjes hapet "Bashkohu me stafin".
+  useEffect(() => {
+    if (!perdoruesiPerNjoftime) return;
+    const kodi = merrFtesenNePritje();
+    if (!kodi) return;
+    const k = setTimeout(() => router.push({ pathname: "/bashkohu", params: { kodi } }), 400);
     return () => clearTimeout(k);
   }, [perdoruesiPerNjoftime]);
 
