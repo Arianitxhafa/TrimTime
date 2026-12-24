@@ -89,7 +89,7 @@ export default function Vleresimet() {
         vleresimet.isFetchingNextPage ? (
           <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
         ) : ngaGoogle.length > 0 ? (
-          <View style={{ marginTop: hapesira.xl }}>
+          <View style={{ marginTop: hapesira.xxl }}>
             <VleresimetNgaGoogle vleresimet={ngaGoogle} />
           </View>
         ) : undefined

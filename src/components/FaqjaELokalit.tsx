@@ -695,9 +695,16 @@ function VleresimetEFundit({
           ))}
         </View>
       )}
-      <View style={styles.vleresimet}>
-        <VleresimetNgaGoogle vleresimet={ngaGoogle} />
-      </View>
+      {ngaGoogle.length > 0 ? (
+        <View
+          style={[
+            styles.vleresimet,
+            teFundit.length > 0 && styles.vleresimetNgaGoogle,
+          ]}
+        >
+          <VleresimetNgaGoogle vleresimet={ngaGoogle} />
+        </View>
+      ) : null}
     </>
   );
 }
@@ -952,6 +959,10 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.ari,
       fontSize: 14,
       fontWeight: "700",
+    },
+    // "Nga Google" ndahet qartë nga vlerësimet e aplikacionit sipër.
+    vleresimetNgaGoogle: {
+      marginTop: hapesira.xxl,
     },
     vleresimet: {
       gap: hapesira.md,
