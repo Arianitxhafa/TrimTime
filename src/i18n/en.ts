@@ -532,6 +532,8 @@ export const en: Perkthimet = {
     kerko: "Search client or service",
     teGjitha: "All",
     orariIDites: "Day schedule",
+    neDitetETjera: "On other days",
+    shfaqTeGjitha: "Show all",
     asnjePerputhet: "No appointments match",
     provoKerkim: "Try another search or clear the filters.",
     paTermine: "No appointments",

@@ -24,6 +24,7 @@ import Butoni from "../../components/Butoni";
 import Ikona, { ikonat } from "../../components/Ikona";
 import KartaTerminit from "../../components/KartaTerminit";
 import LogoStudio from "../../components/LogoStudio";
+import NeDitetETjera from "../../components/NeDitetETjera";
 import ShiritiIBerberit from "../../components/ShiritiIBerberit";
 import { useAuth } from "../../context/AuthContext";
 import { FOTO_E_LOKALIT } from "../../lib/studio";
@@ -159,6 +160,8 @@ export default function Sot() {
       <View style={styles.ditet}>
         <ZgjedhesiIDites ditet={ditet} zgjedhur={data} onZgjidh={setData} />
       </View>
+
+      <NeDitetETjera lokaliId={lokali.id} dataEHapur={data} />
 
       {iRadhes ? (
         <Animated.View>

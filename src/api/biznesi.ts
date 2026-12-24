@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { dataISO, shtoDite } from "../lib/datat";
 import { shkurtoOren } from "../lib/formatimi";
 import { supabase } from "../lib/supabase";
 import { bashkoHistorikun, bashkoKalendarin } from "../lib/vizitat";
@@ -28,6 +29,37 @@ export function useTerminetEPeriudhes(lokaliId: string | undefined, nga: string,
     },
     select: (terminet) => bashkoKalendarin(terminet),
   });
+}
+
+// Klientët rezervojnë deri 14 ditë përpara.
+const DITET_E_AFERTA = 13;
+
+// Çka ka të re në dy javët e ardhshme: kërkesat që presin konfirmim dhe terminet e anuluara në 24
+// orët e fundit. Të dyja pyetjet rifreskohen vetë kur ndryshon një termin ("terminet-e-periudhes").
+export function useNdryshimetEAfert(lokaliId: string | undefined): TerminiIKalendarit[] {
+  const sot = dataISO(new Date());
+  const terminet = useTerminetEPeriudhes(lokaliId, sot, shtoDite(sot, DITET_E_AFERTA));
+  const anulimet = useQuery({
+    queryKey: ["terminet-e-periudhes", lokaliId, "anulimet-e-fundit"],
+    enabled: Boolean(lokaliId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("terminet")
+        .select("id")
+        .eq("lokali_id", lokaliId!)
+        .eq("statusi", "anuluar")
+        .gte("fillon_me", new Date().toISOString())
+        .gte("perditesuar_me", new Date(Date.now() - 24 * 3_600_000).toISOString());
+      if (error) throw error;
+      return (data ?? []).map((x) => x.id as string);
+    },
+  });
+  const teAnuluar = new Set(anulimet.data ?? []);
+  return (terminet.data ?? []).filter(
+    (x) =>
+      (x.statusi === "ne_pritje" && Date.parse(x.fillon_me) > terminet.dataUpdatedAt) ||
+      (x.idte ?? [x.id]).some((id) => teAnuluar.has(id)),
+  );
 }
 
 // Pushimet që prekin periudhën [nga, deri) (datat ISO në UTC).

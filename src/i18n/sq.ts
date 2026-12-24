@@ -529,6 +529,8 @@ export const sq = {
     kerko: "Kërko klientin ose shërbimin",
     teGjitha: "Të gjitha",
     orariIDites: "Orari i ditës",
+    neDitetETjera: "Në ditët e tjera",
+    shfaqTeGjitha: "Shfaq të gjitha",
     asnjePerputhet: "Asnjë termin nuk përputhet",
     provoKerkim: "Provo një kërkim tjetër ose hiq filtrat.",
     paTermine: "Nuk ka termine",
