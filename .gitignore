@@ -46,3 +46,5 @@ example
 # Local editor and AI tool settings
 .claude/
 .vscode/
+# Skedarët e përkohshëm të Supabase CLI
+supabase/.temp/
