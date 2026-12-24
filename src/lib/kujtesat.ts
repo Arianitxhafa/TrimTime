@@ -27,7 +27,11 @@ export type TerminiPerKujtese = Pick<
   | "lokali_emri"
   | "sherbimi_emri"
   | "statusi"
-> & { kohezgjatja_min?: number; vleresimi_yjet?: number | null };
+> & {
+  kohezgjatja_min?: number;
+  vleresimi_yjet?: number | null;
+  idte?: string[];
+};
 
 if (Platform.OS !== "web") {
   Notifications.setNotificationHandler({
@@ -203,6 +207,10 @@ export async function sinkronizoKujtesat(
   try {
     if (!(await kaLeje(false))) return;
     for (const termini of terminet) {
+      // Vizita ka vetëm një palë kujtesa, te shërbimi i parë.
+      for (const id of termini.idte ?? []) {
+        if (id !== termini.id) await anuloTeRuajturat(id);
+      }
       const aktiv =
         termini.statusi === "ne_pritje" || termini.statusi === "konfirmuar";
       const teRuajtura = await AsyncStorage.getItem(PARASHTESA + termini.id);

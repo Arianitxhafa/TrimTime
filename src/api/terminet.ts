@@ -6,6 +6,7 @@ import { eshteOnline } from "../lib/lidhja";
 import { dergoKonfirmimin } from "./konfirmimet";
 import { dergoNjoftimin } from "../lib/njoftimetPush";
 import { supabase } from "../lib/supabase";
+import { bashkoVizitat } from "../lib/vizitat";
 import type {
   CmimiITerminit,
   MenyraEPageses,
@@ -147,6 +148,8 @@ export function useTerminetEMia() {
       if (error) throw error;
       return (data ?? []) as TerminiIKlientit[];
     },
+    // Një kartë për vizitë, edhe kur janë rezervuar disa shërbime bashkë.
+    select: (terminet) => bashkoVizitat(terminet),
   });
 }
 

@@ -342,7 +342,7 @@ function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
           <Text style={styles.lokali} numberOfLines={1}>
             {termini.lokali_emri}
           </Text>
-          <Text style={styles.sherbimi} numberOfLines={1}>
+          <Text style={styles.sherbimi} numberOfLines={2}>
             {emriNeGjuhe(termini.sherbimi_emri)} ·{" "}
             {t("terminetEMia.me", {
               berberi: termini.berberi_emri.split(" ")[0],

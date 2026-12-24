@@ -24,6 +24,7 @@ import Yjet from "../../components/Yjet";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoDaten } from "../../lib/datat";
 import type { TerminiIKlientit } from "../../lib/tipet";
+import { gjejViziten } from "../../lib/vizitat";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
@@ -34,7 +35,7 @@ export default function Vlereso() {
     yjet?: string;
   }>();
   const terminet = useTerminetEMia();
-  const termini = terminet.data?.find((x) => x.id === terminiId);
+  const termini = gjejViziten(terminet.data, terminiId);
 
   if (!termini) {
     return (

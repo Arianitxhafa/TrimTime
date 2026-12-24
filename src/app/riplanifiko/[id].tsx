@@ -21,11 +21,12 @@ import type { OraELire, TerminiIKlientit } from "../../lib/tipet";
 import { hapesira, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { gjejViziten } from "../../lib/vizitat";
 
 export default function Riplanifiko() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const terminet = useTerminetEMia();
-  const termini = terminet.data?.find((x) => x.id === id);
+  const termini = gjejViziten(terminet.data, id);
 
   if (!termini) {
     return (
