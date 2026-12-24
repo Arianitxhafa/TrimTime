@@ -1,0 +1,50 @@
+import type { Stack } from "expo-router";
+import { router } from "expo-router";
+import type { ComponentProps } from "react";
+import { useTranslation } from "react-i18next";
+import { Pressable, StyleSheet, type ColorValue } from "react-native";
+import Ikona, { ikonat } from "./Ikona";
+
+type Opsionet = Exclude<NonNullable<ComponentProps<typeof Stack>["screenOptions"]>, (...args: never[]) => unknown>;
+
+function ButoniKthehu({ ngjyra }: { ngjyra: ColorValue }) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t("harta.kthehu")}
+      hitSlop={8}
+      onPress={() => router.back()}
+      style={({ pressed }) => [styles.butoni, pressed && styles.shtypur]}
+    >
+      <Ikona emri={ikonat.majtas} madhesia={22} ngjyra={ngjyra} />
+    </Pressable>
+  );
+}
+
+// Në iOS 26+ sistemi i vë butonit të kthimit një rreth prej xhami. Ky është i njëjti buton pa të;
+// në Android dhe web mbetet butoni i zakonshëm (opsioni vlen vetëm për iOS).
+export const kthimiPaXham: Opsionet = {
+  unstable_headerLeftItems: ({ tintColor, canGoBack }) =>
+    canGoBack
+      ? [
+          {
+            type: "custom",
+            hidesSharedBackground: true,
+            element: <ButoniKthehu ngjyra={tintColor ?? "#FFFFFF"} />,
+          },
+        ]
+      : [],
+};
+
+const styles = StyleSheet.create({
+  butoni: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  shtypur: {
+    opacity: 0.6,
+  },
+});

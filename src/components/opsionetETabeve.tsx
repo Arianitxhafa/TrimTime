@@ -2,6 +2,7 @@ import type { Stack } from "expo-router";
 import type { ComponentProps } from "react";
 import { useTema } from "../context/TemaContext";
 import { shkronjat } from "../theme";
+import { kthimiPaXham } from "./ButoniKthehu";
 
 type OpsionetEStackut = Exclude<
   NonNullable<ComponentProps<typeof Stack>["screenOptions"]>,
@@ -22,6 +23,7 @@ export function useOpsionetEStackut(): OpsionetEStackut {
     headerTitleStyle: { color: ngjyrat.teksti, ...shkronjat.titullBold, fontSize: 17 },
     headerLargeTitleStyle: { color: ngjyrat.teksti },
     headerBackButtonDisplayMode: "minimal",
+    ...kthimiPaXham,
     contentStyle: { backgroundColor: ngjyrat.sfondi },
   };
 }

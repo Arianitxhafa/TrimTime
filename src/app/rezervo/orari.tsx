@@ -139,6 +139,7 @@ export default function OrariIRezervimit() {
           options={{
             title: "",
             headerBackVisible: false,
+            unstable_headerLeftItems: () => [],
             gestureEnabled: false,
           }}
         />

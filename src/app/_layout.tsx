@@ -10,6 +10,7 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { klientiIQuery, MOSHA_E_CACHE, ruajtesiICache } from "../api/klienti";
 import { useLokaliIm } from "../api/lokalet";
+import { kthimiPaXham } from "../components/ButoniKthehu";
 import ShiritiOffline from "../components/ShiritiOffline";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { useGjuhaNeProfil } from "../hooks/useGjuhaNeProfil";
@@ -21,6 +22,9 @@ import { useNjoftimetEPrekura } from "../hooks/useNjoftimetEPrekura";
 import { pyetPerNjoftimet } from "../lib/lejaENjoftimeve";
 import { regjistroNjoftimetPush } from "../lib/njoftimetPush";
 import { shkronjat } from "../theme";
+
+// Modalet mbyllen duke i tërhequr poshtë, ndaj s'kanë buton kthimi në kokë.
+const MODALI = { presentation: "modal", unstable_headerLeftItems: undefined } as const;
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -149,6 +153,7 @@ function Navigimi() {
           // Në iOS 26+ SDK 58 i bën header-at transparentë dhe përmbajtja hyn poshtë tyre.
           headerTransparent: false,
           headerBackButtonDisplayMode: "minimal",
+          ...kthimiPaXham,
           contentStyle: { backgroundColor: ngjyrat.sfondi },
         }}
       >
@@ -169,54 +174,54 @@ function Navigimi() {
 
           <Stack.Protected guard={modi === "klient"} redirectTo="/sot">
             <Stack.Screen name="(klient)" options={{ headerShown: false, animation: "fade" }} />
-            <Stack.Screen name="rezervo/[lokaliId]" options={{ title: t("rezervimi.titulli"), presentation: "modal" }} />
+            <Stack.Screen name="rezervo/[lokaliId]" options={{ title: t("rezervimi.titulli"), ...MODALI }} />
             {/* Rezervimi sipas berberit: profili me shërbimet, pastaj orari me statuse. */}
             <Stack.Screen name="rezervo/berberet" options={{ title: "" }} />
             <Stack.Screen name="asistenti" options={{ title: t("asistenti.titulli") }} />
             <Stack.Screen name="rezervo/berberi/[id]" options={{ title: t("rezervimi.profiliIBerberit") }} />
             <Stack.Screen name="rezervo/orari" options={{ title: t("rezervimi.orariTitulli") }} />
             <Stack.Screen name="riplanifiko/[id]" options={{ title: t("terminetEMia.ndryshoTitulli") }} />
-            <Stack.Screen name="vlereso/[terminiId]" options={{ title: "", presentation: "modal" }} />
+            <Stack.Screen name="vlereso/[terminiId]" options={{ title: "", ...MODALI }} />
             <Stack.Screen name="kartat" options={{ title: t("profili.kartat") }} />
             {/* Harta me rrugën deri te Studio; "Nis rrugën" hap Apple Maps ose Google Maps. */}
             <Stack.Screen name="harta" options={{ headerShown: false }} />
             {/* Dyqani: produkti, shporta dhe porositë e mia (merren dhe paguhen në Studio). */}
-            <Stack.Screen name="produkti/[id]" options={{ title: "", presentation: "modal" }} />
-            <Stack.Screen name="shporta" options={{ title: t("dyqani.shporta"), presentation: "modal" }} />
+            <Stack.Screen name="produkti/[id]" options={{ title: "", ...MODALI }} />
+            <Stack.Screen name="shporta" options={{ title: t("dyqani.shporta"), ...MODALI }} />
             <Stack.Screen name="porosite" options={{ title: t("dyqani.porositeEMia") }} />
           </Stack.Protected>
 
           <Stack.Protected guard={modi === "biznes"} redirectTo="/ballina">
             <Stack.Screen name="(biznes)" options={{ headerShown: false, animation: "fade" }} />
             <Stack.Screen name="termini/[id]" options={{ title: t("termini.titulli") }} />
-            <Stack.Screen name="termini/zhvendos" options={{ title: t("zhvendos.titulli"), presentation: "modal" }} />
+            <Stack.Screen name="termini/zhvendos" options={{ title: t("zhvendos.titulli"), ...MODALI }} />
             <Stack.Screen name="klienti/[celesi]" options={{ title: "" }} />
             <Stack.Screen name="menaxho/analitika" options={{ title: t("analitika.titulli") }} />
             <Stack.Screen name="menaxho/berberi/[id]" options={{ title: t("berberi.orariIm") }} />
-            <Stack.Screen name="shto" options={{ title: t("terminIRi.titulli"), presentation: "modal" }} />
+            <Stack.Screen name="shto" options={{ title: t("terminIRi.titulli"), ...MODALI }} />
             <Stack.Screen name="menaxho/info" options={{ title: t("info.titulli") }} />
             <Stack.Screen name="menaxho/orari" options={{ title: t("orari.titulli") }} />
             <Stack.Screen name="menaxho/sherbimet" options={{ title: t("sherbimet.titulli") }} />
-            <Stack.Screen name="menaxho/sherbimi" options={{ title: "", presentation: "modal" }} />
+            <Stack.Screen name="menaxho/sherbimi" options={{ title: "", ...MODALI }} />
             <Stack.Screen name="menaxho/stafi" options={{ title: t("stafi.titulli") }} />
             <Stack.Screen name="menaxho/promocionet" options={{ title: t("promocionet.titulli") }} />
-            <Stack.Screen name="menaxho/promocioni" options={{ title: "", presentation: "modal" }} />
+            <Stack.Screen name="menaxho/promocioni" options={{ title: "", ...MODALI }} />
             <Stack.Screen name="menaxho/besnikeria" options={{ title: t("besnikeria.titulli") }} />
             <Stack.Screen name="menaxho/portofoli" options={{ title: t("portofoli.titulli") }} />
             <Stack.Screen name="menaxho/qr" options={{ title: t("qr.titulli") }} />
             <Stack.Screen name="menaxho/produktet" options={{ title: t("dyqani.produktet") }} />
-            <Stack.Screen name="menaxho/produkti" options={{ title: "", presentation: "modal" }} />
+            <Stack.Screen name="menaxho/produkti" options={{ title: "", ...MODALI }} />
             <Stack.Screen name="menaxho/porosite" options={{ title: t("dyqani.porosite") }} />
           </Stack.Protected>
 
           <Stack.Screen name="lokali/[id]" options={{ title: "" }} />
           {/* Klienti që punon te Studio Burimi bashkohet me kodin e ftesës dhe kalon te pjesa e biznesit. */}
-          <Stack.Screen name="bashkohu" options={{ title: "", presentation: "modal" }} />
+          <Stack.Screen name="bashkohu" options={{ title: "", ...MODALI }} />
           <Stack.Screen name="vleresimet/[lokaliId]" options={{ title: t("vleresimet.titulli") }} />
           <Stack.Screen name="skano" options={{ headerShown: false, presentation: "fullScreenModal", animation: "fade" }} />
 
           {/* Vetëm fotot që klienti i ka lejuar; hapet kur zgjedh një foto me leje të kufizuar. */}
-          <Stack.Screen name="fotot" options={{ title: t("fototELejuara.titulli"), presentation: "modal" }} />
+          <Stack.Screen name="fotot" options={{ title: t("fototELejuara.titulli"), ...MODALI }} />
 
           <Stack.Screen name="profili-im" options={{ title: t("profili.teDhenat") }} />
           <Stack.Screen name="ndrysho-fjalekalimin" options={{ title: t("cilesimetKlient.fjalekalimi") }} />
