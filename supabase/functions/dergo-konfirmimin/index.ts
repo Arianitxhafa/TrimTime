@@ -4,9 +4,10 @@
 //   { lloji: "termin", id }  → termini (me të gjitha shërbimet e rezervuara bashkë)
 //   { lloji: "porosi", id }  → porosia nga dyqani
 //   { lloji: "mireseardhje" } → mirëseardhja pas regjistrimit (llogaria u krijua me sukses)
+// Kur termini është në pritje, dërgohet edhe një email te berberi: "Kërkesë e re për termin".
 // Funksioni kontrollon që termini/porosia është e klientit që e thërret, merr email-in e tij
 // (email-i i rikuperimit, ose email-i i llogarisë kur është i vërtetë) dhe e dërgon me Gmail.
-// Pa email, s'dërgon asgjë. Dështimi i email-it nuk e prish rezervimin.
+// Klienti pa email s'merr asgjë (berberi po). Dështimi i email-it nuk e prish rezervimin.
 //
 // Sekretet (Supabase → Edge Functions → Secrets): GMAIL_USER, GMAIL_APP_PASSWORD,
 // ose për Brevo SMTP_HOST, SMTP_USER, SMTP_PASSWORD (shih dergo-kodin).
@@ -72,7 +73,6 @@ Deno.serve(async (kerkesa) => {
   // Email-i: ai i rikuperimit, ose ai i llogarisë kur s'është email-i i brendshëm i telefonit.
   const { data: rikuperimi } = await db.from("rikuperimi").select("email").eq("perdoruesi_id", user.id).maybeSingle();
   const email = rikuperimi?.email ?? (user.email && !user.email.endsWith(DOMENI_I_TELEFONIT) ? user.email : null);
-  if (!email) return pergjigju({ ok: true, derguar: false });
 
   const { data: profili } = await db.from("profilet").select("emri, gjuha").eq("id", user.id).maybeSingle();
   const gjuha = profili?.gjuha === "en" ? "en" : "sq";
@@ -81,8 +81,11 @@ Deno.serve(async (kerkesa) => {
 
   let subjekti = "";
   let rreshtat: string[] = [];
+  // Email-i për berberin (vetëm për terminet në pritje): marrësi, subjekti dhe rreshtat.
+  let perBerberin: { email: string; subjekti: string; rreshtat: string[] } | null = null;
 
   if (lloji === "mireseardhje") {
+    if (!email) return pergjigju({ ok: true, derguar: false });
     // Vetëm për llogari të sapokrijuara, që thirrja të mos përdoret për të dërguar emaile pa fund.
     if (Date.now() - new Date(user.created_at).getTime() > 15 * 60 * 1000) return pergjigju({ ok: true, derguar: false });
     subjekti = en ? "Welcome to Studio Burimi" : "Mirë se erdhe në Studio Burimi";
@@ -122,7 +125,7 @@ Deno.serve(async (kerkesa) => {
   } else if (lloji === "termin") {
     const { data: termini } = await db
       .from("terminet")
-      .select("id, lokali_id, berberi_id, klienti_id, krijuar_me, statusi")
+      .select("id, lokali_id, berberi_id, klienti_id, krijuar_me, statusi, emri_klientit, telefoni_klientit, shenime")
       .eq("id", id)
       .eq("klienti_id", user.id)
       .maybeSingle();
@@ -167,8 +170,8 @@ Deno.serve(async (kerkesa) => {
       "",
       nePritje
         ? en
-          ? `Your booking request at ${studio} was sent. It isn't confirmed yet: you'll see it as Confirmed in the app once ${studio} accepts it.`
-          : `Kërkesa jote për termin te ${studio} u dërgua. Ende nuk është e konfirmuar: kur ${studio} ta pranojë, e sheh si të konfirmuar në aplikacion.`
+          ? `Your booking request at ${studio} was sent. It isn't confirmed yet: you'll see it as Confirmed in the app once ${studio} accepts it (within 30 minutes at the latest).`
+          : `Kërkesa jote për termin te ${studio} u dërgua. Ende nuk është e konfirmuar: kur ${studio} ta pranojë, e sheh si të konfirmuar në aplikacion (më së voni brenda 30 minutave).`
         : en
           ? `Your booking at ${studio} is confirmed.`
           : `Termini yt te ${studio} është i konfirmuar.`,
@@ -185,6 +188,45 @@ Deno.serve(async (kerkesa) => {
         ? "You can cancel or change it in the app under My bookings."
         : "Mund ta anulosh ose ndryshosh në aplikacion, te Terminet e mia.",
     ];
+
+    // Berberi merr email për kërkesën e re, që ta konfirmojë. Në gjuhën e tij, me emrin e klientit.
+    // Vetëm për termine të sapokrijuara, që thirrja të mos përdoret për t'i dërguar emaile pa fund.
+    const iRi = Date.now() - new Date(termini.krijuar_me).getTime() < 15 * 60 * 1000;
+    if (nePritje && iRi && termini.berberi_id) {
+      const emailIBerberit = await emailIPerdoruesit(db, termini.berberi_id);
+      const { data: pb } = await db.from("profilet").select("emri, gjuha").eq("id", termini.berberi_id).maybeSingle();
+      const enB = pb?.gjuha === "en";
+      const gjB = enB ? "en" : "sq";
+      const klienti = termini.emri_klientit || profili?.emri || (enB ? "A client" : "Një klient");
+      if (emailIBerberit) {
+        perBerberin = {
+          email: emailIBerberit,
+          subjekti: enB
+            ? `New booking request: ${data(fillimi, gjB)} at ${ora(fillimi)}`
+            : `Kërkesë e re për termin: ${data(fillimi, gjB)} në ${ora(fillimi)}`,
+          rreshtat: [
+            enB ? `Hi ${(pb?.emri ?? "").split(" ")[0]},` : `Përshëndetje ${(pb?.emri ?? "").split(" ")[0]},`,
+            "",
+            enB ? `${klienti} sent a booking request with you.` : `${klienti} dërgoi një kërkesë për termin te ti.`,
+            "",
+            `${enB ? "Date" : "Data"}: ${data(fillimi, gjB)}`,
+            `${enB ? "Time" : "Ora"}: ${ora(fillimi)}–${ora(lista[lista.length - 1].mbaron_me)}`,
+            `${enB ? "Services" : "Shërbimet"}: ${lista
+              .map((x) => {
+                const s = sherbimet?.find((y) => y.id === x.sherbimi_id);
+                return (enB && s?.emri_en) || s?.emri || "—";
+              })
+              .join(", ")}`,
+            ...(termini.telefoni_klientit ? [`${enB ? "Phone" : "Telefoni"}: ${termini.telefoni_klientit}`] : []),
+            ...(termini.shenime ? [`${enB ? "Note" : "Shënim"}: ${termini.shenime}`] : []),
+            "",
+            enB
+              ? "Open the app (Today) to confirm or decline it. If no one answers within 30 minutes, it is confirmed automatically."
+              : "Hap aplikacionin (Sot) për ta konfirmuar ose refuzuar. Nëse s'përgjigjet askush brenda 30 minutave, konfirmohet vetë.",
+          ],
+        };
+      }
+    }
   } else {
     const { data: porosia } = await db
       .from("porosite")
@@ -193,6 +235,7 @@ Deno.serve(async (kerkesa) => {
       .eq("klienti_id", user.id)
       .maybeSingle();
     if (!porosia) return pergjigju({ ok: false }, 404);
+    if (!email) return pergjigju({ ok: true, derguar: false });
     const numri = `#${porosia.id.slice(0, 6).toUpperCase()}`;
     subjekti = en ? `Order ${numri} received` : `Porosia ${numri} u pranua`;
     // Artikujt ruajnë emrin shqip të produktit; në anglisht merret emri anglisht nga produktet.
@@ -245,15 +288,35 @@ Deno.serve(async (kerkesa) => {
       secure: porta === 465,
       auth: { user: llogariaSmtp, pass: fjalekalimi },
     });
-    await transporti.sendMail({
-      from: `"Studio Burimi" <${derguesi}>`,
-      to: email,
-      subject: subjekti,
-      text: rreshtat.join("\n"),
-    });
+    if (email) {
+      await transporti.sendMail({
+        from: `"Studio Burimi" <${derguesi}>`,
+        to: email,
+        subject: subjekti,
+        text: rreshtat.join("\n"),
+      });
+    }
+    if (perBerberin && perBerberin.email !== email) {
+      await transporti.sendMail({
+        from: `"Studio Burimi" <${derguesi}>`,
+        to: perBerberin.email,
+        subject: perBerberin.subjekti,
+        text: perBerberin.rreshtat.join("\n"),
+      });
+    }
   } catch (e) {
     console.error("SMTP", e instanceof Error ? e.message : e);
     return pergjigju({ ok: false }, 500);
   }
-  return pergjigju({ ok: true, derguar: true });
+  return pergjigju({ ok: true, derguar: Boolean(email), berberi: Boolean(perBerberin) });
 });
+
+// Email-i i një përdoruesi tjetër (berberit): ai i rikuperimit, ose ai i llogarisë kur është i vërtetë.
+// deno-lint-ignore no-explicit-any
+async function emailIPerdoruesit(db: any, id: string): Promise<string | null> {
+  const { data: rik } = await db.from("rikuperimi").select("email").eq("perdoruesi_id", id).maybeSingle();
+  if (rik?.email) return rik.email;
+  const { data } = await db.auth.admin.getUserById(id);
+  const e = data?.user?.email as string | undefined;
+  return e && !e.endsWith(DOMENI_I_TELEFONIT) ? e : null;
+}
