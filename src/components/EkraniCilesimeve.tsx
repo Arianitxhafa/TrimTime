@@ -7,7 +7,6 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Alert,
   AppState,
   Pressable,
   ScrollView,
@@ -28,6 +27,7 @@ import {
 import { prekja } from "../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import { GabimiIFormes } from "./KornizaAuth";
+import DialogKonfirmimi from "./DialogKonfirmimi";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
 import LogoStudio from "./LogoStudio";
 import { mesazhiIFshirjes } from "../lib/fshirja";
@@ -48,6 +48,7 @@ export default function EkraniCilesimeve() {
   const [njoftimet, setNjoftimet] = useState<GjendjaELejes | null>(null);
   const [dukeFshire, setDukeFshire] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
+  const [pyetja, setPyetja] = useState<"dalja" | "fshirja" | null>(null);
 
   // Leja e njoftimeve lexohet sa herë hapet ekrani ose kthehet nga Cilësimet e telefonit.
   useFocusEffect(
@@ -97,39 +98,15 @@ export default function EkraniCilesimeve() {
     ndizNjoftimetTeCilesimet();
   }
 
-  function pyetPerDaljen() {
-    Alert.alert(
-      t("cilesimetKlient.dilTitulli"),
-      t("cilesimetKlient.dilMesazhi"),
-      [
-        { text: t("pergjithshme.anulo"), style: "cancel" },
-        {
-          text: t("cilesimetKlient.poDil"),
-          style: "destructive",
-          onPress: () => void dil(),
-        },
-      ],
-    );
-  }
-
-  function pyetPerFshirjen() {
-    Alert.alert(t("cilesimet.fshirjaTitulli"), t("cilesimet.fshirjaMesazhi"), [
-      { text: t("pergjithshme.anulo"), style: "cancel" },
-      {
-        text: t("cilesimet.fshirjaKonfirmo"),
-        style: "destructive",
-        onPress: async () => {
-          setDukeFshire(true);
-          setGabimi(null);
-          try {
-            await fshijLlogarine();
-          } catch (e) {
-            setGabimi(t(mesazhiIFshirjes(e)));
-            setDukeFshire(false);
-          }
-        },
-      },
-    ]);
+  async function fshi() {
+    setDukeFshire(true);
+    setGabimi(null);
+    try {
+      await fshijLlogarine();
+    } catch (e) {
+      setGabimi(t(mesazhiIFshirjes(e)));
+      setDukeFshire(false);
+    }
   }
 
   return (
@@ -260,12 +237,12 @@ export default function EkraniCilesimeve() {
         <ButoniIKartes
           titulli={t("cilesimet.fshiLlogarine")}
           joAktiv={dukeFshire}
-          onPress={pyetPerFshirjen}
+          onPress={() => setPyetja("fshirja")}
         />
       </Karta>
 
       <Karta ikona={ikonat.dil} titulli={t("profili.dil")}>
-        <ButoniIKartes titulli={t("profili.dil")} onPress={pyetPerDaljen} />
+        <ButoniIKartes titulli={t("profili.dil")} onPress={() => setPyetja("dalja")} />
       </Karta>
 
       <Pressable
@@ -281,6 +258,31 @@ export default function EkraniCilesimeve() {
           versioni: Constants.expoConfig?.version ?? "1.0.0",
         })}
       </Text>
+
+      <DialogKonfirmimi
+        iDukshem={pyetja === "dalja"}
+        titulli={t("cilesimetKlient.dilTitulli")}
+        mesazhi={t("cilesimetKlient.dilMesazhi")}
+        tekstiKonfirmimit={t("cilesimetKlient.poDil")}
+        rrezik
+        onAnulo={() => setPyetja(null)}
+        onKonfirmo={() => {
+          setPyetja(null);
+          void dil();
+        }}
+      />
+      <DialogKonfirmimi
+        iDukshem={pyetja === "fshirja"}
+        titulli={t("cilesimet.fshirjaTitulli")}
+        mesazhi={t("cilesimet.fshirjaMesazhi")}
+        tekstiKonfirmimit={t("cilesimet.fshirjaKonfirmo")}
+        rrezik
+        onAnulo={() => setPyetja(null)}
+        onKonfirmo={() => {
+          setPyetja(null);
+          void fshi();
+        }}
+      />
     </ScrollView>
   );
 }
