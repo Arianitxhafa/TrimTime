@@ -14,7 +14,7 @@ import ShiritiOffline from "../components/ShiritiOffline";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { useGjuhaNeProfil } from "../hooks/useGjuhaNeProfil";
 import { PreferencatProvider, usePreferencat } from "../context/PreferencatContext";
-import { ShportaProvider } from "../context/ShportaContext";
+import { ShportaProvider, useShporta } from "../context/ShportaContext";
 import { TemaProvider, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { useNjoftimetEPrekura } from "../hooks/useNjoftimetEPrekura";
@@ -117,13 +117,17 @@ function Navigimi() {
 
   // Të dhënat e një llogarie nuk duhet t'i shohë llogaria tjetër. Cache-i pastrohet vetëm kur
   // largohet një përdorues që ishte brenda; pas hyrjes do të fshiheshin query-t që sapo kanë nisur.
+  const { pastro: pastroShporten } = useShporta();
   const perdoruesiId = sesioni?.user.id;
   const perdoruesiIMeParshem = useRef(perdoruesiId);
   useEffect(() => {
     const iMeParshmi = perdoruesiIMeParshem.current;
     perdoruesiIMeParshem.current = perdoruesiId;
-    if (iMeParshmi !== undefined && iMeParshmi !== perdoruesiId) klientiIQuery.clear();
-  }, [perdoruesiId]);
+    if (iMeParshmi !== undefined && iMeParshmi !== perdoruesiId) {
+      klientiIQuery.clear();
+      pastroShporten();
+    }
+  }, [perdoruesiId, pastroShporten]);
 
   // Splash screen-i mbetet derisa të dihet nëse përdoruesi ka hyrë dhe çfarë roli ka.
   if (!gati) return null;
