@@ -129,7 +129,7 @@ export default function Ballina() {
             <Text style={styles.terminiKur}>
               {formatoDaten(iRadhes.data_lokale, t)} · {iRadhes.ora_lokale}
             </Text>
-            <Text style={styles.terminiCka} numberOfLines={1}>
+            <Text style={styles.terminiCka} numberOfLines={2}>
               {emriNeGjuhe(iRadhes.sherbimi_emri)} ·{" "}
               {t("terminetEMia.me", {
                 berberi: iRadhes.berberi_emri.split(" ")[0],

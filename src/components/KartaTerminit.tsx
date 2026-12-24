@@ -52,7 +52,7 @@ export default function KartaTerminit({ termini, onPress }: Props) {
                 madhesia={13}
                 ngjyra={ngjyrat.tekstiDyte}
               />
-              <Text style={styles.info} numberOfLines={1}>
+              <Text style={styles.info} numberOfLines={2}>
                 {emriNeGjuhe(termini.sherbimi_emri)} ·{" "}
                 {termini.berberi_emri.split(" ")[0]}
               </Text>

@@ -66,7 +66,7 @@ export default function TerminiIRadhes({ termini }: Props) {
       <Text style={styles.data}>
         {formatoDaten(termini.data_lokale, t)} · {termini.ora_lokale}
       </Text>
-      <Text style={styles.sherbimi} numberOfLines={1}>
+      <Text style={styles.sherbimi} numberOfLines={2}>
         {emriNeGjuhe(termini.sherbimi_emri)} ·{" "}
         {t("terminetEMia.me", { berberi: termini.berberi_emri.split(" ")[0] })}
       </Text>

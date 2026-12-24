@@ -201,7 +201,7 @@ function Detajet({
                   <Text style={styles.vizitaData}>
                     {formatoDaten(v.data_lokale, t)} · {v.ora_lokale}
                   </Text>
-                  <Text style={styles.vizitaSherbimi} numberOfLines={1}>
+                  <Text style={styles.vizitaSherbimi} numberOfLines={2}>
                     {emriNeGjuhe(v.sherbimi_emri)} ·{" "}
                     {v.berberi_emri.split(" ")[0]}
                   </Text>
