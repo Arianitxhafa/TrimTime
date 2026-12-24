@@ -124,15 +124,17 @@ const SKEMA_BRIFINGU = {
 
 const SKEMA_TRANSKRIPTIMIT = {
   type: "object",
-  properties: { teksti: { type: "string" } },
-  required: ["teksti"],
+  // "u_fol" vjen e para: modeli vendos nëse dëgjoi të folur para se të shkruajë tekstin.
+  properties: { u_fol: { type: "boolean" }, teksti: { type: "string" } },
+  required: ["u_fol", "teksti"],
 };
 
 const SISTEMI_TRANSKRIPTO = (g: string) =>
   `You transcribe a short voice message for the Studio Burimi barbershop app (Mitrovica, Kosovo).
 The speaker asks to book a haircut or, for staff, dictates an appointment. They usually speak Albanian (Kosovo dialect), sometimes English.
-Write exactly what was said, in the language spoken, with normal punctuation and numbers as digits (for example "Fade nesër pas 17:00 me Bujarin").
-Do not answer the request, do not translate and do not add anything. If nothing intelligible was said, return an empty string. The app language is ${g}.`;
+Write exactly what was said, in the language spoken, with normal punctuation and numbers and times as digits.
+Do not answer the request, do not translate and do not add anything.
+The recording is often silent or has only background noise. First decide u_fol: true only if you clearly hear a person speaking words. If not, return u_fol false and teksti "". Never guess or invent a sentence. The app language is ${g}.`;
 
 const SKEMA_PERGJIGJES = {
   type: "object",
@@ -322,8 +324,8 @@ Deno.serve(async (req) => {
           { type: "text", text: "Transcribe this voice message." },
         ],
         SKEMA_TRANSKRIPTIMIT,
-      )) as { teksti?: string } | null;
-      const teksti = typeof r?.teksti === "string" ? r.teksti.trim().slice(0, 400) : "";
+      )) as { u_fol?: boolean; teksti?: string } | null;
+      const teksti = r?.u_fol !== false && typeof r?.teksti === "string" ? r.teksti.trim().slice(0, 400) : "";
       if (!teksti) return pergjigje({ gabim: "zeri_bosh" }, 422);
       return pergjigje({ teksti });
     }
