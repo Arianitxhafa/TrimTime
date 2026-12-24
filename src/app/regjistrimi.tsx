@@ -3,12 +3,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 import Butoni from "../components/Butoni";
+import FushaEFteses, { kodiIFtesesIVlefshem } from "../components/FushaEFteses";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
 import KornizaAuth, { GabimiIFormes } from "../components/KornizaAuth";
 import { useStilet } from "../context/TemaContext";
 import { gjuhaAktuale } from "../i18n";
 import { emailIVlefshem, mesazhiIGabimit } from "../lib/gabimetEAuth";
+import { ruajFtesenNePritje } from "../lib/ftesaNePritje";
 import { supabase } from "../lib/supabase";
 import { dergoMireseardhjen } from "../api/konfirmimet";
 import { type Ngjyrat } from "../theme";
@@ -25,6 +27,7 @@ export default function Regjistrimi() {
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [perseritja, setPerseritja] = useState("");
+  const [kodiFteses, setKodiFteses] = useState("");
   const [provuar, setProvuar] = useState(false);
   const [ngarkohet, setNgarkohet] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
@@ -34,14 +37,17 @@ export default function Regjistrimi() {
     email: emailIVlefshem(email) ? null : t("auth.gabimEmail"),
     fjalekalimi: fjalekalimi.length >= GJATESIA_MIN_FJALEKALIMIT ? null : t("auth.gabimFjalekalimi"),
     perseritja: perseritja === fjalekalimi ? null : t("auth.gabimNukPerputhen"),
+    kodi: kodiIFtesesIVlefshem(kodiFteses) ? null : t("auth.gabimKodiFteses"),
   };
 
   async function regjistrohu() {
     setProvuar(true);
     setGabimi(null);
-    if (gabimet.emri || gabimet.email || gabimet.fjalekalimi || gabimet.perseritja) return;
+    if (gabimet.emri || gabimet.email || gabimet.fjalekalimi || gabimet.perseritja || gabimet.kodi) return;
 
     setNgarkohet(true);
+    // Ruhet para regjistrimit: sapo hapet sesioni, _layout.tsx hap "Bashkohu me stafin" me këtë kod.
+    ruajFtesenNePritje(kodiFteses);
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password: fjalekalimi,
@@ -52,6 +58,7 @@ export default function Regjistrimi() {
 
     if (error) {
       setNgarkohet(false);
+      ruajFtesenNePritje("");
       setGabimi(
         error.code === "user_already_exists" || error.code === "email_exists"
           ? t("auth.gabimEkziston")
@@ -62,12 +69,14 @@ export default function Regjistrimi() {
     // Email-i ekziston: Supabase nuk kthen gabim, por përdoruesi i kthyer s'ka asnjë identitet.
     if (data.user && data.user.identities?.length === 0) {
       setNgarkohet(false);
+      ruajFtesenNePritje("");
       setGabimi(t("auth.gabimEkziston"));
       return;
     }
     // Pa sesion: "Confirm email" është i ndezur në Supabase (duhet të jetë i fikur).
     if (!data.session) {
       setNgarkohet(false);
+      ruajFtesenNePritje("");
       setGabimi(t("auth.gabimKonfirmimi"));
       return;
     }
@@ -143,6 +152,7 @@ export default function Regjistrimi() {
         gabimi={provuar ? gabimet.perseritja : null}
       />
       <Butoni titulli={t("auth.krijo")} onPress={regjistrohu} ngarkohet={ngarkohet} style={styles.butoni} />
+      <FushaEFteses kodi={kodiFteses} onKodi={setKodiFteses} gabimi={provuar ? gabimet.kodi : null} />
     </KornizaAuth>
   );
 }
