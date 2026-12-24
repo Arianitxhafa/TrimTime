@@ -13,7 +13,9 @@ const PUSHIMI_MS = 3 * 24 * 60 * 60 * 1000;
 //  * të fikura më parë: iOS dhe Android nuk e tregojnë më dritaren e sistemit, ndaj del një pyetje e
 //    thjeshtë që hap Cilësimet e telefonit;
 //  * të lejuara: asgjë.
-export async function pyetPerNjoftimet(): Promise<void> {
+// "Jo tani" vlen vetëm për atë llogari: një klient i ri në të njëjtin telefon pyetet sërish.
+export async function pyetPerNjoftimet(perdoruesiId: string): Promise<void> {
+  const celesiJoTani = `${CELESI_JO_TANI}.${perdoruesiId}`;
   if (Platform.OS === "web") return;
   const gjendja = await gjendjaENjoftimeve();
   if (gjendja === "lejuar") return;
@@ -21,7 +23,7 @@ export async function pyetPerNjoftimet(): Promise<void> {
     await kerkoLejenENjoftimeve();
     return;
   }
-  const joTani = Number((await AsyncStorage.getItem(CELESI_JO_TANI)) ?? 0);
+  const joTani = Number((await AsyncStorage.getItem(celesiJoTani)) ?? 0);
   if (Date.now() - joTani < PUSHIMI_MS) return;
   Alert.alert(
     perkthe("lejaENjoftimeve.titulli"),
@@ -31,7 +33,7 @@ export async function pyetPerNjoftimet(): Promise<void> {
         text: perkthe("lejaENjoftimeve.joTani"),
         style: "cancel",
         onPress: () =>
-          void AsyncStorage.setItem(CELESI_JO_TANI, String(Date.now())),
+          void AsyncStorage.setItem(celesiJoTani, String(Date.now())),
       },
       {
         text: perkthe("lejaENjoftimeve.hapCilesimet"),

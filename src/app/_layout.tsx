@@ -94,7 +94,7 @@ function Navigimi() {
     // Pastaj, kur njoftimet lejohen, telefoni ruan adresën e vet për njoftimet push nga serveri.
     const k = setTimeout(
       () =>
-        void pyetPerNjoftimet()
+        void pyetPerNjoftimet(perdoruesiPerNjoftime)
           .catch(() => {})
           .then(regjistroNjoftimetPush)
           .catch(() => {}),
