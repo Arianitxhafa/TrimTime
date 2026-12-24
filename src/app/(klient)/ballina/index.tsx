@@ -256,50 +256,52 @@ export default function Ballina() {
       ) : null}
 
       {/* Studio: foto, statusi dhe rruga. */}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() =>
-          router.push({ pathname: "/lokali/[id]", params: { id: STUDIO_ID } })
-        }
-        style={({ pressed }) => [styles.studio, pressed && styles.shtypur]}
-      >
-        <Image
-          source={FOTO_E_LOKALIT}
-          style={styles.studioFoto}
-          contentFit="cover"
-        />
-        <View style={styles.studioTeksti}>
-          <Text style={styles.studioEmri} numberOfLines={1}>
-            {EMRI_I_STUDIOS}
-          </Text>
-          {studio && orari.length > 0 ? (
-            <View style={styles.studioStatusi}>
-              <View
-                style={[
-                  styles.pika,
-                  {
-                    backgroundColor: studio.i_hapur_tani
-                      ? ngjyrat.jeshile
-                      : ngjyrat.tekstiZbehte,
-                  },
-                ]}
-              />
-              <Text style={styles.studioStatusiTeksti}>
-                {studio.i_hapur_tani
-                  ? mbylletSot
-                    ? t("ballina.hapurDeri", { ora: mbylletSot })
-                    : t("lokali.hapur")
-                  : t("lokali.mbyllur")}
-              </Text>
-            </View>
-          ) : (
-            <Text style={styles.studioStatusiTeksti} numberOfLines={1}>
-              {studio
-                ? `${studio.adresa}, ${qytetiNeGjuhe(studio.qyteti)}`
-                : t("ballina.studioTeksti")}
+      <View style={styles.studio}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() =>
+            router.push({ pathname: "/lokali/[id]", params: { id: STUDIO_ID } })
+          }
+          style={({ pressed }) => [styles.studioInfo, pressed && styles.shtypur]}
+        >
+          <Image
+            source={FOTO_E_LOKALIT}
+            style={styles.studioFoto}
+            contentFit="cover"
+          />
+          <View style={styles.studioTeksti}>
+            <Text style={styles.studioEmri} numberOfLines={1}>
+              {EMRI_I_STUDIOS}
             </Text>
-          )}
-        </View>
+            {studio && orari.length > 0 ? (
+              <View style={styles.studioStatusi}>
+                <View
+                  style={[
+                    styles.pika,
+                    {
+                      backgroundColor: studio.i_hapur_tani
+                        ? ngjyrat.jeshile
+                        : ngjyrat.tekstiZbehte,
+                    },
+                  ]}
+                />
+                <Text style={styles.studioStatusiTeksti}>
+                  {studio.i_hapur_tani
+                    ? mbylletSot
+                      ? t("ballina.hapurDeri", { ora: mbylletSot })
+                      : t("lokali.hapur")
+                    : t("lokali.mbyllur")}
+                </Text>
+              </View>
+            ) : (
+              <Text style={styles.studioStatusiTeksti} numberOfLines={1}>
+                {studio
+                  ? `${studio.adresa}, ${qytetiNeGjuhe(studio.qyteti)}`
+                  : t("ballina.studioTeksti")}
+              </Text>
+            )}
+          </View>
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("ballina.rruga")}
@@ -312,7 +314,7 @@ export default function Ballina() {
         >
           <Ikona emri={ikonat.harta} madhesia={16} ngjyra={ngjyrat.theksi} />
         </Pressable>
-      </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -587,6 +589,12 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderCurve: "continuous",
       padding: hapesira.sm,
       paddingRight: hapesira.md,
+    },
+    studioInfo: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: hapesira.md,
     },
     studioFoto: {
       width: 56,
