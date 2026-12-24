@@ -1,41 +1,59 @@
-# TrimTime · Politika e privatësisë
+# Studio Burimi · Privatësia
 
-_Përditësuar më 12 nëntor 2026_
+_Përditësuar më 24 dhjetor 2026_
 
-TrimTime lidh klientët me berberët në Kosovë. Mbledhim vetëm atë që duhet për të gjetur lokale dhe për të rezervuar termine.
+Studio Burimi përdor këtë aplikacion për rezervimet e klientëve. Mbledhim vetëm atë që duhet për të rezervuar dhe për të të kujtuar terminet.
 
 ## Çfarë ruajmë
-- Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen.
-- Emrin dhe, nëse e shton, numrin e telefonit.
-- Terminet, vlerësimet dhe kartat e besnikërisë.
-- Fotot që ngarkon vetë: stilin që dëshiron dhe portofolin e lokalit.
+
+Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen; emrin; numrin e telefonit nëse e shton; adresën e telefonit për njoftimet, nëse i lejon; terminet, porositë, vlerësimet dhe kartën e besnikërisë; fotot që ngarkon vetë.
 
 ## Vendndodhja
-Vendndodhja përdoret në telefon për të gjetur lokalet pranë teje dhe distancat. Nuk e ruajmë në server dhe nuk e ndajmë me askënd.
 
-## Kush i sheh të dhënat
-Lokali ku rezervon sheh emrin, telefonin, shërbimin dhe foton e stilit për atë termin. Të dhënat ruhen te Supabase. Nuk i shesim dhe nuk i përdorim për reklama.
+Përdoret vetëm në telefon, kur hap hartën, për rrugën dhe kohën deri te Studio. Nuk e ruajmë në server dhe nuk e ndajmë me askënd.
 
-## Fshirja e llogarisë
-Llogaria fshihet kurdo nga aplikacioni: **Cilësimet → Fshi llogarinë**. Të dhënat e tua fshihen përgjithmonë. Terminet e kaluara mbeten te lokali vetëm si "Llogari e fshirë".
+## Kush i sheh
+
+Stafi i Studio Burimit sheh emrin, telefonin, shërbimin dhe porosinë tënde. Email-i yt nuk i shfaqet askujt. Të dhënat ruhen te Supabase; nuk i shesim dhe nuk i përdorim për reklama.
+
+## Fshirja
+
+Mund ta fshish llogarinë kurdo te Cilësimet → Fshi llogarinë. Të dhënat e tua fshihen përgjithmonë; terminet e kaluara mbeten te lokali vetëm si "Llogari e fshirë".
 
 ## Asistenti AI
-Asistenti e kupton kërkesën në telefonin tënd. Vetëm nëse aktivizohet asistenti AI, fotoja ose teksti dërgohen te Claude (Anthropic) për përgjigjen dhe nuk ruhen nga TrimTime.
 
-## Lokalet
-Të dhënat e lokaleve që nuk janë regjistruar vetë vijnë nga © OpenStreetMap contributors (ODbL) dhe nga katalogu publik Numrat.com.
+“Rezervo me fjalë” e kupton kërkesën në telefon. Vetëm kur asistenti AI është aktiv, teksti ose selfie dërgohen te Google Gemini vetëm për përgjigjen dhe nuk ruhen nga Studio Burimi; në planin falas Google mund t'i përdorë për të përmirësuar shërbimet e veta. Stafi e përdor AI për të shtuar termine me fjalë, për brifingun e ditës (pa emra klientësh) dhe për të sugjeruar përgjigje te vlerësimet.
 
----
+## Email-i dhe njoftimet
 
-# TrimTime · Privacy policy (English)
+Email-in e përdorim vetëm për hyrjen, për lajmet e termineve dhe porosive të tua (konfirmimi, anulimi, ndryshimi) dhe për kodin kur harron fjalëkalimin. Njoftimet në telefon janë kujtesa dhe lajme për terminet, dhe dërgohen përmes shërbimit të Expo-s; i ndal kur të duash te Cilësimet.
 
-_Updated November 12, 2026_
+# Studio Burimi · Privacy
 
-TrimTime connects clients with barbers in Kosovo. We only collect what's needed to find shops and book appointments.
+_Updated December 24, 2026_
 
-- **What we store:** your email and password (encrypted), your name and optional phone number, your appointments, reviews and loyalty cards, and photos you upload yourself.
-- **Location:** used on your phone to find nearby shops and distances. It is not stored on our servers or shared.
-- **Who sees it:** the shop you book with sees your name, phone, service and style photo for that appointment. Data is stored with Supabase. We don't sell it or use it for ads.
-- **Deletion:** delete your account any time in **Settings → Delete account**. Your data is deleted permanently; past appointments stay with the shop only as "Deleted account".
-- **AI assistant:** requests are understood on your phone. Only if the AI assistant is switched on are your photo or text sent to Claude (Anthropic) for the answer; TrimTime doesn't store them.
-- **Shops:** data for shops that haven't signed up comes from © OpenStreetMap contributors (ODbL) and the public Numrat.com directory.
+Studio Burimi uses this app for client bookings. We collect only what is needed to book and to remind you of appointments.
+
+## What we store
+
+Your email and password (encrypted) for signing in; your name; your phone number if you add it; your device's notification address if you allow notifications; your appointments, orders, reviews and loyalty card; photos you upload yourself.
+
+## Location
+
+Used only on your phone, when you open the map, for the route and time to the studio. We don't store it on our servers or share it with anyone.
+
+## Who sees it
+
+Studio Burimi staff see your name, phone, service and order. Your email isn't shown to anyone. Data is stored with Supabase; we don't sell it or use it for ads.
+
+## Deletion
+
+You can delete your account any time in Settings → Delete account. Your data is deleted permanently; past appointments stay with the shop only as "Deleted account".
+
+## AI assistant
+
+“Book in your own words” understands your request on your phone. Only when the AI assistant is on are your text or selfie sent to Google Gemini, just for the answer, and Studio Burimi doesn't store them; on the free plan Google may use them to improve its services. Staff use AI to add bookings in their own words, for the daily briefing (without client names) and to suggest replies to reviews.
+
+## Email and notifications
+
+We use your email only for signing in, for news about your own appointments and orders (confirmed, cancelled, changed) and for the code when you forget your password. Phone notifications are reminders and news about your appointments, sent through Expo's service; turn them off any time in Settings.

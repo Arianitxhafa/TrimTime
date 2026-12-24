@@ -166,12 +166,12 @@ export const en: Perkthimet = {
   },
   privatesia: {
     titulli: "Privacy",
-    perditesuar: "Updated November 29, 2026",
+    perditesuar: "Updated December 24, 2026",
     hyrja:
       "Studio Burimi uses this app for client bookings. We collect only what is needed to book and to remind you of appointments.",
     cfareTitulli: "What we store",
     cfareTeksti:
-      "Your phone number (or a staff email) and password (encrypted) for signing in; your name; your email if you add it; your appointments, orders, reviews and loyalty card; photos you upload yourself.",
+      "Your email and password (encrypted) for signing in; your name; your phone number if you add it; your device's notification address if you allow notifications; your appointments, orders, reviews and loyalty card; photos you upload yourself.",
     vendndodhjaTitulli: "Location",
     vendndodhjaTeksti:
       "Used only on your phone, when you open the map, for the route and time to the studio. We don't store it on our servers or share it with anyone.",
@@ -189,7 +189,7 @@ export const en: Perkthimet = {
       "Data for shops that haven't signed up themselves comes from © OpenStreetMap contributors (ODbL) and the public Numrat.com directory.",
     emailTitulli: "Email and notifications",
     emailTeksti:
-      "We use your email only for appointment and order confirmations and for the code when you forget your password. Notifications are reminders on your phone for your appointments; turn them off any time in Settings.",
+      "We use your email only for signing in, for news about your own appointments and orders (confirmed, cancelled, changed) and for the code when you forget your password. Phone notifications are reminders and news about your appointments, sent through Expo's service; turn them off any time in Settings.",
   },
   ditet: {
     d0: "Sunday",

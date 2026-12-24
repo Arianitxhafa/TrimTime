@@ -162,12 +162,12 @@ export const sq = {
   },
   privatesia: {
     titulli: "Privatësia",
-    perditesuar: "Përditësuar më 29 nëntor 2026",
+    perditesuar: "Përditësuar më 24 dhjetor 2026",
     hyrja:
       "Studio Burimi përdor këtë aplikacion për rezervimet e klientëve. Mbledhim vetëm atë që duhet për të rezervuar dhe për të të kujtuar terminet.",
     cfareTitulli: "Çfarë ruajmë",
     cfareTeksti:
-      "Numrin e telefonit (ose email-in e stafit) dhe fjalëkalimin (të enkriptuar) për hyrjen; emrin; email-in tënd nëse e shton; terminet, porositë, vlerësimet dhe kartën e besnikërisë; fotot që ngarkon vetë.",
+      "Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen; emrin; numrin e telefonit nëse e shton; adresën e telefonit për njoftimet, nëse i lejon; terminet, porositë, vlerësimet dhe kartën e besnikërisë; fotot që ngarkon vetë.",
     vendndodhjaTitulli: "Vendndodhja",
     vendndodhjaTeksti:
       "Përdoret vetëm në telefon, kur hap hartën, për rrugën dhe kohën deri te Studio. Nuk e ruajmë në server dhe nuk e ndajmë me askënd.",
@@ -185,7 +185,7 @@ export const sq = {
       "Të dhënat e lokaleve që nuk janë regjistruar vetë vijnë nga © OpenStreetMap contributors (ODbL) dhe nga katalogu publik Numrat.com.",
     emailTitulli: "Email-i dhe njoftimet",
     emailTeksti:
-      "Email-in e përdorim vetëm për konfirmimin e termineve dhe porosive dhe për kodin kur harron fjalëkalimin. Njoftimet janë kujtesa në telefon për terminet; i ndal kur të duash te Cilësimet.",
+      "Email-in e përdorim vetëm për hyrjen, për lajmet e termineve dhe porosive të tua (konfirmimi, anulimi, ndryshimi) dhe për kodin kur harron fjalëkalimin. Njoftimet në telefon janë kujtesa dhe lajme për terminet, dhe dërgohen përmes shërbimit të Expo-s; i ndal kur të duash te Cilësimet.",
   },
   ditet: {
     d0: "E diel",
