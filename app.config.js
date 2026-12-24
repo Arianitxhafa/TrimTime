@@ -1,3 +1,6 @@
+const { existsSync } = require("fs");
+const { join } = require("path");
+
 const PROJEKTI_EAS = "c7c3162d-5e73-4551-9bcd-c59f21c01dc4";
 
 // Të dhënat e EAS shtohen vetëm kur ndërtohet APK-ja (STUDIO_APK=1) ose kur publikohet versioni
@@ -9,6 +12,11 @@ module.exports = ({ config }) => {
     ...config,
     owner: "arianit20",
     extra: { ...config.extra, eas: { projectId: PROJEKTI_EAS } },
+    // Njoftimet push në Android (Firebase). Skedari shkarkohet nga Firebase Console dhe vendoset në
+    // rrënjë të projektit; pa të APK-ja ndërtohet njësoj, por pa njoftime push.
+    ...(process.env.STUDIO_APK && existsSync(join(__dirname, "google-services.json"))
+      ? { android: { ...config.android, googleServicesFile: "./google-services.json" } }
+      : null),
     // Expo Go hap vetëm versionet me "runtimeVersion" të SDK-së së vet.
     ...(process.env.STUDIO_QR
       ? {

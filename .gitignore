@@ -48,3 +48,7 @@ example
 .vscode/
 # Skedarët e përkohshëm të Supabase CLI
 supabase/.temp/
+
+# Çelësi sekret i Firebase (service account): ngarkohet vetëm te expo.dev, kurrë në GitHub
+*firebase-adminsdk*.json
+*service-account*.json
