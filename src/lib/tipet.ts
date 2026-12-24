@@ -216,7 +216,7 @@ export type TerminiILokalit = {
   me_shperblim?: boolean;
 };
 
-export type MenyraEPageses = "kesh" | "karte";
+export type MenyraEPageses = "kesh";
 
 export type TerminiIKalendarit = {
   id: string;
@@ -283,7 +283,6 @@ export type Analitika = {
   anuluar: number;
   nuk_erdhi: number;
   paguar_kesh: number;
-  paguar_karte: number;
   // Terminet e përfunduara që ende s'janë shënuar të paguara.
   pa_paguar: number;
   zbritjet: number;

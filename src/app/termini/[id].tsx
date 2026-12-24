@@ -423,7 +423,7 @@ function FotoEStilit({ shtegu }: { shtegu: string }) {
   );
 }
 
-// Pagesa në lokal: përmbledhja e çmimit, shënimi kesh/kartë dhe shpërblimi i besnikërisë.
+// Pagesa në lokal: përmbledhja e çmimit, shënimi i pagesës dhe shpërblimi i besnikërisë.
 function Pagesa({ termini }: { termini: TerminiILokalit }) {
   const { t } = useTranslation();
   const { ngjyrat, statusetMeta } = useTema();
@@ -477,15 +477,7 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
               iPaguar && { color: statusetMeta.perfunduar.ngjyra },
             ]}
           >
-            {iPaguar
-              ? t("pagesa.ePaguar", {
-                  menyra: t(
-                    termini.menyra_e_pageses === "karte"
-                      ? "pagesa.karte"
-                      : "pagesa.kesh",
-                  ),
-                })
-              : t("pagesa.paPaguar")}
+            {t(iPaguar ? "pagesa.ePaguar" : "pagesa.paPaguar")}
           </Text>
           <Text style={styles.pagesaTotali}>
             {termini.shperblim
@@ -505,41 +497,20 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
             ikona={ikonat.kthe}
             ngarkohet={pagesa.isPending}
             onPress={() =>
-              pagesa.mutate({ terminiId: termini.id, menyra: null })
+              pagesa.mutate({ terminiId: termini.id, paguar: false })
             }
           />
         ) : (
           <>
             <Text style={styles.pagesaNdihma}>{t("pagesa.paguanTeksti")}</Text>
-            <View style={styles.pagesaButonat}>
-              <View style={styles.pagesaButoni}>
-                <Butoni
-                  titulli={t("pagesa.kesh")}
-                  ikona={ikonat.kesh}
-                  ngarkohet={
-                    pagesa.isPending && pagesa.variables?.menyra === "kesh"
-                  }
-                  joAktiv={pagesa.isPending}
-                  onPress={() =>
-                    pagesa.mutate({ terminiId: termini.id, menyra: "kesh" })
-                  }
-                />
-              </View>
-              <View style={styles.pagesaButoni}>
-                <Butoni
-                  titulli={t("pagesa.karte")}
-                  varianti="dytesor"
-                  ikona={ikonat.karte}
-                  ngarkohet={
-                    pagesa.isPending && pagesa.variables?.menyra === "karte"
-                  }
-                  joAktiv={pagesa.isPending}
-                  onPress={() =>
-                    pagesa.mutate({ terminiId: termini.id, menyra: "karte" })
-                  }
-                />
-              </View>
-            </View>
+            <Butoni
+              titulli={t("pagesa.shenoTePaguar")}
+              ikona={ikonat.kesh}
+              ngarkohet={pagesa.isPending}
+              onPress={() =>
+                pagesa.mutate({ terminiId: termini.id, paguar: true })
+              }
+            />
 
             {meShperblim ? (
               <Butoni
@@ -828,13 +799,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.tekstiZbehte,
       fontSize: 13,
       lineHeight: 18,
-    },
-    pagesaButonat: {
-      flexDirection: "row",
-      gap: hapesira.sm,
-    },
-    pagesaButoni: {
-      flex: 1,
     },
     boshIkona: {
       width: 64,

@@ -101,8 +101,7 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
 
       <Text style={styles.seksioni}>{t("analitika.pagesat")}</Text>
       <View style={styles.kartat}>
-        <Karta vlera={formatoCmimin(a.paguar_kesh)} etiketa={t("analitika.kesh")} />
-        <Karta vlera={formatoCmimin(a.paguar_karte)} etiketa={t("analitika.karte")} />
+        <Karta vlera={formatoCmimin(a.paguar_kesh)} etiketa={t("analitika.tePaguara")} />
         <Karta vlera={formatoCmimin(a.pa_paguar)} etiketa={t("analitika.paPaguar")} />
         <Karta
           vlera={formatoCmimin(a.zbritjet)}

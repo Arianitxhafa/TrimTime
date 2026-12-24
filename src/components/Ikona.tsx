@@ -65,7 +65,6 @@ export const ikonat = {
   dil: { ios: "rectangle.portrait.and.arrow.right", android: "logout" },
   gabim: { ios: "exclamationmark.triangle.fill", android: "warning" },
   kesh: { ios: "banknote.fill", android: "payments" },
-  karte: { ios: "creditcard.fill", android: "credit_card" },
   dhurate: { ios: "gift.fill", android: "redeem" },
   etiketa: { ios: "tag.fill", android: "sell" },
   zile: { ios: "bell.fill", android: "notifications" },

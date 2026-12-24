@@ -9,7 +9,6 @@ import { supabase } from "../lib/supabase";
 import { bashkoTerminetELokalit, bashkoVizitat } from "../lib/vizitat";
 import type {
   CmimiITerminit,
-  MenyraEPageses,
   OraELire,
   StatusiTerminit,
   TerminiIKlientit,
@@ -241,12 +240,12 @@ export function useNdryshoStatusin() {
   });
 }
 
-// Pagesa në lokal; `menyra: null` e zhbën shënimin.
+// Pagesa bëhet në lokal, vetëm me para në dorë; `paguar: false` e zhbën shënimin.
 export function useRegjistroPagesen() {
   const invalido = useInvalidoTerminet();
   return useMutation({
-    mutationFn: async ({ terminiId, menyra }: { terminiId: string; menyra: MenyraEPageses | null }) => {
-      const { error } = await supabase.rpc("regjistro_pagesen", { p_termini_id: terminiId, p_menyra: menyra });
+    mutationFn: async ({ terminiId, paguar }: { terminiId: string; paguar: boolean }) => {
+      const { error } = await supabase.rpc("regjistro_pagesen", { p_termini_id: terminiId, p_menyra: paguar ? "kesh" : null });
       if (error) throw error;
     },
     onSettled: invalido,
