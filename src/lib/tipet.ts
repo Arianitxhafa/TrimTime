@@ -165,6 +165,8 @@ export type TerminiIKlientit = {
   cmimi_centa: number;
   shenime: string | null;
   mund_te_ndryshohet: boolean;
+  // Anulimi lejohet deri në afatin e Studios, ose 15 minuta pas rezervimit (mungon para migrimit).
+  mund_te_anulohet?: boolean;
   cmimi_baze_centa: number;
   zbritja_centa: number;
   shperblim: boolean;

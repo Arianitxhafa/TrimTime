@@ -311,6 +311,7 @@ function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
   const hapUdhezimet = useHapUdhezimet();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
+  const mundTeAnulohet = termini.mund_te_anulohet ?? termini.mund_te_ndryshohet;
 
   return (
     <View style={styles.karta}>
@@ -377,14 +378,16 @@ function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
       </View>
 
       {iArdhshem ? (
-        termini.mund_te_ndryshohet ? (
-          <View style={styles.veprimet}>
+        <View style={styles.veprimet}>
+          {mundTeAnulohet ? (
             <Veprimi
               ikona={ikonat.anulo}
               teksti={t("terminetEMia.anulo")}
               rrezik
               onPress={onAnulo}
             />
+          ) : null}
+          {termini.mund_te_ndryshohet ? (
             <Veprimi
               ikona={ikonat.ora}
               teksti={t("terminetEMia.ndrysho")}
@@ -395,26 +398,18 @@ function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
                 })
               }
             />
-            <Veprimi
-              ikona={ikonat.harta}
-              teksti={t("terminetEMia.udhezimet")}
-              onPress={() =>
-                hapUdhezimet({ lat: termini.lat, lng: termini.lng })
-              }
-            />
-          </View>
-        ) : (
-          <View style={styles.veprimet}>
+          ) : null}
+          {!mundTeAnulohet && !termini.mund_te_ndryshohet ? (
             <Text style={styles.afati}>{t("terminetEMia.afatiKaloi")}</Text>
-            <Veprimi
-              ikona={ikonat.harta}
-              teksti={t("terminetEMia.udhezimet")}
-              onPress={() =>
-                hapUdhezimet({ lat: termini.lat, lng: termini.lng })
-              }
-            />
-          </View>
-        )
+          ) : null}
+          <Veprimi
+            ikona={ikonat.harta}
+            teksti={t("terminetEMia.udhezimet")}
+            onPress={() =>
+              hapUdhezimet({ lat: termini.lat, lng: termini.lng })
+            }
+          />
+        </View>
       ) : null}
       {iArdhshem ? (
         <Pressable
