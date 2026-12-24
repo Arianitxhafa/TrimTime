@@ -1014,6 +1014,15 @@ export const sq = {
     duhetInterneti:
       "Nuk ke internet. Lidhu me WiFi ose të dhëna celulare dhe provo përsëri.",
   },
+  fototELejuara: {
+    titulli: "Zgjidh një foto",
+    teksti:
+      "Këtu dalin vetëm fotot që i ke lejuar. Të tjerat aplikacioni nuk i sheh.",
+    teTjera: "Lejo foto të tjera",
+    bosh: "Nuk ke lejuar ende asnjë foto. Prek \"Lejo foto të tjera\" për t'i zgjedhur.",
+    gabimi: "Fotoja nuk u hap. Provo përsëri ose zgjidh një tjetër.",
+    foto: "Fotoja {{numri}}",
+  },
   lejaEFikur: {
     fototTitulli: "Lejo fotot",
     fototTeksti:

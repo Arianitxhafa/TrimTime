@@ -215,6 +215,9 @@ function Navigimi() {
           <Stack.Screen name="vleresimet/[lokaliId]" options={{ title: t("vleresimet.titulli") }} />
           <Stack.Screen name="skano" options={{ headerShown: false, presentation: "fullScreenModal", animation: "fade" }} />
 
+          {/* Vetëm fotot që klienti i ka lejuar; hapet kur zgjedh një foto me leje të kufizuar. */}
+          <Stack.Screen name="fotot" options={{ title: t("fototELejuara.titulli"), presentation: "modal" }} />
+
           <Stack.Screen name="profili-im" options={{ title: t("profili.teDhenat") }} />
           <Stack.Screen name="ndrysho-fjalekalimin" options={{ title: t("cilesimetKlient.fjalekalimi") }} />
         </Stack.Protected>

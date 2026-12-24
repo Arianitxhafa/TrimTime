@@ -1015,6 +1015,15 @@ export const en: Perkthimet = {
     duhetInterneti:
       "You're offline. Connect to Wi-Fi or mobile data and try again.",
   },
+  fototELejuara: {
+    titulli: "Choose a photo",
+    teksti:
+      "Only the photos you allowed are shown here. The app can't see the others.",
+    teTjera: "Allow more photos",
+    bosh: "You haven't allowed any photos yet. Tap \"Allow more photos\" to choose some.",
+    gabimi: "The photo didn't open. Try again or choose another one.",
+    foto: "Photo {{numri}}",
+  },
   lejaEFikur: {
     fototTitulli: "Allow photos",
     fototTeksti:
