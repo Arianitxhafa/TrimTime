@@ -141,7 +141,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     berberet: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: hapesira.sm,
+      gap: hapesira.md,
     },
     chip: {
       paddingHorizontal: 16,

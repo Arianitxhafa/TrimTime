@@ -669,8 +669,8 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     rrjeta: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: hapesira.sm,
-      marginBottom: hapesira.lg,
+      gap: hapesira.md,
+      marginBottom: hapesira.xl,
     },
     info: {
       flexGrow: 1,
@@ -710,7 +710,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
       padding: hapesira.lg,
-      marginBottom: hapesira.lg,
+      marginBottom: hapesira.xl,
       gap: hapesira.sm,
     },
     shenimeKoka: {
@@ -738,7 +738,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginBottom: hapesira.md,
     },
     veprimet: {
-      gap: hapesira.sm,
+      gap: hapesira.md,
     },
     arriti: {
       flexDirection: "row",
@@ -769,7 +769,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderColor: ngjyrat.kufiri,
       padding: hapesira.lg,
       gap: hapesira.md,
-      marginBottom: hapesira.lg,
+      marginBottom: hapesira.xl,
     },
     pagesaRreshti: {
       flexDirection: "row",

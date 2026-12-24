@@ -280,11 +280,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     statistikat: {
       flexDirection: "row",
-      gap: hapesira.sm,
-      marginBottom: hapesira.lg,
+      gap: hapesira.md,
+      marginBottom: hapesira.xl,
     },
     besnikeria: {
-      marginBottom: hapesira.lg,
+      marginBottom: hapesira.xl,
     },
     statistika: {
       flex: 1,
@@ -308,7 +308,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     veprimet: {
       flexDirection: "row",
-      gap: hapesira.sm,
+      gap: hapesira.md,
       marginBottom: hapesira.xl,
     },
     veprimi: {
