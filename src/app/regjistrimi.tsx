@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 import Butoni from "../components/Butoni";
-import FushaETelefonit from "../components/FushaETelefonit";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
 import KornizaAuth, { GabimiIFormes } from "../components/KornizaAuth";
@@ -12,19 +11,17 @@ import { gjuhaAktuale } from "../i18n";
 import { emailIVlefshem, mesazhiIGabimit } from "../lib/gabimetEAuth";
 import { supabase } from "../lib/supabase";
 import { dergoMireseardhjen } from "../api/konfirmimet";
-import { numriNderkombetar, PREFIKSET, type Prefiksi } from "../lib/telefoni";
 import { type Ngjyrat } from "../theme";
 
 const GJATESIA_MIN_FJALEKALIMIT = 8;
 
-// Regjistrimi me emër, email, telefon (opsional) dhe fjalëkalim (dy herë). Llogaria e re është aktive
-// menjëherë: pas regjistrimit hapet vetë Studio (shih _layout.tsx) dhe email-i i mirëseardhjes niset.
+// Regjistrimi me emër, email dhe fjalëkalim (dy herë). Numri i telefonit shtohet më vonë te "Të dhënat
+// e mia". Llogaria e re është aktive menjëherë: hapet vetë Studio (shih _layout.tsx) dhe niset
+// email-i i mirëseardhjes.
 export default function Regjistrimi() {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const [emri, setEmri] = useState("");
-  const [prefiksi, setPrefiksi] = useState<Prefiksi>(PREFIKSET[0]);
-  const [numri, setNumri] = useState("");
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [perseritja, setPerseritja] = useState("");
@@ -32,11 +29,9 @@ export default function Regjistrimi() {
   const [ngarkohet, setNgarkohet] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
 
-  const telefoni = numriNderkombetar(prefiksi.prefiksi, numri);
   const gabimet = {
     emri: emri.trim().length >= 2 ? null : t("auth.gabimEmri"),
     email: emailIVlefshem(email) ? null : t("auth.gabimEmail"),
-    telefoni: numri.trim() === "" || telefoni ? null : t("auth.gabimTelefoniOpsional"),
     fjalekalimi: fjalekalimi.length >= GJATESIA_MIN_FJALEKALIMIT ? null : t("auth.gabimFjalekalimi"),
     perseritja: perseritja === fjalekalimi ? null : t("auth.gabimNukPerputhen"),
   };
@@ -44,15 +39,15 @@ export default function Regjistrimi() {
   async function regjistrohu() {
     setProvuar(true);
     setGabimi(null);
-    if (gabimet.emri || gabimet.email || gabimet.telefoni || gabimet.fjalekalimi || gabimet.perseritja) return;
+    if (gabimet.emri || gabimet.email || gabimet.fjalekalimi || gabimet.perseritja) return;
 
     setNgarkohet(true);
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password: fjalekalimi,
-      // Trigger-i krijo_profilin_e_ri e merr emrin dhe telefonin nga këtu. Çdo llogari e re është
-      // klient; stafi bashkohet më pas me kodin e ftesës.
-      options: { data: { emri: emri.trim(), telefoni: telefoni ?? "", gjuha: gjuhaAktuale() } },
+      // Trigger-i krijo_profilin_e_ri e merr emrin nga këtu. Çdo llogari e re është klient; stafi
+      // bashkohet më pas me kodin e ftesës.
+      options: { data: { emri: emri.trim(), gjuha: gjuhaAktuale() } },
     });
 
     if (error) {
@@ -120,15 +115,6 @@ export default function Regjistrimi() {
         gabimi={provuar ? gabimet.email : null}
       />
       <Text style={styles.shenimi}>{t("rivendosja.emailShenim")}</Text>
-      <FushaETelefonit
-        etiketa={t("auth.telefoniOpsional")}
-        prefiksi={prefiksi}
-        onPrefiksi={setPrefiksi}
-        numri={numri}
-        onNumri={setNumri}
-        gabimi={provuar ? gabimet.telefoni : null}
-      />
-      <Text style={styles.shenimi}>{t("auth.telefoniShenim")}</Text>
       <FushaTekstit
         etiketa={t("auth.fjalekalimi")}
         ikona={ikonat.dryni}
