@@ -15,7 +15,7 @@ Rezervime, dyqan dhe menaxhim i punës së përditshme, në një aplikacion të 
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres-121212?logo=supabase&logoColor=white)
 ![Gemini](https://img.shields.io/badge/AI-Google_Gemini-C8232B?logo=googlegemini&logoColor=white)
 
-[Veçoritë](#veçoritë) · [Arkitektura](#arkitektura) · [Instalimi](#instalimi) · [Siguria](#siguria-dhe-privatësia) · [Autori](#autori)
+[Pamja](#pamja-e-aplikacionit) · [Veçoritë](#veçoritë) · [Arkitektura](#arkitektura) · [Instalimi](#instalimi) · [Siguria](#siguria-dhe-privatësia) · [Autori](#autori)
 
 </div>
 
@@ -29,6 +29,14 @@ Studio Burimi është berberi për meshkuj në Rrugën Skënderbeu, Mitrovicë, 
 - **Stafi** i konfirmon kërkesat dhe menaxhon ditën, klientët, dyqanin dhe të ardhurat.
 
 Të dyja pjesët janë në të njëjtin aplikacion. Pas hyrjes hapet pjesa që i takon llogarisë, sipas rolit në bazën e të dhënave.
+
+---
+
+## Pamja e aplikacionit
+
+| Studio | Zgjedhja e berberit | Zgjedhja e shërbimeve | Termin i ri me AI (stafi) |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/pamjet/studio.jpg" width="200" alt="Faqja e Studio Burimit me foton, kontaktet dhe rezervimin"> | <img src="docs/pamjet/berberet.jpg" width="200" alt="Lista e berberëve: Bujar, Behar dhe Burim"> | <img src="docs/pamjet/sherbimet.jpg" width="200" alt="Dy shërbime të zgjedhura me kohën dhe çmimin e përgjithshëm"> | <img src="docs/pamjet/termin-i-ri.jpg" width="200" alt="Stafi shton një termin me shkrim ose me zë"> |
 
 ---
 
