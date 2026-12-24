@@ -4,7 +4,7 @@ import type { Koordinata } from "./tipet";
 export async function merrVendndodhjen(): Promise<Koordinata | null> {
   const { status } = await Location.requestForegroundPermissionsAsync();
   if (status !== "granted") return null;
-  const pozita = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+  const pozita = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
   return { lat: pozita.coords.latitude, lng: pozita.coords.longitude };
 }
 
