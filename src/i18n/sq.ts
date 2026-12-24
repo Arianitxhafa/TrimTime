@@ -443,7 +443,7 @@ export const sq = {
     shenimeShembull: "p.sh. anët shumë të shkurtra",
     totali: "Totali",
     paguanNeLokal: "Pagesa bëhet në lokal.",
-    anulimiInfo: "Anulim falas deri {{ore}} orë para terminit.",
+    anulimiInfo: "Anulim falas deri {{ore}} orë para terminit, ose brenda 15 minutave pas rezervimit.",
     anulimiKurdo: "Anulim falas deri në fillim të terminit.",
     konfirmo: "Konfirmo rezervimin",
     zgjidhOren: "Zgjidh orën",

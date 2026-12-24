@@ -446,7 +446,7 @@ export const en: Perkthimet = {
     shenimeShembull: "e.g. very short on the sides",
     totali: "Total",
     paguanNeLokal: "You pay at the shop.",
-    anulimiInfo: "Free cancellation up to {{ore}} hours before.",
+    anulimiInfo: "Free cancellation up to {{ore}} hours before, or within 15 minutes of booking.",
     anulimiKurdo: "Free cancellation until the appointment starts.",
     konfirmo: "Confirm booking",
     zgjidhOren: "Pick a time",
