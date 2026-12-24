@@ -1,5 +1,4 @@
 import { Image } from "expo-image";
-import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,7 +14,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { lejoFotot } from "../../lib/lejet";
+import { merrNgaGaleria } from "../../lib/galeria";
 import { ngarkoFoton, useLokaliIm, usePerditesoLokalin } from "../../api/lokalet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
@@ -68,19 +67,14 @@ function Forma({ lokali }: { lokali: Lokali }) {
 
   async function zgjidhFoton(lloji: LlojiIFotos) {
     setGabimiFotos(null);
-    if (!(await lejoFotot())) return;
-    const rezultati = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: lloji === "logo" ? [1, 1] : [16, 9],
-      quality: 0.8,
-    });
-    if (rezultati.canceled) return;
-    const asset = rezultati.assets[0];
+    const foto = await merrNgaGaleria({
+      aspekti: lloji === "logo" ? [1, 1] : [16, 9],
+    }).catch(() => null);
+    if (!foto) return;
 
     setNgarkohetFoto(lloji);
     try {
-      const url = await ngarkoFoton(lokali.id, lloji, asset.uri, asset.mimeType);
+      const url = await ngarkoFoton(lokali.id, lloji, foto.uri, foto.mimeType);
       await perditeso.mutateAsync(lloji === "logo" ? { logo_url: url } : { kopertina_url: url });
     } catch {
       setGabimiFotos(t("pergjithshme.gabimPapritur"));

@@ -1,5 +1,5 @@
 import * as ImagePicker from "expo-image-picker";
-import { lejoFotot } from "./lejet";
+import { merrNgaGaleria } from "./galeria";
 import { supabase } from "./supabase";
 
 export type Fotoja = { uri: string; mimeType: string };
@@ -8,21 +8,18 @@ export type BurimiIFotos = "kamera" | "galeria";
 
 // Hap kamerën ose galerinë. Kthen null kur përdoruesi anulon; "pa_leje" kur kamera është refuzuar.
 export async function zgjidhFoton(burimi: BurimiIFotos, aspekti: [number, number] = [4, 5]): Promise<Fotoja | null | "pa_leje"> {
-  const opsionet: ImagePicker.ImagePickerOptions = {
+  // Fotot e qethjeve nuk kanë nevojë për cilësinë e plotë; ngarkohen më shpejt.
+  const cilesia = 0.7;
+  if (burimi === "galeria") return merrNgaGaleria({ aspekti, cilesia });
+
+  const leja = await ImagePicker.requestCameraPermissionsAsync();
+  if (!leja.granted) return "pa_leje";
+  const rezultati = await ImagePicker.launchCameraAsync({
     mediaTypes: ["images"],
     allowsEditing: true,
     aspect: aspekti,
-    // Fotot e qethjeve nuk kanë nevojë për cilësinë e plotë; ngarkohen më shpejt.
-    quality: 0.7,
-  };
-
-  if (burimi === "kamera") {
-    const leja = await ImagePicker.requestCameraPermissionsAsync();
-    if (!leja.granted) return "pa_leje";
-  } else if (!(await lejoFotot())) return null;
-
-  const rezultati =
-    burimi === "kamera" ? await ImagePicker.launchCameraAsync(opsionet) : await ImagePicker.launchImageLibraryAsync(opsionet);
+    quality: cilesia,
+  });
   if (rezultati.canceled || !rezultati.assets?.[0]) return null;
   const asset = rezultati.assets[0];
   return { uri: asset.uri, mimeType: asset.mimeType ?? "image/jpeg" };

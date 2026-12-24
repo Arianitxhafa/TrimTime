@@ -18,40 +18,52 @@ export function pyetTeCilesimet(lloji: LlojiILejes) {
   ]);
 }
 
+// Sa foto sheh aplikacioni: të gjitha, vetëm ato që ka zgjedhur klienti, ose asnjë.
+export type QasjaTeFotot = "te_gjitha" | "te_zgjedhura" | "asnje";
+
 // Android 13+: expo-image-picker nuk kërkon leje vetë, ndaj dritarja e sistemit hapet këtu. Nga
 // Android 14 ajo ofron "Lejo të gjitha" ose "Zgjidh fotot".
-async function kerkoFototNeAndroid(): Promise<boolean> {
+async function kerkoFototNeAndroid(): Promise<QasjaTeFotot> {
   const { READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED } =
     PermissionsAndroid.PERMISSIONS;
-  const teGjitha = await PermissionsAndroid.check(READ_MEDIA_IMAGES);
   const kaZgjedhje = Number(Platform.Version) >= 34;
-  if (
-    teGjitha ||
-    (kaZgjedhje &&
-      (await PermissionsAndroid.check(READ_MEDIA_VISUAL_USER_SELECTED)))
-  )
-    return true;
-  const pergjigjet = await PermissionsAndroid.requestMultiple(
+  const gjendja = async (): Promise<QasjaTeFotot> => {
+    if (await PermissionsAndroid.check(READ_MEDIA_IMAGES)) return "te_gjitha";
+    return kaZgjedhje &&
+      (await PermissionsAndroid.check(READ_MEDIA_VISUAL_USER_SELECTED))
+      ? "te_zgjedhura"
+      : "asnje";
+  };
+  const eTanishme = await gjendja();
+  if (eTanishme !== "asnje") return eTanishme;
+  await PermissionsAndroid.requestMultiple(
     kaZgjedhje
       ? [READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED]
       : [READ_MEDIA_IMAGES],
   );
-  return Object.values(pergjigjet).includes(PermissionsAndroid.RESULTS.GRANTED);
+  return gjendja();
 }
 
 // Para se të hapet galeria: klienti lejon të gjitha fotot ose vetëm ato që zgjedh (iOS 14+,
-// Android 14+). Të dyja mjaftojnë; false vetëm kur e refuzon.
-export async function lejoFotot(): Promise<boolean> {
-  if (Platform.OS === "web") return true;
+// Android 14+). Kur e refuzon, del pyetja që hap Cilësimet.
+export async function lejoFotot(): Promise<QasjaTeFotot> {
+  if (Platform.OS === "web") return "te_gjitha";
   try {
-    const lejuar =
-      Platform.OS === "android" && Number(Platform.Version) >= 33
-        ? await kerkoFototNeAndroid()
-        : (await ImagePicker.requestMediaLibraryPermissionsAsync()).granted;
-    if (!lejuar) pyetTeCilesimet("fotot");
-    return lejuar;
+    let qasja: QasjaTeFotot;
+    if (Platform.OS === "android" && Number(Platform.Version) >= 33) {
+      qasja = await kerkoFototNeAndroid();
+    } else {
+      const leja = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      qasja = !leja.granted
+        ? "asnje"
+        : leja.accessPrivileges === "limited"
+          ? "te_zgjedhura"
+          : "te_gjitha";
+    }
+    if (qasja === "asnje") pyetTeCilesimet("fotot");
+    return qasja;
   } catch {
     // Zgjedhësi i sistemit punon edhe pa leje dhe i jep aplikacionit vetëm foton e zgjedhur.
-    return true;
+    return "te_gjitha";
   }
 }

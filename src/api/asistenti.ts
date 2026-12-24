@@ -6,7 +6,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { gjuhaAktuale } from "../i18n";
 import { kuptoKerkesen, type KategoriaELexuar } from "../lib/kuptoKerkesen";
-import { lejoFotot } from "../lib/lejet";
+import { merrNgaGaleria } from "../lib/galeria";
 import { supabase } from "../lib/supabase";
 import type { AnetariIStafit, Sherbimi } from "../lib/tipet";
 import type { OraEBerberit } from "./rezervimi";
@@ -212,35 +212,26 @@ export type FotojaPerAsistentin = { base64: string; uri: string };
 export async function merrFotonPerAsistentin(
   burimi: "kamera" | "galeria",
 ): Promise<FotojaPerAsistentin | null | "pa_leje"> {
-  // Galeria hapet pa ekranin e prerjes: në iPhone kështu përdoret zgjedhësi i ri i fotove, që hapet
-  // menjëherë dhe nuk e eksporton foton në madhësi të plotë. Fotoja zvogëlohet gjithsesi më poshtë.
-  const opsionet: ImagePicker.ImagePickerOptions =
-    burimi === "kamera"
-      ? {
-          mediaTypes: ["images"],
-          allowsEditing: true,
-          aspect: [3, 4],
-          quality: 0.8,
-          cameraType: ImagePicker.CameraType.front,
-        }
-      : {
-          mediaTypes: ["images"],
-          allowsEditing: false,
-          quality: 0.8,
-          exif: false,
-        };
+  let uri: string | undefined;
   if (burimi === "kamera") {
     const leja = await ImagePicker.requestCameraPermissionsAsync();
     if (!leja.granted) return "pa_leje";
-  } else if (!(await lejoFotot())) return null;
-  const zgjedhja =
-    burimi === "kamera"
-      ? await ImagePicker.launchCameraAsync(opsionet)
-      : await ImagePicker.launchImageLibraryAsync(opsionet);
-  const asset = zgjedhja.canceled ? null : zgjedhja.assets?.[0];
-  if (!asset) return null;
+    const zgjedhja = await ImagePicker.launchCameraAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [3, 4],
+      quality: 0.8,
+      cameraType: ImagePicker.CameraType.front,
+    });
+    uri = zgjedhja.canceled ? undefined : zgjedhja.assets?.[0]?.uri;
+  } else {
+    // Pa ekranin e prerjes: në iPhone hapet zgjedhësi i ri i fotove, menjëherë dhe pa e eksportuar
+    // foton në madhësi të plotë. Fotoja zvogëlohet gjithsesi më poshtë.
+    uri = (await merrNgaGaleria({}))?.uri;
+  }
+  if (!uri) return null;
 
-  const konteksti = ImageManipulator.ImageManipulator.manipulate(asset.uri);
+  const konteksti = ImageManipulator.ImageManipulator.manipulate(uri);
   // Kamera e përparme e ruan foton të pasqyruar ndryshe nga ç'e sheh klienti gjatë selfie-t; e
   // kthejmë që fotoja të duket si në ekran (si në pasqyrë).
   if (burimi === "kamera") konteksti.flip("horizontal");
