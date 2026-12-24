@@ -171,8 +171,8 @@ Deno.serve(async (kerkesa) => {
       "",
       nePritje
         ? en
-          ? `Your booking request at ${studio} was sent. It isn't confirmed yet: you'll see it as Confirmed in the app once ${studio} accepts it (within 30 minutes at the latest).`
-          : `Kërkesa jote për termin te ${studio} u dërgua. Ende nuk është e konfirmuar: kur ${studio} ta pranojë, e sheh si të konfirmuar në aplikacion (më së voni brenda 30 minutave).`
+          ? `Your booking request at ${studio} was sent. It isn't confirmed yet: you'll see it as Confirmed in the app once ${studio} accepts it.`
+          : `Kërkesa jote për termin te ${studio} u dërgua. Ende nuk është e konfirmuar: kur ${studio} ta pranojë, e sheh si të konfirmuar në aplikacion.`
         : en
           ? `Your booking at ${studio} is confirmed.`
           : `Termini yt te ${studio} është i konfirmuar.`,
@@ -247,8 +247,8 @@ Deno.serve(async (kerkesa) => {
             ...(termini.shenime ? [`${enB ? "Note" : "Shënim"}: ${termini.shenime}`] : []),
             "",
             enB
-              ? "Open the app (Today) to confirm or decline it. If no one answers within 30 minutes, it is confirmed automatically."
-              : "Hap aplikacionin (Sot) për ta konfirmuar ose refuzuar. Nëse s'përgjigjet askush brenda 30 minutave, konfirmohet vetë.",
+              ? "Open the app (Today) to confirm or decline it. The client waits for your answer."
+              : "Hap aplikacionin (Sot) për ta konfirmuar ose refuzuar. Klienti pret përgjigjen tënde.",
           ],
         };
       }
