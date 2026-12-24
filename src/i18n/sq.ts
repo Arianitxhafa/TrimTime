@@ -33,8 +33,8 @@ export const sq = {
     titulli2: "Rezervo në sekonda",
     teksti2:
       "Zgjidh shërbimin, berberin dhe një orë të lirë. Pa telefonata, pa pritje.",
-    titulli3: "Kujtesë dhe shpërblime",
-    teksti3: "Njoftim para terminit dhe vizita që të sjellin një qethje falas.",
+    titulli3: "Termini në dorën tënde",
+    teksti3: "Të kujtojmë para terminit. Ndryshoje orën ose anuloje vetë, pa telefonuar.",
   },
   auth: {
     verifikoTitulli: "Verifiko email-in",

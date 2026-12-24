@@ -35,9 +35,9 @@ export const en: Perkthimet = {
     titulli2: "Book in seconds",
     teksti2:
       "Pick the service, the barber and a free time. No calls, no waiting.",
-    titulli3: "Reminders and rewards",
+    titulli3: "Your booking, your way",
     teksti3:
-      "A reminder before every appointment and visits that earn you a free cut.",
+      "We remind you before every appointment. Change the time or cancel it yourself, no calls.",
   },
   auth: {
     verifikoTitulli: "Verify your email",
