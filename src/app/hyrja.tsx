@@ -1,61 +1,52 @@
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import Butoni from "../components/Butoni";
-import FushaETelefonit from "../components/FushaETelefonit";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
 import KornizaAuth, { GabimiIFormes } from "../components/KornizaAuth";
 import { useStilet } from "../context/TemaContext";
 import { emailIVlefshem, mesazhiIGabimit } from "../lib/gabimetEAuth";
 import { supabase } from "../lib/supabase";
-import { emailNgaTelefoni, numriNderkombetar, PREFIKSET, type Prefiksi } from "../lib/telefoni";
 import { type Ngjyrat } from "../theme";
 
-// Hyrja me email + fjalëkalim. Llogaritë e vjetra me numër telefoni kalojnë te "Hyr me numrin e telefonit".
+// Hyrja me email + fjalëkalim. Numri i telefonit shtohet më vonë te "Të dhënat e mia".
 export default function Hyrja() {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
-  const [meEmail, setMeEmail] = useState(true);
-  const [prefiksi, setPrefiksi] = useState<Prefiksi>(PREFIKSET[0]);
-  const [numri, setNumri] = useState("");
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [provuar, setProvuar] = useState(false);
   const [ngarkohet, setNgarkohet] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
 
-  const telefoni = numriNderkombetar(prefiksi.prefiksi, numri);
   const gabimet = {
-    identiteti: meEmail
-      ? emailIVlefshem(email)
-        ? null
-        : t("auth.gabimEmail")
-      : telefoni
-        ? null
-        : t("auth.gabimTelefoni"),
+    email: emailIVlefshem(email) ? null : t("auth.gabimEmail"),
     fjalekalimi: fjalekalimi.length > 0 ? null : t("auth.gabimFjalekalimiBosh"),
   };
 
   async function hyr() {
     setProvuar(true);
     setGabimi(null);
-    if (gabimet.identiteti || gabimet.fjalekalimi) return;
+    if (gabimet.email || gabimet.fjalekalimi) return;
 
     setNgarkohet(true);
     const { error } = await supabase.auth.signInWithPassword({
-      email: meEmail ? email.trim() : emailNgaTelefoni(telefoni!),
+      email: email.trim(),
       password: fjalekalimi,
     });
     setNgarkohet(false);
     if (error) {
       // Llogari me email e krijuar por e pakonfirmuar: dërgohet kod i ri dhe hapet verifikimi.
-      if (meEmail && error.code === "email_not_confirmed") {
-        router.push({ pathname: "/verifiko", params: { email: email.trim(), dergo: "1" } });
+      if (error.code === "email_not_confirmed") {
+        router.push({
+          pathname: "/verifiko",
+          params: { email: email.trim(), dergo: "1" },
+        });
         return;
       }
-      setGabimi(error.code === "invalid_credentials" && !meEmail ? t("auth.gabimTelefoniFjalekalimi") : mesazhiIGabimit(error, t));
+      setGabimi(mesazhiIGabimit(error, t));
     }
     // Pas hyrjes, navigimi kalon vetë te Studio, ose te "Llogaria po kontrollohet" (shih _layout.tsx).
   }
@@ -74,29 +65,19 @@ export default function Hyrja() {
       }
     >
       <GabimiIFormes mesazhi={gabimi} />
-      {meEmail ? (
-        <FushaTekstit
-          etiketa={t("auth.email")}
-          ikona={ikonat.email}
-          value={email}
-          onChangeText={setEmail}
-          placeholder={t("pergjithshme.emailShembull")}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          textContentType="emailAddress"
-          returnKeyType="next"
-          gabimi={provuar ? gabimet.identiteti : null}
-        />
-      ) : (
-        <FushaETelefonit
-          prefiksi={prefiksi}
-          onPrefiksi={setPrefiksi}
-          numri={numri}
-          onNumri={setNumri}
-          gabimi={provuar ? gabimet.identiteti : null}
-        />
-      )}
+      <FushaTekstit
+        etiketa={t("auth.email")}
+        ikona={ikonat.email}
+        value={email}
+        onChangeText={setEmail}
+        placeholder={t("pergjithshme.emailShembull")}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        textContentType="emailAddress"
+        returnKeyType="next"
+        gabimi={provuar ? gabimet.email : null}
+      />
       <FushaTekstit
         etiketa={t("auth.fjalekalimi")}
         ikona={ikonat.dryni}
@@ -112,24 +93,17 @@ export default function Hyrja() {
         gabimi={provuar ? gabimet.fjalekalimi : null}
       />
       <Link
-        href={{ pathname: "/rivendos-me-kod", params: meEmail ? { email: email.trim() } : { menyra: "telefon" } }}
+        href={{ pathname: "/rivendos-me-kod", params: { email: email.trim() } }}
         style={styles.harrove}
       >
         {t("auth.harrove")}
       </Link>
-      <Butoni titulli={t("auth.hyr")} onPress={hyr} ngarkohet={ngarkohet} style={styles.butoni} />
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => {
-          setMeEmail((v) => !v);
-          setProvuar(false);
-          setGabimi(null);
-        }}
-        hitSlop={8}
-        style={styles.ndryshoMenyren}
-      >
-        <Text style={styles.ndryshoMenyrenTeksti}>{meEmail ? t("auth.hyrMeTelefon") : t("auth.hyrMeEmail")}</Text>
-      </Pressable>
+      <Butoni
+        titulli={t("auth.hyr")}
+        onPress={hyr}
+        ngarkohet={ngarkohet}
+        style={styles.butoni}
+      />
     </KornizaAuth>
   );
 }
@@ -146,16 +120,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       textDecorationLine: "underline",
       marginTop: -6,
       marginBottom: 16,
-    },
-    ndryshoMenyren: {
-      alignSelf: "center",
-      paddingVertical: 14,
-    },
-    ndryshoMenyrenTeksti: {
-      color: ngjyrat.ari,
-      fontSize: 15,
-      fontWeight: "700",
-      textDecorationLine: "underline",
     },
     tekstiFundit: {
       color: ngjyrat.tekstiDyte,
