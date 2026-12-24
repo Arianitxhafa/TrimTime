@@ -31,10 +31,10 @@ export function useTerminetEPeriudhes(lokaliId: string | undefined, nga: string,
   });
 }
 
-// Klientët rezervojnë deri 14 ditë përpara.
-const DITET_E_AFERTA = 13;
+// Klientët rezervojnë deri 30 ditë përpara (DITE_PERPARA te rezervo/orari).
+const DITET_E_AFERTA = 30;
 
-// Çka ka të re në dy javët e ardhshme: kërkesat që presin konfirmim dhe terminet e anuluara në 24
+// Çka ka të re në 30 ditët e ardhshme: kërkesat që presin konfirmim dhe terminet e anuluara në 24
 // orët e fundit. Të dyja pyetjet rifreskohen vetë kur ndryshon një termin ("terminet-e-periudhes").
 export function useNdryshimetEAfert(lokaliId: string | undefined): TerminiIKalendarit[] {
   const sot = dataISO(new Date());
