@@ -1,3 +1,4 @@
+import { hapCilesimetETelefonit } from "../lib/cilesimetETelefonit";
 import { useHapesiraETabeve } from "../hooks/useHapesiraETabeve";
 import { supabase } from "../lib/supabase";
 import Constants from "expo-constants";
@@ -7,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import {
   Alert,
   AppState,
-  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -91,7 +91,7 @@ export default function EkraniCilesimeve() {
       return;
     }
     // Pasi është vendosur një herë, leja ndryshohet vetëm te Cilësimet e telefonit.
-    void Linking.openSettings();
+    hapCilesimetETelefonit();
   }
 
   function pyetPerDaljen() {

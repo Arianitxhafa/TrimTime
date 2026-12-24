@@ -1,3 +1,4 @@
+import { hapCilesimetETelefonit } from "../lib/cilesimetETelefonit";
 import {
   RecordingPresets,
   requestRecordingPermissionsAsync,
@@ -9,7 +10,6 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
-  Linking,
   Pressable,
   StyleSheet,
   Text,
@@ -148,7 +148,7 @@ export default function ButoniIZerit({ onTeksti, joAktiv = false }: Props) {
       {paLeje ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => void Linking.openSettings()}
+          onPress={() => hapCilesimetETelefonit()}
           hitSlop={6}
         >
           <Text style={styles.shenim}>{t("asistenti.paLejeMikrofoni")}</Text>

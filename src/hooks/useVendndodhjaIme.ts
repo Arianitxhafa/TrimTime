@@ -1,6 +1,6 @@
+import { hapCilesimetETelefonit } from "../lib/cilesimetETelefonit";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useState } from "react";
-import { Linking } from "react-native";
 import type { Koordinata } from "../lib/tipet";
 import { merrVendndodhjen } from "../lib/vendndodhja";
 
@@ -94,7 +94,7 @@ export function useVendndodhjaIme(meNavigim = false) {
       () => null,
     );
     if (leja && !leja.granted && !leja.canAskAgain) {
-      void Linking.openSettings();
+      hapCilesimetETelefonit();
       return null;
     }
     const pika = await merrVendndodhjen().catch(() => null);

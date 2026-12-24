@@ -1,6 +1,7 @@
+import { hapCilesimetETelefonit } from "./cilesimetETelefonit";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { t as perkthe } from "i18next";
-import { Alert, Linking, Platform } from "react-native";
+import { Alert, Platform } from "react-native";
 import { gjendjaENjoftimeve, kerkoLejenENjoftimeve } from "./kujtesat";
 
 const CELESI_JO_TANI = "studioburimi.njoftimet.joTani";
@@ -34,7 +35,7 @@ export async function pyetPerNjoftimet(): Promise<void> {
       },
       {
         text: perkthe("lejaENjoftimeve.hapCilesimet"),
-        onPress: () => void Linking.openSettings(),
+        onPress: () => hapCilesimetETelefonit(),
       },
     ],
   );
