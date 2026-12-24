@@ -129,12 +129,38 @@ const SKEMA_TRANSKRIPTIMIT = {
   required: ["u_fol", "teksti"],
 };
 
-const SISTEMI_TRANSKRIPTO = (g: string) =>
+// Si flasin klientët në Mitrovicë: shprehjet e dialektit dhe çka duan të thonë. Përdoret kur teksti
+// kthehet në termin, qoftë i shkruar apo i dalë nga zëri. Shtohen këtu shprehjet që AI-ja i ngatërron.
+const FJALORI = `How people in Mitrovica speak and write (Kosovo Gheg, often without ë/ç and with dropped vowels):
+Days: "sot"/"sonte" = today ("sonte" = this evening), "neser"/"nesër" = tomorrow, "pasneser" = the day after tomorrow, "t'hanen"/"te henen" = Monday, "t'marten" = Tuesday, "t'merkuren" = Wednesday, "t'enjten"/"t'ejten" = Thursday, "t'premten"/"t'premtën" = Friday, "t'shtunen"/"t'shtunën" = Saturday, "t'dielen" = Sunday (closed). A weekday means the next such day; "javen tjeter"/"java tjeter" adds a week.
+Parts of the day: "nadje"/"n'nadje"/"mengjes" = morning, "n'mjesdite"/"dreke" = around noon, "masdite"/"mbasdite"/"pasdite" = afternoon, "mramje"/"n'mramje"/"mbramje" = evening, "mas"/"mbas"/"pas" = after, "para" = before, "rreth"/"diku ka"/"nja" = around.
+Clock: "n'tre"/"ne 3" = 15:00, "n'pes" = 17:00, "n'dhet" = 10:00, "tre e gjys"/"3 e gjys" = 15:30, "pes e qerek"/"5 e cerek" = 17:15, "gjasht pa qerek"/"6 pa cerek" = 17:45, "pes pa dhet" = 16:50, "sa ma heret" = the earliest time, "sa ma von" = the latest time.
+Services: "qethje"/"me u qeth"/"me i shkurtu floket"/"prerje"/"fade"/"fejd"/"skin fade"/"me tranzicion" = the haircut service (if there is a separate fade service in the list, use it for fade); "mjeker"/"mjekerr"/"mjekrra"/"me rregullu mjekrren"/"rroje" = the beard service; "me i ngjy floket"/"ngjyre" = hair colouring, but "me ngjy mjekrren" = beard colouring; "me i la floket"/"larje" = washing; "avull"/"pastrim fytyre" = facial cleaning with steam; "fenirim"/"me fen"/"me i tha floket" = blow-dry; "frizure"/"me stilu" = styling.
+If several services are asked for, choose the main one (haircut before beard, beard before the rest).
+Barbers' names take endings: "Bujari/Bujarin/Bujarit", "Burimi/Burimin/Burimit", "Behari/Beharin/Beharit"; "te Bujari", "me Bujarin", "ke Bujari" all name the barber. "Studio Burimi"/"te Studio" is the shop, not the barber Burim.`;
+
+// Shembuj me përgjigjen e saktë: modeli i ndjek më mirë se rregullat e përgjithshme.
+const SHEMBUJT_REZERVO = `Examples (the current time is Wednesday 10:00):
+"a ka vend neser mas pesve te Bujari me u qeth" -> haircut service, Bujar, Thursday, 17:00-19:30
+"du fejd t'premten n'nadje" -> haircut or fade service, kushdo, Friday, 09:00-12:00
+"mjekrren sonte sa ma heret" -> beard service, kushdo, today, 17:00-19:30
+"t'shtunen n'tre e gjys ke Behari" -> asnje, Behar, Saturday, 15:30-16:30`;
+
+const SHEMBUJT_STAFI = `Examples (the current time is Wednesday 10:00):
+"shtoje Arbenin neser n'tre me u qeth te Bujari" -> emri_klientit "Arben", haircut service, Bujar, Thursday, 15:00
+"Driloni zero kater kater njiqin e njizet e tre kater pes gjasht, mjeker t'premten gjasht pa qerek" -> emri_klientit "Drilon", telefoni "044 123 456", beard service, kushdo, Friday, 17:45
+Write emri_klientit in its base form: "Arbenin"/"Arbeni" = "Arben", "Dritonit" = "Driton".`;
+
+// Fjalët që mund të dëgjohen: shërbimet e Studios, që emrat të shkruhen saktë.
+const SISTEMI_TRANSKRIPTO = (g: string, sherbimet: string[]) =>
   `You transcribe a short voice message for the Studio Burimi barbershop app (Mitrovica, Kosovo).
 The speaker asks to book a haircut or, for staff, dictates an appointment. They usually speak Albanian (Kosovo dialect), sometimes English.
 Write exactly what was said, in the language spoken, with normal punctuation and numbers and times as digits.
+Albanian here is Kosovo Gheg: vowels are shortened ("n'tre", "t'premten", "me u qeth", "mas pesve", "mramje", "nadje"). Keep the speaker's words, but spell them in readable Albanian: "neser n'tre" -> "nesër në 3", "tre e gjys" -> "3 e gjysmë", "pes pa qerek" -> "5 pa çerek", "fejd" -> "fade", "mjekerr" -> "mjekërr". Never turn a word into a different day, hour, name or service.
+Phone numbers are Kosovo numbers read digit by digit or in groups ("zero kater kater" = 044, also 043, 045, 046, 048, 049, +383); write them as digits.
+Names and words you may hear, only when they are really spoken: Studio Burimi, the barbers Burim, Bujar and Behar (also Bujari, Bujarin, te Behari, me Burimin), qethje, fade, mjekërr${sherbimet.length ? `, ${sherbimet.join(", ")}` : ""}.
 Do not answer the request, do not translate and do not add anything.
-The recording is often silent or has only background noise. First decide u_fol: true only if you clearly hear a person speaking words. If not, return u_fol false and teksti "". Never guess or invent a sentence. The app language is ${g}.`;
+The recording is often silent or has only background noise. First decide u_fol: true only if you clearly hear a person speaking words. If not, return u_fol false and teksti "". Never guess or invent a sentence, and never return words from the list above because they are likely. If a single word is unclear, write what it sounds like instead of guessing another meaning. The app language is ${g}.`;
 
 const SKEMA_PERGJIGJES = {
   type: "object",
@@ -152,6 +178,8 @@ ${listaETekstit(berberet)}
 emri_klientit: the client's name as written ("" if none). telefoni: the phone number exactly as written ("" if none).
 sherbimi_id: the best matching service ("asnje" if none is named). berberi_id: the barber named ("kushdo" if none or no match; "unë"/"mua" cannot be resolved, use "kushdo").
 Resolve relative dates and times against the current date and time you are given, in Kosovo time. data is YYYY-MM-DD; ora is HH:MM (24h) or "" if no time is given. A bare hour from 1 to 7 means the afternoon (3 = 15:00). The studio is open Monday-Saturday 09:00-19:30.
+${FJALORI}
+${SHEMBUJT_STAFI}
 shenime: any extra request in the note, in ${g} ("" if none).
 If the note is not an appointment at all, set e_qarte to false.
 kuptova is one short phrase in ${g} that restates the booking (for example "Arben, fade, nesër 15:00, te Bujari").`;
@@ -177,7 +205,9 @@ Barbers (id: name):
 ${listaETekstit(berberet)}
 Pick the single service that best matches the request ("asnje" if none is named) and the barber named in the request ("kushdo" if none is named or the name does not match).
 Resolve relative dates ("sot", "nesër", "të shtunën", "today", "tomorrow", "Saturday") against the current date and time you are given, in Kosovo time. Use dates in YYYY-MM-DD and times in HH:MM (24h). The studio is open Monday-Saturday 09:00-19:30 and closed on Sunday.
-Time window: "pas 17:00" means 17:00-19:30, "para 12" means 09:00-12:00, "në mëngjes" 09:00-12:00, "pasdite" 12:00-17:00, "në mbrëmje" 17:00-19:30, no time means 09:00-19:30. If the day is today, never start before the current time.
+Time window: "pas 17:00" means 17:00-19:30, "para 12" means 09:00-12:00, "në mëngjes" 09:00-12:00, "pasdite" 12:00-17:00, "në mbrëmje" 17:00-19:30, no time means 09:00-19:30. A bare hour from 1 to 7 means the afternoon (5 = 17:00). One exact hour ("në 3") means a window of one hour from it (15:00-16:00). If the day is today, never start before the current time.
+${FJALORI}
+${SHEMBUJT_REZERVO}
 If the request is not about booking at this barbershop at all, set e_qarte to false.
 kuptova is one short phrase in ${g} that restates what you understood (for example "Fade, nesër pas 17:00, me Bujarin").`;
 
@@ -316,9 +346,12 @@ Deno.serve(async (req) => {
     if (eshteTranskriptim) {
       const audio = typeof trupi.audio === "string" ? trupi.audio : "";
       if (!audio || audio.length * 0.75 > AUDIO_MAX_BAJT) return pergjigje({ gabim: "zeri" }, 400);
+      // Emrat e shërbimeve i ndihmojnë AI-së t'i shkruajë saktë; pa to transkriptimi vazhdon njësoj.
+      const { data: emrat } = await supabase.from("sherbimet").select("emri").eq("aktiv", true).limit(40);
+      const emratESherbimeve = (emrat ?? []).map((x) => String(x.emri).slice(0, 60));
       const r = (await pyetAI(
         celesi,
-        SISTEMI_TRANSKRIPTO(g),
+        SISTEMI_TRANSKRIPTO(g, emratESherbimeve),
         [
           { type: "audio", data: audio, mime_type: "audio/m4a" },
           { type: "text", text: "Transcribe this voice message." },
