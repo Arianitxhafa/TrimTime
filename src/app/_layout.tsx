@@ -10,7 +10,7 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { klientiIQuery, MOSHA_E_CACHE, ruajtesiICache } from "../api/klienti";
 import { useLokaliIm } from "../api/lokalet";
-import { kthimiPaXham } from "../components/ButoniKthehu";
+import { kthimiPaXham, paTurbullim } from "../components/ButoniKthehu";
 import ShiritiOffline from "../components/ShiritiOffline";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { useGjuhaNeProfil } from "../hooks/useGjuhaNeProfil";
@@ -154,6 +154,7 @@ function Navigimi() {
           headerTransparent: false,
           headerBackButtonDisplayMode: "minimal",
           ...kthimiPaXham,
+          ...paTurbullim,
           contentStyle: { backgroundColor: ngjyrat.sfondi },
         }}
       >

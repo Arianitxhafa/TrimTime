@@ -37,6 +37,11 @@ export const kthimiPaXham: Opsionet = {
       : [],
 };
 
+// iOS 26+ e turbullon vetë përmbajtjen nën header dhe në skajet e listave. Ne nuk e duam askund.
+export const paTurbullim: Opsionet = {
+  scrollEdgeEffects: { top: "hidden", bottom: "hidden", left: "hidden", right: "hidden" },
+};
+
 const styles = StyleSheet.create({
   butoni: {
     width: 40,
