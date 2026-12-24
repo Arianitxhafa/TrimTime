@@ -22,7 +22,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 const MODELI = "gemini-3.5-flash-lite";
 const API = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const REVIZIONI_I_API = "2026-05-20";
-const KUFIRI_DITOR = 20;
+const KUFIRI_DITOR = 60;
 const KUFIRI_DITOR_STAFI = 80;
 const FOTO_MAX_BAJT = 5 * 1024 * 1024;
 // Zëri: deri në rreth 30 sekonda m4a, shumë nën kufirin e Gemini.
