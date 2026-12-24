@@ -209,21 +209,30 @@ async function pyetAI(
   pjeset: Pjesa[],
   skema: Record<string, unknown>,
 ): Promise<unknown | null> {
-  const pergjigja = await fetch(API, {
-    method: "POST",
-    headers: {
-      "x-goog-api-key": celesi,
-      "Content-Type": "application/json",
-      "Api-Revision": REVIZIONI_I_API,
-    },
-    body: JSON.stringify({
-      model: MODELI,
-      system_instruction: sistemi,
-      input: pjeset,
-      response_format: { type: "text", mime_type: "application/json", schema: skema },
-    }),
-  });
-  if (pergjigja.status === 429) throw new GabimIAI("i_zene");
+  const kerko = () =>
+    fetch(API, {
+      method: "POST",
+      headers: {
+        "x-goog-api-key": celesi,
+        "Content-Type": "application/json",
+        "Api-Revision": REVIZIONI_I_API,
+      },
+      body: JSON.stringify({
+        model: MODELI,
+        system_instruction: sistemi,
+        input: pjeset,
+        response_format: { type: "text", mime_type: "application/json", schema: skema },
+      }),
+    });
+  let pergjigja = await kerko();
+  // 500/503: Gemini është i mbingarkuar për pak çaste, ndaj provohet edhe një herë para se të dështojë.
+  if (pergjigja.status === 500 || pergjigja.status === 503) {
+    console.warn("Gemini", pergjigja.status, "provohet sërish");
+    await pergjigja.body?.cancel();
+    await new Promise((vazhdo) => setTimeout(vazhdo, 1500));
+    pergjigja = await kerko();
+  }
+  if (pergjigja.status === 429 || pergjigja.status === 503) throw new GabimIAI("i_zene");
   if (pergjigja.status === 401 || pergjigja.status === 403) throw new GabimIAI("pa_konfigurim");
   if (!pergjigja.ok) {
     console.error("Gemini", pergjigja.status, (await pergjigja.text()).slice(0, 300));
