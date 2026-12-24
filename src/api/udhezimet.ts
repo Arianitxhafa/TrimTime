@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
+import { rrugaMeEShkurter } from "../lib/navigimi";
 import type { Koordinata } from "../lib/tipet";
 
 export type MenyraEUdhetimit = "makine" | "kembe";
@@ -37,8 +38,19 @@ const PROFILI: Record<MenyraEUdhetimit, string> = {
   kembe: "routed-foot/route/v1/foot",
 };
 
+// Një kërkesë në sekondë: rruga me makinë dhe ajo në këmbë kërkohen njëra pas tjetrës.
+const PUSHIMI_MS = 1100;
+let kerkesaEFundit = 0;
+async function pritRadhen() {
+  const tani = Date.now();
+  const kur = Math.max(tani, kerkesaEFundit + PUSHIMI_MS);
+  kerkesaEFundit = kur;
+  if (kur > tani) await new Promise((vazhdo) => setTimeout(vazhdo, kur - tani));
+}
+
 async function merrRrugen(nga: Koordinata, deri: Koordinata, menyra: MenyraEUdhetimit): Promise<Rruga> {
-  const url = `${SERVERI}/${PROFILI[menyra]}/${nga.lng},${nga.lat};${deri.lng},${deri.lat}?overview=full&geometries=geojson&steps=true`;
+  const url = `${SERVERI}/${PROFILI[menyra]}/${nga.lng},${nga.lat};${deri.lng},${deri.lat}?alternatives=3&overview=full&geometries=geojson&steps=true`;
+  await pritRadhen();
   const pergjigja = await fetch(url, { headers: { "User-Agent": "StudioBurimi/1.0" } });
   if (!pergjigja.ok) throw new Error(`OSRM ${pergjigja.status}`);
   const trupi = (await pergjigja.json()) as {
@@ -50,7 +62,8 @@ async function merrRrugen(nga: Koordinata, deri: Koordinata, menyra: MenyraEUdhe
       legs?: { steps?: HapiOSRM[] }[];
     }[];
   };
-  const rruga = trupi.routes?.[0];
+  // Serveri e rendit të parën më të shpejtën; klientit i tregohet më e shkurtra.
+  const rruga = rrugaMeEShkurter(trupi.routes ?? []);
   if (trupi.code !== "Ok" || !rruga) throw new Error(`OSRM ${trupi.code}`);
   return {
     koordinatat: rruga.geometry.coordinates.map(([lng, lat]) => ({ latitude: lat, longitude: lng })),
@@ -79,9 +92,7 @@ function lexoHapat(hapat: HapiOSRM[]): HapiIRruges[] {
     }));
 }
 
-// `aktive: false` e shtyn kërkesën (p.sh. mënyra tjetër pret derisa të vijë e para, që serveri falas
-// të mos marrë dy kërkesa njëherësh).
-export function useRruga(nga: Koordinata | null, deri: Koordinata | null, menyra: MenyraEUdhetimit, aktive = true) {
+export function useRruga(nga: Koordinata | null, deri: Koordinata | null, menyra: MenyraEUdhetimit) {
   return useQuery({
     // E rrumbullakosur në ~10 m, që lëvizjet e vogla të GPS-it të mos e kërkojnë rrugën sërish.
     queryKey: [
@@ -92,7 +103,7 @@ export function useRruga(nga: Koordinata | null, deri: Koordinata | null, menyra
       deri && Math.round(deri.lat * 1e4),
       deri && Math.round(deri.lng * 1e4),
     ],
-    enabled: aktive && Boolean(nga && deri),
+    enabled: Boolean(nga && deri),
     staleTime: 5 * 60_000,
     retry: 1,
     // Kur rruga rillogaritet (klienti doli nga rruga), e vjetra mbetet në hartë derisa të vijë e reja.

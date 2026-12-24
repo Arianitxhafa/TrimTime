@@ -144,3 +144,13 @@ export function rrumbullakoPerNavigim(metra: number): number {
   if (metra < 1000) return Math.round(metra / 50) * 50;
   return Math.round(metra / 100) * 100;
 }
+
+// Nga rrugët që ofron serveri, ajo me më pak metra.
+export function rrugaMeEShkurter<T extends { distance: number }>(
+  rruget: T[],
+): T | undefined {
+  return rruget.reduce<T | undefined>(
+    (eMira, r) => (!eMira || r.distance < eMira.distance ? r : eMira),
+    undefined,
+  );
+}

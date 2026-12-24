@@ -3,6 +3,7 @@ import {
   distanca,
   pergatitRrugen,
   progresi,
+  rrugaMeEShkurter,
   rrumbullakoPerNavigim,
   type Pike,
 } from "../navigimi";
@@ -54,5 +55,15 @@ describe("rrumbullakoPerNavigim", () => {
     expect(rrumbullakoPerNavigim(43)).toBe(40);
     expect(rrumbullakoPerNavigim(237)).toBe(250);
     expect(rrumbullakoPerNavigim(1234)).toBe(1200);
+  });
+});
+
+describe("rrugaMeEShkurter", () => {
+  it("zgjedh më të shkurtrën, jo të parën", () => {
+    const rruget = [{ distance: 3185 }, { distance: 2900 }, { distance: 3400 }];
+    expect(rrugaMeEShkurter(rruget)?.distance).toBe(2900);
+  });
+  it("pa asnjë rrugë nuk kthen gjë", () => {
+    expect(rrugaMeEShkurter([])).toBeUndefined();
   });
 });
