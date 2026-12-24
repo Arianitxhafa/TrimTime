@@ -47,9 +47,14 @@ export async function cregjistroNjoftimetPush(): Promise<void> {
 }
 
 // Njoftimi push për një termin (në sfond; dështimi s'e prish veprimin):
-//  "kerkese" → klienti sapo rezervoi: njoftohet berberi (ose pronari);
-//  "statusi" → stafi e konfirmoi ose refuzoi: njoftohet klienti.
-export function dergoNjoftimin(lloji: "kerkese" | "statusi", id: string | null | undefined) {
+//  "kerkese"  → klienti sapo rezervoi: njoftohet berberi (ose pronari);
+//  "anulim"   → klienti e anuloi terminin: njoftohet berberi, edhe me email;
+//  "ndryshim" → klienti e ndryshoi orën: njoftohet berberi, edhe me email;
+//  "statusi"  → stafi e konfirmoi ose refuzoi: njoftohet klienti, edhe me email.
+export function dergoNjoftimin(
+  lloji: "kerkese" | "anulim" | "ndryshim" | "statusi",
+  id: string | null | undefined,
+) {
   if (!id) return;
   void supabase.functions.invoke("dergo-njoftimin", { body: { lloji, id } }).catch(() => {});
 }

@@ -139,6 +139,8 @@ export function useAnuloTerminin() {
       const { error } = await supabase.rpc("anulo_terminin", { p_termini_id: terminiId });
       if (error) throw error;
     },
+    // Berberi merr njoftim dhe email që ora u lirua.
+    onSuccess: (_, terminiId) => dergoNjoftimin("anulim", terminiId),
     onSettled: invalido,
   });
 }
@@ -153,6 +155,8 @@ export function useRiplanifikoTerminin() {
       });
       if (error) throw error;
     },
+    // Berberi merr njoftim dhe email me orën e re.
+    onSuccess: (_, { terminiId }) => dergoNjoftimin("ndryshim", terminiId),
     onSettled: invalido,
   });
 }
