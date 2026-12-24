@@ -71,3 +71,17 @@ export async function kaloNeEmail(email: string): Promise<PergjigjaEKalimit> {
   if (data === "ok") await supabase.auth.refreshSession();
   return data as PergjigjaEKalimit;
 }
+
+export type PergjigjaENdryshimit = "ok" | "email_i_zene" | "ne_pritje";
+
+// Ndryshon email-in e llogarisë (me të cilin hyn përdoruesi). Me "Confirm email" të fikur, Supabase
+// e ndryshon menjëherë; nëse do të ndizej, ndryshimi pret konfirmimin nga email-i i ri ("ne_pritje").
+export async function ndryshoEmailin(email: string): Promise<PergjigjaENdryshimit> {
+  const iRi = email.trim().toLowerCase();
+  const { data, error } = await supabase.auth.updateUser({ email: iRi });
+  if (error) {
+    if (error.code === "email_exists" || error.code === "user_already_exists") return "email_i_zene";
+    throw error;
+  }
+  return data.user?.email?.toLowerCase() === iRi ? "ok" : "ne_pritje";
+}
