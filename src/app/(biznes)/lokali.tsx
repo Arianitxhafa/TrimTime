@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { router, type Href } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -22,6 +23,7 @@ import type { Lokali } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { qytetiNeGjuhe } from "../../lib/emratNeGjuhe";
 import Celesi from "../../components/Celesi";
+import { OraMbiFoto, SfondiIOres } from "../../components/ZonaEOres";
 
 export default function TabiLokali() {
   const { ngjyrat } = useTema();
@@ -72,6 +74,8 @@ function PaLokal({ gabim = false, onRiprovo }: { gabim?: boolean; onRiprovo?: ()
 }
 
 function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: boolean }) {
+  // Fotoja ka kaluar pas orës: ora merr sfondin e faqes.
+  const [kaloiFoton, setKaloiFoton] = useState(false);
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -90,7 +94,11 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
   const mundTePublikohet = kaSherbime && kaOrar;
 
   return (
+    <>
+    <OraMbiFoto aktive={!kaloiFoton} />
     <Animated.ScrollView
+      scrollEventThrottle={16}
+      onScroll={(e) => setKaloiFoton(e.nativeEvent.contentOffset.y > 100)}
       bounces={false}
       overScrollMode="never"
       style={styles.container}
@@ -243,6 +251,8 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
         </View>
       </View>
     </Animated.ScrollView>
+    {kaloiFoton ? <SfondiIOres /> : null}
+    </>
   );
 }
 

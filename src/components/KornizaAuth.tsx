@@ -8,6 +8,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { FOTO_E_LOKALIT } from "../lib/studio";
 import Marka from "./Marka";
+import { OraMbiFoto } from "./ZonaEOres";
 
 type Props = {
   titulli: string;
@@ -31,6 +32,7 @@ export default function KornizaAuth({
     // Logoja, titulli dhe teksti janë fiks sipër, jashtë lëvizjes: kur hapet tastiera (edhe te forma e
     // gjatë e regjistrimit) lëviz vetëm forma poshtë tyre. Pa KeyboardAvoidingView.
     <View style={styles.container}>
+      <OraMbiFoto />
       {/* Një punim i Studios sipër, që zbehet te sfondi. */}
       <View style={styles.foto} pointerEvents="none">
         <Image

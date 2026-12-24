@@ -3,7 +3,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as LidhjetExpo from "expo-linking";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
-import { StatusBar } from "expo-status-bar";
 import { useTranslation } from "react-i18next";
 import {
   Linking,
@@ -30,6 +29,7 @@ import {
 import Avatar from "./Avatar";
 import Butoni from "./Butoni";
 import EkraniINgarkimit from "./EkraniINgarkimit";
+import { OraMbiFoto } from "./ZonaEOres";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
 import FotoMeRiprovim from "./FotoMeRiprovim";
 import GaleriaEPlote from "./GaleriaEPlote";
@@ -70,7 +70,7 @@ type Props = {
 // shiriti i rezervimit. Te klienti është tab-i Studio; stafi e hap si "Shiko si klient".
 export default function FaqjaELokalit({ id, neTab = false }: Props) {
   const { t } = useTranslation();
-  const { ngjyrat, eshteErret } = useTema();
+  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   // Pasi kalon fotoja, header-i merr ngjyrën e faqes, që shigjeta dhe ora të mbeten të lexueshme.
@@ -147,11 +147,9 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
           headerTransparent: true,
           headerStyle: { backgroundColor: kaloiFoton ? ngjyrat.sfondi : "transparent" },
           headerTintColor: kaloiFoton ? ngjyrat.ari : "#FFFFFF",
-          // iOS 26+ e turbullon vetë përmbajtjen nën header; mbi foto dilte si brez i errët.
-          scrollEdgeEffects: { top: "hidden" },
         }}
       />
-      <StatusBar style={eshteErret || !kaloiFoton ? "light" : "dark"} />
+      <OraMbiFoto aktive={!kaloiFoton} />
       <ScrollView
         scrollEventThrottle={16}
         onScroll={(e) => setKaloiFoton(e.nativeEvent.contentOffset.y > lartesiaEFotos - 100)}

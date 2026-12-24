@@ -3,6 +3,7 @@ import { useState } from "react";
 import { FlatList, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { FotoEPortofolit } from "../lib/tipet";
+import { OraMbiFoto } from "./ZonaEOres";
 import { hapesira, rrezja } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
 import SiperfaqjaNotuese from "./SiperfaqjaNotuese";
@@ -27,6 +28,7 @@ export default function GaleriaEPlote({ fotot, indeksi, onMbyll, veprimi }: Prop
   return (
     <Modal visible={indeksi !== null} animationType="fade" onRequestClose={onMbyll} statusBarTranslucent>
       <View style={styles.sfondi}>
+        <OraMbiFoto />
         <FlatList
           bounces={false}
           overScrollMode="never"

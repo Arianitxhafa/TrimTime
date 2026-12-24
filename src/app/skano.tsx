@@ -14,6 +14,7 @@ import { mesazhiIGabimitTeRezervimit } from "../api/terminet";
 import Butoni from "../components/Butoni";
 import Ikona, { ikonat } from "../components/Ikona";
 import SiperfaqjaNotuese from "../components/SiperfaqjaNotuese";
+import { OraMbiFoto } from "../components/ZonaEOres";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { prekja } from "../lib/prekja";
@@ -87,6 +88,7 @@ export default function Skano() {
 
   return (
     <View style={styles.container}>
+      <OraMbiFoto />
       {kaLeje && !rezultati ? (
         <CameraView
           style={StyleSheet.absoluteFill}

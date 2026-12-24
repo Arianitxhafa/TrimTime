@@ -28,6 +28,7 @@ export default function BiznesLayout() {
 
   return (
     <Tabet
+      meFoto="lokali"
       tabet={[
         {
           emri: "sot",

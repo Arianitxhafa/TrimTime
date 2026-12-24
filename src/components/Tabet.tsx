@@ -1,9 +1,11 @@
 import { Tabs } from "expo-router/js-tabs";
 import { useTema } from "../context/TemaContext";
+import { SfondiIOres } from "./ZonaEOres";
 import ShiritiMeKoder, { type Tabi } from "./ShiritiMeKoder";
 
 // Pesë tab-et e një roli. Kodra e shiritit rrëshqet te tab-i i hapur.
-export default function Tabet({ tabet }: { tabet: Tabi[] }) {
+// `meFoto`: tab-i që fillon me foto deri lart; ai e rregullon vetë sfondin pas orës.
+export default function Tabet({ tabet, meFoto }: { tabet: Tabi[]; meFoto?: string }) {
   const { ngjyrat } = useTema();
   return (
     <Tabs
@@ -11,6 +13,12 @@ export default function Tabet({ tabet }: { tabet: Tabi[] }) {
         headerShown: false,
         sceneStyle: { backgroundColor: ngjyrat.sfondi },
       }}
+      screenLayout={({ children, route }) => (
+        <>
+          {children}
+          {route.name === meFoto ? null : <SfondiIOres />}
+        </>
+      )}
       tabBar={({ state, emitter, navigateToTab }) => (
         <ShiritiMeKoder
           state={state}

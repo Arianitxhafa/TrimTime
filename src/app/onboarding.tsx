@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import Butoni from "../components/Butoni";
 import ShiritiIBerberit from "../components/ShiritiIBerberit";
+import { OraMbiFoto } from "../components/ZonaEOres";
 import { usePreferencat } from "../context/PreferencatContext";
 import { useStilet } from "../context/TemaContext";
 import { FOTOT_E_STUDIOS } from "../lib/studio";
@@ -56,6 +57,7 @@ export default function Onboarding() {
 
   return (
     <View style={styles.container}>
+      <OraMbiFoto />
       {/* Fotot, një shtresë për çdo faqe, lëvizin me gjysmën e shpejtësisë. */}
       {faqet.map((f, i) => (
         <Sfondi key={f.titulli} foto={f.foto} indeksi={i} gjeresia={gjeresia} pozicioni={pozicioni} />
