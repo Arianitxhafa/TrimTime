@@ -3,9 +3,12 @@
 // Aplikacioni e thërret me sesionin e atij që bëri veprimin:
 //   { lloji: "kerkese", id } → klienti sapo rezervoi: njoftohet berberi i terminit
 //                               (pronarët, kur berberi s'ka hyrë në asnjë telefon me njoftime);
+//   { lloji: "anulim", id }  → klienti e anuloi terminin: njoftohet berberi, me push dhe me email;
+//   { lloji: "ndryshim", id } → klienti e ndryshoi orën: njoftohet berberi, me push dhe me email;
 //   { lloji: "statusi", id } → stafi e konfirmoi ose e anuloi terminin: njoftohet klienti, me push
 //                               dhe me email (email-in e kërkesës së re për berberin e dërgon
 //                               "dergo-konfirmimin").
+// Berberi pa telefon me njoftime (ose pa email) njoftohet përmes pronarëve.
 // Funksioni kontrollon që thirrësi ka të drejtë (klienti i terminit, ose anëtar aktiv i stafit) dhe
 // që veprimi sapo ka ndodhur, që thirrja të mos përdoret për të dërguar njoftime pa fund.
 // Tokenat e telefonave janë te tabela tokenat_e_njoftimeve; ata që s'vlejnë më fshihen.
@@ -54,7 +57,7 @@ Deno.serve(async (kerkesa) => {
   } catch {
     return pergjigju({ ok: false }, 400);
   }
-  if (!["kerkese", "statusi"].includes(lloji) || !/^[0-9a-f-]{36}$/i.test(id)) return pergjigju({ ok: false }, 400);
+  if (!["kerkese", "anulim", "ndryshim", "statusi"].includes(lloji) || !/^[0-9a-f-]{36}$/i.test(id)) return pergjigju({ ok: false }, 400);
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
@@ -76,35 +79,72 @@ Deno.serve(async (kerkesa) => {
     : { data: null };
 
   let marresit: string[] = [];
-  let teksti: (en: boolean) => { title: string; body: string; url: string };
+  let teksti: (en: boolean, perId?: string) => { title: string; body: string; url: string };
 
-  if (lloji === "kerkese") {
-    const iRi = Date.now() - new Date(termini.krijuar_me).getTime() < DRITARJA_MS;
-    if (termini.klienti_id !== user.id || termini.statusi !== "ne_pritje" || !iRi || !termini.berberi_id) {
+  // Email-i shkon vetëm për anulimin dhe ndryshimin (kërkesën e re e dërgon "dergo-konfirmimin").
+  let emailIStafit: { id: string; email: string } | null = null;
+
+  if (lloji !== "statusi") {
+    const iFresket =
+      Date.now() - new Date(lloji === "kerkese" ? termini.krijuar_me : termini.perditesuar_me).getTime() < DRITARJA_MS;
+    const statusiIDuhur =
+      lloji === "kerkese"
+        ? termini.statusi === "ne_pritje"
+        : lloji === "anulim"
+          ? termini.statusi === "anuluar"
+          : ["ne_pritje", "konfirmuar"].includes(termini.statusi);
+    if (termini.klienti_id !== user.id || !statusiIDuhur || !iFresket || !termini.berberi_id) {
       return pergjigju({ ok: true, derguar: 0 });
     }
-    marresit = [termini.berberi_id];
-    if ((await tokenat(db, marresit)).length === 0) {
-      const { data: pronaret } = await db
-        .from("anetaret_e_lokalit")
-        .select("profili_id")
-        .eq("lokali_id", termini.lokali_id)
-        .eq("roli", "pronar")
-        .eq("aktiv", true);
-      marresit = (pronaret ?? []).map((p) => p.profili_id);
+    const berberiId = termini.berberi_id as string;
+    const { data: pronaret } = await db
+      .from("anetaret_e_lokalit")
+      .select("profili_id")
+      .eq("lokali_id", termini.lokali_id)
+      .eq("roli", "pronar")
+      .eq("aktiv", true)
+      .order("krijuar_me");
+    const idtePronareve = (pronaret ?? []).map((p) => p.profili_id as string);
+    marresit = [berberiId];
+    if ((await tokenat(db, marresit)).length === 0) marresit = idtePronareve;
+    if (lloji !== "kerkese") {
+      for (const id of [berberiId, ...idtePronareve]) {
+        const email = await emailIPerdoruesit(db, id);
+        if (email) {
+          emailIStafit = { id, email };
+          break;
+        }
+      }
     }
     const { data: pk } = await db.from("profilet").select("emri").eq("id", user.id).maybeSingle();
     const klienti = termini.emri_klientit || pk?.emri || "";
-    const teBerberi = !marresit.includes(termini.berberi_id);
-    teksti = (en) => ({
-      title: en ? "New booking request" : "Kërkesë e re për termin",
-      body: [
-        klienti || (en ? "A client" : "Një klient"),
-        `${data(termini.fillon_me, en)} ${en ? "at" : "në"} ${ora(termini.fillon_me)}`,
-        ...(teBerberi && berberi?.emri ? [berberi.emri] : []),
-      ].join(" · "),
-      url: "/sot",
-    });
+    // Kur njoftohet pronari në vend të berberit, shkruhet edhe emri i berberit.
+    const emriIBerberit = (perPronarin: boolean) => (perPronarin && berberi?.emri ? [berberi.emri] : []);
+    teksti = (en, perId) => {
+      const perPronarin = perId !== undefined && perId !== berberiId;
+      const kur = `${data(termini.fillon_me, en)} ${en ? "at" : "në"} ${ora(termini.fillon_me)}`;
+      const kush = klienti || (en ? "A client" : "Një klient");
+      if (lloji === "kerkese") {
+        return {
+          title: en ? "New booking request" : "Kërkesë e re për termin",
+          body: [kush, kur, ...emriIBerberit(perPronarin)].join(" · "),
+          url: "/sot",
+        };
+      }
+      if (lloji === "anulim") {
+        return {
+          title: en ? "Booking cancelled by the client" : "Klienti e anuloi terminin",
+          body: [kush, kur, ...emriIBerberit(perPronarin)].join(" · ") + (en ? ". The time is free again." : ". Ora është e lirë sërish."),
+          url: "/sot",
+        };
+      }
+      return {
+        title: en ? "Booking moved by the client" : "Klienti e ndryshoi terminin",
+        body:
+          [kush, ...emriIBerberit(perPronarin)].join(" · ") + (en ? ` · new time: ${kur}. Confirm it again in Today.` : ` · ora e re: ${kur}. Konfirmoje sërish te Sot.`),
+        url: "/sot",
+      };
+    };
   } else {
     const { data: anetari } = await db
       .from("anetaret_e_lokalit")
@@ -145,18 +185,26 @@ Deno.serve(async (kerkesa) => {
   }
 
   const lista = await tokenat(db, marresit);
-  const { data: profilet } = await db.from("profilet").select("id, emri, gjuha").in("id", marresit);
+  const { data: profilet } = await db
+    .from("profilet")
+    .select("id, emri, gjuha")
+    .in("id", [...marresit, ...(emailIStafit ? [emailIStafit.id] : [])]);
   const gjuha = new Map((profilet ?? []).map((p) => [p.id, p.gjuha]));
 
   // Klienti merr edhe email për konfirmimin ose anulimin (në sfond të push-it, i pavarur prej tij).
   let emailDerguar = false;
   if (lloji === "statusi" && termini.klienti_id) {
-    emailDerguar = await dergoEmailin(db, termini.klienti_id, profilet ?? [], teksti, termini.statusi === "konfirmuar");
+    const email = await emailIPerdoruesit(db, termini.klienti_id);
+    if (email) {
+      emailDerguar = await dergoEmailin(email, termini.klienti_id, profilet ?? [], teksti, termini.statusi === "konfirmuar" ? "konfirmuar" : "anuluar");
+    }
+  } else if (emailIStafit) {
+    emailDerguar = await dergoEmailin(emailIStafit.email, emailIStafit.id, profilet ?? [], teksti, "stafi");
   }
   if (lista.length === 0) return pergjigju({ ok: true, derguar: 0, email: emailDerguar });
 
   const mesazhet = lista.map((t) => {
-    const { title, body, url } = teksti(gjuha.get(t.perdoruesi_id) === "en");
+    const { title, body, url } = teksti(gjuha.get(t.perdoruesi_id) === "en", t.perdoruesi_id);
     return { to: t.tokeni, title, body, sound: "default", priority: "high", channelId: "terminet", data: { url } };
   });
 
@@ -187,21 +235,18 @@ async function tokenat(db: any, perdoruesit: string[]): Promise<{ tokeni: string
   return data ?? [];
 }
 
-// Email-i i klientit për konfirmimin ose anulimin, me të njëjtin tekst si njoftimi push.
+// Email-i me të njëjtin tekst si njoftimi push: te klienti (konfirmuar/anuluar) ose te stafi.
 async function dergoEmailin(
-  // deno-lint-ignore no-explicit-any
-  db: any,
-  klientiId: string,
+  email: string,
+  marresiId: string,
   profilet: { id: string; emri?: string | null; gjuha?: string | null }[],
-  teksti: (en: boolean) => { title: string; body: string },
-  konfirmuar: boolean,
+  teksti: (en: boolean, perId?: string) => { title: string; body: string },
+  rasti: "konfirmuar" | "anuluar" | "stafi",
 ): Promise<boolean> {
-  const email = await emailIPerdoruesit(db, klientiId);
-  if (!email) return false;
-  const profili = profilet.find((p) => p.id === klientiId);
+  const profili = profilet.find((p) => p.id === marresiId);
   const en = profili?.gjuha === "en";
   const emri = (profili?.emri ?? "").split(" ")[0];
-  const { title, body } = teksti(en);
+  const { title, body } = teksti(en, marresiId);
 
   const derguesi = Deno.env.get("GMAIL_USER");
   const llogariaSmtp = Deno.env.get("SMTP_USER") ?? derguesi;
@@ -228,13 +273,17 @@ async function dergoEmailin(
           "",
           body,
           "",
-          konfirmuar
+          rasti === "konfirmuar"
             ? en
               ? "You can cancel or change it in the app under My bookings."
               : "Mund ta anulosh ose ndryshosh në aplikacion, te Terminet e mia."
-            : en
-              ? "We're sorry for the inconvenience."
-              : "Na vjen keq për shqetësimin.",
+            : rasti === "anuluar"
+              ? en
+                ? "We're sorry for the inconvenience."
+                : "Na vjen keq për shqetësimin."
+              : en
+                ? "See the day's bookings in the app (Today)."
+                : "Terminet e ditës i sheh në aplikacion (Sot).",
           "",
           "Studio Burimi",
         ].join("\n"),
