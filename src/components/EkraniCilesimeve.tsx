@@ -1,4 +1,5 @@
-import { hapCilesimetETelefonit } from "../lib/cilesimetETelefonit";
+import { ndizNjoftimetTeCilesimet } from "../lib/lejaENjoftimeve";
+import { regjistroNjoftimetPush } from "../lib/njoftimetPush";
 import { useHapesiraETabeve } from "../hooks/useHapesiraETabeve";
 import { supabase } from "../lib/supabase";
 import Constants from "expo-constants";
@@ -88,10 +89,12 @@ export default function EkraniCilesimeve() {
       setNjoftimet(
         await kerkoLejenENjoftimeve().catch(() => "refuzuar" as const),
       );
+      // Pa leje nuk bën asgjë.
+      void regjistroNjoftimetPush().catch(() => {});
       return;
     }
     // Pasi është vendosur një herë, leja ndryshohet vetëm te Cilësimet e telefonit.
-    hapCilesimetETelefonit();
+    ndizNjoftimetTeCilesimet();
   }
 
   function pyetPerDaljen() {
