@@ -33,7 +33,7 @@ export default function KlientLayout() {
       njoftoOrenELire(
         t("listaEPritjes.njoftimiTitulli"),
         t("listaEPritjes.njoftimiTeksti", {
-          lokali: ePritur?.lokali_emri ?? "TrimTime",
+          lokali: ePritur?.lokali_emri ?? "Studio Burimi",
           data: formatoDaten(hyrja.data, t).toLowerCase(),
         }),
         {
