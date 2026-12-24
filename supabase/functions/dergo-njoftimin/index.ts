@@ -310,11 +310,36 @@ async function njoftoPerPorosine(db: any, thirresi: string, lloji: "porosi" | "p
   return await dergoPush(db, marresit, profilet ?? [], teksti, emailDerguar);
 }
 
+type Bileta = { status: string; id?: string; details?: { error?: string } };
+
+// Vetëm gjendja dhe kodi i gabimit: tokenat dhe të dhënat e klientëve nuk shkruhen në log.
+function gjendjaEBiletes(b: Bileta) {
+  return b.status === "ok" ? "ok" : `gabim ${b.details?.error ?? "i panjohur"}`;
+}
+
+async function shenoDorezimin(idte: string[]) {
+  try {
+    await new Promise((vazhdo) => setTimeout(vazhdo, 10_000));
+    const pergjigja = await fetch("https://exp.host/--/api/v2/push/getReceipts", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: idte }),
+    });
+    const { data: deftesat } = (await pergjigja.json()) as { data?: Record<string, Bileta> };
+    console.log("Dorëzimi", idte.map((id) => (deftesat?.[id] ? gjendjaEBiletes(deftesat[id]) : "ende pa përgjigje")).join(", "));
+  } catch (e) {
+    console.error("Dorëzimi", e instanceof Error ? e.message : e);
+  }
+}
+
 // Njoftimi push te të gjithë telefonat e marrësve, secilit në gjuhën e vet.
 // deno-lint-ignore no-explicit-any
 async function dergoPush(db: any, marresit: string[], profilet: Profili[], teksti: Teksti, emailDerguar: boolean) {
   const lista = await tokenat(db, marresit);
-  if (lista.length === 0) return pergjigju({ ok: true, derguar: 0, email: emailDerguar });
+  if (lista.length === 0) {
+    console.log("Expo push: marrësi s'ka asnjë telefon të regjistruar");
+    return pergjigju({ ok: true, derguar: 0, email: emailDerguar });
+  }
   const gjuha = new Map(profilet.map((p) => [p.id, p.gjuha]));
   const mesazhet = lista.map((t) => {
     const { title, body, url } = teksti(gjuha.get(t.perdoruesi_id) === "en", t.perdoruesi_id);
@@ -334,6 +359,12 @@ async function dergoPush(db: any, marresit: string[], profilet: Profili[], tekst
       .filter(Boolean);
     if (teVjeter.length > 0) await db.from("tokenat_e_njoftimeve").delete().in("tokeni", teVjeter);
     if (!pergjigja.ok) console.error("Expo push", pergjigja.status, JSON.stringify(rezultati));
+    const biletat = (rezultati?.data ?? []) as Bileta[];
+    console.log("Expo push", mesazhet[0].title, "·", biletat.map(gjendjaEBiletes).join(", "));
+    const idte = biletat.map((b) => b.id).filter((x): x is string => Boolean(x));
+    // Në sfond, pas përgjigjes: a e pranoi Apple (ose Google) njoftimin.
+    // deno-lint-ignore no-explicit-any
+    if (idte.length > 0) (globalThis as any).EdgeRuntime?.waitUntil(shenoDorezimin(idte));
   } catch (e) {
     console.error("Expo push", e instanceof Error ? e.message : e);
     return pergjigju({ ok: false, email: emailDerguar }, 500);
