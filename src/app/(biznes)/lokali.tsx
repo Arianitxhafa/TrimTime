@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,6 +21,7 @@ import { useStilet, useTema } from "../../context/TemaContext";
 import type { Lokali } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { qytetiNeGjuhe } from "../../lib/emratNeGjuhe";
+import Celesi from "../../components/Celesi";
 
 export default function TabiLokali() {
   const { ngjyrat } = useTema();
@@ -143,12 +144,10 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
                   {lokali.i_publikuar ? t("lokali.publikuarTeksti") : t("lokali.draftTeksti")}
                 </Text>
               </View>
-              <Switch
+              <Celesi
                 value={lokali.i_publikuar}
                 disabled={perditeso.isPending || (!lokali.i_publikuar && !mundTePublikohet)}
                 onValueChange={(v) => perditeso.mutate({ i_publikuar: v })}
-                trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-                thumbColor="#FFFFFF"
                 accessibilityLabel={t("lokali.publikuar")}
               />
             </View>

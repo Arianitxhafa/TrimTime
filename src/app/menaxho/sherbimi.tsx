@@ -8,7 +8,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from "react-native";
@@ -24,11 +23,12 @@ import DialogKonfirmimi from "../../components/DialogKonfirmimi";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import FushaTekstit from "../../components/FushaTekstit";
 import { GabimiIFormes } from "../../components/KornizaAuth";
-import { useStilet, useTema } from "../../context/TemaContext";
+import { useStilet } from "../../context/TemaContext";
 import { formatoCmimin, formatoKohezgjatjen, lexoCmimet, lexoCmimin } from "../../lib/formatimi";
 import type { Sherbimi } from "../../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
+import Celesi from "../../components/Celesi";
 
 const KOHEZGJATJET = [10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 120];
 
@@ -65,7 +65,6 @@ type FormaProps = {
 
 function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const ruaj = useRuajSherbimin(lokaliId);
@@ -239,11 +238,9 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
 
           <View style={styles.aktiv}>
             <Text style={styles.aktivTeksti}>{t("sherbimet.aktiv")}</Text>
-            <Switch
+            <Celesi
               value={aktiv}
               onValueChange={setAktiv}
-              trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-              thumbColor="#FFFFFF"
               accessibilityLabel={t("sherbimet.aktiv")}
             />
           </View>

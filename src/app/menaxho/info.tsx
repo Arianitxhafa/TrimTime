@@ -9,7 +9,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from "react-native";
@@ -27,6 +26,7 @@ import { afatiIAnulimit, formatoAfatin } from "../../lib/afatiIAnulimit";
 import type { Koordinata, Lokali } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
+import Celesi from "../../components/Celesi";
 
 export default function MenaxhoInfon() {
   const lokaliIm = useLokaliIm();
@@ -222,7 +222,6 @@ const AFATET_E_ANULIMIT = [0, 15, 30, 60, 120, 1440];
 // Ruhen menjëherë, pa butonin "Ruaj", sepse janë zgjedhje të vetme.
 function RregullatERezervimit({ lokali }: { lokali: Lokali }) {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const perditeso = usePerditesoLokalin(lokali.id);
 
@@ -234,11 +233,9 @@ function RregullatERezervimit({ lokali }: { lokali: Lokali }) {
           <Text style={styles.rregulliTitulli}>{t("rregullat.pranimiAutomatik")}</Text>
           <Text style={styles.rregulliPershkrimi}>{t("rregullat.pranimiAutomatikTeksti")}</Text>
         </View>
-        <Switch
+        <Celesi
           value={lokali.pranimi_automatik}
           onValueChange={(v) => perditeso.mutate({ pranimi_automatik: v })}
-          trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-          thumbColor="#FFFFFF"
           accessibilityLabel={t("rregullat.pranimiAutomatik")}
         />
       </View>

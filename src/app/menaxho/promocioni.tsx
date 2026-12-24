@@ -7,7 +7,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from "react-native";
@@ -25,12 +24,13 @@ import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import FushaTekstit from "../../components/FushaTekstit";
 import { GabimiIFormes } from "../../components/KornizaAuth";
 import { RENDI_I_DITEVE } from "../../components/RedaktoriIOrarit";
-import { useStilet, useTema } from "../../context/TemaContext";
+import { useStilet } from "../../context/TemaContext";
 import { dataISO } from "../../lib/datat";
 import type { Promocioni, Sherbimi } from "../../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import Celesi from "../../components/Celesi";
 
 const PERQINDJET = [5, 10, 15, 20, 25, 30, 40, 50];
 const ORA = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -72,7 +72,6 @@ type FormaProps = {
 
 function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const ruaj = useRuajPromocionin(lokaliId);
@@ -242,11 +241,9 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
 
           <View style={styles.rreshtiSwitch}>
             <Text style={styles.switchTeksti}>{t("promocionet.orari")}</Text>
-            <Switch
+            <Celesi
               value={meOrar}
               onValueChange={setMeOrar}
-              trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-              thumbColor="#FFFFFF"
               accessibilityLabel={t("promocionet.orari")}
             />
           </View>
@@ -311,11 +308,9 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
                 {t("promocionet.aktivTeksti")}
               </Text>
             </View>
-            <Switch
+            <Celesi
               value={aktiv}
               onValueChange={setAktiv}
-              trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-              thumbColor="#FFFFFF"
               accessibilityLabel={t("promocionet.aktiv")}
             />
           </View>

@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   useFshiPushim,
   useOrariIBerberit,
@@ -24,6 +24,7 @@ import { useStilet, useTema } from "../../../context/TemaContext";
 import { dataISO, ditetEArdhshme, formatoDaten, ngaISO, shtoDite } from "../../../lib/datat";
 import type { IntervaliIOrarit, Pushimi } from "../../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
+import Celesi from "../../../components/Celesi";
 
 const ORET_E_PUSHIMIT = Array.from({ length: 31 }, (_, i) => {
   const minutat = 7 * 60 + i * 30; // 07:00 … 22:00
@@ -67,7 +68,6 @@ type SeksioniIOraritProps = {
 
 function SeksioniIOrarit({ lokaliId, profiliId, fillestar, orariILokalit }: SeksioniIOraritProps) {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const ruaj = useRuajOrarinEBerberit(lokaliId, profiliId);
   const [orarIVecante, setOrarIVecante] = useState(fillestar.orarIVecante);
@@ -81,11 +81,9 @@ function SeksioniIOrarit({ lokaliId, profiliId, fillestar, orariILokalit }: Seks
           <Text style={styles.rregulliTitulli}>{t("berberi.orarIVecante")}</Text>
           <Text style={styles.rregulliPershkrimi}>{t("berberi.orarIVecanteTeksti")}</Text>
         </View>
-        <Switch
+        <Celesi
           value={orarIVecante}
           onValueChange={setOrarIVecante}
-          trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-          thumbColor="#FFFFFF"
           accessibilityLabel={t("berberi.orarIVecante")}
         />
       </View>
@@ -105,7 +103,6 @@ function SeksioniIOrarit({ lokaliId, profiliId, fillestar, orariILokalit }: Seks
 
 function SeksioniIPushimeve({ lokaliId, profiliId }: { lokaliId: string; profiliId: string }) {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const ditet = useMemo(() => ditetEArdhshme(90), []);
   const [kufijt] = useState(() => ({ nga: new Date().toISOString(), deri: new Date(Date.now() + 365 * 86_400_000).toISOString() }));
@@ -173,11 +170,9 @@ function SeksioniIPushimeve({ lokaliId, profiliId }: { lokaliId: string; profili
 
           <View style={styles.rregulli}>
             <Text style={[styles.rregulliTitulli, styles.flex]}>{t("berberi.gjitheDiten")}</Text>
-            <Switch
+            <Celesi
               value={gjitheDiten}
               onValueChange={setGjitheDiten}
-              trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-              thumbColor="#FFFFFF"
               accessibilityLabel={t("berberi.gjitheDiten")}
             />
           </View>

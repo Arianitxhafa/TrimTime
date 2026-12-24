@@ -7,7 +7,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from "react-native";
@@ -28,10 +27,11 @@ import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import FotoEProduktit from "../../components/FotoEProduktit";
 import { ikonat } from "../../components/Ikona";
 import { GabimiIFormes } from "../../components/KornizaAuth";
-import { useStilet, useTema } from "../../context/TemaContext";
+import { useStilet } from "../../context/TemaContext";
 import { lexoCmimin } from "../../lib/formatimi";
 import { zgjidhFoton, type Fotoja } from "../../lib/fotot";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import Celesi from "../../components/Celesi";
 
 // Shto ose ndrysho një produkt: foto, emri, kategoria, çmimi, stoku, përshkrimi dhe "aktiv".
 export default function FormaEProduktit() {
@@ -47,7 +47,6 @@ export default function FormaEProduktit() {
 
 function Forma({ produkti }: { produkti?: Produkti }) {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const ruaj = useRuajProduktin();
@@ -247,11 +246,9 @@ function Forma({ produkti }: { produkti?: Produkti }) {
                 {t("dyqani.neDyqanTeksti")}
               </Text>
             </View>
-            <Switch
+            <Celesi
               value={aktiv}
               onValueChange={setAktiv}
-              trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-              thumbColor="#FFFFFF"
             />
           </View>
           {produkti ? (

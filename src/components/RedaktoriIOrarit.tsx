@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, Modal, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { FlatList, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useStilet, useTema } from "../context/TemaContext";
 import type { IntervaliIOrarit } from "../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
+import Celesi from "./Celesi";
 
 // Java fillon të hënën.
 export const RENDI_I_DITEVE = [1, 2, 3, 4, 5, 6, 0] as const;
@@ -75,11 +76,9 @@ export default function RedaktoriIOrarit({ oraret, onNdrysho }: Props) {
             <View style={styles.ditaKoka}>
               <Text style={[styles.ditaEmri, !hapur && styles.zbehur]}>{t(celesiIDites(dita))}</Text>
               {!hapur && <Text style={styles.mbyllur}>{t("orari.mbyllur")}</Text>}
-              <Switch
+              <Celesi
                 value={hapur}
                 onValueChange={(v) => ndryshoDiten(dita, v)}
-                trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-                thumbColor="#FFFFFF"
                 accessibilityLabel={t(celesiIDites(dita))}
               />
             </View>

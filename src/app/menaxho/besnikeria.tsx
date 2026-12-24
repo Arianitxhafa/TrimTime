@@ -7,7 +7,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from "react-native";
@@ -22,6 +21,7 @@ import { useStilet, useTema } from "../../context/TemaContext";
 import type { Lokali } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
+import Celesi from "../../components/Celesi";
 
 const VIZITAT = [5, 6, 8, 10, 12, 15];
 
@@ -94,11 +94,9 @@ function Forma({ lokali }: { lokali: Lokali }) {
             <Text style={styles.switchTeksti}>{t("besnikeria.aktive")}</Text>
             <Text style={styles.switchPershkrimi}>{t("besnikeria.aktiveTeksti")}</Text>
           </View>
-          <Switch
+          <Celesi
             value={aktive}
             onValueChange={setAktive}
-            trackColor={{ true: ngjyrat.ari, false: ngjyrat.kufiri }}
-            thumbColor="#FFFFFF"
             accessibilityLabel={t("besnikeria.aktive")}
           />
         </View>
