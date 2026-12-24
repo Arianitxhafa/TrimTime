@@ -243,7 +243,7 @@ function RregullatERezervimit({ lokali }: { lokali: Lokali }) {
         />
       </View>
 
-      <Text style={styles.rregulliTitulli}>{t("rregullat.anulimi")}</Text>
+      <Text style={[styles.rregulliTitulli, styles.afatiTitulli]}>{t("rregullat.anulimi")}</Text>
       <View style={styles.afatet}>
         {AFATET_E_ANULIMIT.map((minuta) => {
           const aktiv = afatiIAnulimit(lokali) === minuta;
@@ -282,7 +282,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.tekstiDyte,
       fontSize: 13,
       fontWeight: "700",
-      marginBottom: hapesira.sm,
+      marginBottom: hapesira.md,
     },
     kopertina: {
       height: 170,
@@ -374,10 +374,13 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.tekstiZbehte,
       fontSize: 13,
     },
+    afatiTitulli: {
+      marginTop: hapesira.md,
+    },
     afatet: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: hapesira.sm,
+      gap: hapesira.md,
     },
     afati: {
       paddingHorizontal: 14,

@@ -301,13 +301,13 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.tekstiDyte,
       fontSize: 13,
       fontWeight: "700",
-      marginBottom: hapesira.sm,
+      marginBottom: hapesira.md,
     },
     kohet: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: hapesira.sm,
-      marginBottom: hapesira.lg,
+      gap: hapesira.md,
+      marginBottom: hapesira.xl,
     },
     koha: {
       paddingHorizontal: 14,

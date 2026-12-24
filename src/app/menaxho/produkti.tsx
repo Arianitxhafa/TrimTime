@@ -300,7 +300,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     permbajtja: {
       padding: hapesira.xl,
-      gap: hapesira.sm,
+      gap: hapesira.md,
     },
     fotoKutia: {
       height: 220,
@@ -315,7 +315,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     fotoButonat: {
       flexDirection: "row",
-      gap: hapesira.sm,
+      gap: hapesira.md,
       marginBottom: hapesira.md,
     },
     gjysme: {
@@ -325,12 +325,12 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       ...shkronjat.etiketeBold,
       color: ngjyrat.teksti,
       fontSize: 15,
-      marginBottom: hapesira.xs,
+      marginBottom: 0,
     },
     chipet: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: hapesira.sm,
+      gap: hapesira.md,
       marginBottom: hapesira.lg,
     },
     chip: {

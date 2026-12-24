@@ -211,7 +211,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     butonat: {
       flexDirection: "row",
-      gap: hapesira.sm,
+      gap: hapesira.md,
     },
     butoni: {
       flex: 1,
