@@ -8,6 +8,10 @@
 //   { lloji: "statusi", id } → stafi e konfirmoi ose e anuloi terminin: njoftohet klienti, me push
 //                               dhe me email (email-in e kërkesës së re për berberin e dërgon
 //                               "dergo-konfirmimin").
+//   { lloji: "porosi", id }  → klienti sapo porositi nga dyqani: njoftohet gjithë stafi me push dhe
+//                               pronari me email;
+//   { lloji: "porosi_statusi", id } → stafi e bëri porosinë gati ose e anuloi: njoftohet klienti, me
+//                               push dhe me email.
 // Berberi pa telefon me njoftime (ose pa email) njoftohet përmes pronarëve.
 // Funksioni kontrollon që thirrësi ka të drejtë (klienti i terminit, ose anëtar aktiv i stafit) dhe
 // që veprimi sapo ka ndodhur, që thirrja të mos përdoret për të dërguar njoftime pa fund.
@@ -46,6 +50,10 @@ function data(iso: string, en: boolean) {
   return `${DITET[new Date(Date.UTC(viti, muaji - 1, dita)).getUTCDay()]}, ${dita} ${MUAJT[muaji - 1]}`;
 }
 
+function euro(centa: number) {
+  return `${(centa / 100).toFixed(2).replace(".", ",").replace(",00", "")} €`;
+}
+
 function meTeMadhe(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -55,6 +63,8 @@ function ora(iso: string) {
     new Date(iso),
   );
 }
+
+type Teksti = (en: boolean, perId?: string) => { title: string; body: string; url: string };
 
 Deno.serve(async (kerkesa) => {
   if (kerkesa.method === "OPTIONS") return new Response("ok", { headers: KOKAT });
@@ -69,7 +79,7 @@ Deno.serve(async (kerkesa) => {
   } catch {
     return pergjigju({ ok: false }, 400);
   }
-  if (!["kerkese", "anulim", "ndryshim", "statusi"].includes(lloji) || !/^[0-9a-f-]{36}$/i.test(id)) return pergjigju({ ok: false }, 400);
+  if (!["kerkese", "anulim", "ndryshim", "statusi", "porosi", "porosi_statusi"].includes(lloji) || !/^[0-9a-f-]{36}$/i.test(id)) return pergjigju({ ok: false }, 400);
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
@@ -78,6 +88,8 @@ Deno.serve(async (kerkesa) => {
   const { data: perdoruesi } = await db.auth.getUser(jwt);
   const user = perdoruesi?.user;
   if (!user) return pergjigju({ ok: false }, 401);
+
+  if (lloji === "porosi" || lloji === "porosi_statusi") return await njoftoPerPorosine(db, user.id, lloji, id);
 
   const { data: termini } = await db
     .from("terminet")
@@ -91,7 +103,7 @@ Deno.serve(async (kerkesa) => {
     : { data: null };
 
   let marresit: string[] = [];
-  let teksti: (en: boolean, perId?: string) => { title: string; body: string; url: string };
+  let teksti: Teksti;
 
   // Email-i shkon vetëm për anulimin dhe ndryshimin (kërkesën e re e dërgon "dergo-konfirmimin").
   let emailIStafit: { id: string; email: string } | null = null;
@@ -196,12 +208,10 @@ Deno.serve(async (kerkesa) => {
     });
   }
 
-  const lista = await tokenat(db, marresit);
   const { data: profilet } = await db
     .from("profilet")
     .select("id, emri, gjuha")
     .in("id", [...marresit, ...(emailIStafit ? [emailIStafit.id] : [])]);
-  const gjuha = new Map((profilet ?? []).map((p) => [p.id, p.gjuha]));
 
   // Klienti merr edhe email për konfirmimin ose anulimin (në sfond të push-it, i pavarur prej tij).
   let emailDerguar = false;
@@ -213,8 +223,99 @@ Deno.serve(async (kerkesa) => {
   } else if (emailIStafit) {
     emailDerguar = await dergoEmailin(emailIStafit.email, emailIStafit.id, profilet ?? [], teksti, "stafi");
   }
-  if (lista.length === 0) return pergjigju({ ok: true, derguar: 0, email: emailDerguar });
+  return await dergoPush(db, marresit, profilet ?? [], teksti, emailDerguar);
+});
 
+type Profili = { id: string; emri?: string | null; gjuha?: string | null };
+
+// Porosia nga dyqani: "porosi" e thërret klienti që sapo porositi, "porosi_statusi" stafi.
+// deno-lint-ignore no-explicit-any
+async function njoftoPerPorosine(db: any, thirresi: string, lloji: "porosi" | "porosi_statusi", id: string) {
+  const { data: porosia } = await db
+    .from("porosite")
+    .select("id, lokali_id, klienti_id, statusi, totali_centa, krijuar_me, porosite_artikujt(emri, sasia)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!porosia) return pergjigju({ ok: false }, 404);
+
+  const { data: anetaret } = await db
+    .from("anetaret_e_lokalit")
+    .select("profili_id, roli")
+    .eq("lokali_id", porosia.lokali_id)
+    .eq("aktiv", true)
+    .order("krijuar_me");
+  const stafi = (anetaret ?? []) as { profili_id: string; roli: string }[];
+  const numri = `#${porosia.id.slice(0, 6).toUpperCase()}`;
+
+  let marresit: string[];
+  let perEmail: string[];
+  let teksti: Teksti;
+  let rasti: RastiIEmailit;
+
+  if (lloji === "porosi") {
+    const eFresket = Date.now() - new Date(porosia.krijuar_me).getTime() < DRITARJA_MS;
+    if (porosia.klienti_id !== thirresi || porosia.statusi !== "e_re" || !eFresket) return pergjigju({ ok: true, derguar: 0 });
+    marresit = stafi.map((a) => a.profili_id).filter((p) => p !== thirresi);
+    perEmail = stafi.filter((a) => a.roli === "pronar" && a.profili_id !== thirresi).map((a) => a.profili_id);
+    const { data: pk } = await db.from("profilet").select("emri").eq("id", thirresi).maybeSingle();
+    const artikujt = ((porosia.porosite_artikujt ?? []) as { emri: string; sasia: number }[])
+      .map((a) => `${a.sasia} × ${a.emri}`)
+      .join(", ");
+    teksti = (en) => ({
+      title: en ? "New order" : "Porosi e re",
+      body: [pk?.emri || (en ? "A client" : "Një klient"), artikujt, euro(porosia.totali_centa)].filter(Boolean).join(" · "),
+      url: "/menaxho/porosite",
+    });
+    rasti = "porosi_stafi";
+  } else {
+    const gati = porosia.statusi === "gati";
+    if (
+      !stafi.some((a) => a.profili_id === thirresi) ||
+      porosia.klienti_id === thirresi ||
+      (!gati && porosia.statusi !== "anuluar")
+    ) {
+      return pergjigju({ ok: true, derguar: 0 });
+    }
+    marresit = [porosia.klienti_id];
+    perEmail = marresit;
+    teksti = (en) =>
+      gati
+        ? {
+            title: en ? "Your order is ready ✓" : "Porosia jote është gati ✓",
+            body: en
+              ? `Order ${numri} · ${euro(porosia.totali_centa)}. Pick it up and pay at the studio.`
+              : `Porosia ${numri} · ${euro(porosia.totali_centa)}. Merre dhe paguaje në Studio.`,
+            url: "/porosite",
+          }
+        : {
+            title: en ? "Order cancelled" : "Porosia u anulua",
+            body: en ? `Studio Burimi cancelled your order ${numri}.` : `Studio Burimi e anuloi porosinë tënde ${numri}.`,
+            url: "/porosite",
+          };
+    rasti = gati ? "porosi_gati" : "anuluar";
+  }
+
+  const { data: profilet } = await db
+    .from("profilet")
+    .select("id, emri, gjuha")
+    .in("id", [...marresit, ...perEmail]);
+  // Një email i vetëm: te i pari që ka adresë.
+  let emailDerguar = false;
+  for (const p of perEmail) {
+    const email = await emailIPerdoruesit(db, p);
+    if (!email) continue;
+    emailDerguar = await dergoEmailin(email, p, profilet ?? [], teksti, rasti);
+    break;
+  }
+  return await dergoPush(db, marresit, profilet ?? [], teksti, emailDerguar);
+}
+
+// Njoftimi push te të gjithë telefonat e marrësve, secilit në gjuhën e vet.
+// deno-lint-ignore no-explicit-any
+async function dergoPush(db: any, marresit: string[], profilet: Profili[], teksti: Teksti, emailDerguar: boolean) {
+  const lista = await tokenat(db, marresit);
+  if (lista.length === 0) return pergjigju({ ok: true, derguar: 0, email: emailDerguar });
+  const gjuha = new Map(profilet.map((p) => [p.id, p.gjuha]));
   const mesazhet = lista.map((t) => {
     const { title, body, url } = teksti(gjuha.get(t.perdoruesi_id) === "en", t.perdoruesi_id);
     return { to: t.tokeni, title, body, sound: "default", priority: "high", channelId: "terminet", data: { url } };
@@ -238,7 +339,7 @@ Deno.serve(async (kerkesa) => {
     return pergjigju({ ok: false, email: emailDerguar }, 500);
   }
   return pergjigju({ ok: true, derguar: mesazhet.length, email: emailDerguar });
-});
+}
 
 // deno-lint-ignore no-explicit-any
 async function tokenat(db: any, perdoruesit: string[]): Promise<{ tokeni: string; perdoruesi_id: string }[]> {
@@ -247,13 +348,15 @@ async function tokenat(db: any, perdoruesit: string[]): Promise<{ tokeni: string
   return data ?? [];
 }
 
+type RastiIEmailit = "konfirmuar" | "anuluar" | "stafi" | "porosi_stafi" | "porosi_gati";
+
 // Email-i me të njëjtin tekst si njoftimi push: te klienti (konfirmuar/anuluar) ose te stafi.
 async function dergoEmailin(
   email: string,
   marresiId: string,
-  profilet: { id: string; emri?: string | null; gjuha?: string | null }[],
-  teksti: (en: boolean, perId?: string) => { title: string; body: string },
-  rasti: "konfirmuar" | "anuluar" | "stafi",
+  profilet: Profili[],
+  teksti: Teksti,
+  rasti: RastiIEmailit,
 ): Promise<boolean> {
   const profili = profilet.find((p) => p.id === marresiId);
   const en = profili?.gjuha === "en";
@@ -293,7 +396,15 @@ async function dergoEmailin(
               ? en
                 ? "We're sorry for the inconvenience."
                 : "Na vjen keq për shqetësimin."
-              : en
+              : rasti === "porosi_gati"
+                ? en
+                  ? "You can see it in the app under My orders."
+                  : "E sheh në aplikacion, te Porositë e mia."
+                : rasti === "porosi_stafi"
+                ? en
+                  ? "Open the app (Orders) and mark it as ready when it is prepared."
+                  : "Hap aplikacionin (Porositë) dhe shënoje gati kur ta përgatisësh."
+                : en
                 ? "See the day's bookings in the app (Today)."
                 : "Terminet e ditës i sheh në aplikacion (Sot).",
           "",
