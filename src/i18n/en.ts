@@ -129,6 +129,8 @@ export const en: Perkthimet = {
     telefoni: "Phone",
     telefoniTeksti: "The studio only uses it to contact you about your appointment.",
     emailILlogarise: "Account email",
+    emailShenim: "You sign in to the app with this email. Booking and order confirmations come here too.",
+    emailNePritje: "We sent a link to your new email. Open it to confirm the change.",
     kaloNeEmailShenim:
       "Your account uses a phone number. Add your email: from now on you sign in with email and the same password, like new accounts.",
     gabimEmailIZene: "This email already has another account. Enter a different email.",

@@ -125,6 +125,8 @@ export const sq = {
     telefoni: "Telefoni",
     telefoniTeksti: "Studio e përdor vetëm për të të kontaktuar për terminin.",
     emailILlogarise: "Email-i i llogarisë",
+    emailShenim: "Me këtë email hyn në aplikacion. Këtu të vijnë edhe konfirmimet e termineve dhe porosive.",
+    emailNePritje: "Te email-i i ri të erdhi një lidhje. Hape që ta konfirmosh ndryshimin.",
     kaloNeEmailShenim:
       "Llogaria jote është me numër telefoni. Shto email-in: prej tani hyn me email dhe të njëjtin fjalëkalim, si llogaritë e reja.",
     gabimEmailIZene: "Ky email ka tashmë një llogari tjetër. Shkruaj një email tjetër.",
