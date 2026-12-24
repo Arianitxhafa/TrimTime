@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { dataISO, shtoDite } from "../lib/datat";
 import { shkurtoOren } from "../lib/formatimi";
+import { dergoNjoftimin } from "../lib/njoftimetPush";
 import { supabase } from "../lib/supabase";
 import { bashkoHistorikun, bashkoKalendarin } from "../lib/vizitat";
 import type {
@@ -126,6 +127,9 @@ export function useZhvendosTerminin() {
       });
       if (error) throw error;
     },
+    // Klienti me termin të konfirmuar merr orën dhe berberin e ri, me push dhe me email. Kërkesa në
+    // pritje njoftohet kur stafi e konfirmon.
+    onSuccess: (_, { terminiId }) => dergoNjoftimin("statusi", terminiId),
     onSettled: invalido,
   });
 }
