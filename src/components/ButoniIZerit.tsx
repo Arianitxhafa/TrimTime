@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -21,11 +22,15 @@ import { useStilet, useTema } from "../context/TemaContext";
 import { pyetTeCilesimet } from "../lib/lejet";
 import { eshteOnline } from "../lib/lidhja";
 import { prekja } from "../lib/prekja";
+import { MATJA_MS, uFol, type MatjaEZerit } from "../lib/zeri";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
 
 // Regjistrimi ndalet vetë pas kaq sekondash (një kërkesë rezervimi është e shkurtër).
 const SEKONDAT_MAX = 30;
+
+// Me nivelin e zërit, që të dihet nëse dikush foli.
+const REGJISTRIMI = { ...RecordingPresets.LOW_QUALITY, isMeteringEnabled: true };
 
 type Props = {
   // Teksti i dëgjuar, kur Gemini e kthen zërin në tekst.
@@ -39,15 +44,22 @@ export default function ButoniIZerit({ onTeksti, joAktiv = false }: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
-  const regjistruesi = useAudioRecorder(RecordingPresets.LOW_QUALITY);
-  const gjendja = useAudioRecorderState(regjistruesi, 250);
+  const regjistruesi = useAudioRecorder(REGJISTRIMI);
+  const gjendja = useAudioRecorderState(regjistruesi, MATJA_MS);
   const transkripto = useTranskriptoZerin();
   const [gabimi, setGabimi] = useState<string | null>(null);
   const [paLeje, setPaLeje] = useState(false);
   const duke = useRef(false);
+  const matjet = useRef<MatjaEZerit[]>([]);
 
   const regjistron = gjendja.isRecording;
   const sekondat = Math.floor((gjendja.durationMillis ?? 0) / 1000);
+
+  const { isRecording, durationMillis, metering } = gjendja;
+  useEffect(() => {
+    if (isRecording && metering !== undefined)
+      matjet.current.push({ ms: durationMillis, db: metering });
+  }, [isRecording, durationMillis, metering]);
 
   async function nis() {
     setGabimi(null);
@@ -71,6 +83,7 @@ export default function ButoniIZerit({ onTeksti, joAktiv = false }: Props) {
     prekja.mesatare();
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     await regjistruesi.prepareToRecordAsync();
+    matjet.current = [];
     regjistruesi.record();
     duke.current = true;
   }
@@ -83,6 +96,11 @@ export default function ButoniIZerit({ onTeksti, joAktiv = false }: Props) {
     await setAudioModeAsync({ allowsRecording: false }).catch(() => {});
     const uri = regjistruesi.uri;
     if (!uri) return;
+    // Pa zë nuk pyetet AI: do të kthente një fjali të hamendësuar. Në web niveli nuk matet.
+    if (Platform.OS !== "web" && !uFol(matjet.current, Platform.OS === "ios" ? "ios" : "android")) {
+      setGabimi(t("asistenti.gabim_zeri_bosh"));
+      return;
+    }
     transkripto.mutate(uri, {
       onSuccess: (teksti) => onTeksti(teksti),
       onError: (e) => {
