@@ -3,18 +3,22 @@
 // Aplikacioni e thërret me sesionin e atij që bëri veprimin:
 //   { lloji: "kerkese", id } → klienti sapo rezervoi: njoftohet berberi i terminit
 //                               (pronarët, kur berberi s'ka hyrë në asnjë telefon me njoftime);
-//   { lloji: "statusi", id } → stafi e konfirmoi ose e anuloi terminin: njoftohet klienti.
+//   { lloji: "statusi", id } → stafi e konfirmoi ose e anuloi terminin: njoftohet klienti, me push
+//                               dhe me email (email-in e kërkesës së re për berberin e dërgon
+//                               "dergo-konfirmimin").
 // Funksioni kontrollon që thirrësi ka të drejtë (klienti i terminit, ose anëtar aktiv i stafit) dhe
 // që veprimi sapo ka ndodhur, që thirrja të mos përdoret për të dërguar njoftime pa fund.
 // Tokenat e telefonave janë te tabela tokenat_e_njoftimeve; ata që s'vlejnë më fshihen.
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import nodemailer from "npm:nodemailer@6.9.16";
 
 const KOKAT = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Content-Type": "application/json",
 };
+const DOMENI_I_TELEFONIT = "@tel.studioburimi.app";
 const ZONA = "Europe/Belgrade";
 const DRITARJA_MS = 15 * 60 * 1000;
 
@@ -141,10 +145,16 @@ Deno.serve(async (kerkesa) => {
   }
 
   const lista = await tokenat(db, marresit);
-  if (lista.length === 0) return pergjigju({ ok: true, derguar: 0 });
-
-  const { data: profilet } = await db.from("profilet").select("id, gjuha").in("id", marresit);
+  const { data: profilet } = await db.from("profilet").select("id, emri, gjuha").in("id", marresit);
   const gjuha = new Map((profilet ?? []).map((p) => [p.id, p.gjuha]));
+
+  // Klienti merr edhe email për konfirmimin ose anulimin (në sfond të push-it, i pavarur prej tij).
+  let emailDerguar = false;
+  if (lloji === "statusi" && termini.klienti_id) {
+    emailDerguar = await dergoEmailin(db, termini.klienti_id, profilet ?? [], teksti, termini.statusi === "konfirmuar");
+  }
+  if (lista.length === 0) return pergjigju({ ok: true, derguar: 0, email: emailDerguar });
+
   const mesazhet = lista.map((t) => {
     const { title, body, url } = teksti(gjuha.get(t.perdoruesi_id) === "en");
     return { to: t.tokeni, title, body, sound: "default", priority: "high", channelId: "terminet", data: { url } };
@@ -165,9 +175,9 @@ Deno.serve(async (kerkesa) => {
     if (!pergjigja.ok) console.error("Expo push", pergjigja.status, JSON.stringify(rezultati));
   } catch (e) {
     console.error("Expo push", e instanceof Error ? e.message : e);
-    return pergjigju({ ok: false }, 500);
+    return pergjigju({ ok: false, email: emailDerguar }, 500);
   }
-  return pergjigju({ ok: true, derguar: mesazhet.length });
+  return pergjigju({ ok: true, derguar: mesazhet.length, email: emailDerguar });
 });
 
 // deno-lint-ignore no-explicit-any
@@ -175,4 +185,73 @@ async function tokenat(db: any, perdoruesit: string[]): Promise<{ tokeni: string
   if (perdoruesit.length === 0) return [];
   const { data } = await db.from("tokenat_e_njoftimeve").select("tokeni, perdoruesi_id").in("perdoruesi_id", perdoruesit);
   return data ?? [];
+}
+
+// Email-i i klientit për konfirmimin ose anulimin, me të njëjtin tekst si njoftimi push.
+async function dergoEmailin(
+  // deno-lint-ignore no-explicit-any
+  db: any,
+  klientiId: string,
+  profilet: { id: string; emri?: string | null; gjuha?: string | null }[],
+  teksti: (en: boolean) => { title: string; body: string },
+  konfirmuar: boolean,
+): Promise<boolean> {
+  const email = await emailIPerdoruesit(db, klientiId);
+  if (!email) return false;
+  const profili = profilet.find((p) => p.id === klientiId);
+  const en = profili?.gjuha === "en";
+  const emri = (profili?.emri ?? "").split(" ")[0];
+  const { title, body } = teksti(en);
+
+  const derguesi = Deno.env.get("GMAIL_USER");
+  const llogariaSmtp = Deno.env.get("SMTP_USER") ?? derguesi;
+  const fjalekalimi = Deno.env.get("SMTP_PASSWORD") ?? Deno.env.get("GMAIL_APP_PASSWORD");
+  if (!derguesi || !llogariaSmtp || !fjalekalimi) {
+    console.error("Mungojnë sekretet e email-it (GMAIL_USER, SMTP_PASSWORD)");
+    return false;
+  }
+  const porta = Number(Deno.env.get("SMTP_PORT") ?? "465");
+  try {
+    await nodemailer
+      .createTransport({
+        host: Deno.env.get("SMTP_HOST") ?? "smtp.gmail.com",
+        port: porta,
+        secure: porta === 465,
+        auth: { user: llogariaSmtp, pass: fjalekalimi },
+      })
+      .sendMail({
+        from: `"Studio Burimi" <${derguesi}>`,
+        to: email,
+        subject: title.replace(" ✓", ""),
+        text: [
+          en ? `Hi ${emri},` : `Përshëndetje ${emri},`,
+          "",
+          body,
+          "",
+          konfirmuar
+            ? en
+              ? "You can cancel or change it in the app under My bookings."
+              : "Mund ta anulosh ose ndryshosh në aplikacion, te Terminet e mia."
+            : en
+              ? "We're sorry for the inconvenience."
+              : "Na vjen keq për shqetësimin.",
+          "",
+          "Studio Burimi",
+        ].join("\n"),
+      });
+    return true;
+  } catch (e) {
+    console.error("SMTP", e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+
+// Email-i i përdoruesit: ai i rikuperimit, ose ai i llogarisë kur s'është email-i i brendshëm i telefonit.
+// deno-lint-ignore no-explicit-any
+async function emailIPerdoruesit(db: any, id: string): Promise<string | null> {
+  const { data: rik } = await db.from("rikuperimi").select("email").eq("perdoruesi_id", id).maybeSingle();
+  if (rik?.email) return rik.email;
+  const { data } = await db.auth.admin.getUserById(id);
+  const e = data?.user?.email as string | undefined | null;
+  return e && !e.endsWith(DOMENI_I_TELEFONIT) ? e : null;
 }
