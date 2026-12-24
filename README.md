@@ -1,115 +1,222 @@
-# 💈 Studio Burimi
+<div align="center">
 
-**Aplikacioni mobil i Studio Burimit, berberi në Mitrovicë (Rruga Skënderbeu).** Klienti rezervon terminin te berberi që do, porosit produkte dhe vlerëson vizitën. Stafi menaxhon terminet, klientët, produktet, porositë dhe analitikën.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/logo-ngjyra-mbi-te-zeze.svg">
+  <img src="assets/logo/logo-ngjyra-mbi-te-bardhe.svg" alt="Studio Burimi" width="360">
+</picture>
 
-Projekt i lëndës **Zhvillimi i aplikacioneve mobile** (Universiteti "Isa Boletini" Mitrovicë, 2026/27), rruga *për biznesin*: aplikacioni ndërtohet për një lokal të vërtetë dhe e përdorin klientët e tij.
+### Aplikacioni zyrtar i berberisë Studio Burimi, Mitrovicë
 
-> Repository dhe slug-u Expo quhen ende `TrimTime`: deri më 26.11.2026 aplikacioni ishte katalog i të gjitha berberive në Kosovë.
+Rezervime, dyqan dhe menaxhim i punës së përditshme, në një aplikacion të vetëm për iOS dhe Android.
 
----
+![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-121212?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-0.88-121212?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-121212?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-121212?logo=supabase&logoColor=white)
+![Gemini](https://img.shields.io/badge/AI-Google_Gemini-C8232B?logo=googlegemini&logoColor=white)
 
-## Çka bën
+[Veçoritë](#veçoritë) · [Arkitektura](#arkitektura) · [Instalimi](#instalimi) · [Siguria](#siguria-dhe-privatësia) · [Autori](#autori)
 
-### Klienti
-
-- **Hyrja me email + fjalëkalim.** Llogaria e re është aktive menjëherë. Në email vijnë konfirmimet dhe kodi 6-shifror kur harrohet fjalëkalimi.
-- **Ballina:** termini i radhës, rezervimi, Studio, kontaktet (telefoni, Instagram, rruga) dhe karta **“Si ishte qethja?”** pas vizitës.
-- **Rezervimi sipas berberit:** berberi → një ose disa shërbime → kalendari i muajit dhe orët me status (e lirë, në pritje, e rezervuar) → konfirmimi. Çmimi, kohëzgjatja dhe zbritjet llogariten në server; dy rezervime në të njëjtën orë janë të pamundura.
-- **Asistenti AI:** “Rezervo me fjalë” (p.sh. *“Fade nesër pas 17:00 me Bujarin”* → orët e lira) dhe këshilltari i stilit me selfie (3 qethje sipas formës së fytyrës). Thirret përmes Edge Function, me çelësin në server.
-- **Terminet e mia:** të ardhshmet dhe të kaluarat, anulimi dhe ndryshimi i orës brenda afatit, kujtesat 24 orë dhe 2 orë para.
-- **Dyqani:** produktet me kërkim, kategori dhe renditje, shporta, porosia (merret dhe paguhet në Studio) dhe *Porositë e mia*.
-- **Harta:** rruga më e shkurtër deri te Studio, me kohën dhe distancën me makinë dhe në këmbë krah për krah; “Nis” e drejton klientin brenda aplikacionit, me kthesat dhe me zë.
-- **Njoftimet:** push dhe email kur Studio e konfirmon, e anulon ose e zhvendos terminin, dhe kur porosia është gati ose anulohet. Stafi njoftohet për kërkesat dhe porositë e reja.
-- **Vlerësimet:** 1–5 yje dhe koment pas terminit; njoftim një orë pasi mbaron termini.
-- **Cilësimet:** gjuha (shqip/anglisht), tema (e çelët/e errët), porositë, fjalëkalimi, njoftimet, fshirja e llogarisë, privatësia.
-
-### Stafi (pronari dhe berberët)
-
-- **Sot:** terminet e ditës live, konfirmo / përfundo / nuk erdhi / anulo, termine nga telefoni ose pa termin, pagesa me para në dorë.
-- **Kalendari:** dita (kolonë për berber) dhe java, kalendari i muajit, pushimet, zhvendosja e termineve.
-- **Klientët (CRM):** vizitat, shpenzimet, mosardhjet, VIP, shënimet.
-- **Lokali:** informacioni, orari, shërbimet, stafi (me kod ftese), promocionet, besnikëria, portofoli, produktet, porositë, vlerësimet dhe analitika.
-- **AI për stafin:**
-  - *Shto me fjalë*: stafi shkruan ose dikton *“Arben, 044 123 456, nesër në 3 fade te Bujari”* dhe AI plotëson formularin e terminit;
-  - *Brifingu i ditës*: AI lexon terminet e ditës (pa emra klientësh) dhe tregon sa e mbushur është dita, çka duhet kujdes dhe si të mbushen orët e lira;
-  - *Përgjigje te vlerësimet*: pronari merr një përgjigje të sugjeruar, e ndryshon dhe e ruan vetë.
-
-### Cilësia
-
-- **Katër gjendjet e të dhënave** në çdo ekran: ngarkim, bosh, gabim (me “Provo përsëri”) dhe sukses; ekran gabimi në vend të ekranit të bardhë.
-- **Offline:** shiriti “Pa internet”, të dhënat e fundit ruhen në telefon për 24 orë; veprimet pa internet japin mesazh të qartë.
-- **Lejet:** vendndodhja, kamera, fotot, mikrofoni dhe njoftimet kërkohen kur duhen dhe aplikacioni punon edhe kur refuzohen.
-- **Dizajni:** ngjyrat e shtyllës së berberit (e kuqe mbi të zezë ose letër), dark mode dhe light mode.
+</div>
 
 ---
 
-## Teknologjitë
+## Përmbledhje
 
-| Pjesa | Çka përdoret |
+Studio Burimi është berberi për meshkuj në Rrugën Skënderbeu, Mitrovicë, ku punojnë Burim, Bujar dhe Behar Bajrami. Aplikacioni i zëvendëson telefonatat dhe fletoren e termineve:
+
+- **Klienti** zgjedh berberin, shërbimet dhe orën, e ndjek terminin dhe porosit produkte.
+- **Stafi** i konfirmon kërkesat dhe menaxhon ditën, klientët, dyqanin dhe të ardhurat.
+
+Të dyja pjesët janë në të njëjtin aplikacion. Pas hyrjes hapet pjesa që i takon llogarisë, sipas rolit në bazën e të dhënave.
+
+---
+
+## Veçoritë
+
+### Për klientin
+
+| | |
+|---|---|
+| **Rezervimi** | Zgjedh berberin, një ose disa shërbime dhe orën. Kalendari i tregon orët si *e lirë*, *në pritje* ose *e rezervuar*. Disa shërbime bashkë mbeten një termin i vetëm. |
+| **Terminet e mia** | Terminet e ardhshme dhe të kaluara, ndryshimi i orës, anulimi brenda afatit të Studios dhe shtimi në kalendarin e telefonit. |
+| **Asistenti AI** | *“Dua fade nesër pas orës 5 te Bujari”*, me shkrim ose me zë, edhe në të folurën e Kosovës. Asistenti gjen orët e lira. |
+| **Këshilltari i stilit** | Nga një selfie propozon tri qethje sipas formës së fytyrës, të lidhura me shërbimet e Studios. |
+| **Njoftimet** | Push dhe email kur termini konfirmohet, zhvendoset ose anulohet dhe kur porosia është gati. Kujtesa 24 orë dhe 2 orë para terminit. |
+| **Dyqani** | Produktet me kërkim, kategori dhe renditje, shporta dhe porositë. Merren dhe paguhen në Studio. |
+| **Harta** | Rruga deri te Studio me makinë ose në këmbë, me kohën, distancën dhe udhëzime me zë brenda aplikacionit. |
+| **Vlerësimet** | Yje dhe koment pas vizitës, me përgjigje nga Studio. |
+
+### Për stafin
+
+| | |
+|---|---|
+| **Sot** | Terminet e ditës në kohë reale: konfirmo, përfundo, shëno mosardhjen ose anulo. Pagesa me para në dorë shënohet me një prekje. |
+| **Kalendari** | Pamja e ditës me një kolonë për çdo berber dhe pamja e javës, zhvendosja e termineve dhe pushimet. |
+| **Termin i ri** | Për klientët që telefonojnë ose vijnë pa termin. *“Arben, nesër në 3, fade te Bujari”* e plotëson formularin me AI. |
+| **Klientët** | Vizitat, shpenzimet, mosardhjet, statusi VIP dhe shënimet për secilin klient. |
+| **Brifingu i ditës** | AI përmbledh ditën: sa e mbushur është, çka kërkon kujdes dhe si të mbushen orët e lira. |
+| **Analitika** | Të ardhurat dhe ecuria e punës sipas periudhës. |
+| **Dyqani** | Produktet, stoku dhe porositë, nga *e re* te *gati* dhe *e marrë*. |
+| **Studio** | Orari, shërbimet, çmimet, promocionet, karta e besnikërisë, portofoli, kodi QR dhe përgjigjet te vlerësimet. |
+| **Stafi** | Berberët bashkohen me kodin e ftesës së pronarit dhe secili mund të ketë orarin e vet. |
+
+### Në gjithë aplikacionin
+
+- **Dy gjuhë:** shqip dhe anglisht.
+- **Dy tema:** e çelët dhe e errët.
+- **Pa internet:** të dhënat e fundit mbeten të lexueshme, me shënim të qartë që mungon lidhja.
+- **Lejet:** njoftimet, vendndodhja, kamera, fotot dhe mikrofoni janë me zgjedhje. Rezervimi punon edhe pa to.
+- **Llogaria:** hyrje me email, rikthim i fjalëkalimit me kod dhe fshirje e llogarisë nga vetë përdoruesi.
+
+---
+
+## Si rrjedh një rezervim
+
+```mermaid
+sequenceDiagram
+    actor K as Klienti
+    participant S as Serveri (Supabase)
+    actor B as Berberi
+    K->>S: Zgjedh berberin, shërbimet dhe orën
+    S->>S: Kontrollon orën dhe llogarit çmimin
+    S-->>K: Termini në pritje
+    S-->>B: Push dhe email: kërkesë e re
+    B->>S: Konfirmon ose anulon
+    S-->>K: Push dhe email me përgjigjen
+```
+
+Termini quhet i konfirmuar vetëm pasi e pranon stafi. Pronari mund ta ndezë edhe pranimin automatik.
+
+---
+
+## Arkitektura
+
+```mermaid
+flowchart LR
+    A["Aplikacioni<br/>Expo · React Native"] -->|"RLS · RPC"| DB[("Postgres")]
+    DB -->|Realtime| A
+    A --> AU["Auth"]
+    A --> ST["Storage"]
+    A --> EF["Edge Functions"]
+    EF --> DB
+    EF --> G["Google Gemini"]
+    EF --> M["Email (SMTP)"]
+    EF --> P["Expo Push"]
+```
+
+| Shtresa | Teknologjia |
 |---|---|
 | Aplikacioni | Expo SDK 58, React Native, TypeScript, Expo Router |
-| Të dhënat | TanStack Query (cache i ruajtur në AsyncStorage), Supabase JS |
-| Backend | Supabase: Postgres, Auth, Row Level Security, Storage, Realtime, Edge Functions |
-| AI | Google Gemini 3.5 Flash-Lite (plani falas) përmes Edge Function `asistenti` |
-| Email dhe push | Edge Functions `dergo-kodin`, `dergo-konfirmimin` dhe `dergo-njoftimin` (SMTP, Expo Push) |
-| Harta | react-native-maps, expo-location, OSRM (OpenStreetMap) për rrugën |
-| Telefoni | expo-notifications, expo-image-picker, expo-camera, expo-audio, expo-speech, expo-network |
+| Të dhënat në telefon | TanStack Query me cache në AsyncStorage |
+| Serveri | Supabase: Postgres, Auth, Storage, Realtime, Edge Functions |
+| Inteligjenca artificiale | Google Gemini 3.5 Flash-Lite |
+| Njoftimet | Expo Push dhe SMTP |
+| Harta | react-native-maps, expo-location, rrugët nga OpenStreetMap (OSRM) |
+| Cilësia | Jest, ESLint, TypeScript |
 
----
+**Vendime kryesore**
 
-## Si ta nisësh
+- Çmimet, zbritjet dhe orët e lira llogariten në server, kurrë në telefon.
+- Baza e të dhënave nuk lejon dy termine në të njëjtën orë te i njëjti berber, edhe kur dy klientë rezervojnë njëkohësisht.
+- Kur AI nuk përgjigjet, rezervimi me dorë vazhdon të punojë njësoj.
 
-```bash
-npm install
-cp .env.example .env        # vendos URL-në dhe çelësin publik (anon) të Supabase
-npx expo start              # skano QR kodin me Expo Go
-```
-
-Kontrollet para çdo dorëzimi:
-
-```bash
-npx tsc --noEmit            # tipet
-npx expo lint               # lint
-npm test                    # testet e funksioneve kryesore
-```
-
-### Supabase
-
-1. **Migrimet** janë në `supabase/migrations/` dhe ekzekutohen me dorë, me radhë sipas emrit, te Supabase → SQL Editor. Çdo tabelë ka RLS dhe grant-e të qarta.
-2. **Edge Functions** në `supabase/functions/` (`asistenti`, `dergo-kodin`, `dergo-konfirmimin`, `dergo-njoftimin`) vendosen te Supabase → Edge Functions.
-3. **Sekretet** (Edge Functions → Secrets), kurrë në aplikacion ose në repository:
-   - `GEMINI_API_KEY`: asistenti AI (falas, nga [Google AI Studio](https://aistudio.google.com));
-   - `GMAIL_USER` dhe `GMAIL_APP_PASSWORD`, ose `SMTP_HOST`, `SMTP_USER` dhe `SMTP_PASSWORD` (Brevo): email-et.
-4. Asistenti AI aktivizohet në aplikacion me `EXPO_PUBLIC_ASISTENTI_AI=po` te `.env`. Pa të, “Rezervo me fjalë” punon falas në telefon dhe këshilltari i stilit nuk shfaqet.
-
-Në aplikacion shkon vetëm URL-ja dhe çelësi publik (anon). Çelësi `service_role` dhe fjalëkalimi i bazës nuk vendosen kurrë në aplikacion, në repository ose në chat.
-
----
-
-## Struktura
+### Struktura e projektit
 
 ```
-src/app/          ekranet (Expo Router): (klient)/, (biznes)/, rezervo/, menaxho/ ...
-src/api/          hook-et e React Query për Supabase
-src/components/   komponentët e përbashkët
-src/context/      Auth, Tema, Preferencat, Shporta
-src/lib/          ndihmës: datat, telefoni, kujtesat, lidhja (offline) ...
-src/i18n/         tekstet shqip (sq.ts) dhe anglisht (en.ts)
-supabase/         migrimet SQL dhe Edge Functions
+src/
+├── app/           ekranet (Expo Router)
+│   ├── (klient)/  pjesa e klientit
+│   ├── (biznes)/  pjesa e stafit
+│   ├── rezervo/   rrjedha e rezervimit
+│   └── menaxho/   menaxhimi i Studios
+├── api/           hook-et e të dhënave
+├── components/    komponentët e përbashkët
+├── context/       llogaria, tema, preferencat, shporta
+├── hooks/         hook-et e përbashkëta
+├── i18n/          tekstet shqip dhe anglisht
+├── lib/           logjika e pavarur nga ekranet, me teste
+└── theme/         ngjyrat, shkronjat dhe hapësirat
+
+supabase/
+├── functions/     Edge Functions
+└── migrations/    skema e bazës së të dhënave
 ```
 
 Emrat në kod, skedarët dhe commit-et janë në shqip.
 
 ---
 
-## Deklarimi i përdorimit të AI
+## Instalimi
 
-Gjatë zhvillimit kemi përdorur **Claude Code (Anthropic)** si asistent programimi: për të shkruar dhe rishikuar kodin, migrimet SQL, tekstet dhe këtë README, sipas kërkesave tona. Çdo ndryshim e kemi provuar në telefon (Expo Go) dhe e kemi kontrolluar me TypeScript dhe lint para commit-it. Vendimet për produktin (çka bën aplikacioni, dizajni, rrjedha e rezervimit) janë tonat, në bazë të bisedave me Studio Burimin.
+**Duhen:** Node.js, një projekt Supabase dhe Expo Go në telefon.
 
-Brenda aplikacionit, AI përdoret te **Asistenti** i klientit dhe te ndihmësit e stafit (Google Gemini, përmes Edge Function, me kufi ditor për çdo përdorues). Teksti ose fotoja dërgohen vetëm për përgjigjen dhe Studio nuk i ruan; brifingu i ditës i lexon terminet pa emra klientësh. Te “Shto me fjalë” dërgohet teksti që shkruan ose dikton stafi, edhe emri dhe telefoni i klientit nëse i përmend.
+```bash
+npm install
+cp .env.example .env
+npx expo start
+```
+
+Plotëso `.env` para nisjes, pastaj skano kodin QR me telefon.
+
+| Ndryshorja | Përshkrimi |
+|---|---|
+| `EXPO_PUBLIC_SUPABASE_URL` | Adresa e projektit Supabase |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Çelësi publik (publishable) |
+| `EXPO_PUBLIC_ASISTENTI_AI` | `po` e ndez asistentin AI, `jo` e fik |
+
+### Serveri
+
+1. Ekzekuto skedarët e `supabase/migrations/` sipas radhës së emrit, te Supabase → SQL Editor.
+2. Vendos funksionet e `supabase/functions/`:
+
+   | Funksioni | Detyra |
+   |---|---|
+   | `asistenti` | Të gjitha kërkesat ndaj Google Gemini |
+   | `dergo-konfirmimin` | Email-et pas regjistrimit, rezervimit dhe porosisë |
+   | `dergo-njoftimin` | Njoftimet push dhe email-et për ndryshimet |
+   | `dergo-kodin` | Kodi për fjalëkalim të ri |
+
+3. Shto sekretet te Edge Functions → Secrets: `GEMINI_API_KEY`, si dhe `SMTP_HOST`, `SMTP_USER` dhe `SMTP_PASSWORD` (ose `GMAIL_USER` dhe `GMAIL_APP_PASSWORD`).
+
+### Kontrollet
+
+```bash
+npx tsc --noEmit
+npx expo lint
+npm test
+```
+
+### APK për Android
+
+```bash
+STUDIO_APK=1 npx eas-cli@latest build --platform android --profile preview
+```
+
+Në Android njoftimet push punojnë vetëm në APK, jo në Expo Go.
+
+---
+
+## Siguria dhe privatësia
+
+- **Row Level Security** në çdo tabelë: terminet dhe porositë i sheh vetëm klienti i tyre dhe stafi i Studios.
+- **Sekretet** ruhen vetëm në server. Në aplikacion shkon vetëm çelësi publik.
+- **AI** thirret vetëm nga përdorues të kyçur dhe ka kufi ditor. Brifingu i ditës dërgohet pa emrat e klientëve; te termini i ri me fjalë dërgohet teksti ashtu si e shkruan ose e thotë stafi.
+- **Fotot dhe zëri** për asistentin i dërgohen Google Gemini vetëm për përgjigjen dhe Studio nuk i ruan.
+- **Pagesat** bëhen në Studio, me para në dorë. Aplikacioni nuk kërkon të dhëna të kartave.
+
+Politika e plotë: [docs/privatesia.md](docs/privatesia.md)
+
+---
+
+## Përdorimi i AI gjatë zhvillimit
+
+Projekti është zhvilluar me ndihmën e **Claude Code (Anthropic)** për kodin, migrimet SQL, tekstet dhe dokumentacionin, sipas kërkesave dhe vendimeve të autorit. Ndryshimet kontrollohen me TypeScript, ESLint dhe Jest dhe provohen në telefon me Expo Go.
 
 ---
 
 ## Autori
 
-**Arianit Xhafa**, viti III, Shkenca Kompjuterike. Për Studio Burimi (Burim Bajrami), Mitrovicë.
+**Arianit Xhafa**, Shkenca Kompjuterike, Universiteti “Isa Boletini” Mitrovicë.
+
+Projekt i lëndës *Zhvillimi i aplikacioneve mobile*, viti akademik 2026/27, i ndërtuar për Studio Burimin.
