@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { FotoEPortofolit } from "../lib/tipet";
 import { hapesira, rrezja } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
-import Xham from "./Xham";
+import SiperfaqjaNotuese from "./SiperfaqjaNotuese";
 
 type Props = {
   fotot: FotoEPortofolit[];
@@ -49,9 +49,9 @@ export default function GaleriaEPlote({ fotot, indeksi, onMbyll, veprimi }: Prop
           hitSlop={10}
           style={[styles.mbyll, { top: insets.top + hapesira.md }]}
         >
-          <Xham style={styles.mbyllXham}>
+          <SiperfaqjaNotuese style={styles.mbyllRrethi}>
             <Ikona emri={ikonat.mbyll} madhesia={20} ngjyra="#FFFFFF" />
-          </Xham>
+          </SiperfaqjaNotuese>
         </Pressable>
 
         {foto && (foto.pershkrimi || veprimi) ? (
@@ -83,7 +83,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: hapesira.lg,
   },
-  mbyllXham: {
+  mbyllRrethi: {
+    backgroundColor: "#1D1D1D",
+    borderColor: "#333333",
     width: 40,
     height: 40,
     borderRadius: 20,

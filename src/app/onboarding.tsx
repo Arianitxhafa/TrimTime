@@ -175,7 +175,7 @@ const krijoStilet = (_ngjyrat: Ngjyrat) =>
       paddingHorizontal: 14,
       paddingVertical: 8,
       borderRadius: 999,
-      backgroundColor: "rgba(255,255,255,0.14)",
+      backgroundColor: "#262626",
     },
     kalo: {
       color: "#FFFFFF",

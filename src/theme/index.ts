@@ -19,8 +19,6 @@ export type Ngjyrat = {
   mbulesa: string;
   gradientiAri: readonly [string, string, string];
   // Mbushja e etiketave mbi foto.
-  xham: string;
-  kufiriXham: string;
   // Gradienti mbi fotot, që teksti i bardhë të lexohet.
   hijaEFotos: readonly [string, string];
   // E kuqja e shiritit të berberit: vetëm për theksim (zbritje, pika, njoftime).
@@ -64,8 +62,6 @@ export const ngjyratCelta: Ngjyrat = {
   mbiAri: "#FFFFFF",
   mbulesa: "rgba(18,18,18,0.45)",
   gradientiAri: ["#E03A3A", "#C8232B", "#A01A21"],
-  xham: "rgba(255,255,255,0.9)",
-  kufiriXham: "rgba(18,18,18,0.08)",
   hijaEFotos: ["rgba(0,0,0,0)", "rgba(0,0,0,0.8)"],
   theksi: "#C8232B",
   vija: "#E1DDD4",
@@ -100,8 +96,6 @@ export const ngjyratErrta: Ngjyrat = {
   mbiAri: "#FFFFFF",
   mbulesa: "rgba(0,0,0,0.6)",
   gradientiAri: ["#F05252", "#E03A3A", "#B82A2A"],
-  xham: "rgba(29,29,29,0.9)",
-  kufiriXham: "rgba(246,244,239,0.1)",
   hijaEFotos: ["rgba(0,0,0,0)", "rgba(0,0,0,0.86)"],
   theksi: "#FF6B6B",
   vija: "#333333",

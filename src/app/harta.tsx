@@ -20,7 +20,7 @@ import {
 } from "../api/udhezimet";
 import Butoni from "../components/Butoni";
 import Ikona, { ikonat, type EmriIkones } from "../components/Ikona";
-import Xham from "../components/Xham";
+import SiperfaqjaNotuese from "../components/SiperfaqjaNotuese";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useVendndodhjaIme } from "../hooks/useVendndodhjaIme";
 import { formatoDistancen, formatoKohezgjatjen } from "../lib/formatimi";
@@ -553,7 +553,7 @@ export default function Harta() {
             style={[styles.siper, { top: insets.top + hapesira.sm }]}
             pointerEvents="box-none"
           >
-            <Xham style={styles.fusha}>
+            <SiperfaqjaNotuese style={styles.fusha}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t("harta.kthehu")}
@@ -616,7 +616,7 @@ export default function Harta() {
                 />
                 <Text style={styles.nisTeksti}>{t("harta.nis")}</Text>
               </Pressable>
-            </Xham>
+            </SiperfaqjaNotuese>
           </View>
 
           {/* Rruga më e shkurtër me makinë dhe në këmbë; prekja e tregon në hartë. */}
@@ -646,7 +646,7 @@ export default function Harta() {
                       }}
                       style={styles.menyraPrekja}
                     >
-                      <Xham
+                      <SiperfaqjaNotuese
                         style={[
                           styles.menyra,
                           eZgjedhur && { backgroundColor: ngjyrat.ari },
@@ -676,7 +676,7 @@ export default function Harta() {
                         ) : (
                           <ActivityIndicator size="small" color={ngjyra} />
                         )}
-                      </Xham>
+                      </SiperfaqjaNotuese>
                     </Pressable>
                   );
                 })}
@@ -686,11 +686,11 @@ export default function Harta() {
                   accessibilityRole="button"
                   onPress={() => void saktesoje()}
                 >
-                  <Xham style={styles.ePerafert}>
+                  <SiperfaqjaNotuese style={styles.ePerafert}>
                     <Text style={styles.ePerafertTeksti}>
                       {t("harta.ePerafert")}
                     </Text>
-                  </Xham>
+                  </SiperfaqjaNotuese>
                 </Pressable>
               ) : null}
             </View>
@@ -755,7 +755,7 @@ function ButoniIHartes({
       accessibilityState={{ selected: aktiv }}
       onPress={onPress}
     >
-      <Xham
+      <SiperfaqjaNotuese
         style={[
           styles.butoniIRrumbullaket,
           theksuar && { backgroundColor: ngjyrat.ari },
@@ -768,7 +768,7 @@ function ButoniIHartes({
             theksuar ? ngjyrat.mbiAri : aktiv ? ngjyrat.ari : ngjyrat.teksti
           }
         />
-      </Xham>
+      </SiperfaqjaNotuese>
     </Pressable>
   );
 }

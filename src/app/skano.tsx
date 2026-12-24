@@ -13,7 +13,7 @@ import { useBejCheckIn, type CheckIn } from "../api/checkIn";
 import { mesazhiIGabimitTeRezervimit } from "../api/terminet";
 import Butoni from "../components/Butoni";
 import Ikona, { ikonat } from "../components/Ikona";
-import Xham from "../components/Xham";
+import SiperfaqjaNotuese from "../components/SiperfaqjaNotuese";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { prekja } from "../lib/prekja";
@@ -197,9 +197,9 @@ export default function Skano() {
         hitSlop={10}
         style={[styles.mbyll, { top: insets.top + hapesira.md }]}
       >
-        <Xham style={styles.mbyllXham}>
+        <SiperfaqjaNotuese style={styles.mbyllRrethi}>
           <Ikona emri={ikonat.mbyll} madhesia={20} ngjyra="#FFFFFF" />
-        </Xham>
+        </SiperfaqjaNotuese>
       </Pressable>
     </View>
   );
@@ -312,7 +312,9 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       position: "absolute",
       right: hapesira.lg,
     },
-    mbyllXham: {
+    mbyllRrethi: {
+      backgroundColor: "#1D1D1D",
+      borderColor: "#333333",
       width: 42,
       height: 42,
       borderRadius: 21,
