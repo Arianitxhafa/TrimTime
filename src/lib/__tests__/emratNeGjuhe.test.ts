@@ -40,3 +40,9 @@ describe("tekstet sipas gjuhës", () => {
     expect(qytetiNeGjuhe("Prizren")).toBe("Prizren");
   });
 });
+
+it("termini me disa shërbime përkthehet pjesë-pjesë", () => {
+  gjuha.mockReturnValue("en");
+  regjistroEmratAnglisht([{ emri: "Mjekrra", emri_en: "Beard" }]);
+  expect(emriNeGjuhe("Mjekrra + Diçka tjetër")).toBe("Beard + Diçka tjetër");
+});

@@ -44,6 +44,7 @@ import {
   type Ngjyrat,
 } from "../../theme";
 import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { gjejViziten } from "../../lib/vizitat";
 
 function kthehu() {
   if (router.canGoBack()) router.back();
@@ -64,7 +65,7 @@ export default function DetajetTerminit() {
   const ndrysho = useNdryshoStatusin();
   const [dialogu, setDialogu] = useState(false);
 
-  const termini = terminet.data?.find((x) => x.id === id);
+  const termini = gjejViziten(terminet.data, id);
 
   if (!termini && !terminet.isSuccess) {
     return (
@@ -98,7 +99,11 @@ export default function DetajetTerminit() {
 
   const { statusi } = termini;
   const ndryshoNe = (s: StatusiTerminit) =>
-    ndrysho.mutate({ terminiId: termini.id, statusi: s });
+    ndrysho.mutate({
+      idte: termini.idte ?? [termini.id],
+      nga: statusi,
+      statusi: s,
+    });
 
   return (
     <View style={styles.container}>
@@ -139,7 +144,7 @@ export default function DetajetTerminit() {
               <Text style={styles.emri} numberOfLines={1}>
                 {termini.klienti_emri}
               </Text>
-              <Text style={styles.heroSherbimi} numberOfLines={1}>
+              <Text style={styles.heroSherbimi} numberOfLines={2}>
                 {emriNeGjuhe(termini.sherbimi_emri)} ·{" "}
                 {termini.berberi_emri.split(" ")[0]}
               </Text>
@@ -426,6 +431,8 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
   const pagesa = useRegjistroPagesen();
   const shperblimi = usePerdorShperblimin();
   const iPaguar = termini.paguar_me !== null;
+  const meShperblim = termini.me_shperblim ?? termini.shperblim;
+  const shperblimiId = termini.shperblimi_id ?? termini.id;
   const gabimi = pagesa.error ?? shperblimi.error;
 
   return (
@@ -449,7 +456,7 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
             </Text>
           </View>
         )}
-        {termini.shperblim && (
+        {meShperblim && (
           <View style={styles.pagesaRreshti}>
             <Ikona emri={ikonat.dhurate} madhesia={15} ngjyra={ngjyrat.ari} />
             <Text style={styles.pagesaTeksti}>{t("pagesa.shperblimi")}</Text>
@@ -534,14 +541,14 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
               </View>
             </View>
 
-            {termini.shperblim ? (
+            {meShperblim ? (
               <Butoni
                 titulli={t("besnikeria.hiq")}
                 varianti="dytesor"
                 ikona={ikonat.dhurate}
                 ngarkohet={shperblimi.isPending}
                 onPress={() =>
-                  shperblimi.mutate({ terminiId: termini.id, perdor: false })
+                  shperblimi.mutate({ terminiId: shperblimiId, perdor: false })
                 }
               />
             ) : (termini.shperblime_te_disponueshme ?? 0) > 0 ? (
@@ -557,7 +564,7 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
                   ikona={ikonat.dhurate}
                   ngarkohet={shperblimi.isPending}
                   onPress={() =>
-                    shperblimi.mutate({ terminiId: termini.id, perdor: true })
+                    shperblimi.mutate({ terminiId: shperblimiId, perdor: true })
                   }
                 />
               </>

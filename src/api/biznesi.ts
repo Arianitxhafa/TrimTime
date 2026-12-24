@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { shkurtoOren } from "../lib/formatimi";
 import { supabase } from "../lib/supabase";
+import { bashkoHistorikun, bashkoKalendarin } from "../lib/vizitat";
 import type {
   Analitika,
   IntervaliIOrarit,
@@ -25,6 +26,7 @@ export function useTerminetEPeriudhes(lokaliId: string | undefined, nga: string,
       if (error) throw error;
       return (data ?? []) as TerminiIKalendarit[];
     },
+    select: (terminet) => bashkoKalendarin(terminet),
   });
 }
 
@@ -179,6 +181,7 @@ export function useHistorikuIKlientit(lokaliId: string | undefined, celesi: stri
       if (error) throw error;
       return (data ?? []) as VizitaEKlientit[];
     },
+    select: (vizitat) => bashkoHistorikun(vizitat),
   });
 }
 

@@ -1,67 +1,142 @@
-import { emriNeGjuhe } from "./emratNeGjuhe";
-import type { StatusiTerminit, TerminiIKlientit } from "./tipet";
+import type {
+  StatusiTerminit,
+  TerminiIKalendarit,
+  TerminiIKlientit,
+  TerminiILokalit,
+  VizitaEKlientit,
+} from "./tipet";
 
-// Në databazë çdo shërbim është një rresht i vetëm. Klienti i ka rezervuar bashkë, ndaj në ekran
-// shfaqen si një vizitë: "Qethja + Mjekrra", me orën e shërbimit të parë dhe çmimin e përbashkët.
+// Në databazë çdo shërbim është një rresht i vetëm. Klienti i ka rezervuar bashkë, ndaj kudo në
+// aplikacion shfaqen si një termin: "Qethja + Mjekrra", me orën e shërbimit të parë dhe çmimin e
+// përbashkët. Ndërtohet këtu, te leximi i të dhënave (src/api), që ekranet të mos e dinë fare.
 
-// Shërbimi i anuluar ose i humbur veçohet nga pjesa tjetër e vizitës.
-function celesi(x: TerminiIKlientit): string {
-  const gjendja =
-    x.statusi === "anuluar" || x.statusi === "nuk_erdhi" ? x.statusi : "vlen";
-  return x.vizita ? `${x.vizita}|${x.berberi_id}|${gjendja}` : x.id;
-}
+type Rreshti = {
+  id: string;
+  vizita?: string;
+  idte?: string[];
+  sherbimi_emri: string;
+  berberi_emri: string;
+  statusi: StatusiTerminit;
+  cmimi_centa: number;
+};
 
-// Vizita quhet e konfirmuar vetëm kur janë konfirmuar të gjitha shërbimet.
+// Termini quhet i konfirmuar vetëm kur janë konfirmuar të gjitha shërbimet.
 const RENDI: StatusiTerminit[] = ["ne_pritje", "konfirmuar", "perfunduar"];
 
-function bashko(rreshtat: TerminiIKlientit[]): TerminiIKlientit {
-  if (rreshtat.length === 1) return rreshtat[0];
-  const sipasOres = [...rreshtat].sort(
-    (a, b) => Date.parse(a.fillon_me) - Date.parse(b.fillon_me),
-  );
-  const iPari = sipasOres[0];
-  const iFundit = sipasOres[sipasOres.length - 1];
-  const shuma = (vlera: (x: TerminiIKlientit) => number) =>
-    sipasOres.reduce((s, x) => s + vlera(x), 0);
-  const vleresimi =
-    sipasOres.find((x) => x.vleresimi_yjet !== null)?.vleresimi_yjet ?? null;
-
-  return {
-    ...iPari,
-    sherbimi_emri: sipasOres
-      .map((x) => emriNeGjuhe(x.sherbimi_emri))
-      .join(" + "),
-    kohezgjatja_min:
-      (Date.parse(iFundit.fillon_me) - Date.parse(iPari.fillon_me)) / 60_000 +
-      iFundit.kohezgjatja_min,
-    statusi:
-      RENDI.find((s) => sipasOres.some((x) => x.statusi === s)) ??
-      iPari.statusi,
-    cmimi_centa: shuma((x) => (x.shperblim ? 0 : x.cmimi_centa)),
-    cmimi_baze_centa: shuma((x) => x.cmimi_baze_centa),
-    zbritja_centa: shuma((x) => x.zbritja_centa),
-    shperblim: sipasOres.every((x) => x.shperblim),
-    vleresimi_yjet: vleresimi,
-    // Një vlerësim mjafton për gjithë vizitën.
-    mund_te_vleresohet: vleresimi === null && iPari.mund_te_vleresohet,
-    idte: sipasOres.map((x) => x.id),
-  };
+// Shërbimi i anuluar ose i humbur, dhe ai te një berber tjetër, veçohet nga pjesa tjetër.
+function celesi(x: Rreshti): string {
+  const gjendja =
+    x.statusi === "anuluar" || x.statusi === "nuk_erdhi" ? x.statusi : "vlen";
+  return x.vizita ? `${x.vizita}|${x.berberi_emri}|${gjendja}` : x.id;
 }
 
-// Ruan renditjen e listës që vjen nga serveri.
-export function bashkoVizitat(terminet: TerminiIKlientit[]): TerminiIKlientit[] {
-  const vizitat = new Map<string, TerminiIKlientit[]>();
+const shuma = <T>(rreshtat: T[], vlera: (x: T) => number) =>
+  rreshtat.reduce((s, x) => s + vlera(x), 0);
+
+// `tjerat` jep fushat që i ka vetëm lloji i caktuar i terminit. Ruhet renditja e serverit.
+function bashko<T extends Rreshti>(
+  terminet: T[],
+  koha: (x: T) => string,
+  tjerat: (sipasOres: T[]) => Partial<T>,
+): T[] {
+  const grupet = new Map<string, T[]>();
   for (const x of terminet) {
     const c = celesi(x);
-    vizitat.set(c, [...(vizitat.get(c) ?? []), x]);
+    grupet.set(c, [...(grupet.get(c) ?? []), x]);
   }
-  return [...vizitat.values()].map(bashko);
+  return [...grupet.values()].map((grupi) => {
+    if (grupi.length === 1) return grupi[0];
+    const r = [...grupi].sort((a, b) => koha(a).localeCompare(koha(b)));
+    return {
+      ...r[0],
+      sherbimi_emri: r.map((x) => x.sherbimi_emri).join(" + "),
+      statusi:
+        RENDI.find((s) => r.some((x) => x.statusi === s)) ?? r[0].statusi,
+      cmimi_centa: shuma(r, (x) => x.cmimi_centa),
+      idte: r.map((x) => x.id),
+      ...tjerat(r),
+    };
+  });
 }
 
-// Njoftimet e vjetra mund të mbajnë id-në e shërbimit të dytë të vizitës.
-export function gjejViziten(
-  terminet: TerminiIKlientit[] | undefined,
+// Nga fillimi i shërbimit të parë deri në fund të të fundit.
+function kohezgjatja(r: { fillon_me: string; kohezgjatja_min: number }[]) {
+  const iFundit = r[r.length - 1];
+  return (
+    (Date.parse(iFundit.fillon_me) - Date.parse(r[0].fillon_me)) / 60_000 +
+    iFundit.kohezgjatja_min
+  );
+}
+
+export function bashkoVizitat(terminet: TerminiIKlientit[]) {
+  return bashko(
+    terminet,
+    (x) => x.fillon_me,
+    (r) => {
+      const yjet = r.find((x) => x.vleresimi_yjet !== null)?.vleresimi_yjet;
+      return {
+        kohezgjatja_min: kohezgjatja(r),
+        cmimi_baze_centa: shuma(r, (x) => x.cmimi_baze_centa),
+        zbritja_centa: shuma(r, (x) => x.zbritja_centa),
+        shperblim: r.every((x) => x.shperblim),
+        // Një vlerësim mjafton për gjithë vizitën.
+        vleresimi_yjet: yjet ?? null,
+        mund_te_vleresohet: yjet === undefined && r[0].mund_te_vleresohet,
+      };
+    },
+  );
+}
+
+export function bashkoTerminetELokalit(terminet: TerminiILokalit[]) {
+  return bashko(
+    terminet,
+    (x) => x.fillon_me,
+    (r) => {
+      const iPaguar = r.every((x) => x.paguar_me !== null);
+      return {
+        kohezgjatja_min: kohezgjatja(r),
+        cmimi_baze_centa: shuma(r, (x) => x.cmimi_baze_centa),
+        zbritja_centa: shuma(r, (x) => x.zbritja_centa),
+        shperblim: r.every((x) => x.shperblim),
+        // Shpërblimi vlen për një shërbim: qethjen, ose të parin kur s'ka qethje.
+        shperblimi_id: (
+          r.find((x) => x.shperblim) ??
+          r.find((x) => /^qethj/i.test(x.sherbimi_emri)) ??
+          r[0]
+        ).id,
+        me_shperblim: r.some((x) => x.shperblim),
+        paguar_me: iPaguar ? r[0].paguar_me : null,
+        menyra_e_pageses: iPaguar ? r[0].menyra_e_pageses : null,
+        promocioni_titulli:
+          r.find((x) => x.promocioni_titulli)?.promocioni_titulli ?? null,
+        shenime: r.find((x) => x.shenime)?.shenime ?? null,
+        foto_stili: r.find((x) => x.foto_stili)?.foto_stili ?? null,
+        arriti_me: r.find((x) => x.arriti_me)?.arriti_me ?? null,
+      };
+    },
+  );
+}
+
+export function bashkoKalendarin(terminet: TerminiIKalendarit[]) {
+  return bashko(
+    terminet,
+    (x) => x.fillon_me,
+    (r) => ({ kohezgjatja_min: kohezgjatja(r) }),
+  );
+}
+
+export function bashkoHistorikun(vizitat: VizitaEKlientit[]) {
+  return bashko(
+    vizitat,
+    (x) => `${x.data_lokale} ${x.ora_lokale}`,
+    (r) => ({ shenime: r.find((x) => x.shenime)?.shenime ?? null }),
+  );
+}
+
+// Lidhjet dhe njoftimet e vjetra mund të mbajnë id-në e shërbimit të dytë.
+export function gjejViziten<T extends { id: string; idte?: string[] }>(
+  terminet: T[] | undefined,
   id: string,
-): TerminiIKlientit | undefined {
+): T | undefined {
   return terminet?.find((x) => x.id === id || x.idte?.includes(id));
 }

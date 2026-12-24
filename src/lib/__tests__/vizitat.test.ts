@@ -1,8 +1,6 @@
-import { describe, expect, it, jest } from "@jest/globals";
-import type { TerminiIKlientit } from "../tipet";
-import { bashkoVizitat, gjejViziten } from "../vizitat";
-
-jest.mock("../../i18n", () => ({ gjuhaAktuale: () => "sq" }));
+import { describe, expect, it } from "@jest/globals";
+import type { TerminiIKlientit, TerminiILokalit } from "../tipet";
+import { bashkoTerminetELokalit, bashkoVizitat, gjejViziten } from "../vizitat";
 
 const termini = (ndryshime: Partial<TerminiIKlientit>) =>
   ({
@@ -66,5 +64,33 @@ describe("bashkoVizitat", () => {
 
   it("vizita gjendet edhe me id-në e shërbimit të dytë", () => {
     expect(gjejViziten(bashkoVizitat([termini({}), mjekrra()]), "b")?.id).toBe("a");
+  });
+});
+
+describe("bashkoTerminetELokalit", () => {
+  const rreshti = (ndryshime: Partial<TerminiILokalit>) =>
+    ({
+      ...termini({}),
+      paguar_me: null,
+      menyra_e_pageses: null,
+      promocioni_titulli: null,
+      shenime: null,
+      foto_stili: null,
+      arriti_me: null,
+      ...ndryshime,
+    }) as TerminiILokalit;
+  const larja = { id: "0", sherbimi_emri: "Larja", fillon_me: "2026-12-25T07:50:00+00:00" };
+
+  it("quhet i paguar vetëm kur janë paguar të gjitha shërbimet", () => {
+    const paguar = { paguar_me: "2026-12-25T09:00:00+00:00", menyra_e_pageses: "kesh" as const };
+    expect(bashkoTerminetELokalit([rreshti(paguar), rreshti(larja)])[0].paguar_me).toBeNull();
+    expect(
+      bashkoTerminetELokalit([rreshti(paguar), rreshti({ ...larja, ...paguar })])[0].menyra_e_pageses,
+    ).toBe("kesh");
+  });
+
+  it("shpërblimi shkon te qethja, edhe kur s'është e para", () => {
+    const [v] = bashkoTerminetELokalit([rreshti(larja), rreshti({})]);
+    expect(v).toMatchObject({ id: "0", shperblimi_id: "a", me_shperblim: false });
   });
 });

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useZhvendosTerminin } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import { useStafi } from "../../api/stafi";
-import { mesazhiIGabimitTeRezervimit, useOraretELira, useTerminetELokalit } from "../../api/terminet";
+import { mesazhiIGabimitTeRezervimit, useOraretEZhvendosjes, useTerminetELokalit } from "../../api/terminet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import { GabimiIFormes } from "../../components/KornizaAuth";
@@ -16,6 +16,7 @@ import { useStilet } from "../../context/TemaContext";
 import { ditetEArdhshme } from "../../lib/datat";
 import type { AnetariIStafit, OraELire, TerminiILokalit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { gjejViziten } from "../../lib/vizitat";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 
 export default function ZhvendosTerminin() {
@@ -24,22 +25,21 @@ export default function ZhvendosTerminin() {
   const lokaliId = lokaliIm.data?.lokali.id;
   const terminet = useTerminetELokalit(lokaliId, data);
   const stafi = useStafi(lokaliId);
-  const termini = terminet.data?.find((x) => x.id === id);
+  const termini = gjejViziten(terminet.data, id);
 
   if (!lokaliId || !termini || !stafi.data) {
     return <EkraniINgarkimit pyetjet={[lokaliIm, terminet, stafi]} mungon={(lokaliIm.isSuccess && !lokaliId) || (terminet.isSuccess && !termini)} />;
   }
-  return <Zgjedhja lokaliId={lokaliId} termini={termini} berberet={stafi.data.filter((a) => a.aktiv)} dataEMeParshme={data} />;
+  return <Zgjedhja termini={termini} berberet={stafi.data.filter((a) => a.aktiv)} dataEMeParshme={data} />;
 }
 
 type Props = {
-  lokaliId: string;
   termini: TerminiILokalit;
   berberet: AnetariIStafit[];
   dataEMeParshme: string;
 };
 
-function Zgjedhja({ lokaliId, termini, berberet, dataEMeParshme }: Props) {
+function Zgjedhja({ termini, berberet, dataEMeParshme }: Props) {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
@@ -49,14 +49,7 @@ function Zgjedhja({ lokaliId, termini, berberet, dataEMeParshme }: Props) {
   const [data, setData] = useState(ditet.includes(dataEMeParshme) ? dataEMeParshme : ditet[0]);
   const [ora, setOra] = useState<OraELire | null>(null);
 
-  const oraret = useOraretELira({
-    lokaliId,
-    sherbimiId: termini.sherbimi_id,
-    data,
-    berberiId,
-    perjashtoTerminin: termini.id,
-    perStafin: true,
-  });
+  const oraret = useOraretEZhvendosjes(termini.id, data, berberiId);
 
   function ruaj() {
     if (!ora) return;

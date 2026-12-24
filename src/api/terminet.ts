@@ -6,7 +6,7 @@ import { eshteOnline } from "../lib/lidhja";
 import { dergoKonfirmimin } from "./konfirmimet";
 import { dergoNjoftimin } from "../lib/njoftimetPush";
 import { supabase } from "../lib/supabase";
-import { bashkoVizitat } from "../lib/vizitat";
+import { bashkoTerminetELokalit, bashkoVizitat } from "../lib/vizitat";
 import type {
   CmimiITerminit,
   MenyraEPageses,
@@ -88,6 +88,24 @@ export function useOraretEVizites(terminiId: string, data: string) {
       const { data: oret, error } = await supabase.rpc("oraret_per_viziten", {
         p_termini_id: terminiId,
         p_data: data,
+      });
+      if (error) throw error;
+      return (oret ?? []) as OraELire[];
+    },
+  });
+}
+
+// Oraret ku stafi mund ta zhvendosë terminin me të gjitha shërbimet e tij, te berberi i zgjedhur.
+export function useOraretEZhvendosjes(terminiId: string, data: string, berberiId: string) {
+  return useQuery({
+    queryKey: ["oraret-e-lira", "zhvendosja", terminiId, data, berberiId],
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data: oret, error } = await supabase.rpc("oraret_per_zhvendosje", {
+        p_termini_id: terminiId,
+        p_data: data,
+        p_berberi_id: berberiId,
       });
       if (error) throw error;
       return (oret ?? []) as OraELire[];
@@ -194,23 +212,30 @@ export function useTerminetELokalit(lokaliId: string | undefined, data: string) 
       if (error) throw error;
       return (rreshtat ?? []) as TerminiILokalit[];
     },
+    select: (terminet) => bashkoTerminetELokalit(terminet),
   });
 }
 
 export function useNdryshoStatusin() {
   const invalido = useInvalidoTerminet();
   return useMutation({
-    mutationFn: async ({ terminiId, statusi }: { terminiId: string; statusi: StatusiTerminit }) => {
-      // Anulimi kalon nga funksioni në databazë; ndryshimet e tjera i lejon RLS për stafin.
-      const { error } =
-        statusi === "anuluar"
-          ? await supabase.rpc("anulo_terminin", { p_termini_id: terminiId })
-          : await supabase.from("terminet").update({ statusi }).eq("id", terminiId);
+    // `nga`: statusi që sheh stafi. Të gjitha shërbimet e terminit ndryshojnë me një kërkesë të vetme;
+    // ato që kanë ecur ndërkohë përpara (p.sh. të përfunduara) nuk preken. RLS e lejon për stafin.
+    mutationFn: async ({ idte, nga, statusi }: { idte: string[]; nga: StatusiTerminit; statusi: StatusiTerminit }) => {
+      const { data, error } = await supabase
+        .from("terminet")
+        .update({ statusi })
+        .in("id", idte)
+        .in("statusi", statusi === "anuluar" ? ["ne_pritje", "konfirmuar"] : [nga])
+        .select("id");
       if (error) throw error;
+      // Dikush tjetër (klienti ose një berber) e ka ndryshuar ndërkohë.
+      if (!data?.length) throw { code: "TT003" };
+      return data[0].id as string;
     },
-    // Klienti merr njoftim kur stafi e konfirmon ose e refuzon terminin.
-    onSuccess: (_, { terminiId, statusi }) => {
-      if (statusi === "konfirmuar" || statusi === "anuluar") dergoNjoftimin("statusi", terminiId);
+    // Klienti merr një njoftim të vetëm kur stafi e konfirmon ose e refuzon terminin.
+    onSuccess: (id, { statusi }) => {
+      if (statusi === "konfirmuar" || statusi === "anuluar") dergoNjoftimin("statusi", id);
     },
     onSettled: invalido,
   });

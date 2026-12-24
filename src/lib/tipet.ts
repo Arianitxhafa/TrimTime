@@ -208,6 +208,12 @@ export type TerminiILokalit = {
   foto_stili: string | null;
   // Kur klienti skanoi QR-në e lokalit (check-in).
   arriti_me: string | null;
+  // Shërbimet e rezervuara bashkë (shih lib/vizitat; mungon para migrimit 20261224160000).
+  vizita?: string;
+  idte?: string[];
+  // Vetëm kur termini ka disa shërbime: cili prej tyre e merr shpërblimin dhe a e ka marrë.
+  shperblimi_id?: string;
+  me_shperblim?: boolean;
 };
 
 export type MenyraEPageses = "kesh" | "karte";
@@ -226,6 +232,9 @@ export type TerminiIKalendarit = {
   minuta_e_dites: number;
   statusi: StatusiTerminit;
   cmimi_centa: number;
+  // Shërbimet e rezervuara bashkë (shih lib/vizitat; mungon para migrimit 20261224160000).
+  vizita?: string;
+  idte?: string[];
 };
 
 export type Pushimi = {
@@ -260,6 +269,9 @@ export type VizitaEKlientit = {
   statusi: StatusiTerminit;
   cmimi_centa: number;
   shenime: string | null;
+  // Shërbimet e rezervuara bashkë (shih lib/vizitat; mungon para migrimit 20261224160000).
+  vizita?: string;
+  idte?: string[];
 };
 
 type RreshtiIAnalitikes = { emri: string; termine: number; te_ardhura: number };

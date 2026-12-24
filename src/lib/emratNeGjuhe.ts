@@ -17,7 +17,15 @@ export function regjistroEmratAnglisht(
 // Emri për gjuhën aktuale: anglisht kur gjuha është English dhe emri ka përkthim, përndryshe shqip.
 export function emriNeGjuhe(emri: string, emriEn?: string | null): string {
   if (gjuhaAktuale() !== "en") return emri;
-  return emriEn || anglisht.get(emri) || emri;
+  // Termini me disa shërbime vjen si "Qethja + Mjekrra" (shih lib/vizitat): përkthehet secili.
+  return (
+    emriEn ||
+    anglisht.get(emri) ||
+    emri
+      .split(" + ")
+      .map((x) => anglisht.get(x) ?? x)
+      .join(" + ")
+  );
 }
 
 // Qyteti në anglisht: qytetet e Kosovës shkruhen në trajtën e shquar ("Mitrovicë" → "Mitrovica",
