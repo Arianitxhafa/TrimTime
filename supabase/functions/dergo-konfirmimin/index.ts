@@ -32,13 +32,21 @@ function euro(centa: number) {
   return `${(centa / 100).toFixed(2).replace(".", ",").replace(",00", "")} €`;
 }
 
+// Serveri (Deno) nuk i ka emrat shqip të ditëve dhe muajve: "sq-AL" del anglisht, ndaj shkruhen këtu.
+const DITET = ["e diel", "e hënë", "e martë", "e mërkurë", "e enjte", "e premte", "e shtunë"];
+const MUAJT = [
+  "janar", "shkurt", "mars", "prill", "maj", "qershor",
+  "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor",
+];
+
 function data(iso: string, gjuha: string) {
-  return new Intl.DateTimeFormat(gjuha === "en" ? "en-GB" : "sq-AL", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: ZONA,
-  }).format(new Date(iso));
+  const d = new Date(iso);
+  if (gjuha === "en") {
+    return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: ZONA }).format(d);
+  }
+  // Dita sipas orës së Kosovës, si YYYY-MM-DD.
+  const [viti, muaji, dita] = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(d).split("-").map(Number);
+  return `${DITET[new Date(Date.UTC(viti, muaji - 1, dita)).getUTCDay()]}, ${dita} ${MUAJT[muaji - 1]}`;
 }
 
 function ora(iso: string) {

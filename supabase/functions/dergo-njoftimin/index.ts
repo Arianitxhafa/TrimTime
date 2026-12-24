@@ -29,13 +29,25 @@ function pergjigju(trupi: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(trupi), { status, headers: KOKAT });
 }
 
+// Serveri (Deno) nuk i ka emrat shqip të ditëve dhe muajve: "sq-AL" del anglisht, ndaj shkruhen këtu.
+const DITET = ["e diel", "e hënë", "e martë", "e mërkurë", "e enjte", "e premte", "e shtunë"];
+const MUAJT = [
+  "janar", "shkurt", "mars", "prill", "maj", "qershor",
+  "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor",
+];
+
 function data(iso: string, en: boolean) {
-  return new Intl.DateTimeFormat(en ? "en-GB" : "sq-AL", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: ZONA,
-  }).format(new Date(iso));
+  const d = new Date(iso);
+  if (en) {
+    return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: ZONA }).format(d);
+  }
+  // Dita sipas orës së Kosovës, si YYYY-MM-DD.
+  const [viti, muaji, dita] = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(d).split("-").map(Number);
+  return `${DITET[new Date(Date.UTC(viti, muaji - 1, dita)).getUTCDay()]}, ${dita} ${MUAJT[muaji - 1]}`;
+}
+
+function meTeMadhe(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function ora(iso: string) {
@@ -176,10 +188,10 @@ Deno.serve(async (kerkesa) => {
       body: konfirmuar
         ? en
           ? `${data(termini.fillon_me, en)} at ${ora(termini.fillon_me)}${berberi?.emri ? ` with ${berberi.emri}` : ""}. See you at the studio!`
-          : `${data(termini.fillon_me, en)} në ${ora(termini.fillon_me)}${berberi?.emri ? ` te ${berberi.emri}` : ""}. Të presim në Studio!`
+          : `${meTeMadhe(data(termini.fillon_me, en))} në ${ora(termini.fillon_me)}${berberi?.emri ? ` te ${berberi.emri}` : ""}. Të presim në Studio!`
         : en
           ? `Studio Burimi cancelled your booking on ${data(termini.fillon_me, en)} at ${ora(termini.fillon_me)}. You can book another time in the app.`
-          : `Studio Burimi e anuloi terminin tënd ${data(termini.fillon_me, en)} në ${ora(termini.fillon_me)}. Mund të rezervosh një orë tjetër në aplikacion.`,
+          : `Studio Burimi e anuloi terminin tënd: ${data(termini.fillon_me, en)} në ${ora(termini.fillon_me)}. Mund të rezervosh një orë tjetër në aplikacion.`,
       url: "/terminet-e-mia",
     });
   }
