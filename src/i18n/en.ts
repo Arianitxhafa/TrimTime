@@ -482,6 +482,7 @@ export const en: Perkthimet = {
     ditaETjeter: "Next day",
     nukPunon: "The barber doesn't work this day. Choose another day.",
     eLire: "Free",
+    eZgjedhur: "Selected",
     nePritje: "Pending",
     eRezervuar: "Booked",
     shenimiPritjes:
@@ -1054,6 +1055,7 @@ export const en: Perkthimet = {
       "AI reads the day's bookings and tells you what needs attention and how to fill the free hours.",
     krijoBrifingun: "Create the briefing",
     rifresko: "Refresh the briefing",
+    pritenEdhe: "{{shuma}} more expected",
     kujdes: "Watch out",
     sugjerimet: "Suggestions",
     sugjeroPergjigje: "Suggest a reply with AI",

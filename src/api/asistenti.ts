@@ -304,7 +304,8 @@ export type Brifingu = {
   sugjerimet: string[];
 };
 
-// Terminet e ditës dërgohen pa emra klientësh: vetëm ora, shërbimi, berberi, statusi, çmimi.
+// Terminet e ditës dërgohen pa emra klientësh: vetëm ora, shërbimi, berberi dhe statusi. Çmimet s'i merr,
+// sepse shumat i llogarit aplikacioni (shih BrifinguIDites).
 export function useBrifingu() {
   return useMutation({
     mutationFn: (p: {
@@ -317,7 +318,6 @@ export function useBrifingu() {
         minuta: number;
         berberi: string;
         statusi: string;
-        cmimi: string;
         klienti: string;
       }[];
     }) =>

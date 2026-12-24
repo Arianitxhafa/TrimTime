@@ -479,6 +479,7 @@ export const sq = {
     ditaETjeter: "Dita tjetër",
     nukPunon: "Berberi nuk punon këtë ditë. Zgjidh një ditë tjetër.",
     eLire: "E lirë",
+    eZgjedhur: "E zgjedhur",
     nePritje: "Në pritje",
     eRezervuar: "E rezervuar",
     shenimiPritjes:
@@ -1052,6 +1053,7 @@ export const sq = {
       "AI lexon terminet e ditës dhe të thotë çka duhet kujdes dhe si t'i mbushësh orët e lira.",
     krijoBrifingun: "Krijo brifingun",
     rifresko: "Rifresko brifingun",
+    pritenEdhe: "priten edhe {{shuma}}",
     kujdes: "Kujdes",
     sugjerimet: "Sugjerime",
     sugjeroPergjigje: "Sugjero përgjigje me AI",

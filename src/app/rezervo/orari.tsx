@@ -16,7 +16,6 @@ import {
   useOraretEBerberit,
   useRezervoMeSherbime,
   type OraEBerberit,
-  type StatusiIOres,
 } from "../../api/rezervimi";
 import { useSherbimet } from "../../api/sherbimet";
 import { mesazhiIGabimitTeRezervimit } from "../../api/terminet";
@@ -357,10 +356,16 @@ function Ora({
 }) {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
+  const ngjyratEOres = useNgjyratEOres();
   const eLire = ora.statusi === "e_lire";
+  // Orët që kanë kaluar ose jashtë orarit s'kanë etiketë dhe mbeten gri.
+  const meta =
+    ora.statusi in ngjyratEOres
+      ? ngjyratEOres[ora.statusi as keyof typeof ngjyratEOres]
+      : null;
   const etiketa =
     ora.statusi === "e_lire"
-      ? t("rezervimi.eLire")
+      ? t(zgjedhur ? "rezervimi.eZgjedhur" : "rezervimi.eLire")
       : ora.statusi === "ne_pritje"
         ? t("rezervimi.nePritje")
         : ora.statusi === "e_rezervuar"
@@ -370,12 +375,14 @@ function Ora({
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected: zgjedhur, disabled: !eLire }}
-      accessibilityLabel={ora.ora}
+      accessibilityLabel={etiketa ? `${ora.ora}, ${etiketa}` : ora.ora}
       disabled={!eLire}
       onPress={onZgjidh}
       style={({ pressed }) => [
         styles.ora,
-        stiliIStatusit(styles, ora.statusi),
+        meta
+          ? { backgroundColor: meta.sfondi, borderColor: meta.ngjyra }
+          : styles.oraJoAktive,
         zgjedhur && styles.oraZgjedhur,
         pressed && styles.oraShtypur,
       ]}
@@ -383,7 +390,9 @@ function Ora({
       <Text
         style={[
           styles.oraTeksti,
-          tekstiIStatusit(styles, ora.statusi),
+          !meta && styles.tekstiJoAktiv,
+          meta && !eLire && { color: meta.ngjyra },
+          ora.statusi === "e_rezervuar" && styles.tekstiERezervuar,
           zgjedhur && styles.oraTekstiZgjedhur,
         ]}
       >
@@ -391,7 +400,11 @@ function Ora({
       </Text>
       {etiketa ? (
         <Text
-          style={[styles.oraStatusi, zgjedhur && styles.oraTekstiZgjedhur]}
+          style={[
+            styles.oraStatusi,
+            meta && { color: meta.ngjyra },
+            zgjedhur && styles.oraTekstiZgjedhur,
+          ]}
           numberOfLines={1}
         >
           {etiketa}
@@ -401,36 +414,14 @@ function Ora({
   );
 }
 
-function stiliIStatusit(
-  styles: ReturnType<typeof krijoStilet>,
-  s: StatusiIOres,
-) {
-  switch (s) {
-    case "e_lire":
-      return styles.oraELire;
-    case "ne_pritje":
-      return styles.oraNePritje;
-    case "e_rezervuar":
-      return styles.oraERezervuar;
-    default:
-      return styles.oraJoAktive;
-  }
-}
-
-function tekstiIStatusit(
-  styles: ReturnType<typeof krijoStilet>,
-  s: StatusiIOres,
-) {
-  switch (s) {
-    case "e_lire":
-      return null;
-    case "ne_pritje":
-      return styles.tekstiNePritje;
-    case "e_rezervuar":
-      return styles.tekstiERezervuar;
-    default:
-      return styles.tekstiJoAktiv;
-  }
+// E lirë jeshile, në pritje e verdhë, e rezervuar e kuqe: të njëjtat ngjyra te orët dhe te legjenda.
+function useNgjyratEOres() {
+  const { statusetMeta } = useTema();
+  return {
+    e_lire: statusetMeta.konfirmuar,
+    ne_pritje: statusetMeta.ne_pritje,
+    e_rezervuar: statusetMeta.anuluar,
+  };
 }
 
 function Legjenda({
@@ -440,14 +431,8 @@ function Legjenda({
   statusi: "e_lire" | "ne_pritje" | "e_rezervuar";
   teksti: string;
 }) {
-  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
-  const ngjyra =
-    statusi === "e_lire"
-      ? ngjyrat.siperfaqja
-      : statusi === "ne_pritje"
-        ? ngjyrat.ari
-        : ngjyrat.rrezik;
+  const { ngjyra } = useNgjyratEOres()[statusi];
   return (
     <View style={styles.legjendaRreshti}>
       <View style={[styles.legjendaPika, { backgroundColor: ngjyra }]} />
@@ -557,18 +542,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       justifyContent: "center",
       borderWidth: 1,
     },
-    oraELire: {
-      backgroundColor: ngjyrat.siperfaqja,
-      borderColor: ngjyrat.kufiri,
-    },
-    oraNePritje: {
-      backgroundColor: ngjyrat.ariIErret,
-      borderColor: ngjyrat.ari,
-    },
-    oraERezervuar: {
-      backgroundColor: ngjyrat.rrezikSfond,
-      borderColor: ngjyrat.rrezikKufiri,
-    },
     oraJoAktive: {
       backgroundColor: ngjyrat.siperfaqja2,
       borderColor: ngjyrat.siperfaqja2,
@@ -580,7 +553,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     oraStatusi: {
       ...shkronjat.etiketeBold,
-      color: ngjyrat.ari,
       fontSize: 13,
     },
     oraShtypur: {
@@ -592,11 +564,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontSize: 18,
       fontVariant: ["tabular-nums"],
     },
-    tekstiNePritje: {
-      color: ngjyrat.ari,
-    },
     tekstiERezervuar: {
-      color: ngjyrat.rrezik,
       textDecorationLine: "line-through",
     },
     tekstiJoAktiv: {
@@ -620,8 +588,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       width: 14,
       height: 14,
       borderRadius: 7,
-      borderWidth: 1,
-      borderColor: ngjyrat.kufiri,
     },
     legjendaTeksti: {
       color: ngjyrat.tekstiDyte,
