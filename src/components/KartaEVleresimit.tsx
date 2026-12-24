@@ -255,11 +255,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       lineHeight: 20,
     },
     forma: {
-      gap: hapesira.sm,
+      gap: hapesira.md,
     },
     butonat: {
       flexDirection: "row",
-      gap: hapesira.sm,
+      gap: hapesira.md,
     },
     butoni: {
       flex: 1,

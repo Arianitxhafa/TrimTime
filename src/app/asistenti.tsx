@@ -377,7 +377,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     shembujt: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: hapesira.sm,
+      gap: hapesira.md,
     },
     shembulli: {
       paddingHorizontal: hapesira.md,
@@ -446,7 +446,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     butonat: {
       flexDirection: "row",
-      gap: hapesira.sm,
+      gap: hapesira.md,
     },
     gjysme: {
       flex: 1,

@@ -512,7 +512,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     zgjedhjet: {
       flexDirection: "row",
-      gap: hapesira.sm,
+      gap: hapesira.md,
     },
     zgjedhja: {
       flex: 1,
