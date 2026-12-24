@@ -3,11 +3,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 import Butoni from "../components/Butoni";
+import FushaEFteses, { kodiIFtesesIVlefshem } from "../components/FushaEFteses";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
 import KornizaAuth, { GabimiIFormes } from "../components/KornizaAuth";
 import { useStilet } from "../context/TemaContext";
 import { emailIVlefshem, mesazhiIGabimit } from "../lib/gabimetEAuth";
+import { ruajFtesenNePritje } from "../lib/ftesaNePritje";
 import { supabase } from "../lib/supabase";
 import { type Ngjyrat } from "../theme";
 
@@ -17,6 +19,7 @@ export default function Hyrja() {
   const styles = useStilet(krijoStilet);
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
+  const [kodiFteses, setKodiFteses] = useState("");
   const [provuar, setProvuar] = useState(false);
   const [ngarkohet, setNgarkohet] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
@@ -24,20 +27,24 @@ export default function Hyrja() {
   const gabimet = {
     email: emailIVlefshem(email) ? null : t("auth.gabimEmail"),
     fjalekalimi: fjalekalimi.length > 0 ? null : t("auth.gabimFjalekalimiBosh"),
+    kodi: kodiIFtesesIVlefshem(kodiFteses) ? null : t("auth.gabimKodiFteses"),
   };
 
   async function hyr() {
     setProvuar(true);
     setGabimi(null);
-    if (gabimet.email || gabimet.fjalekalimi) return;
+    if (gabimet.email || gabimet.fjalekalimi || gabimet.kodi) return;
 
     setNgarkohet(true);
+    // Ruhet para hyrjes: sapo hapet sesioni, _layout.tsx e merr dhe hap "Bashkohu me stafin".
+    ruajFtesenNePritje(kodiFteses);
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password: fjalekalimi,
     });
     setNgarkohet(false);
     if (error) {
+      ruajFtesenNePritje("");
       // Llogari me email e krijuar por e pakonfirmuar: dërgohet kod i ri dhe hapet verifikimi.
       if (error.code === "email_not_confirmed") {
         router.push({
@@ -104,6 +111,7 @@ export default function Hyrja() {
         ngarkohet={ngarkohet}
         style={styles.butoni}
       />
+      <FushaEFteses kodi={kodiFteses} onKodi={setKodiFteses} gabimi={provuar ? gabimet.kodi : null} />
     </KornizaAuth>
   );
 }
