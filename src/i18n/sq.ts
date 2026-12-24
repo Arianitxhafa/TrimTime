@@ -170,7 +170,7 @@ export const sq = {
       "Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen; emrin; numrin e telefonit nëse e shton; adresën e telefonit për njoftimet, nëse i lejon; terminet, porositë, vlerësimet dhe kartën e besnikërisë; fotot që ngarkon vetë.",
     vendndodhjaTitulli: "Vendndodhja",
     vendndodhjaTeksti:
-      "Përdoret vetëm në telefon, kur hap hartën, për rrugën dhe kohën deri te Studio. Nuk e ruajmë në server dhe nuk e ndajmë me askënd.",
+      "Përdoret vetëm kur hap hartën, për rrugën dhe kohën deri te Studio. Për ta llogaritur rrugën, pika ku je i dërgohet shërbimit të hartave OpenStreetMap (FOSSGIS), pa emrin dhe pa llogarinë tënde. Studio nuk e ruan.",
     kushTitulli: "Kush i sheh",
     kushTeksti:
       "Stafi i Studio Burimit sheh emrin, telefonin, shërbimin dhe porosinë tënde. Email-i yt nuk i shfaqet askujt. Të dhënat ruhen te Supabase; nuk i shesim dhe nuk i përdorim për reklama.",
@@ -355,6 +355,8 @@ export const sq = {
     llojiIHartes: "Ndrysho llojin e hartës",
     lejoVendndodhjen: "Lejo vendndodhjen",
     nis: "Nis",
+    meEShkurtra: "Rruga më e shkurtër",
+    ePerafert: "Vendndodhja është e përafërt. Prek për ta saktësuar.",
     pasDistances: "Pas {{distanca}}",
     pastaj: "Pastaj",
     perfundo: "Përfundo",
@@ -1011,6 +1013,20 @@ export const sq = {
     shiriti: "Pa internet · po shfaqen të dhënat e ruajtura",
     duhetInterneti:
       "Nuk ke internet. Lidhu me WiFi ose të dhëna celulare dhe provo përsëri.",
+  },
+  lejaEFikur: {
+    fototTitulli: "Lejo fotot",
+    fototTeksti:
+      "Qasja te fotot është e fikur. Te Cilësimet mund të lejosh të gjitha fotot ose vetëm ato që zgjedh ti.",
+    mikrofoniTitulli: "Ndiz mikrofonin",
+    mikrofoniTeksti:
+      "Mikrofoni është i fikur. Ndize te Cilësimet që t'i flasësh asistentit; dëgjon vetëm kur prek \"Fol\".",
+    vendndodhjaTitulli: "Lejo vendndodhjen",
+    vendndodhjaTeksti:
+      "Vendndodhja është e fikur. Ndize te Cilësimet që të gjejmë rrugën më të shkurtër nga ti deri te Studio.",
+    vendndodhjaESakteTitulli: "Ndiz vendndodhjen e saktë",
+    vendndodhjaESakteTeksti:
+      "Tani telefoni jep vetëm një zonë të përafërt dhe rruga mund të jetë e gabuar. Te Cilësimet, hap Vendndodhjen dhe ndiz \"Vendndodhja e saktë\".",
   },
   lejaENjoftimeve: {
     titulli: "Ndiz njoftimet",

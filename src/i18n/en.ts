@@ -174,7 +174,7 @@ export const en: Perkthimet = {
       "Your email and password (encrypted) for signing in; your name; your phone number if you add it; your device's notification address if you allow notifications; your appointments, orders, reviews and loyalty card; photos you upload yourself.",
     vendndodhjaTitulli: "Location",
     vendndodhjaTeksti:
-      "Used only on your phone, when you open the map, for the route and time to the studio. We don't store it on our servers or share it with anyone.",
+      "Used only when you open the map, for the route and time to the studio. To calculate the route, your position is sent to the OpenStreetMap routing service (FOSSGIS), without your name or account. The studio doesn't store it.",
     kushTitulli: "Who sees it",
     kushTeksti:
       "Studio Burimi staff see your name, phone, service and order. Your email isn't shown to anyone. Data is stored with Supabase; we don't sell it or use it for ads.",
@@ -357,6 +357,8 @@ export const en: Perkthimet = {
       "Open the app on your phone for the map with the route to Studio Burimi.",
     llojiIHartes: "Change map type",
     lejoVendndodhjen: "Allow location",
+    meEShkurtra: "Shortest route",
+    ePerafert: "Location is approximate. Tap to make it precise.",
     nis: "Start",
     pasDistances: "In {{distanca}}",
     pastaj: "Then",
@@ -1012,6 +1014,20 @@ export const en: Perkthimet = {
     shiriti: "No internet · showing saved data",
     duhetInterneti:
       "You're offline. Connect to Wi-Fi or mobile data and try again.",
+  },
+  lejaEFikur: {
+    fototTitulli: "Allow photos",
+    fototTeksti:
+      "Photo access is off. In Settings you can allow all photos or only the ones you choose.",
+    mikrofoniTitulli: "Turn on the microphone",
+    mikrofoniTeksti:
+      "The microphone is off. Turn it on in Settings to talk to the assistant; it listens only when you tap the talk button.",
+    vendndodhjaTitulli: "Allow location",
+    vendndodhjaTeksti:
+      "Location is off. Turn it on in Settings so we can find the shortest way from you to the studio.",
+    vendndodhjaESakteTitulli: "Turn on precise location",
+    vendndodhjaESakteTeksti:
+      "Your phone is giving only an approximate area, so the route may be wrong. In Settings, open Location and turn on Precise Location.",
   },
   lejaENjoftimeve: {
     titulli: "Turn on notifications",

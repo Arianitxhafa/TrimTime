@@ -15,6 +15,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { lejoFotot } from "../../lib/lejet";
 import { ngarkoFoton, useLokaliIm, usePerditesoLokalin } from "../../api/lokalet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
@@ -67,6 +68,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
 
   async function zgjidhFoton(lloji: LlojiIFotos) {
     setGabimiFotos(null);
+    if (!(await lejoFotot())) return;
     const rezultati = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
       allowsEditing: true,

@@ -1,4 +1,5 @@
 import * as ImagePicker from "expo-image-picker";
+import { lejoFotot } from "./lejet";
 import { supabase } from "./supabase";
 
 export type Fotoja = { uri: string; mimeType: string };
@@ -18,7 +19,7 @@ export async function zgjidhFoton(burimi: BurimiIFotos, aspekti: [number, number
   if (burimi === "kamera") {
     const leja = await ImagePicker.requestCameraPermissionsAsync();
     if (!leja.granted) return "pa_leje";
-  }
+  } else if (!(await lejoFotot())) return null;
 
   const rezultati =
     burimi === "kamera" ? await ImagePicker.launchCameraAsync(opsionet) : await ImagePicker.launchImageLibraryAsync(opsionet);

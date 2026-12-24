@@ -10,7 +10,7 @@ Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen; emrin; numrin e telefon
 
 ## Vendndodhja
 
-Përdoret vetëm në telefon, kur hap hartën, për rrugën dhe kohën deri te Studio. Nuk e ruajmë në server dhe nuk e ndajmë me askënd.
+Përdoret vetëm kur hap hartën, për rrugën dhe kohën deri te Studio. Për ta llogaritur rrugën, pika ku je i dërgohet shërbimit të hartave OpenStreetMap (FOSSGIS), pa emrin dhe pa llogarinë tënde. Studio nuk e ruan.
 
 ## Kush i sheh
 
@@ -40,7 +40,7 @@ Your email and password (encrypted) for signing in; your name; your phone number
 
 ## Location
 
-Used only on your phone, when you open the map, for the route and time to the studio. We don't store it on our servers or share it with anyone.
+Used only when you open the map, for the route and time to the studio. To calculate the route, your position is sent to the OpenStreetMap routing service (FOSSGIS), without your name or account. The studio doesn't store it.
 
 ## Who sees it
 

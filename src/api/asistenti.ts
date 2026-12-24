@@ -6,6 +6,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { gjuhaAktuale } from "../i18n";
 import { kuptoKerkesen, type KategoriaELexuar } from "../lib/kuptoKerkesen";
+import { lejoFotot } from "../lib/lejet";
 import { supabase } from "../lib/supabase";
 import type { AnetariIStafit, Sherbimi } from "../lib/tipet";
 import type { OraEBerberit } from "./rezervimi";
@@ -231,7 +232,7 @@ export async function merrFotonPerAsistentin(
   if (burimi === "kamera") {
     const leja = await ImagePicker.requestCameraPermissionsAsync();
     if (!leja.granted) return "pa_leje";
-  }
+  } else if (!(await lejoFotot())) return null;
   const zgjedhja =
     burimi === "kamera"
       ? await ImagePicker.launchCameraAsync(opsionet)
