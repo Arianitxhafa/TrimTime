@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as LidhjetExpo from "expo-linking";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
+import { StatusBar } from "expo-status-bar";
 import { useTranslation } from "react-i18next";
 import {
   Linking,
@@ -69,9 +70,11 @@ type Props = {
 // shiriti i rezervimit. Te klienti është tab-i Studio; stafi e hap si "Shiko si klient".
 export default function FaqjaELokalit({ id, neTab = false }: Props) {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
+  const { ngjyrat, eshteErret } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
+  // Pasi kalon fotoja, header-i merr ngjyrën e faqes, që shigjeta dhe ora të mbeten të lexueshme.
+  const [kaloiFoton, setKaloiFoton] = useState(false);
   const lokali = useLokali(id);
   const sherbimet = useSherbimet(id);
   const orari = useOrari(id);
@@ -108,6 +111,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
   }
 
   const l = lokali.data;
+  const lartesiaEFotos = l.id === STUDIO_ID ? 440 : 320;
   const sherbimetAktive = (sherbimet.data ?? []).filter((s) => s.aktiv);
   // Pranë "Rezervo" tregohet çmimi i qethjes (shërbimi kryesor), jo shërbimi më i lirë si larja.
   const qethja =
@@ -141,11 +145,16 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
         options={{
           title: "",
           headerTransparent: true,
-          headerStyle: { backgroundColor: "transparent" },
-          headerTintColor: "#FFFFFF",
+          headerStyle: { backgroundColor: kaloiFoton ? ngjyrat.sfondi : "transparent" },
+          headerTintColor: kaloiFoton ? ngjyrat.ari : "#FFFFFF",
+          // iOS 26+ e turbullon vetë përmbajtjen nën header; mbi foto dilte si brez i errët.
+          scrollEdgeEffects: { top: "hidden" },
         }}
       />
+      <StatusBar style={eshteErret || !kaloiFoton ? "light" : "dark"} />
       <ScrollView
+        scrollEventThrottle={16}
+        onScroll={(e) => setKaloiFoton(e.nativeEvent.contentOffset.y > lartesiaEFotos - 100)}
         bounces={false}
         overScrollMode="never"
         contentContainerStyle={{
@@ -153,7 +162,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
         }}
       >
         {l.id === STUDIO_ID ? (
-          <KopertinaEStudios lartesia={440 + insets.top}>
+          <KopertinaEStudios lartesia={lartesiaEFotos + insets.top}>
             <Text style={[styles.rubrika, styles.mbiFoto]}>
               {qytetiNeGjuhe(l.qyteti)} · {t("studio.etiketa")}
             </Text>
@@ -164,7 +173,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
           </KopertinaEStudios>
         ) : (
           /* Fotoja e lokalit, ose tabela e gjeneruar e berberisë kur fotoja mungon. */
-          <View style={[styles.kopertina, { height: 320 + insets.top }]}>
+          <View style={[styles.kopertina, { height: lartesiaEFotos + insets.top }]}>
             <KopertinaELokalit
               emri={l.emri}
               fotoUrl={l.kopertina_url}
