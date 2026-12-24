@@ -34,13 +34,21 @@ export default function ProfiliIBerberit() {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
-  const { id, emri: emriNgaLista } = useLocalSearchParams<{
+  const {
+    id,
+    emri: emriNgaLista,
+    sherbimet: teMeparshmet = "",
+  } = useLocalSearchParams<{
     id: string;
     emri?: string;
+    // Nga "Rezervo përsëri": shërbimet e vizitës së kaluar vijnë të zgjedhura.
+    sherbimet?: string;
   }>();
   const stafi = useStafi(STUDIO_ID);
   const sherbimet = useSherbimet(STUDIO_ID);
-  const [zgjedhur, setZgjedhur] = useState<string[]>([]);
+  const [zgjedhur, setZgjedhur] = useState<string[]>(() =>
+    teMeparshmet.split(",").filter(Boolean).slice(0, MAX_SHERBIME),
+  );
 
   const berberi = (stafi.data ?? []).find((b) => b.profili_id === id);
   const emri = (berberi?.emri ?? emriNgaLista ?? "").split(" ")[0] || "—";
@@ -55,7 +63,9 @@ export default function ProfiliIBerberit() {
   );
 
   function ndrysho(sid: string) {
-    setZgjedhur((lista) => {
+    setZgjedhur((teGjitha) => {
+      // Shërbimi që Studio s'e ofron më nuk numërohet.
+      const lista = teGjitha.filter((x) => aktive.some((s) => s.id === x));
       if (lista.includes(sid)) {
         prekja.lehte();
         return lista.filter((x) => x !== sid);
@@ -191,7 +201,11 @@ export default function ProfiliIBerberit() {
           onPress={() =>
             router.push({
               pathname: "/rezervo/orari",
-              params: { berberiId: id, emri, sherbimet: zgjedhur.join(",") },
+              params: {
+                berberiId: id,
+                emri,
+                sherbimet: teZgjedhurat.map((s) => s.id).join(","),
+              },
             })
           }
         />

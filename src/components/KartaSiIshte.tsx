@@ -1,6 +1,13 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { useStilet, useTema } from "../context/TemaContext";
 import { formatoDaten } from "../lib/datat";
 import type { TerminiIKlientit } from "../lib/tipet";
@@ -12,8 +19,10 @@ import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 // hap vlerësimin me ato yje të zgjedhur.
 export default function KartaSiIshte({
   terminet,
+  style,
 }: {
   terminet: TerminiIKlientit[] | undefined;
+  style?: StyleProp<ViewStyle>;
 }) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
@@ -24,10 +33,10 @@ export default function KartaSiIshte({
   if (!termini) return null;
 
   return (
-    <View style={styles.karta}>
+    <View style={[styles.karta, style]}>
       <Text style={styles.titulli}>{t("vleresimet.siIshte")}</Text>
       <Text style={styles.teksti} numberOfLines={2}>
-        {emriNeGjuhe(termini.sherbimi_emri)} · {termini.berberi_emri} ·{" "}
+        {emriNeGjuhe(termini.sherbimi_emri)} · {termini.berberi_emri.split(" ")[0]} ·{" "}
         {formatoDaten(termini.data_lokale, t)}
       </Text>
       <View style={styles.yjet} accessibilityRole="radiogroup">

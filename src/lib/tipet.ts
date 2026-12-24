@@ -173,6 +173,8 @@ export type TerminiIKlientit = {
   vizita?: string;
   // Id-të e të gjitha shërbimeve, kur vizita ka më shumë se një (shih lib/vizitat).
   idte?: string[];
+  // Shërbimet e vizitës, për "Rezervo përsëri" (vetëm kur janë më shumë se një).
+  sherbimet_idte?: string[];
   cmimi_baze_centa: number;
   zbritja_centa: number;
   shperblim: boolean;

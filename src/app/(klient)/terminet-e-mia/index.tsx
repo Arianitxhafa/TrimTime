@@ -97,13 +97,9 @@ export default function TerminetEMia() {
         ListHeaderComponent={
           <>
             {skeda === "teArdhshme" && teArdhshme[0] ? (
-              <View style={styles.iRadhes}>
-                <TerminiIRadhes termini={teArdhshme[0]} />
-              </View>
+              <TerminiIRadhes termini={teArdhshme[0]} />
             ) : null}
-            <View style={styles.iRadhes}>
-              <KartaSiIshte terminet={terminet.data} />
-            </View>
+            <KartaSiIshte terminet={terminet.data} style={styles.siIshte} />
             <View style={styles.skedat}>
               {(["teArdhshme", "teKaluara"] as const).map((s) => (
                 <Pressable
@@ -129,11 +125,9 @@ export default function TerminetEMia() {
             </View>
 
             {anulo.isError && (
-              <View style={styles.gabimi}>
-                <GabimiIFormes
-                  mesazhi={mesazhiIGabimitTeRezervimit(anulo.error, t)}
-                />
-              </View>
+              <GabimiIFormes
+                mesazhi={mesazhiIGabimitTeRezervimit(anulo.error, t)}
+              />
             )}
             {skeda === "teArdhshme" ? <ListaEPritjes /> : null}
           </>
@@ -460,10 +454,13 @@ function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
             teksti={t("terminetEMia.rezervoPerseri")}
             onPress={() =>
               router.push({
-                pathname: "/rezervo/[lokaliId]",
+                pathname: "/rezervo/berberi/[id]",
                 params: {
-                  lokaliId: termini.lokali_id,
-                  sherbimiId: termini.sherbimi_id,
+                  id: termini.berberi_id,
+                  emri: termini.berberi_emri,
+                  sherbimet: (
+                    termini.sherbimet_idte ?? [termini.sherbimi_id]
+                  ).join(","),
                 },
               })
             }
@@ -541,12 +538,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       paddingHorizontal: hapesira.xl,
       marginBottom: hapesira.lg,
     },
-    iRadhes: {
-      marginHorizontal: hapesira.xl,
+    siIshte: {
+      marginBottom: hapesira.lg,
     },
     skedat: {
       flexDirection: "row",
-      marginHorizontal: hapesira.xl,
       padding: 4,
       borderRadius: rrezja.md,
       backgroundColor: ngjyrat.siperfaqja,
@@ -571,9 +567,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     skedaTekstiAktiv: {
       color: ngjyrat.mbiAri,
-    },
-    gabimi: {
-      paddingHorizontal: hapesira.xl,
     },
     lista: {
       padding: hapesira.xl,

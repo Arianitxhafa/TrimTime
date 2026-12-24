@@ -79,6 +79,7 @@ export function bashkoVizitat(terminet: TerminiIKlientit[]) {
         cmimi_baze_centa: shuma(r, (x) => x.cmimi_baze_centa),
         zbritja_centa: shuma(r, (x) => x.zbritja_centa),
         shperblim: r.every((x) => x.shperblim),
+        sherbimet_idte: r.map((x) => x.sherbimi_id),
         // Një vlerësim mjafton për gjithë vizitën.
         vleresimi_yjet: yjet ?? null,
         mund_te_vleresohet: yjet === undefined && r[0].mund_te_vleresohet,

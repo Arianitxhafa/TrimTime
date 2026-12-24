@@ -16,6 +16,7 @@ const termini = (ndryshime: Partial<TerminiIKlientit>) =>
     id: "a",
     vizita: "v1",
     berberi_id: "b1",
+    sherbimi_id: "s1",
     sherbimi_emri: "Qethja",
     kohezgjatja_min: 30,
     fillon_me: "2026-12-25T08:00:00+00:00",
@@ -32,6 +33,7 @@ const termini = (ndryshime: Partial<TerminiIKlientit>) =>
 const mjekrra = (ndryshime: Partial<TerminiIKlientit> = {}) =>
   termini({
     id: "b",
+    sherbimi_id: "s2",
     sherbimi_emri: "Mjekrra",
     kohezgjatja_min: 15,
     fillon_me: "2026-12-25T08:30:00+00:00",
@@ -41,6 +43,11 @@ const mjekrra = (ndryshime: Partial<TerminiIKlientit> = {}) =>
   });
 
 describe("bashkoVizitat", () => {
+  it("mban të gjitha shërbimet për \"Rezervo përsëri\"", () => {
+    const [v] = bashkoVizitat([mjekrra(), termini({})]);
+    expect(v.sherbimet_idte).toEqual(["s1", "s2"]);
+  });
+
   it("dy shërbime të rezervuara bashkë bëhen një vizitë", () => {
     const [v, ...tjera] = bashkoVizitat([mjekrra(), termini({})]);
     expect(tjera).toHaveLength(0);
