@@ -9,6 +9,7 @@ import KornizaAuth, { GabimiIFormes } from "../components/KornizaAuth";
 import { gjuhaAktuale } from "../i18n";
 import { emailIVlefshem, mesazhiIGabimit } from "../lib/gabimetEAuth";
 import { supabase } from "../lib/supabase";
+import { hapesira } from "../theme";
 
 const GJATESIA_MIN_FJALEKALIMIT = 8;
 
@@ -174,6 +175,7 @@ export default function RivendosMeKod() {
       <Butoni
         titulli={t("rivendosja.dergoSerish")}
         varianti="dytesor"
+        style={{ marginTop: hapesira.sm }}
         onPress={() => {
           setHapi("email");
           setKodi("");

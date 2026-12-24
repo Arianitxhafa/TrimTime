@@ -79,14 +79,14 @@ export default function FushaTekstit({
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
     fusha: {
-      marginBottom: hapesira.lg,
+      marginBottom: hapesira.xl,
     },
     // Etiketa sipër dhe kutia e plotë me kënde të buta.
     etiketa: {
       ...shkronjat.etikete,
       color: ngjyrat.tekstiDyte,
       fontSize: 13,
-      marginBottom: 6,
+      marginBottom: hapesira.sm,
     },
     kutia: {
       flexDirection: "row",
