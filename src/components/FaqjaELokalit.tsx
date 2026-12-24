@@ -107,6 +107,10 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
 
   const l = lokali.data;
   const sherbimetAktive = (sherbimet.data ?? []).filter((s) => s.aktiv);
+  // Pranë "Rezervo" tregohet çmimi i qethjes (shërbimi kryesor), jo shërbimi më i lirë si larja.
+  const qethja =
+    sherbimetAktive.find((s) => /^qethj/i.test(s.emri.trim())) ??
+    [...sherbimetAktive].sort((a, b) => a.renditja - b.renditja)[0];
   const berberet = (stafi.data ?? []).filter((a) => a.aktiv);
   const sot = new Date().getDay();
   // Lokal nga OpenStreetMap ose Numrat.com: pa pronar, pa shërbime dhe pa rezervim online.
@@ -231,13 +235,20 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
                 />
               ) : null}
               <View style={styles.fundiTeksti}>
-                {l.cmimi_min !== null && (
+                {qethja ? (
+                  <Text style={styles.fundiCmimi} numberOfLines={1}>
+                    {t("lokali.cmimiISherbimit", {
+                      sherbimi: emriNeGjuhe(qethja.emri, qethja.emri_en),
+                      cmimi: formatoCmimin(qethja.cmimi_centa),
+                    })}
+                  </Text>
+                ) : l.cmimi_min !== null ? (
                   <Text style={styles.fundiCmimi}>
                     {t("lokali.ngaCmimi", {
                       cmimi: formatoCmimin(l.cmimi_min),
                     })}
                   </Text>
-                )}
+                ) : null}
                 <Text style={styles.fundiShenim}>
                   {l.anulimi_deri_ore > 0
                     ? t("rezervimi.anulimiInfo", { ore: l.anulimi_deri_ore })

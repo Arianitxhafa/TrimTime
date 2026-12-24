@@ -222,6 +222,7 @@ export const sq = {
     hapur: "Hapur",
     mbyllur: "Mbyllur",
     ngaCmimi: "nga {{cmimi}}",
+    cmimiISherbimit: "{{sherbimi}} · {{cmimi}}",
     nrSherbimeve: "{{numri}} shërbime",
     vleresimet: "Vlerësimet",
     promocionet: "Promocionet",

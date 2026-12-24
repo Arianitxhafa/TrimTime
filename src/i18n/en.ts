@@ -226,6 +226,7 @@ export const en: Perkthimet = {
     hapur: "Open",
     mbyllur: "Closed",
     ngaCmimi: "from {{cmimi}}",
+    cmimiISherbimit: "{{sherbimi}} · {{cmimi}}",
     nrSherbimeve: "{{numri}} services",
     vleresimet: "Reviews",
     promocionet: "Promotions",
