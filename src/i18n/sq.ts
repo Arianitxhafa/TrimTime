@@ -89,18 +89,9 @@ export const sq = {
     lidhjaPavlefshme: "Lidhja nuk vlen më",
     lidhjaPavlefshmeTeksti:
       "Lidhja ka skaduar ose është përdorur. Kërko një të re nga ekrani i hyrjes.",
-    telefoni: "Numri i telefonit",
     prefiksi: "Prefiksi",
-    gabimTelefoni: "Shkruaj një numër telefoni të vlefshëm.",
-    gabimTelefoniFjalekalimi: "Numri ose fjalëkalimi nuk është i saktë.",
-    gabimTelefoniEkziston: "Ky numër është i regjistruar tashmë. Hyr me të.",
     gabimKonfirmimi:
-      "Llogaria u krijua, por Studio ende s'e ka hapur regjistrimin me telefon. Provo më vonë.",
-    hyrMeEmail: "Hyr me email",
-    telefoniOpsional: "Numri i telefonit (opsional)",
-    telefoniShenim: "Që Studio të të thërrasë nëse ndryshon diçka te termini.",
-    gabimTelefoniOpsional: "Numri nuk duket i saktë. Korrigjoje ose lëre bosh.",
-    hyrMeTelefon: "Hyr me numrin e telefonit",
+      "Llogaria u krijua, por Studio ende s'e ka hapur regjistrimin. Provo më vonë.",
   },
   tabs: {
     produkte: "Produkte",
@@ -989,19 +980,11 @@ export const sq = {
   },
   rivendosja: {
     titulli: "Fjalëkalim i ri",
-    nentitulliNumri:
-      "Shkruaj numrin e telefonit. Kodi 6-shifror vjen te email-i që ke vendosur në llogari.",
     nentitulliEmail:
       "Shkruaj email-in e llogarisë. Do të të dërgojmë një kod 6-shifror.",
     nentitulliKodiEmail: "Nëse ky email ka llogari, kodi sapo u dërgua. Shiko edhe te Spam.",
-    meTelefon: "Llogaria jote është me numër telefoni?",
-    meEmail: "Llogaria jote është me email?",
-    nentitulliKodi:
-      "Nëse numri ka email, kodi sapo u dërgua. Shiko edhe te Spam.",
     dergoKodin: "Dërgo kodin",
     dergoSerish: "Dërgo kod tjetër",
-    paEmail:
-      "Pa email kodi nuk mund të dërgohet. Shtoje te Cilësimet → Të dhënat e mia.",
     gabimDergimi: "Kodi nuk u dërgua. Provo përsëri pas pak.",
     kodi: "Kodi nga email-i",
     fjalekalimiIRi: "Fjalëkalimi i ri",
@@ -1010,7 +993,6 @@ export const sq = {
     gabimKodi: "Kodi ka 6 shifra.",
     nukPerputhen: "Fjalëkalimet nuk përputhen.",
     kodiNukVlen: "Kodi nuk vlen ose ka skaduar. Kërko një kod të ri.",
-    emailOpsional: "Email-i yt (opsional)",
     emailShenim:
       "Këtu të vijnë konfirmimet e termineve dhe porosive, si dhe kodi kur harron fjalëkalimin. Nuk e sheh askush tjetër.",
   },

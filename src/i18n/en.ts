@@ -93,19 +93,9 @@ export const en: Perkthimet = {
     lidhjaPavlefshme: "This link no longer works",
     lidhjaPavlefshmeTeksti:
       "The link has expired or was already used. Request a new one from the sign-in screen.",
-    telefoni: "Phone number",
     prefiksi: "Prefix",
-    gabimTelefoni: "Enter a valid phone number.",
-    gabimTelefoniFjalekalimi: "The number or password is incorrect.",
-    gabimTelefoniEkziston:
-      "This number is already registered. Sign in with it.",
     gabimKonfirmimi:
-      "The account was created, but the studio hasn't enabled phone sign-up yet. Try again later.",
-    hyrMeEmail: "Sign in with email",
-    telefoniOpsional: "Phone number (optional)",
-    telefoniShenim: "So the studio can call you if something changes with your booking.",
-    gabimTelefoniOpsional: "That number doesn't look right. Fix it or leave it empty.",
-    hyrMeTelefon: "Sign in with your phone number",
+      "The account was created, but the studio hasn't opened sign-up yet. Try again later.",
   },
   tabs: {
     produkte: "Products",
@@ -992,18 +982,10 @@ export const en: Perkthimet = {
   },
   rivendosja: {
     titulli: "New password",
-    nentitulliNumri:
-      "Enter your phone number. A 6-digit code is sent to the email on your account.",
     nentitulliEmail: "Enter your account email. We'll send you a 6-digit code.",
     nentitulliKodiEmail: "If this email has an account, the code was just sent. Check Spam too.",
-    meTelefon: "Is your account a phone number?",
-    meEmail: "Is your account an email?",
-    nentitulliKodi:
-      "If this number has an email, the code was just sent. Check Spam too.",
     dergoKodin: "Send code",
     dergoSerish: "Send another code",
-    paEmail:
-      "Without an email the code can't be sent. Add one in Settings → My details.",
     gabimDergimi: "The code wasn't sent. Try again in a moment.",
     kodi: "Code from the email",
     fjalekalimiIRi: "New password",
@@ -1012,7 +994,6 @@ export const en: Perkthimet = {
     gabimKodi: "The code has 6 digits.",
     nukPerputhen: "Passwords don't match.",
     kodiNukVlen: "The code is invalid or has expired. Ask for a new one.",
-    emailOpsional: "Your email (optional)",
     emailShenim:
       "Booking and order confirmations come here, plus the code if you forget your password. No one else sees it.",
   },
