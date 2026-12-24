@@ -4,7 +4,8 @@
 //   { lloji: "termin", id }  → termini (me të gjitha shërbimet e rezervuara bashkë)
 //   { lloji: "porosi", id }  → porosia nga dyqani
 //   { lloji: "mireseardhje" } → mirëseardhja pas regjistrimit (llogaria u krijua me sukses)
-// Kur termini është në pritje, dërgohet edhe një email te berberi: "Kërkesë e re për termin".
+// Kur termini është në pritje, dërgohet edhe një email te berberi: "Kërkesë e re për termin"
+// (te pronari, kur berberi s'ka email).
 // Funksioni kontrollon që termini/porosia është e klientit që e thërret, merr email-in e tij
 // (email-i i rikuperimit, ose email-i i llogarisë kur është i vërtetë) dhe e dërgon me Gmail.
 // Klienti pa email s'merr asgjë (berberi po). Dështimi i email-it nuk e prish rezervimin.
@@ -193,8 +194,27 @@ Deno.serve(async (kerkesa) => {
     // Vetëm për termine të sapokrijuara, që thirrja të mos përdoret për t'i dërguar emaile pa fund.
     const iRi = Date.now() - new Date(termini.krijuar_me).getTime() < 15 * 60 * 1000;
     if (nePritje && iRi && termini.berberi_id) {
-      const emailIBerberit = await emailIPerdoruesit(db, termini.berberi_id);
-      const { data: pb } = await db.from("profilet").select("emri, gjuha").eq("id", termini.berberi_id).maybeSingle();
+      // Berberi pa email: kërkesa shkon te pronari i parë që ka email.
+      let marresi = termini.berberi_id as string;
+      let emailIBerberit = await emailIPerdoruesit(db, marresi);
+      if (!emailIBerberit) {
+        const { data: pronaret } = await db
+          .from("anetaret_e_lokalit")
+          .select("profili_id")
+          .eq("lokali_id", termini.lokali_id)
+          .eq("roli", "pronar")
+          .eq("aktiv", true)
+          .order("krijuar_me");
+        for (const p of pronaret ?? []) {
+          emailIBerberit = await emailIPerdoruesit(db, p.profili_id);
+          if (emailIBerberit) {
+            marresi = p.profili_id;
+            break;
+          }
+        }
+      }
+      const pertePronarin = marresi !== termini.berberi_id;
+      const { data: pb } = await db.from("profilet").select("emri, gjuha").eq("id", marresi).maybeSingle();
       const enB = pb?.gjuha === "en";
       const gjB = enB ? "en" : "sq";
       const klienti = termini.emri_klientit || profili?.emri || (enB ? "A client" : "Një klient");
@@ -207,7 +227,13 @@ Deno.serve(async (kerkesa) => {
           rreshtat: [
             enB ? `Hi ${(pb?.emri ?? "").split(" ")[0]},` : `Përshëndetje ${(pb?.emri ?? "").split(" ")[0]},`,
             "",
-            enB ? `${klienti} sent a booking request with you.` : `${klienti} dërgoi një kërkesë për termin te ti.`,
+            pertePronarin
+              ? enB
+                ? `${klienti} sent a booking request with ${berberi?.emri ?? "a barber"}.`
+                : `${klienti} dërgoi një kërkesë për termin te ${berberi?.emri ?? "një berber"}.`
+              : enB
+                ? `${klienti} sent a booking request with you.`
+                : `${klienti} dërgoi një kërkesë për termin te ti.`,
             "",
             `${enB ? "Date" : "Data"}: ${data(fillimi, gjB)}`,
             `${enB ? "Time" : "Ora"}: ${ora(fillimi)}–${ora(lista[lista.length - 1].mbaron_me)}`,
@@ -317,6 +343,6 @@ async function emailIPerdoruesit(db: any, id: string): Promise<string | null> {
   const { data: rik } = await db.from("rikuperimi").select("email").eq("perdoruesi_id", id).maybeSingle();
   if (rik?.email) return rik.email;
   const { data } = await db.auth.admin.getUserById(id);
-  const e = data?.user?.email as string | undefined;
+  const e = data?.user?.email as string | undefined | null;
   return e && !e.endsWith(DOMENI_I_TELEFONIT) ? e : null;
 }
