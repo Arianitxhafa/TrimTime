@@ -30,6 +30,7 @@ import Avatar from "./Avatar";
 import Butoni from "./Butoni";
 import EkraniINgarkimit from "./EkraniINgarkimit";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
+import FotoMeRiprovim from "./FotoMeRiprovim";
 import GaleriaEPlote from "./GaleriaEPlote";
 import KartaEBesnikerise from "./KartaEBesnikerise";
 import KartaEVleresimit, { VleresimetNgaGoogle } from "./KartaEVleresimit";
@@ -597,7 +598,7 @@ function Punimet({ lokaliId }: { lokaliId: string }) {
           contentContainerStyle={styles.punimet}
         >
           {FOTOT_E_STUDIOS.slice(1).map((burimi, i) => (
-            <Image
+            <FotoMeRiprovim
               key={i}
               source={burimi}
               style={styles.punimiIMadh}
@@ -627,7 +628,7 @@ function Punimet({ lokaliId }: { lokaliId: string }) {
             accessibilityLabel={f.pershkrimi ?? t("portofoli.titulli")}
             onPress={() => setHapur(i)}
           >
-            <Image
+            <FotoMeRiprovim
               source={{ uri: f.foto_url }}
               style={styles.punimi}
               contentFit="cover"

@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import type { Produkti } from "../api/dyqani";
 import { useTema } from "../context/TemaContext";
 import { shishjaEProduktit } from "../lib/fotoEProduktit";
+import FotoMeRiprovim from "./FotoMeRiprovim";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
 
 type Props = {
@@ -38,7 +39,7 @@ export default function FotoEProduktit({
   if (shishja) {
     return (
       <View style={styles.sfondiIBardhe}>
-        <Image source={shishja} style={styles.shishja} contentFit="contain" />
+        <FotoMeRiprovim source={shishja} style={styles.shishja} contentFit="contain" />
       </View>
     );
   }

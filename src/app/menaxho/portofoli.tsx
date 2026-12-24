@@ -22,6 +22,7 @@ import Butoni from "../../components/Butoni";
 import DialogKonfirmimi from "../../components/DialogKonfirmimi";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import FushaTekstit from "../../components/FushaTekstit";
+import FotoMeRiprovim from "../../components/FotoMeRiprovim";
 import GaleriaEPlote from "../../components/GaleriaEPlote";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { GabimiIFormes } from "../../components/KornizaAuth";
@@ -118,7 +119,7 @@ export default function Portofoli() {
             accessibilityLabel={item.pershkrimi ?? t("portofoli.titulli")}
             onPress={() => setHapur(index)}
           >
-            <Image source={{ uri: item.foto_url }} style={[styles.foto, { width: madhesia, height: madhesia * 1.25 }]} contentFit="cover" transition={200} />
+            <FotoMeRiprovim source={{ uri: item.foto_url }} style={[styles.foto, { width: madhesia, height: madhesia * 1.25 }]} contentFit="cover" transition={200} />
           </Pressable>
           </Animated.View>
         )}
