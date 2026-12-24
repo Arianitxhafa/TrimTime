@@ -98,6 +98,9 @@ export default function DetajetTerminit() {
   }
 
   const { statusi } = termini;
+  // "Nuk erdhi" vetëm pasi ka kaluar ora e terminit; "Përfundo" jo për ditët që vijnë.
+  const kaFilluar = Date.parse(termini.fillon_me) <= new Date().getTime();
+  const mundTePerfundoje = data <= dataISO(new Date());
   const ndryshoNe = (s: StatusiTerminit) =>
     ndrysho.mutate({
       idte: termini.idte ?? [termini.id],
@@ -241,18 +244,22 @@ export default function DetajetTerminit() {
 
             {statusi === "konfirmuar" && (
               <>
-                <Butoni
-                  titulli={t("termini.perfundo")}
-                  ikona={ikonat.perfundo}
-                  ngarkohet={ndrysho.isPending}
-                  onPress={() => ndryshoNe("perfunduar")}
-                />
-                <Butoni
-                  titulli={t("termini.nukErdhi")}
-                  varianti="dytesor"
-                  ikona={ikonat.personi}
-                  onPress={() => ndryshoNe("nuk_erdhi")}
-                />
+                {mundTePerfundoje ? (
+                  <Butoni
+                    titulli={t("termini.perfundo")}
+                    ikona={ikonat.perfundo}
+                    ngarkohet={ndrysho.isPending}
+                    onPress={() => ndryshoNe("perfunduar")}
+                  />
+                ) : null}
+                {kaFilluar ? (
+                  <Butoni
+                    titulli={t("termini.nukErdhi")}
+                    varianti="dytesor"
+                    ikona={ikonat.personi}
+                    onPress={() => ndryshoNe("nuk_erdhi")}
+                  />
+                ) : null}
               </>
             )}
 
