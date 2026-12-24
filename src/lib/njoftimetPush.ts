@@ -46,13 +46,15 @@ export async function cregjistroNjoftimetPush(): Promise<void> {
   await AsyncStorage.removeItem(CELESI);
 }
 
-// Njoftimi push për një termin (në sfond; dështimi s'e prish veprimin):
+// Njoftimi push për një termin ose porosi (në sfond; dështimi s'e prish veprimin):
 //  "kerkese"  → klienti sapo rezervoi: njoftohet berberi (ose pronari);
 //  "anulim"   → klienti e anuloi terminin: njoftohet berberi, edhe me email;
 //  "ndryshim" → klienti e ndryshoi orën: njoftohet berberi, edhe me email;
-//  "statusi"  → stafi e konfirmoi ose refuzoi: njoftohet klienti, edhe me email.
+//  "statusi"  → stafi e konfirmoi ose refuzoi: njoftohet klienti, edhe me email;
+//  "porosi"   → klienti sapo porositi nga dyqani: njoftohet stafi, pronari edhe me email;
+//  "porosi_statusi" → stafi e bëri porosinë gati ose e anuloi: njoftohet klienti, edhe me email.
 export function dergoNjoftimin(
-  lloji: "kerkese" | "anulim" | "ndryshim" | "statusi",
+  lloji: "kerkese" | "anulim" | "ndryshim" | "statusi" | "porosi" | "porosi_statusi",
   id: string | null | undefined,
 ) {
   if (!id) return;

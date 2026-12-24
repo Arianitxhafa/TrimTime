@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 import { regjistroEmratAnglisht } from "../lib/emratNeGjuhe";
 import { ngarkoNeStorage, type Fotoja } from "../lib/fotot";
+import { dergoNjoftimin } from "../lib/njoftimetPush";
 import { STUDIO_ID } from "../lib/studio";
 import { dergoKonfirmimin } from "./konfirmimet";
 import { supabase } from "../lib/supabase";
@@ -185,7 +186,10 @@ export function usePorosit() {
       if (error) throw error;
       return data as string;
     },
-    onSuccess: (id) => dergoKonfirmimin("porosi", id),
+    onSuccess: (id) => {
+      dergoKonfirmimin("porosi", id);
+      dergoNjoftimin("porosi", id);
+    },
     onSettled: () => {
       klienti.invalidateQueries({ queryKey: ["porosite"] });
       klienti.invalidateQueries({ queryKey: ["produktet"] });
@@ -208,6 +212,11 @@ export function useNdryshoStatusinEPorosise() {
         p_statusi: statusi,
       });
       if (error) throw error;
+    },
+    // Kur e anulon vetë klienti, serveri nuk dërgon asgjë.
+    onSuccess: (_, { id, statusi }) => {
+      if (statusi === "gati" || statusi === "anuluar")
+        dergoNjoftimin("porosi_statusi", id);
     },
     onSettled: () => {
       klienti.invalidateQueries({ queryKey: ["porosite"] });
