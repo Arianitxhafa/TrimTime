@@ -12,12 +12,12 @@ import { prekja } from "../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import HyrjaMeRadhe from "../components/HyrjaMeRadhe";
 import EkraniINgarkimit from "../components/EkraniINgarkimit";
-import { kaloNeEmail, useEmailIRikuperimit } from "../api/rivendosja";
+import { kaloNeEmail, ndryshoEmailin, useEmailIRikuperimit } from "../api/rivendosja";
 import { emailIVlefshem } from "../lib/gabimetEAuth";
 import { eshteEmailITelefonit, telefoniNgaEmaili } from "../lib/telefoni";
 
-// Emri dhe telefoni. Llogaritë e vjetra me numër telefoni shtojnë këtu email-in dhe kalojnë në
-// hyrje me email, si llogaritë e reja (kalo_ne_email).
+// Emri, telefoni dhe email-i i llogarisë (me të cilin hyn përdoruesi). Llogaritë e vjetra me numër
+// telefoni shtojnë këtu email-in dhe kalojnë në hyrje me email, si llogaritë e reja (kalo_ne_email).
 export default function ProfiliIm() {
   const rikuperimi = useEmailIRikuperimit();
   if (rikuperimi.isPending) return <EkraniINgarkimit pyetjet={[rikuperimi]} />;
@@ -30,8 +30,9 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
   const { profili, emriIShfaqur, sesioni, ruajProfilin } = useAuth();
   const [emri, setEmri] = useState(profili?.emri || (emriIShfaqur.includes("@") ? "" : emriIShfaqur));
   const [telefoni, setTelefoni] = useState(profili?.telefoni ?? "");
-  const [email, setEmail] = useState(emailIRikuperimit);
   const meTelefon = eshteEmailITelefonit(sesioni?.user.email);
+  const emailIAktual = meTelefon ? emailIRikuperimit : (sesioni?.user.email ?? "");
+  const [email, setEmail] = useState(emailIAktual);
   const [provuar, setProvuar] = useState(false);
   const [ngarkohet, setNgarkohet] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
@@ -39,7 +40,7 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
   const gabimet = {
     emri: emri.trim().length >= 2 ? null : t("auth.gabimEmri"),
     telefoni: telefoni.trim() === "" || /^\+?[\d\s()-]{6,20}$/.test(telefoni.trim()) ? null : t("profili.gabimTelefoni"),
-    email: email.trim() === "" || emailIVlefshem(email) ? null : t("auth.gabimEmail"),
+    email: (meTelefon && email.trim() === "") || emailIVlefshem(email) ? null : t("auth.gabimEmail"),
   };
 
   async function ruaj() {
@@ -53,6 +54,10 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
         const pergjigja = await kaloNeEmail(email);
         if (pergjigja === "email_i_zene") return setGabimi(t("profili.gabimEmailIZene"));
         if (pergjigja === "email_gabim") return setGabimi(t("auth.gabimEmail"));
+      } else if (!meTelefon && email.trim().toLowerCase() !== emailIAktual.toLowerCase()) {
+        const pergjigja = await ndryshoEmailin(email);
+        if (pergjigja === "email_i_zene") return setGabimi(t("profili.gabimEmailIZene"));
+        if (pergjigja === "ne_pritje") return setGabimi(t("profili.emailNePritje"));
       }
       prekja.sukses();
       router.back();
@@ -94,23 +99,19 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
           gabimi={provuar ? gabimet.telefoni : null}
         />
         <Text style={styles.shenim}>{t("profili.telefoniTeksti")}</Text>
-        {meTelefon ? (
-          <>
-            <FushaTekstit
-              etiketa={t("profili.emailILlogarise")}
-              ikona={ikonat.email}
-              value={email}
-              onChangeText={setEmail}
-              placeholder={t("pergjithshme.emailShembull")}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              textContentType="emailAddress"
-              gabimi={provuar ? gabimet.email : null}
-            />
-            <Text style={styles.shenim}>{t("profili.kaloNeEmailShenim")}</Text>
-          </>
-        ) : null}
+        <FushaTekstit
+          etiketa={t("profili.emailILlogarise")}
+          ikona={ikonat.email}
+          value={email}
+          onChangeText={setEmail}
+          placeholder={t("pergjithshme.emailShembull")}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          textContentType="emailAddress"
+          gabimi={provuar ? gabimet.email : null}
+        />
+        <Text style={styles.shenim}>{t(meTelefon ? "profili.kaloNeEmailShenim" : "profili.emailShenim")}</Text>
         <Butoni titulli={t("profili.ruaj")} onPress={ruaj} ngarkohet={ngarkohet} />
         </HyrjaMeRadhe>
       </ScrollView>
