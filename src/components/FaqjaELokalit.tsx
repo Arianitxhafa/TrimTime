@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import * as LidhjetExpo from "expo-linking";
-import { router, Stack } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -28,6 +28,7 @@ import {
 } from "../api/vleresimet";
 import Avatar from "./Avatar";
 import Butoni from "./Butoni";
+import { ButoniKthehu } from "./ButoniKthehu";
 import EkraniINgarkimit from "./EkraniINgarkimit";
 import { OraMbiFoto } from "./ZonaEOres";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
@@ -73,7 +74,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
-  // Pasi kalon fotoja, header-i merr ngjyrën e faqes, që shigjeta dhe ora të mbeten të lexueshme.
+  // Pasi kalon fotoja, koka merr ngjyrën e faqes, që shigjeta dhe ora të mbeten të lexueshme.
   const [kaloiFoton, setKaloiFoton] = useState(false);
   const lokali = useLokali(id);
   const sherbimet = useSherbimet(id);
@@ -85,8 +86,8 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
   if (!lokali.data && !lokali.isSuccess) {
     return (
       <>
-        <Stack.Screen options={{ title: "" }} />
         <EkraniINgarkimit pyetjet={[lokali]} />
+        <Koka />
       </>
     );
   }
@@ -94,7 +95,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
   if (!lokali.data) {
     return (
       <View style={[styles.container, styles.qendra]}>
-        <Stack.Screen options={{ title: "" }} />
+        <Koka />
         <Ikona emri={ikonat.anulo} madhesia={32} ngjyra={ngjyrat.tekstiDyte} />
         <Text style={styles.boshTitulli}>{t("profiliLokalit.nukUGjet")}</Text>
         <Text style={styles.boshTeksti}>
@@ -141,14 +142,6 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
 
   return (
     <View style={styles.container}>
-      <Stack.Screen
-        options={{
-          title: "",
-          headerTransparent: true,
-          headerStyle: { backgroundColor: kaloiFoton ? ngjyrat.sfondi : "transparent" },
-          headerTintColor: kaloiFoton ? ngjyrat.ari : "#FFFFFF",
-        }}
-      />
       <OraMbiFoto aktive={!kaloiFoton} />
       <ScrollView
         scrollEventThrottle={16}
@@ -441,6 +434,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
           )}
         </View>
       </ScrollView>
+      <Koka mbiFoto={!kaloiFoton} />
     </View>
   );
 }
@@ -578,6 +572,29 @@ function Ofertat({
         </View>
       )}
     </>
+  );
+}
+
+// Shigjeta e kthimit: mbi foto pa asnjë sfond, pastaj me ngjyrën e faqes.
+function Koka({ mbiFoto = false }: { mbiFoto?: boolean }) {
+  const { ngjyrat } = useTema();
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      pointerEvents="box-none"
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        paddingTop: insets.top + 2,
+        paddingBottom: 2,
+        paddingHorizontal: hapesira.md,
+        backgroundColor: mbiFoto ? "transparent" : ngjyrat.sfondi,
+      }}
+    >
+      <ButoniKthehu ngjyra={mbiFoto ? "#FFFFFF" : ngjyrat.ari} />
+    </View>
   );
 }
 

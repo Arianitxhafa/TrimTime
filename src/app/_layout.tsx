@@ -215,7 +215,8 @@ function Navigimi() {
             <Stack.Screen name="menaxho/porosite" options={{ title: t("dyqani.porosite") }} />
           </Stack.Protected>
 
-          <Stack.Screen name="lokali/[id]" options={{ title: "" }} />
+          {/* Koka është e vetë faqes: mbi foto, header-i i iOS linte një brez të turbullt. */}
+          <Stack.Screen name="lokali/[id]" options={{ headerShown: false }} />
           {/* Klienti që punon te Studio Burimi bashkohet me kodin e ftesës dhe kalon te pjesa e biznesit. */}
           <Stack.Screen name="bashkohu" options={{ title: "", ...MODALI }} />
           <Stack.Screen name="vleresimet/[lokaliId]" options={{ title: t("vleresimet.titulli") }} />

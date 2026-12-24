@@ -7,14 +7,14 @@ import Ikona, { ikonat } from "./Ikona";
 
 type Opsionet = Exclude<NonNullable<ComponentProps<typeof Stack>["screenOptions"]>, (...args: never[]) => unknown>;
 
-function ButoniKthehu({ ngjyra }: { ngjyra: ColorValue }) {
+export function ButoniKthehu({ ngjyra }: { ngjyra: ColorValue }) {
   const { t } = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t("harta.kthehu")}
       hitSlop={8}
-      onPress={() => router.back()}
+      onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
       style={({ pressed }) => [styles.butoni, pressed && styles.shtypur]}
     >
       <Ikona emri={ikonat.majtas} madhesia={22} ngjyra={ngjyra} />
