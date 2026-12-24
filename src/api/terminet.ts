@@ -76,6 +76,24 @@ export function useOraretELira(p: ParametratEOrareve) {
   });
 }
 
+// Oraret e lira për gjithë vizitën e klientit (të gjitha shërbimet e rezervuara bashkë), me të njëjtin
+// berber; vizita vetë nuk e bllokon orën e saj.
+export function useOraretEVizites(terminiId: string, data: string) {
+  return useQuery({
+    queryKey: ["oraret-e-lira", "vizita", terminiId, data],
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data: oret, error } = await supabase.rpc("oraret_per_viziten", {
+        p_termini_id: terminiId,
+        p_data: data,
+      });
+      if (error) throw error;
+      return (oret ?? []) as OraELire[];
+    },
+  });
+}
+
 function useInvalidoTerminet() {
   const klienti = useQueryClient();
   return () => {

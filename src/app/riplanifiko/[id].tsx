@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   mesazhiIGabimitTeRezervimit,
-  useOraretELira,
+  useOraretEVizites,
   useRiplanifikoTerminin,
   useTerminetEMia,
 } from "../../api/terminet";
@@ -46,14 +46,8 @@ function Zgjedhja({ termini }: { termini: TerminiIKlientit }) {
   );
   const [ora, setOra] = useState<OraELire | null>(null);
 
-  // I njëjti berber; termini që po zhvendoset nuk e bllokon orën e vet.
-  const oraret = useOraretELira({
-    lokaliId: termini.lokali_id,
-    sherbimiId: termini.sherbimi_id,
-    data,
-    berberiId: termini.berberi_id,
-    perjashtoTerminin: termini.id,
-  });
+  // I njëjti berber; zhvendoset gjithë vizita (të gjitha shërbimet e rezervuara bashkë).
+  const oraret = useOraretEVizites(termini.id, data);
 
   function ruaj() {
     if (!ora) return;
