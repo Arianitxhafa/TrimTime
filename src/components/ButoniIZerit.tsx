@@ -1,5 +1,6 @@
 import { hapCilesimetETelefonit } from "../lib/cilesimetETelefonit";
 import {
+  getRecordingPermissionsAsync,
   RecordingPresets,
   requestRecordingPermissionsAsync,
   setAudioModeAsync,
@@ -17,6 +18,7 @@ import {
 } from "react-native";
 import { GabimIAsistentit, useTranskriptoZerin } from "../api/asistenti";
 import { useStilet, useTema } from "../context/TemaContext";
+import { pyetTeCilesimet } from "../lib/lejet";
 import { eshteOnline } from "../lib/lidhja";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
@@ -52,6 +54,13 @@ export default function ButoniIZerit({ onTeksti, joAktiv = false }: Props) {
     setPaLeje(false);
     if (!eshteOnline()) {
       setGabimi(t("offline.duhetInterneti"));
+      return;
+    }
+    // Leja është refuzuar më parë: sistemi s'e pyet më, ndaj ofrohen Cilësimet.
+    const eTanishme = await getRecordingPermissionsAsync().catch(() => null);
+    if (eTanishme && !eTanishme.granted && !eTanishme.canAskAgain) {
+      setPaLeje(true);
+      pyetTeCilesimet("mikrofoni");
       return;
     }
     const leja = await requestRecordingPermissionsAsync().catch(() => null);
