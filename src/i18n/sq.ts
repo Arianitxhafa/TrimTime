@@ -515,6 +515,13 @@ export const sq = {
     pasDitesh: "Pas {{numri}} ditë",
     tani: "Tani",
   },
+  njoftimetNeApp: {
+    kerkese: "Kërkesë e re për termin",
+    ndryshim: "Klienti e ndryshoi terminin",
+    anulim: "Termini u anulua",
+    anulimKlienti: "Studio e anuloi terminin",
+    konfirmim: "Termini u konfirmua ✓",
+  },
   kujtesat: {
     kanali: "Kujtesat e termineve",
     kanaliTerminet: "Terminet e mia",

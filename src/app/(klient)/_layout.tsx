@@ -6,9 +6,12 @@ import { useListaEPritjesLive } from "../../api/listaEPritjes";
 import { useLokali } from "../../api/lokalet";
 import { usePromocionet } from "../../api/promocionet";
 import { useSherbimet } from "../../api/sherbimet";
+import { useTerminetEMia, useTerminetLiveTeKlientit } from "../../api/terminet";
 import { STUDIO_ID } from "../../lib/studio";
 import { ikonat } from "../../components/Ikona";
+import { useAuth } from "../../context/AuthContext";
 import { useShporta } from "../../context/ShportaContext";
+import { useNjoftimetNeApp } from "../../hooks/useNjoftimetNeApp";
 import { formatoDaten } from "../../lib/datat";
 import { njoftoOrenELire } from "../../lib/kujtesat";
 import type { NeListenEPritjes } from "../../lib/tipet";
@@ -22,6 +25,11 @@ export default function KlientLayout() {
   useSherbimet(STUDIO_ID);
   useLokali(STUDIO_ID);
   usePromocionet(STUDIO_ID);
+  // Përgjigjja e stafit (konfirmimi ose anulimi) vjen drejtpërdrejt.
+  const { sesioni } = useAuth();
+  const teMiat = useTerminetEMia();
+  useTerminetLiveTeKlientit(sesioni?.user.id);
+  useNjoftimetNeApp("klienti", teMiat.data, teMiat.dataUpdatedAt);
 
   // Një dëgjues i vetëm për listën e pritjes, i hapur sa kohë klienti është brenda.
   const kurLirohet = useCallback(

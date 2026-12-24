@@ -193,6 +193,19 @@ export async function njoftoOrenELire(
   }
 }
 
+// Njoftim i menjëhershëm për një ndryshim te terminet (shih useNjoftimetNeApp).
+export async function njoftoMenjehere(titulli: string, teksti: string, url: string) {
+  try {
+    if (!(await kaLeje(false))) return;
+    await Notifications.scheduleNotificationAsync({
+      content: { title: titulli, body: teksti, sound: true, data: { url } },
+      trigger: null,
+    });
+  } catch {
+    // Lista në ekran e tregon gjithsesi ndryshimin.
+  }
+}
+
 export async function anuloKujtesat(terminiId: string) {
   if (Platform.OS === "web") return;
   await anuloTeRuajturat(terminiId).catch(() => {});

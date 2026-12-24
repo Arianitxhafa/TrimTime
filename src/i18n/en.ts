@@ -518,6 +518,13 @@ export const en: Perkthimet = {
     pasDitesh: "In {{numri}} days",
     tani: "Now",
   },
+  njoftimetNeApp: {
+    kerkese: "New booking request",
+    ndryshim: "Booking moved by the client",
+    anulim: "Booking cancelled",
+    anulimKlienti: "The studio cancelled your booking",
+    konfirmim: "Booking confirmed ✓",
+  },
   kujtesat: {
     kanali: "Appointment reminders",
     kanaliTerminet: "My bookings",

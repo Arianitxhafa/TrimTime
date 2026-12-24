@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { dataISO, shtoDite } from "../lib/datat";
 import { shkurtoOren } from "../lib/formatimi";
+import { shenoVeprimin } from "../lib/njoftimetNeApp";
 import { dergoNjoftimin } from "../lib/njoftimetPush";
 import { supabase } from "../lib/supabase";
 import { bashkoHistorikun, bashkoKalendarin } from "../lib/vizitat";
@@ -63,6 +65,18 @@ export function useNdryshimetEAfert(lokaliId: string | undefined): TerminiIKalen
   );
 }
 
+// Terminet e 30 ditëve të ardhshme (e njëjta pyetje si më sipër), për njoftimet me aplikacion të
+// hapur: berberi sheh të vetat, pronari të gjithë Studion.
+export function useTerminetPerNjoftim(lokaliId: string | undefined, berberiId: string | undefined, ePronarit: boolean) {
+  const sot = dataISO(new Date());
+  const { data, dataUpdatedAt } = useTerminetEPeriudhes(lokaliId, sot, shtoDite(sot, DITET_E_AFERTA));
+  const terminet = useMemo(
+    () => (ePronarit ? data : data?.filter((x) => x.berberi_id === berberiId)),
+    [data, ePronarit, berberiId],
+  );
+  return { terminet, lexuarMe: dataUpdatedAt };
+}
+
 // Pushimet që prekin periudhën [nga, deri) (datat ISO në UTC).
 export function usePushimet(lokaliId: string | undefined, nga: string, deri: string, profiliId?: string) {
   return useQuery({
@@ -120,6 +134,7 @@ export function useZhvendosTerminin() {
   const invalido = useInvalidoKalendarin();
   return useMutation({
     mutationFn: async (p: { terminiId: string; fillonMe: string; berberiId: string }) => {
+      shenoVeprimin([p.terminiId]);
       const { error } = await supabase.rpc("zhvendos_terminin_nga_stafi", {
         p_termini_id: p.terminiId,
         p_fillon_me: p.fillonMe,

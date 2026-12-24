@@ -5,6 +5,7 @@ import type { TFunction } from "i18next";
 import { useEffect } from "react";
 import { eshteOnline } from "../lib/lidhja";
 import { dergoKonfirmimin } from "./konfirmimet";
+import { shenoVeprimin } from "../lib/njoftimetNeApp";
 import { dergoNjoftimin } from "../lib/njoftimetPush";
 import { supabase } from "../lib/supabase";
 import { bashkoTerminetELokalit, bashkoVizitat } from "../lib/vizitat";
@@ -175,6 +176,7 @@ export function useAnuloTerminin() {
   const invalido = useInvalidoTerminet();
   return useMutation({
     mutationFn: async (terminiId: string) => {
+      shenoVeprimin([terminiId]);
       const { error } = await supabase.rpc("anulo_terminin", { p_termini_id: terminiId });
       if (error) throw error;
     },
@@ -188,6 +190,7 @@ export function useRiplanifikoTerminin() {
   const invalido = useInvalidoTerminet();
   return useMutation({
     mutationFn: async ({ terminiId, fillonMe }: { terminiId: string; fillonMe: string }) => {
+      shenoVeprimin([terminiId]);
       const { error } = await supabase.rpc("riplanifiko_terminin", {
         p_termini_id: terminiId,
         p_fillon_me: fillonMe,
@@ -222,6 +225,7 @@ export function useNdryshoStatusin() {
     // `nga`: statusi që sheh stafi. Të gjitha shërbimet e terminit ndryshojnë me një kërkesë të vetme;
     // ato që kanë ecur ndërkohë përpara (p.sh. të përfunduara) nuk preken. RLS e lejon për stafin.
     mutationFn: async ({ idte, nga, statusi }: { idte: string[]; nga: StatusiTerminit; statusi: StatusiTerminit }) => {
+      shenoVeprimin(idte);
       const { data, error } = await supabase
         .from("terminet")
         .update({ statusi })
@@ -342,4 +346,30 @@ export function useTerminetLiveILokalit(lokaliId: string | undefined) {
       supabase.removeChannel(kanali);
     };
   }, [lokaliId, klienti]);
+}
+
+// Te klienti: konfirmimi ose anulimi nga stafi shihet menjëherë. Thirret një herë, te _layout i klientit.
+export function useTerminetLiveTeKlientit(perdoruesiId: string | undefined) {
+  const klienti = useQueryClient();
+
+  useEffect(() => {
+    if (!perdoruesiId) return;
+    const rifresko = () => void klienti.invalidateQueries({ queryKey: celesat.teMiat });
+    const kanali = supabase
+      .channel(`terminet-e-mia-${perdoruesiId}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "terminet", filter: `klienti_id=eq.${perdoruesiId}` },
+        rifresko,
+      )
+      .subscribe();
+    const abonimi = AppState.addEventListener("change", (gjendja) => {
+      if (gjendja === "active") rifresko();
+    });
+
+    return () => {
+      abonimi.remove();
+      void supabase.removeChannel(kanali);
+    };
+  }, [perdoruesiId, klienti]);
 }
