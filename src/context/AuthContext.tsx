@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { supabase } from "../lib/supabase";
+import { cregjistroNjoftimetPush } from "../lib/njoftimetPush";
 import { eshteEmailITelefonit, telefoniNgaEmaili } from "../lib/telefoni";
 
 export type Profili = {
@@ -97,6 +98,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRifreskimi((n) => n + 1);
       },
       dil: async () => {
+        // Ky telefon s'merr më njoftimet push të llogarisë që po del.
+        await cregjistroNjoftimetPush().catch(() => {});
         await supabase.auth.signOut();
       },
       fshijLlogarine: async () => {

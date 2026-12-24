@@ -19,6 +19,7 @@ import { TemaProvider, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { useNjoftimetEPrekura } from "../hooks/useNjoftimetEPrekura";
 import { pyetPerNjoftimet } from "../lib/lejaENjoftimeve";
+import { regjistroNjoftimetPush } from "../lib/njoftimetPush";
 import { shkronjat } from "../theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -90,7 +91,15 @@ function Navigimi() {
   useEffect(() => {
     if (!perdoruesiPerNjoftime) return;
     // Pak pas hyrjes, që pyetja të dalë mbi Ballinën dhe jo mbi splash screen-in.
-    const k = setTimeout(() => void pyetPerNjoftimet().catch(() => {}), 800);
+    // Pastaj, kur njoftimet lejohen, telefoni ruan adresën e vet për njoftimet push nga serveri.
+    const k = setTimeout(
+      () =>
+        void pyetPerNjoftimet()
+          .catch(() => {})
+          .then(regjistroNjoftimetPush)
+          .catch(() => {}),
+      800,
+    );
     return () => clearTimeout(k);
   }, [perdoruesiPerNjoftime]);
 

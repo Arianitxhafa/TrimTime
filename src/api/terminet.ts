@@ -4,6 +4,7 @@ import type { TFunction } from "i18next";
 import { useEffect } from "react";
 import { eshteOnline } from "../lib/lidhja";
 import { dergoKonfirmimin } from "./konfirmimet";
+import { dergoNjoftimin } from "../lib/njoftimetPush";
 import { supabase } from "../lib/supabase";
 import type {
   CmimiITerminit,
@@ -111,7 +112,10 @@ export function useRezervoTermin() {
       if (error) throw error;
       return data as string;
     },
-    onSuccess: (id) => dergoKonfirmimin("termin", id),
+    onSuccess: (id) => {
+      dergoKonfirmimin("termin", id);
+      dergoNjoftimin("kerkese", id);
+    },
     // Edhe kur dështon (p.sh. ora u zu), oraret duhet të rifreskohen.
     onSettled: invalido,
   });
@@ -178,6 +182,10 @@ export function useNdryshoStatusin() {
           ? await supabase.rpc("anulo_terminin", { p_termini_id: terminiId })
           : await supabase.from("terminet").update({ statusi }).eq("id", terminiId);
       if (error) throw error;
+    },
+    // Klienti merr njoftim kur stafi e konfirmon ose e refuzon terminin.
+    onSuccess: (_, { terminiId, statusi }) => {
+      if (statusi === "konfirmuar" || statusi === "anuluar") dergoNjoftimin("statusi", terminiId);
     },
     onSettled: invalido,
   });

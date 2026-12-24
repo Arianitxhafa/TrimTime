@@ -513,6 +513,7 @@ export const en: Perkthimet = {
   },
   kujtesat: {
     kanali: "Appointment reminders",
+    kanaliTerminet: "My bookings",
     titulliNeser: "Tomorrow: {{sherbimi}}",
     titulliSot: "In 2 hours: {{sherbimi}}",
     teksti: "{{ora}} at {{lokali}}",

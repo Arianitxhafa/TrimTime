@@ -510,6 +510,7 @@ export const sq = {
   },
   kujtesat: {
     kanali: "Kujtesat e termineve",
+    kanaliTerminet: "Terminet e mia",
     titulliNeser: "Nesër: {{sherbimi}}",
     titulliSot: "Pas 2 orësh: {{sherbimi}}",
     teksti: "Ora {{ora}} te {{lokali}}",
