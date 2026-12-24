@@ -17,7 +17,7 @@ type Props = {
 
 // Kopertina e Studio Burimit: fotoja e lokalit, me logon dhe shtyllën e berberit sipër. E palëvizshme.
 export default function KopertinaEStudios({ lartesia, children }: Props) {
-  const { ngjyrat } = useTema();
+  const { ngjyrat, eshteErret } = useTema();
   const insets = useSafeAreaInsets();
 
   return (
@@ -25,7 +25,13 @@ export default function KopertinaEStudios({ lartesia, children }: Props) {
       <Image source={FOTO_E_LOKALIT} style={StyleSheet.absoluteFill} contentFit="cover" />
 
       <LinearGradient
-        colors={["rgba(0,0,0,0.55)", "rgba(0,0,0,0)", "rgba(0,0,0,0.35)", ngjyrat.sfondi]}
+        // Teksti është i bardhë: në temën e çelët hija mbetet e errët deri në fund, që të lexohet.
+        colors={[
+          "rgba(0,0,0,0.55)",
+          "rgba(0,0,0,0)",
+          eshteErret ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0.45)",
+          eshteErret ? ngjyrat.sfondi : "rgba(0,0,0,0.8)",
+        ]}
         locations={[0, 0.3, 0.65, 1]}
         style={StyleSheet.absoluteFill}
       />
