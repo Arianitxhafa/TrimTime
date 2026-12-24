@@ -453,7 +453,7 @@ export const en: Perkthimet = {
     suksesTitulliPritje: "Request sent!",
     suksesKonfirmuar: "See you {{data}} at {{ora}}.",
     suksesPritje:
-      "Your request for {{data}} at {{ora}} was sent. The shop will confirm it soon.",
+      "Your request for {{data}} at {{ora}} was sent. The studio confirms it within 30 minutes.",
     shikoTerminet: "View my bookings",
     kthehu: "Back to the shop",
     gabimOraZene: "Someone just took this time. Please pick another one.",
