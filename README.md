@@ -24,7 +24,7 @@ Projekt i lëndës **Zhvillimi i aplikacioneve mobile** (Universiteti "Isa Bolet
 
 ### Stafi (pronari dhe berberët)
 
-- **Sot:** terminet e ditës live, konfirmo / përfundo / nuk erdhi / anulo, termine nga telefoni ose pa termin, pagesa me para ose kartë.
+- **Sot:** terminet e ditës live, konfirmo / përfundo / nuk erdhi / anulo, termine nga telefoni ose pa termin, pagesa me para në dorë.
 - **Kalendari:** dita (kolonë për berber) dhe java, kalendari i muajit, pushimet, zhvendosja e termineve.
 - **Klientët (CRM):** vizitat, shpenzimet, mosardhjet, VIP, shënimet.
 - **Lokali:** informacioni, orari, shërbimet, stafi (me kod ftese), promocionet, besnikëria, portofoli, produktet, porositë, vlerësimet dhe analitika.

@@ -8,7 +8,7 @@ The app serves one barbershop only: **Studio Burimi**. (The repo and Expo slug a
 - **Client:** opens the Studio tab (services, prices, barbers, hours, reviews), books, cancels or reschedules, rates visits and earns loyalty rewards.
 - **Staff (owner / barber):** manages the shop, services, hours, staff, calendar, clients (CRM), promotions and analytics.
 - **Roles come from the database:** an account is staff when it is an active member of Studio Burimi in `anetaret_e_lokalit` (`useModiAktiv`). Everyone signs up as a client; barbers join the staff with the owner's invite code.
-- **Payment happens at the shop;** staff record it as cash or card. Online payments come later, because Stripe doesn't support businesses in Kosovo.
+- **Payment happens at the shop;** cash only, and staff mark the appointment as paid (no card payments; the database still has the unused `karte` value). Online payments come later, because Stripe doesn't support businesses in Kosovo.
 
 ### Conventions
 
