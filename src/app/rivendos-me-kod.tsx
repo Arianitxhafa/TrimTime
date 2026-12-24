@@ -1,33 +1,24 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text } from "react-native";
 import { kerkoKodin, rivendosMeKod } from "../api/rivendosja";
 import Butoni from "../components/Butoni";
-import FushaETelefonit from "../components/FushaETelefonit";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
 import KornizaAuth, { GabimiIFormes } from "../components/KornizaAuth";
-import { useStilet } from "../context/TemaContext";
 import { gjuhaAktuale } from "../i18n";
 import { emailIVlefshem, mesazhiIGabimit } from "../lib/gabimetEAuth";
 import { supabase } from "../lib/supabase";
-import { emailNgaTelefoni, numriNderkombetar, PREFIKSET, type Prefiksi } from "../lib/telefoni";
-import { type Ngjyrat } from "../theme";
 
 const GJATESIA_MIN_FJALEKALIMIT = 8;
 
-// Fjalëkalimi i harruar: (1) email-i i llogarisë (ose numri, te llogaritë e vjetra me telefon) → kodi
-// 6-shifror vjen me email; (2) kodi + fjalëkalimi i ri → klienti hyn menjëherë.
+// Fjalëkalimi i harruar: (1) email-i i llogarisë → kodi 6-shifror vjen me email; (2) kodi +
+// fjalëkalimi i ri → klienti hyn menjëherë.
 export default function RivendosMeKod() {
   const { t } = useTranslation();
-  const styles = useStilet(krijoStilet);
-  const params = useLocalSearchParams<{ email?: string; menyra?: string }>();
-  const [meEmail, setMeEmail] = useState(params.menyra !== "telefon");
+  const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? "");
-  const [hapi, setHapi] = useState<"numri" | "kodi">("numri");
-  const [prefiksi, setPrefiksi] = useState<Prefiksi>(PREFIKSET[0]);
-  const [numri, setNumri] = useState("");
+  const [hapi, setHapi] = useState<"email" | "kodi">("email");
   const [kodi, setKodi] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [konfirmimi, setKonfirmimi] = useState("");
@@ -35,14 +26,16 @@ export default function RivendosMeKod() {
   const [ngarkohet, setNgarkohet] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
 
-  const telefoni = numriNderkombetar(prefiksi.prefiksi, numri);
-  // Identiteti që njeh serveri: email-i i llogarisë ose numri ndërkombëtar.
-  const identiteti = meEmail ? (emailIVlefshem(email) ? email.trim().toLowerCase() : null) : telefoni;
+  const identiteti = emailIVlefshem(email) ? email.trim().toLowerCase() : null;
   const gabimet = {
-    identiteti: identiteti ? null : meEmail ? t("auth.gabimEmail") : t("auth.gabimTelefoni"),
+    identiteti: identiteti ? null : t("auth.gabimEmail"),
     kodi: /^\d{6}$/.test(kodi.trim()) ? null : t("rivendosja.gabimKodi"),
-    fjalekalimi: fjalekalimi.length >= GJATESIA_MIN_FJALEKALIMIT ? null : t("auth.gabimFjalekalimi"),
-    konfirmimi: konfirmimi === fjalekalimi ? null : t("rivendosja.nukPerputhen"),
+    fjalekalimi:
+      fjalekalimi.length >= GJATESIA_MIN_FJALEKALIMIT
+        ? null
+        : t("auth.gabimFjalekalimi"),
+    konfirmimi:
+      konfirmimi === fjalekalimi ? null : t("rivendosja.nukPerputhen"),
   };
 
   async function dergoKodin() {
@@ -64,17 +57,31 @@ export default function RivendosMeKod() {
   async function ruaj() {
     setProvuar(true);
     setGabimi(null);
-    if (gabimet.kodi || gabimet.fjalekalimi || gabimet.konfirmimi || !identiteti) return;
+    if (
+      gabimet.kodi ||
+      gabimet.fjalekalimi ||
+      gabimet.konfirmimi ||
+      !identiteti
+    )
+      return;
     setNgarkohet(true);
     try {
-      const pergjigja = await rivendosMeKod(identiteti, kodi.trim(), fjalekalimi);
+      const pergjigja = await rivendosMeKod(
+        identiteti,
+        kodi.trim(),
+        fjalekalimi,
+      );
       if (pergjigja !== "ok") {
-        setGabimi(pergjigja === "fjalekalimi_i_shkurter" ? t("auth.gabimFjalekalimi") : t("rivendosja.kodiNukVlen"));
+        setGabimi(
+          pergjigja === "fjalekalimi_i_shkurter"
+            ? t("auth.gabimFjalekalimi")
+            : t("rivendosja.kodiNukVlen"),
+        );
         return;
       }
       // Hyn menjëherë me fjalëkalimin e ri; navigimi kalon vetë te Studio (shih _layout.tsx).
       const { error } = await supabase.auth.signInWithPassword({
-        email: meEmail ? identiteti : emailNgaTelefoni(identiteti),
+        email: identiteti,
         password: fjalekalimi,
       });
       if (error) setGabimi(mesazhiIGabimit(error, t));
@@ -85,52 +92,33 @@ export default function RivendosMeKod() {
     }
   }
 
-  if (hapi === "numri") {
+  if (hapi === "email") {
     return (
       <KornizaAuth
         titulli={t("rivendosja.titulli")}
-        nentitulli={meEmail ? t("rivendosja.nentitulliEmail") : t("rivendosja.nentitulliNumri")}
+        nentitulli={t("rivendosja.nentitulliEmail")}
       >
         <GabimiIFormes mesazhi={gabimi} />
-        {meEmail ? (
-          <FushaTekstit
-            etiketa={t("auth.email")}
-            ikona={ikonat.email}
-            value={email}
-            onChangeText={setEmail}
-            placeholder={t("pergjithshme.emailShembull")}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            textContentType="emailAddress"
-            returnKeyType="send"
-            onSubmitEditing={() => void dergoKodin()}
-            gabimi={provuar ? gabimet.identiteti : null}
-          />
-        ) : (
-          <FushaETelefonit
-            prefiksi={prefiksi}
-            onPrefiksi={setPrefiksi}
-            numri={numri}
-            onNumri={setNumri}
-            gabimi={provuar ? gabimet.identiteti : null}
-            onSubmitEditing={() => void dergoKodin()}
-          />
-        )}
-        <Butoni titulli={t("rivendosja.dergoKodin")} ikona={ikonat.email} onPress={() => void dergoKodin()} ngarkohet={ngarkohet} />
-        {!meEmail && <Text style={styles.shenimi}>{t("rivendosja.paEmail")}</Text>}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            setMeEmail((v) => !v);
-            setProvuar(false);
-            setGabimi(null);
-          }}
-          hitSlop={8}
-          style={styles.ndryshoMenyren}
-        >
-          <Text style={styles.ndryshoMenyrenTeksti}>{meEmail ? t("rivendosja.meTelefon") : t("rivendosja.meEmail")}</Text>
-        </Pressable>
+        <FushaTekstit
+          etiketa={t("auth.email")}
+          ikona={ikonat.email}
+          value={email}
+          onChangeText={setEmail}
+          placeholder={t("pergjithshme.emailShembull")}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="send"
+          onSubmitEditing={() => void dergoKodin()}
+          gabimi={provuar ? gabimet.identiteti : null}
+        />
+        <Butoni
+          titulli={t("rivendosja.dergoKodin")}
+          ikona={ikonat.email}
+          onPress={() => void dergoKodin()}
+          ngarkohet={ngarkohet}
+        />
       </KornizaAuth>
     );
   }
@@ -138,7 +126,7 @@ export default function RivendosMeKod() {
   return (
     <KornizaAuth
       titulli={t("rivendosja.titulli")}
-      nentitulli={meEmail ? t("rivendosja.nentitulliKodiEmail") : t("rivendosja.nentitulliKodi")}
+      nentitulli={t("rivendosja.nentitulliKodiEmail")}
     >
       <GabimiIFormes mesazhi={gabimi} />
       <FushaTekstit
@@ -178,12 +166,16 @@ export default function RivendosMeKod() {
         onSubmitEditing={() => void ruaj()}
         gabimi={provuar ? gabimet.konfirmimi : null}
       />
-      <Butoni titulli={t("rivendosja.ruaj")} onPress={() => void ruaj()} ngarkohet={ngarkohet} />
+      <Butoni
+        titulli={t("rivendosja.ruaj")}
+        onPress={() => void ruaj()}
+        ngarkohet={ngarkohet}
+      />
       <Butoni
         titulli={t("rivendosja.dergoSerish")}
         varianti="dytesor"
         onPress={() => {
-          setHapi("numri");
+          setHapi("email");
           setKodi("");
           setGabimi(null);
         }}
@@ -191,25 +183,3 @@ export default function RivendosMeKod() {
     </KornizaAuth>
   );
 }
-
-const krijoStilet = (ngjyrat: Ngjyrat) =>
-  StyleSheet.create({
-    shenimi: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 13,
-      lineHeight: 18,
-      marginTop: 16,
-      textAlign: "center",
-    },
-    ndryshoMenyren: {
-      alignSelf: "center",
-      paddingVertical: 14,
-      marginTop: 8,
-    },
-    ndryshoMenyrenTeksti: {
-      color: ngjyrat.ari,
-      fontSize: 15,
-      fontWeight: "700",
-      textDecorationLine: "underline",
-    },
-  });
