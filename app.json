@@ -65,6 +65,15 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Studio Burimi përdor fotot për lokalin, portofolin e qethjeve dhe stilin që dëshiron.",
+          "savePhotosPermission": false,
+          "granularPermissions": ["photo"],
+          "preventAutomaticLimitedAccessAlert": true
+        }
+      ],
       "expo-image",
       "expo-web-browser",
       [
