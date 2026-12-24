@@ -23,6 +23,7 @@ import Ikona, { ikonat } from "../../components/Ikona";
 import { GabimiIFormes } from "../../components/KornizaAuth";
 import ZgjedhesiVendndodhjes from "../../components/ZgjedhesiVendndodhjes";
 import { useStilet, useTema } from "../../context/TemaContext";
+import { afatiIAnulimit, formatoAfatin } from "../../lib/afatiIAnulimit";
 import type { Koordinata, Lokali } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
@@ -219,7 +220,8 @@ function Forma({ lokali }: { lokali: Lokali }) {
   );
 }
 
-const AFATET_E_ANULIMIT = [0, 1, 2, 6, 12, 24];
+// Në minuta; 0 = deri në fillim të terminit.
+const AFATET_E_ANULIMIT = [0, 15, 30, 60, 120, 1440];
 
 // Ruhen menjëherë, pa butonin "Ruaj", sepse janë zgjedhje të vetme.
 function RregullatERezervimit({ lokali }: { lokali: Lokali }) {
@@ -247,18 +249,20 @@ function RregullatERezervimit({ lokali }: { lokali: Lokali }) {
 
       <Text style={styles.rregulliTitulli}>{t("rregullat.anulimi")}</Text>
       <View style={styles.afatet}>
-        {AFATET_E_ANULIMIT.map((ore) => {
-          const aktiv = lokali.anulimi_deri_ore === ore;
+        {AFATET_E_ANULIMIT.map((minuta) => {
+          const aktiv = afatiIAnulimit(lokali) === minuta;
           return (
             <Pressable
-              key={ore}
+              key={minuta}
               accessibilityRole="radio"
               accessibilityState={{ selected: aktiv }}
-              onPress={() => perditeso.mutate({ anulimi_deri_ore: ore })}
+              onPress={() => perditeso.mutate({ anulimi_deri_min: minuta })}
               style={[styles.afati, aktiv && styles.afatiAktiv]}
             >
               <Text style={[styles.afatiTeksti, aktiv && styles.afatiTekstiAktiv]}>
-                {ore === 0 ? t("rregullat.kurdo") : t("rregullat.oreParaj", { ore })}
+                {minuta === 0
+                  ? t("rregullat.kurdo")
+                  : t("rregullat.paraj", { afati: formatoAfatin(minuta, t) })}
               </Text>
             </Pressable>
           );

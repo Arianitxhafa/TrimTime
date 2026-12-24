@@ -39,6 +39,7 @@ import { celesiIDites, RENDI_I_DITEVE } from "./RedaktoriIOrarit";
 import { useAuth } from "../context/AuthContext";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
+import { afatiIAnulimit, formatoAfatin } from "../lib/afatiIAnulimit";
 import { dataISO } from "../lib/datat";
 import {
   formatoCmimin,
@@ -250,8 +251,10 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
                   </Text>
                 ) : null}
                 <Text style={styles.fundiShenim}>
-                  {l.anulimi_deri_ore > 0
-                    ? t("rezervimi.anulimiInfo", { ore: l.anulimi_deri_ore })
+                  {afatiIAnulimit(l) > 0
+                    ? t("rezervimi.anulimiInfo", {
+                        afati: formatoAfatin(afatiIAnulimit(l), t),
+                      })
                     : t("rezervimi.anulimiKurdo")}
                 </Text>
               </View>

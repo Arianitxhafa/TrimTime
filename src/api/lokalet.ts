@@ -14,8 +14,9 @@ import { celesat } from "./klienti";
 const KOLONAT_E_LOKALIT =
   "id, pronari_id, emri, pershkrimi, adresa, qyteti, telefoni, logo_url, kopertina_url, zona_kohore, i_publikuar, krijuar_me, lat, lng, i_hapur_tani, cmimi_min, burimi, pranimi_automatik, anulimi_deri_ore, vleresimi_mesatar, nr_vleresimeve, besnikeria_aktive, besnikeria_vizita, besnikeria_shperblimi, promocioni_max";
 
-// Kolonat anglisht, nga më e reja: kur një migrim s'është ekzekutuar ende (42703), lexohet pa të.
-const KOLONAT_ANGLISHT = [
+// Kolonat e shtuara më vonë, nga më e reja: kur një migrim s'është ekzekutuar ende (42703), lexohet pa të.
+const KOLONAT_E_SHTUARA = [
+  ", pershkrimi_en, besnikeria_shperblimi_en, anulimi_deri_min", // 20261224150000
   ", pershkrimi_en, besnikeria_shperblimi_en", // 20261211090000
   ", pershkrimi_en", // 20261210090000
   "",
@@ -23,7 +24,7 @@ const KOLONAT_ANGLISHT = [
 
 // Lexon Studion nga pamja bashkë me tekstet anglisht.
 async function lexoLokalin(id: string) {
-  for (const shtesa of KOLONAT_ANGLISHT) {
+  for (const shtesa of KOLONAT_E_SHTUARA) {
     const { data, error } = await supabase
       .from("lokalet_me_koordinata")
       .select(KOLONAT_E_LOKALIT + shtesa)
@@ -99,7 +100,7 @@ type NdryshimiILokalit = Partial<TeDhenatELokalit> & {
   besnikeria_shperblimi_en?: string | null;
   i_publikuar?: boolean;
   pranimi_automatik?: boolean;
-  anulimi_deri_ore?: number;
+  anulimi_deri_min?: number;
   besnikeria_aktive?: boolean;
   besnikeria_vizita?: number;
   besnikeria_shperblimi?: string | null;

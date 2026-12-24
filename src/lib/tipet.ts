@@ -25,6 +25,8 @@ export type Lokali = {
   burimi: BurimiILokalit;
   pranimi_automatik: boolean;
   anulimi_deri_ore: number;
+  // Afati i anulimit në minuta (mungon para migrimit 20261224150000).
+  anulimi_deri_min?: number;
   vleresimi_mesatar: number | null;
   nr_vleresimeve: number;
   besnikeria_aktive: boolean;
@@ -167,6 +169,10 @@ export type TerminiIKlientit = {
   mund_te_ndryshohet: boolean;
   // Anulimi lejohet deri në afatin e Studios, ose 15 minuta pas rezervimit (mungon para migrimit).
   mund_te_anulohet?: boolean;
+  // Shërbimet e rezervuara bashkë kanë të njëjtën vizitë (mungon para migrimit 20261224150000).
+  vizita?: string;
+  // Id-të e të gjitha shërbimeve, kur vizita ka më shumë se një (shih lib/vizitat).
+  idte?: string[];
   cmimi_baze_centa: number;
   zbritja_centa: number;
   shperblim: boolean;

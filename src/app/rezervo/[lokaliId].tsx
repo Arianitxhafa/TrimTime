@@ -47,6 +47,7 @@ import { useStilet, useTema } from "../../context/TemaContext";
 import { ditetEArdhshme, formatoDaten } from "../../lib/datat";
 import { formatoCmimin, formatoCmiminESherbimit, formatoKohezgjatjen } from "../../lib/formatimi";
 import { shtoNeKalendar } from "../../lib/kalendari";
+import { afatiIAnulimit, formatoAfatin } from "../../lib/afatiIAnulimit";
 import { planifikoKujtesat } from "../../lib/kujtesat";
 import type { OraELire } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
@@ -309,7 +310,7 @@ export default function Rezervo() {
     );
   }
 
-  const afati = lokali.data.anulimi_deri_ore;
+  const afati = afatiIAnulimit(lokali.data);
 
   return (
     <KeyboardAvoidingView
@@ -499,7 +500,7 @@ export default function Rezervo() {
 
             <Text style={styles.info}>
               {afati > 0
-                ? t("rezervimi.anulimiInfo", { ore: afati })
+                ? t("rezervimi.anulimiInfo", { afati: formatoAfatin(afati, t) })
                 : t("rezervimi.anulimiKurdo")}{" "}
               {t("rezervimi.paguanNeLokal")}
             </Text>
