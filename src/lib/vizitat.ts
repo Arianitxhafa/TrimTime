@@ -125,6 +125,27 @@ export function bashkoKalendarin(terminet: TerminiIKalendarit[]) {
   );
 }
 
+// Termini i anuluar shihet në kalendar vetëm derisa ora e tij është e lirë: fshihet kur te i njëjti
+// berber e zë një termin tjetër. Nga disa të anuluar në të njëjtën orë mbetet vetëm një.
+export function pjesaEKalendarit(terminet: TerminiIKalendarit[]) {
+  const dukshem = terminet.filter((x) => x.statusi !== "anuluar");
+  for (const x of terminet) {
+    if (x.statusi !== "anuluar") continue;
+    const fillimi = Date.parse(x.fillon_me);
+    const fundi = fillimi + x.kohezgjatja_min * 60_000;
+    const eZene = dukshem.some((y) => {
+      const f = Date.parse(y.fillon_me);
+      return (
+        y.berberi_id === x.berberi_id &&
+        f < fundi &&
+        fillimi < f + y.kohezgjatja_min * 60_000
+      );
+    });
+    if (!eZene) dukshem.push(x);
+  }
+  return dukshem;
+}
+
 export function bashkoHistorikun(vizitat: VizitaEKlientit[]) {
   return bashko(
     vizitat,

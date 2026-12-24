@@ -32,6 +32,7 @@ import { formatoCmimin } from "../../lib/formatimi";
 import type { Pushimi, TerminiIKalendarit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { pjesaEKalendarit } from "../../lib/vizitat";
 
 type Pamja = "dita" | "java";
 
@@ -117,6 +118,11 @@ export default function Kalendari() {
     }
     return { fillimi: f, fundi: Math.max(e, f + 60) };
   }, [orari.data, terminet.data]);
+
+  const teDukshmet = useMemo(
+    () => pjesaEKalendarit(terminet.data ?? []),
+    [terminet.data],
+  );
 
   const lartesia = (fundi - fillimi) * PX_PER_MINUTE;
   const oret = Array.from(
@@ -333,7 +339,7 @@ export default function Kalendari() {
           >
             {kolonat.map((k) => {
               const eSotme = k.data === sot;
-              const terminetEKolones = (terminet.data ?? []).filter(
+              const terminetEKolones = teDukshmet.filter(
                 (x) =>
                   x.data_lokale === k.data &&
                   (!k.berberiId || x.berberi_id === k.berberiId),
@@ -462,15 +468,17 @@ function Blloku({
   kompakt: boolean;
   vonesa: number;
 }) {
+  const { t } = useTranslation();
   const { statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);
   const meta = statusetMeta[termini.statusi];
+  const iAnuluar = termini.statusi === "anuluar";
   const lartesia = Math.max(termini.kohezgjatja_min * PX_PER_MINUTE, 24);
 
   return (
     <AnimatedPressable
       accessibilityRole="button"
-      accessibilityLabel={`${termini.klienti_emri}, ${termini.ora_lokale}`}
+      accessibilityLabel={`${termini.klienti_emri}, ${termini.ora_lokale}, ${t(`statuset.${termini.statusi}`)}`}
       onPress={() =>
         router.push({
           pathname: "/termini/[id]",
@@ -485,14 +493,19 @@ function Blloku({
           backgroundColor: meta.sfondi,
           borderLeftColor: meta.ngjyra,
         },
-        termini.statusi === "anuluar" && styles.bllokuAnuluar,
+        iAnuluar && styles.bllokuAnuluar,
       ]}
     >
       <Text
-        style={[styles.bllokuOra, { color: meta.ngjyra }]}
+        style={[
+          styles.bllokuOra,
+          { color: meta.ngjyra },
+          iAnuluar && kompakt && styles.oraAnuluar,
+        ]}
         numberOfLines={1}
       >
         {termini.ora_lokale}
+        {iAnuluar && !kompakt ? ` · ${t("statuset.anuluar")}` : ""}
       </Text>
       {!kompakt && (
         <>
@@ -695,6 +708,9 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     bllokuAnuluar: {
       opacity: 0.45,
+    },
+    oraAnuluar: {
+      textDecorationLine: "line-through",
     },
     bllokuOra: {
       ...shkronjat.etiketeBold,

@@ -1,6 +1,15 @@
 import { describe, expect, it } from "@jest/globals";
-import type { TerminiIKlientit, TerminiILokalit } from "../tipet";
-import { bashkoTerminetELokalit, bashkoVizitat, gjejViziten } from "../vizitat";
+import type {
+  TerminiIKalendarit,
+  TerminiIKlientit,
+  TerminiILokalit,
+} from "../tipet";
+import {
+  bashkoTerminetELokalit,
+  bashkoVizitat,
+  gjejViziten,
+  pjesaEKalendarit,
+} from "../vizitat";
 
 const termini = (ndryshime: Partial<TerminiIKlientit>) =>
   ({
@@ -92,5 +101,34 @@ describe("bashkoTerminetELokalit", () => {
   it("shpërblimi shkon te qethja, edhe kur s'është e para", () => {
     const [v] = bashkoTerminetELokalit([rreshti(larja), rreshti({})]);
     expect(v).toMatchObject({ id: "0", shperblimi_id: "a", me_shperblim: false });
+  });
+});
+
+describe("pjesaEKalendarit", () => {
+  const blloku = (id: string, ora: string, ndryshime: Partial<TerminiIKalendarit> = {}) =>
+    ({
+      id,
+      berberi_id: "b1",
+      kohezgjatja_min: 30,
+      fillon_me: `2026-12-25T${ora}:00+00:00`,
+      statusi: "anuluar",
+      ...ndryshime,
+    }) as TerminiIKalendarit;
+  const idte = (terminet: TerminiIKalendarit[]) => pjesaEKalendarit(terminet).map((x) => x.id);
+
+  it("i anuluari mbetet derisa ora është e lirë", () => {
+    // Termini ngjitur dhe ai te një berber tjetër nuk ia zënë orën.
+    const ngjitur = blloku("n", "10:30", { statusi: "konfirmuar" });
+    const tjeter = blloku("t", "10:00", { statusi: "konfirmuar", berberi_id: "b2" });
+    expect(idte([blloku("a", "10:00"), ngjitur, tjeter])).toEqual(["n", "t", "a"]);
+  });
+
+  it("fshihet kur ora rezervohet sërish, edhe pjesërisht", () => {
+    const iRi = blloku("r", "10:15", { statusi: "ne_pritje" });
+    expect(idte([blloku("a", "10:00"), iRi])).toEqual(["r"]);
+  });
+
+  it("nga dy të anuluar në të njëjtën orë mbetet një", () => {
+    expect(idte([blloku("a", "10:00"), blloku("b", "10:00")])).toEqual(["a"]);
   });
 });
