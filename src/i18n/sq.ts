@@ -696,6 +696,7 @@ export const sq = {
     shperblimi: "Vizitë falas nga karta e besnikërisë",
     paguanTeksti:
       "Shëno pagesën kur klienti paguan. Termini kalon vetë në të përfunduar.",
+    paguanDiten: "Pagesa shënohet ditën e terminit.",
   },
   besnikeria: {
     titulli: "Karta e besnikërisë",

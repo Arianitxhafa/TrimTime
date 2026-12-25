@@ -698,6 +698,7 @@ export const en: Perkthimet = {
     shperblimi: "Free visit from the loyalty card",
     paguanTeksti:
       "Record the payment when the client pays. The appointment is marked as completed.",
+    paguanDiten: "Payment is recorded on the day of the appointment.",
   },
   besnikeria: {
     titulli: "Loyalty card",

@@ -226,7 +226,7 @@ export default function DetajetTerminit() {
 
         {statusi !== "anuluar" && statusi !== "nuk_erdhi" && (
           <Animated.View>
-            <Pagesa termini={termini} />
+            <Pagesa termini={termini} mundTePaguhet={mundTePerfundoje} />
           </Animated.View>
         )}
 
@@ -431,7 +431,14 @@ function FotoEStilit({ shtegu }: { shtegu: string }) {
 }
 
 // Pagesa në lokal: përmbledhja e çmimit, shënimi i pagesës dhe shpërblimi i besnikërisë.
-function Pagesa({ termini }: { termini: TerminiILokalit }) {
+// Pagesa e përfundon terminin dhe e liron orën, ndaj për ditët që vijnë nuk shënohet ende.
+function Pagesa({
+  termini,
+  mundTePaguhet,
+}: {
+  termini: TerminiILokalit;
+  mundTePaguhet: boolean;
+}) {
   const { t } = useTranslation();
   const { ngjyrat, statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);
@@ -509,15 +516,19 @@ function Pagesa({ termini }: { termini: TerminiILokalit }) {
           />
         ) : (
           <>
-            <Text style={styles.pagesaNdihma}>{t("pagesa.paguanTeksti")}</Text>
-            <Butoni
-              titulli={t("pagesa.shenoTePaguar")}
-              ikona={ikonat.kesh}
-              ngarkohet={pagesa.isPending}
-              onPress={() =>
-                pagesa.mutate({ terminiId: termini.id, paguar: true })
-              }
-            />
+            <Text style={styles.pagesaNdihma}>
+              {t(mundTePaguhet ? "pagesa.paguanTeksti" : "pagesa.paguanDiten")}
+            </Text>
+            {mundTePaguhet ? (
+              <Butoni
+                titulli={t("pagesa.shenoTePaguar")}
+                ikona={ikonat.kesh}
+                ngarkohet={pagesa.isPending}
+                onPress={() =>
+                  pagesa.mutate({ terminiId: termini.id, paguar: true })
+                }
+              />
+            ) : null}
 
             {meShperblim ? (
               <Butoni
