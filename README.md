@@ -75,7 +75,7 @@ Të dyja pjesët janë në të njëjtin aplikacion. Pas hyrjes hapet pjesa që i
 - **Dy tema:** e çelët dhe e errët.
 - **Pa internet:** të dhënat e fundit mbeten të lexueshme, me shënim të qartë që mungon lidhja.
 - **Lejet:** njoftimet, vendndodhja, kamera, fotot dhe mikrofoni janë me zgjedhje. Rezervimi punon edhe pa to.
-- **Llogaria:** hyrje me email, rikthim i fjalëkalimit me kod dhe fshirje e llogarisë nga vetë përdoruesi.
+- **Llogaria:** hyrje me email ose me Google, rikthim i fjalëkalimit me kod dhe fshirje e llogarisë nga vetë përdoruesi.
 
 ---
 

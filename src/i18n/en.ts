@@ -169,12 +169,12 @@ export const en: Perkthimet = {
   },
   privatesia: {
     titulli: "Privacy",
-    perditesuar: "Updated December 24, 2026",
+    perditesuar: "Updated December 25, 2026",
     hyrja:
       "Studio Burimi uses this app for client bookings. We collect only what is needed to book and to remind you of appointments.",
     cfareTitulli: "What we store",
     cfareTeksti:
-      "Your email and password (encrypted) for signing in; your name; your phone number if you add it; your device's notification address if you allow notifications; your appointments, orders, reviews and loyalty card; photos you upload yourself.",
+      "Your email and password (encrypted) for signing in, or the name, email and profile photo Google gives us if you sign in with it; your name; your phone number if you add it; your device's notification address if you allow notifications; your appointments, orders, reviews and loyalty card; photos you upload yourself.",
     vendndodhjaTitulli: "Location",
     vendndodhjaTeksti:
       "Used only when you open the map, for the route and time to the studio. To calculate the route, your position is sent to the OpenStreetMap routing service (FOSSGIS), without your name or account. The studio doesn't store it.",

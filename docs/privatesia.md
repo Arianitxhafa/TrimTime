@@ -1,12 +1,12 @@
 # Studio Burimi · Privatësia
 
-_Përditësuar më 24 dhjetor 2026_
+_Përditësuar më 25 dhjetor 2026_
 
 Studio Burimi përdor këtë aplikacion për rezervimet e klientëve. Mbledhim vetëm atë që duhet për të rezervuar dhe për të të kujtuar terminet.
 
 ## Çfarë ruajmë
 
-Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen; emrin; numrin e telefonit nëse e shton; adresën e telefonit për njoftimet, nëse i lejon; terminet, porositë, vlerësimet dhe kartën e besnikërisë; fotot që ngarkon vetë.
+Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen, ose emrin, email-in dhe foton e profilit që na jep Google nëse hyn me të; emrin; numrin e telefonit nëse e shton; adresën e telefonit për njoftimet, nëse i lejon; terminet, porositë, vlerësimet dhe kartën e besnikërisë; fotot që ngarkon vetë.
 
 ## Vendndodhja
 

@@ -165,12 +165,12 @@ export const sq = {
   },
   privatesia: {
     titulli: "Privatësia",
-    perditesuar: "Përditësuar më 24 dhjetor 2026",
+    perditesuar: "Përditësuar më 25 dhjetor 2026",
     hyrja:
       "Studio Burimi përdor këtë aplikacion për rezervimet e klientëve. Mbledhim vetëm atë që duhet për të rezervuar dhe për të të kujtuar terminet.",
     cfareTitulli: "Çfarë ruajmë",
     cfareTeksti:
-      "Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen; emrin; numrin e telefonit nëse e shton; adresën e telefonit për njoftimet, nëse i lejon; terminet, porositë, vlerësimet dhe kartën e besnikërisë; fotot që ngarkon vetë.",
+      "Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen, ose emrin, email-in dhe foton e profilit që na jep Google nëse hyn me të; emrin; numrin e telefonit nëse e shton; adresën e telefonit për njoftimet, nëse i lejon; terminet, porositë, vlerësimet dhe kartën e besnikërisë; fotot që ngarkon vetë.",
     vendndodhjaTitulli: "Vendndodhja",
     vendndodhjaTeksti:
       "Përdoret vetëm kur hap hartën, për rrugën dhe kohën deri te Studio. Për ta llogaritur rrugën, pika ku je i dërgohet shërbimit të hartave OpenStreetMap (FOSSGIS), pa emrin dhe pa llogarinë tënde. Studio nuk e ruan.",
