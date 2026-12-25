@@ -42,6 +42,7 @@ import { celesiIDites, RENDI_I_DITEVE } from "./RedaktoriIOrarit";
 import { useAuth } from "../context/AuthContext";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
+import { SKEMA } from "../lib/qr";
 import { afatiIAnulimit, formatoAfatin } from "../lib/afatiIAnulimit";
 import { dataISO } from "../lib/datat";
 import {
@@ -122,7 +123,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
   const sot = new Date().getDay();
   // Lokal nga OpenStreetMap ose Numrat.com: pa pronar, pa shërbime dhe pa rezervim online.
   const ngaOsm = l.burimi !== "trimtime";
-  // Pa orar në TrimTime (shumica e lokaleve nga OpenStreetMap) nuk themi "Mbyllur": orari nuk dihet.
+  // Pa orar në aplikacion (shumica e lokaleve nga OpenStreetMap) nuk themi "Mbyllur": orari nuk dihet.
   const kaOrar = (orari.data ?? []).length > 0;
   // Vetëm klientët rezervojnë; pronari e sheh profilin si parapamje.
   const mundTeRezervoje =
@@ -220,7 +221,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
               teksti={t("profiliLokalit.ndaj")}
               onPress={() =>
                 Share.share({
-                  message: `${l.emri} · ${l.adresa}, ${qytetiNeGjuhe(l.qyteti)}\n${LidhjetExpo.createURL(`/lokali/${l.id}`)}`,
+                  message: `${l.emri} · ${l.adresa}, ${qytetiNeGjuhe(l.qyteti)}\n${LidhjetExpo.createURL(`/lokali/${l.id}`, { scheme: SKEMA })}`,
                 })
               }
             />

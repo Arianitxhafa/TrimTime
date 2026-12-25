@@ -27,7 +27,8 @@ export function useGoogleINdezur() {
 // Hap faqen e Google në shfletuesin e sistemit dhe, kur kthehet, hap sesionin. Llogaria me të njëjtin
 // email lidhet vetë nga Supabase; ndryshe krijohet një e re, si klient.
 export async function hyrMeGoogle(): Promise<"brenda" | "anuluar"> {
-  const kthimi = adresaEKthimit(Linking.createURL("/hyrja"));
+  // Skema e vjetër: është ajo që Supabase e ka te "Redirect URLs". Klientit nuk i shfaqet askund.
+  const kthimi = adresaEKthimit(Linking.createURL("/hyrja", { scheme: "trimtime" }));
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     // "select_account": në telefon të përbashkët zgjidhet llogaria, në vend që të merret e fundit.

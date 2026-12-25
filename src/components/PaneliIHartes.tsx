@@ -19,6 +19,7 @@ import {
   useVleresimetNgaGoogle,
 } from "../api/vleresimet";
 import { useStilet, useTema } from "../context/TemaContext";
+import { SKEMA } from "../lib/qr";
 import { qytetiNeGjuhe } from "../lib/emratNeGjuhe";
 import { formatoDistancen } from "../lib/formatimi";
 import {
@@ -159,7 +160,7 @@ export default function PaneliIHartes({
                 teksti={t("profiliLokalit.ndaj")}
                 onPress={() =>
                   void Share.share({
-                    message: `${studio.emri} · ${adresa}\n${LidhjetExpo.createURL(`/lokali/${studio.id}`)}`,
+                    message: `${studio.emri} · ${adresa}\n${LidhjetExpo.createURL(`/lokali/${studio.id}`, { scheme: SKEMA })}`,
                   }).catch(() => {})
                 }
               />
