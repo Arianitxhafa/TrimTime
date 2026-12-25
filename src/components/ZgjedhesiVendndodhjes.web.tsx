@@ -14,7 +14,7 @@ type Props = {
   onAdresa?: (a: AdresaEGjetur) => void;
 };
 
-// react-native-maps nuk punon në web; këtu përdoret vendndodhja e shfletuesit.
+// Harta me WebView nuk punon në web; këtu përdoret vendndodhja e shfletuesit.
 export default function ZgjedhesiVendndodhjes({ vlera, onNdrysho, onAdresa }: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();

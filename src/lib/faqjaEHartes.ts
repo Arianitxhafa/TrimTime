@@ -141,7 +141,7 @@ html,body,#harta{margin:0;height:100%;background:transparent;-webkit-user-select
         m.easeTo({ bearing: k.heading === undefined ? m.getBearing() : k.heading,
           pitch: k.pitch === undefined ? m.getPitch() : k.pitch, duration: koha });
       },
-      // Zona ruan gjerësinë gjeografike, si react-native-maps.
+      // Zona ruan gjerësinë gjeografike.
       zona: function (z, koha) {
         m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
         m.fitBounds([[z.longitude - z.longitudeDelta / 2, z.latitude - z.latitudeDelta / 2],
