@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { kerkoKodin, rivendosMeKod } from "../api/rivendosja";
@@ -98,6 +98,7 @@ export default function RivendosMeKod() {
       <KornizaAuth
         titulli={t("rivendosja.titulli")}
         nentitulli={t("rivendosja.nentitulliEmail")}
+        onKthehu={() => (router.canGoBack() ? router.back() : router.replace("/hyrja"))}
       >
         <GabimiIFormes mesazhi={gabimi} />
         <FushaTekstit
@@ -128,6 +129,13 @@ export default function RivendosMeKod() {
     <KornizaAuth
       titulli={t("rivendosja.titulli")}
       nentitulli={t("rivendosja.nentitulliKodiEmail")}
+      onKthehu={() => {
+        // Kthehet te email-i, jo jashtë faqes.
+        setGabimi(null);
+        setProvuar(false);
+        setKodi("");
+        setHapi("email");
+      }}
     >
       <GabimiIFormes mesazhi={gabimi} />
       <FushaTekstit

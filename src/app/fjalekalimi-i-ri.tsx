@@ -78,14 +78,14 @@ export default function FjalekalimiIRi() {
   // Pa sesion nga lidhja (p.sh. lidhje e vjetër ose e përdorur), nuk ka çfarë të ndryshohet.
   if (lidhjaPavlefshme || (!sesioni && !lexoTokenat(url))) {
     return (
-      <KornizaAuth titulli={t("auth.lidhjaPavlefshme")} nentitulli={t("auth.lidhjaPavlefshmeTeksti")}>
+      <KornizaAuth titulli={t("auth.lidhjaPavlefshme")} nentitulli={t("auth.lidhjaPavlefshmeTeksti")} onKthehu={() => router.replace("/")}>
         <Butoni titulli={t("auth.kthehuTeHyrja")} varianti="dytesor" onPress={() => router.replace("/")} />
       </KornizaAuth>
     );
   }
 
   return (
-    <KornizaAuth titulli={t("auth.fjalekalimiIRi")} nentitulli={t("auth.fjalekalimiIRiTeksti")}>
+    <KornizaAuth titulli={t("auth.fjalekalimiIRi")} nentitulli={t("auth.fjalekalimiIRiTeksti")} onKthehu={() => router.replace("/")}>
       <GabimiIFormes mesazhi={gabimi} />
       <FushaTekstit
         etiketa={t("auth.fjalekalimi")}

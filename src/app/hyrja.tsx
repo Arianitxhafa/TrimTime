@@ -63,6 +63,7 @@ export default function Hyrja() {
     <KornizaAuth
       titulli={t(siStaf ? "auth.stafiHyrjaTitulli" : "auth.hyrjaTitulli")}
       nentitulli={t(siStaf ? "auth.stafiNentitulli" : "auth.hyrjaNentitulli")}
+      onKthehu={siStaf ? () => router.setParams({ roli: undefined }) : undefined}
       fundi={
         <>
           <Text style={styles.tekstiFundit}>{t("auth.skeLlogari")}</Text>

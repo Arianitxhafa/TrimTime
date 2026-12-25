@@ -1,4 +1,4 @@
-import { Link, useLocalSearchParams } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
@@ -89,6 +89,7 @@ export default function Regjistrimi() {
     <KornizaAuth
       titulli={t(siStaf ? "auth.stafiRegjistrimiTitulli" : "auth.regjistrimiTitulli")}
       nentitulli={t(siStaf ? "auth.stafiNentitulli" : "auth.regjistrimiNentitulli")}
+      onKthehu={() => router.replace({ pathname: "/hyrja", params: siStaf ? { roli: "staf" } : {} })}
       fundi={
         <>
           <Text style={styles.tekstiFundit}>{t("auth.keLlogari")}</Text>

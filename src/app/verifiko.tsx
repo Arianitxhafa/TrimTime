@@ -91,6 +91,7 @@ export default function Verifiko() {
     <KornizaAuth
       titulli={t("auth.verifikoTitulli")}
       nentitulli={t("auth.verifikoTeksti", { email })}
+      onKthehu={() => (router.canGoBack() ? router.back() : router.replace("/hyrja"))}
       fundi={
         <>
           <Text style={styles.tekstiFundit}>{t("auth.emailIGabuar")}</Text>

@@ -7,6 +7,7 @@ import Ikona, { ikonat } from "./Ikona";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { FOTO_E_LOKALIT } from "../lib/studio";
+import { ButoniKthehu } from "./ButoniKthehu";
 import Marka from "./Marka";
 import { OraMbiFoto } from "./ZonaEOres";
 
@@ -15,6 +16,8 @@ type Props = {
   nentitulli: string;
   children: ReactNode;
   fundi?: ReactNode;
+  // Shigjeta lart majtas; mungon vetëm te hyrja, ku s'ka faqe më para.
+  onKthehu?: () => void;
 };
 
 // Pamja e përbashkët e ekraneve të hyrjes dhe regjistrimit.
@@ -23,6 +26,7 @@ export default function KornizaAuth({
   nentitulli,
   children,
   fundi,
+  onKthehu,
 }: Props) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -70,6 +74,12 @@ export default function KornizaAuth({
 
         {fundi ? <View style={styles.fundi}>{fundi}</View> : null}
       </ScrollView>
+
+      {onKthehu ? (
+        <View style={[styles.kthehu, { top: insets.top + 2 }]}>
+          <ButoniKthehu ngjyra="#FFFFFF" onPress={onKthehu} />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -98,6 +108,10 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       width: "100%",
       maxWidth: 480,
       alignSelf: "center",
+    },
+    kthehu: {
+      position: "absolute",
+      left: hapesira.md,
     },
     levizja: {
       flex: 1,
