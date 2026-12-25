@@ -24,8 +24,7 @@ import { pyetPerNjoftimet } from "../lib/lejaENjoftimeve";
 import { regjistroNjoftimetPush } from "../lib/njoftimetPush";
 import { shkronjat } from "../theme";
 
-// Modalet mbyllen duke i tërhequr poshtë, ndaj s'kanë buton kthimi në kokë.
-const MODALI = { presentation: "modal", unstable_headerLeftItems: undefined } as const;
+const MODALI = { presentation: "modal" } as const;
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
