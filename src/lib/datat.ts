@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { gjuhaAktuale } from "../i18n/gjuha";
 
 // Data lokale e pajisjes si "YYYY-MM-DD" (jo UTC, që pas mesnatës të mos dalë dita e djeshme).
 export function dataISO(d: Date): string {
@@ -33,6 +34,13 @@ export function formatoDaten(iso: string, t: TFunction): string {
   if (iso === shtoDite(sot, 1)) return t("koha.neser");
   const d = ngaISO(iso);
   return `${emriShkurterIDites(iso, t)}, ${d.getDate()} ${t(`koha.m${d.getMonth()}` as CelesiIMuajit)}`;
+}
+
+// Data brenda një fjalie: "nesër", "mër, 24 tetor". Në anglisht ditët dhe muajt mbeten me shkronjë
+// të madhe ("Wed, 24 October"), vetëm "today" dhe "tomorrow" shkruhen me të vogël.
+export function formatoDatenNeFjali(iso: string, t: TFunction): string {
+  const teksti = formatoDaten(iso, t);
+  return gjuhaAktuale() === "en" && /\d/.test(teksti) ? teksti : teksti.toLowerCase();
 }
 
 // "HH:MM" (24 orë) e një momenti, njësoj në shqip dhe anglisht, pavarësisht gjuhës së telefonit.

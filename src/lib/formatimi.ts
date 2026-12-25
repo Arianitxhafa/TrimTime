@@ -1,7 +1,13 @@
+import { gjuhaAktuale } from "../i18n/gjuha";
+
+// Dhjetoret: me presje në shqip ("8,50"), me pikë në anglisht ("8.50").
+const dhjetore = (numri: string) =>
+  gjuhaAktuale() === "en" ? numri : numri.replace(".", ",");
+
 // Çmimet ruhen në cent: 800 → "8 €", 850 → "8,50 €".
 export function formatoCmimin(centa: number): string {
   const euro = centa / 100;
-  const teksti = Number.isInteger(euro) ? String(euro) : euro.toFixed(2).replace(".", ",");
+  const teksti = Number.isInteger(euro) ? String(euro) : dhjetore(euro.toFixed(2));
   return `${teksti} €`;
 }
 
@@ -36,7 +42,7 @@ export function lexoCmimin(teksti: string): number | null {
 export function formatoDistancen(metra: number): string {
   if (metra < 1000) return `${Math.max(10, Math.round(metra / 10) * 10)} m`;
   const km = metra / 1000;
-  return `${km < 10 ? km.toFixed(1).replace(".", ",") : Math.round(km)} km`;
+  return `${km < 10 ? dhjetore(km.toFixed(1)) : Math.round(km)} km`;
 }
 
 export function formatoKohezgjatjen(minuta: number): string {

@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { RENDI_I_DITEVE } from "../components/RedaktoriIOrarit";
-import { formatoDaten } from "./datat";
+import { formatoDatenNeFjali } from "./datat";
 import type { Promocioni, Sherbimi } from "./tipet";
 import { emriNeGjuhe } from "./emratNeGjuhe";
 
@@ -38,7 +38,7 @@ export function pershkrimiIPromocionit(
   if (p.vlen_deri)
     pjeset.push(
       t("promocionet.deriMe", {
-        data: formatoDaten(p.vlen_deri, t).toLowerCase(),
+        data: formatoDatenNeFjali(p.vlen_deri, t),
       }),
     );
 

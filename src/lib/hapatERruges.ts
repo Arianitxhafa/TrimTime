@@ -1,3 +1,4 @@
+import { adresaNeGjuhe } from "./emratNeGjuhe";
 import type { HapiIRruges } from "../api/udhezimet";
 import { ikonat, type EmriIkones } from "../components/Ikona";
 
@@ -41,7 +42,7 @@ export function tekstiIHapit(h: HapiIRruges, t: Perkthyesi): string {
       : t("harta.uRrethrrotullimPaDalje");
   else baza = t(`harta.${DREJTIMET[h.drejtimi ?? "straight"] ?? "uDrejt"}`);
   return h.rruga
-    ? t("harta.uNeRruge", { udhezimi: baza, rruga: h.rruga })
+    ? t("harta.uNeRruge", { udhezimi: baza, rruga: adresaNeGjuhe(h.rruga) })
     : baza;
 }
 
