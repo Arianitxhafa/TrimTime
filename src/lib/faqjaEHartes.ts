@@ -136,6 +136,11 @@ html,body,#harta{margin:0;height:100%;background:transparent;-webkit-user-select
         m.easeTo({ center: ll(k.center), bearing: k.heading || 0, pitch: k.pitch || 0,
           zoom: k.zoom || m.getZoom(), padding: hapesira, duration: koha });
       },
+      // Vetëm drejtimi (0 = veriu lart) ose pjerrësia (3D); vendi dhe zmadhimi mbeten.
+      rrotullo: function (k, koha) {
+        m.easeTo({ bearing: k.heading === undefined ? m.getBearing() : k.heading,
+          pitch: k.pitch === undefined ? m.getPitch() : k.pitch, duration: koha });
+      },
       // Zona ruan gjerësinë gjeografike, si react-native-maps.
       zona: function (z, koha) {
         m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
@@ -168,6 +173,7 @@ html,body,#harta{margin:0;height:100%;background:transparent;-webkit-user-select
         var e = document.createElement("div"); e.className = "gjilpera";
         e.innerHTML = '<svg width="40" height="51" viewBox="0 0 36 46"><path d="M18 45C18 45 34 28 34 17.5A16 16 0 1 0 2 17.5C2 28 18 45 18 45Z" stroke="#fff" stroke-width="2"/><g transform="translate(9.6 9) scale(.7)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></g></svg>';
         e.querySelector("path").setAttribute("fill", ngjyra);
+        e.addEventListener("click", function (n) { n.stopPropagation(); dergo({ lloji: "prekje", celesi: "gjilpera" }); });
         gjilpera = new maplibregl.Marker({ element: e, anchor: "bottom" }).setLngLat(ll(p)).addTo(m);
       },
       vija: function (celesi, pikat, ngjyra, trashesia, vizat, rendi, prekshme) {
@@ -196,7 +202,7 @@ html,body,#harta{margin:0;height:100%;background:transparent;-webkit-user-select
     burimi();
     m.on("moveend", function (e) {
       var b = m.getBounds(), c = m.getCenter();
-      dergo({ lloji: "zona", isGesture: !!e.originalEvent, zona: { latitude: c.lat, longitude: c.lng,
+      dergo({ lloji: "zona", isGesture: !!e.originalEvent, drejtimi: m.getBearing(), pjerresia: m.getPitch(), zona: { latitude: c.lat, longitude: c.lng,
         latitudeDelta: b.getNorth() - b.getSouth(), longitudeDelta: b.getEast() - b.getWest() } });
     });
     m.on("click", function (e) {

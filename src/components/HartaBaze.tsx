@@ -33,11 +33,20 @@ type Kamera = {
 
 export type HartaBaze = {
   animateCamera: (k: Kamera, o?: { duration?: number }) => void;
+  // Ndryshon vetëm drejtimin ose pjerrësinë, pa e lëvizur hartën.
+  rrotullo: (k: { heading?: number; pitch?: number }) => void;
   animateToRegion: (z: Zona, kohezgjatja?: number) => void;
   fitToCoordinates: (
     pikat: Pika[],
     o?: { edgePadding?: Kufijte; animated?: boolean },
   ) => void;
+};
+
+// `drejtimi` 0 = veriu lart; `pjerresia` 0 = harta e sheshtë.
+type DetajetELevizjes = {
+  isGesture: boolean;
+  drejtimi: number;
+  pjerresia: number;
 };
 
 type Props = {
@@ -50,7 +59,7 @@ type Props = {
   // Me `drejtimi` (gradë) pika bëhet shigjetë navigimi.
   une?: (Pika & { drejtimi?: number | null }) | null;
   mapPadding?: Kufijte;
-  onRegionChangeComplete?: (z: Zona, d: { isGesture: boolean }) => void;
+  onRegionChangeComplete?: (z: Zona, d: DetajetELevizjes) => void;
   children?: ReactNode;
 };
 
@@ -119,6 +128,7 @@ function MapView({
     ref,
     () => ({
       animateCamera: (k, o) => dergo("kamera", k, o?.duration ?? 500),
+      rrotullo: (k) => dergo("rrotullo", k, 300),
       animateToRegion: (z, koha) => dergo("zona", z, koha ?? 500),
       fitToCoordinates: (pikat, o) =>
         dergo("perfshi", pikat, o?.edgePadding ?? null, o?.animated ?? true),
@@ -202,14 +212,14 @@ function MapView({
             const m = JSON.parse(nativeEvent.data) as
               | { lloji: "gati" }
               | { lloji: "prekje"; celesi: string }
-              | { lloji: "zona"; zona: Zona; isGesture: boolean };
+              | ({ lloji: "zona"; zona: Zona } & DetajetELevizjes);
             if (m.lloji === "prekje") {
               prekjet.current.get(m.celesi)?.();
               return;
             }
             if (m.lloji === "zona") {
               zona.current = m.zona;
-              onRegionChangeComplete?.(m.zona, { isGesture: m.isGesture });
+              onRegionChangeComplete?.(m.zona, m);
               return;
             }
             gati.current = true;
@@ -273,16 +283,19 @@ export function Polyline({
 
 type PropsEShenjuesit = {
   coordinate: Pika;
+  onPress?: () => void;
 };
 
 // Gjilpëra e Studios vizatohet brenda faqes së hartës.
-export function Marker({ coordinate }: PropsEShenjuesit) {
-  const { dergo } = useContext(KonteksiIHartes);
+export function Marker({ coordinate, onPress }: PropsEShenjuesit) {
+  const { dergo, degjo } = useContext(KonteksiIHartes);
   const { ngjyrat } = useTema();
   const { latitude, longitude } = coordinate;
   useEffect(
     () => dergo("gjilpera", { latitude, longitude }, ngjyrat.ari),
     [dergo, latitude, longitude, ngjyrat.ari],
   );
+  const prek = useEffectEvent(() => onPress?.());
+  useEffect(() => degjo("gjilpera", () => prek()), [degjo]);
   return null;
 }
