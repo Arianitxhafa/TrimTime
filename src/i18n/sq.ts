@@ -345,7 +345,7 @@ export const sq = {
     paLejeRruga:
       "Lejo vendndodhjen që të shohësh rrugën dhe kohën deri te Studio.",
     gabimRruga: "Rruga nuk u gjet. Provo përsëri.",
-    atribuimiRruges: "Rruga: © OpenStreetMap contributors · FOSSGIS",
+    atribuimiRruges: "Rruga: © OpenStreetMap, FOSSGIS. Raporto gabim",
     profili: "Profili",
     sot: "Sot",
     paOrar: "Orari nuk dihet",
@@ -359,6 +359,13 @@ export const sq = {
     lejoVendndodhjen: "Lejo vendndodhjen",
     nis: "Nis",
     meEShkurtra: "Rruga më e shkurtër",
+    rrugaShkurter: "Më e shkurtra",
+    rrugaShpejte: "Më e shpejta",
+    rrugaTjeter: "Rruga {{nr}}",
+    gpsIFikur: "Ndiz vendndodhjen e telefonit",
+    paSinjal: "Vendndodhja s'u gjet. Provo përsëri.",
+    gpsIDobet: "Sinjali i GPS-it është i dobët",
+    provoPerseri: "Prek për të provuar përsëri",
     ePerafert: "Vendndodhja është e përafërt. Prek për ta saktësuar.",
     pasDistances: "Pas {{distanca}}",
     pastaj: "Pastaj",
@@ -1047,6 +1054,9 @@ export const sq = {
     vendndodhjaTitulli: "Lejo vendndodhjen",
     vendndodhjaTeksti:
       "Vendndodhja është e fikur. Ndize te Cilësimet që të gjejmë rrugën më të shkurtër nga ti deri te Studio.",
+    gpsTitulli: "Ndiz vendndodhjen e telefonit",
+    gpsTeksti:
+      "Shërbimi i vendndodhjes është i fikur për gjithë telefonin. Hap Cilësimet, pastaj Privatësia, dhe ndiz Shërbimet e vendndodhjes.",
     vendndodhjaESakteTitulli: "Ndiz vendndodhjen e saktë",
     vendndodhjaESakteTeksti:
       "Tani telefoni jep vetëm një zonë të përafërt dhe rruga mund të jetë e gabuar. Te Cilësimet, hap Vendndodhjen dhe ndiz \"Vendndodhja e saktë\".",

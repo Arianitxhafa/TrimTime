@@ -348,7 +348,7 @@ export const en: Perkthimet = {
     paLejeRruga:
       "Allow location to see the route and travel time to the studio.",
     gabimRruga: "Couldn't find a route. Try again.",
-    atribuimiRruges: "Route: © OpenStreetMap contributors · FOSSGIS",
+    atribuimiRruges: "Route: © OpenStreetMap, FOSSGIS. Report an error",
     profili: "Profile",
     sot: "Today",
     paOrar: "Hours unknown",
@@ -361,6 +361,13 @@ export const en: Perkthimet = {
     llojiIHartes: "Change map type",
     lejoVendndodhjen: "Allow location",
     meEShkurtra: "Shortest route",
+    rrugaShkurter: "Shortest",
+    rrugaShpejte: "Fastest",
+    rrugaTjeter: "Route {{nr}}",
+    gpsIFikur: "Turn on your phone's location",
+    paSinjal: "Couldn't find your location. Try again.",
+    gpsIDobet: "GPS signal is weak",
+    provoPerseri: "Tap to try again",
     ePerafert: "Location is approximate. Tap to make it precise.",
     nis: "Start",
     pasDistances: "In {{distanca}}",
@@ -1048,6 +1055,9 @@ export const en: Perkthimet = {
     vendndodhjaTitulli: "Allow location",
     vendndodhjaTeksti:
       "Location is off. Turn it on in Settings so we can find the shortest way from you to the studio.",
+    gpsTitulli: "Turn on your phone's location",
+    gpsTeksti:
+      "Location Services are off for the whole phone. Open Settings, then Privacy, and turn on Location Services.",
     vendndodhjaESakteTitulli: "Turn on precise location",
     vendndodhjaESakteTeksti:
       "Your phone is giving only an approximate area, so the route may be wrong. In Settings, open Location and turn on Precise Location.",

@@ -3,7 +3,7 @@ import { t } from "i18next";
 import { Alert, PermissionsAndroid, Platform } from "react-native";
 import { hapCilesimetETelefonit } from "./cilesimetETelefonit";
 
-export type LlojiILejes = "fotot" | "mikrofoni" | "vendndodhja" | "vendndodhjaESakte";
+export type LlojiILejes = "fotot" | "mikrofoni" | "vendndodhja" | "vendndodhjaESakte" | "gps";
 
 // Pasi leja refuzohet, iOS dhe Android nuk e tregojnë më dritaren e sistemit: kjo pyetje shpjegon
 // pse duhet leja dhe hap Cilësimet e telefonit.
