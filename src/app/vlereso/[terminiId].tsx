@@ -24,7 +24,7 @@ import Yjet from "../../components/Yjet";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoDaten } from "../../lib/datat";
 import type { TerminiIKlientit } from "../../lib/tipet";
-import { gjejViziten } from "../../lib/vizitat";
+import { gjejViziten, yjetFillestare } from "../../lib/vizitat";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
@@ -42,15 +42,15 @@ export default function Vlereso() {
       <EkraniINgarkimit pyetjet={[terminet]} mungon={terminet.isSuccess} />
     );
   }
-  return <Forma termini={termini} yjetFillestare={Number(yjet) || 0} />;
+  return <Forma termini={termini} yjetEPrekur={yjet} />;
 }
 
 function Forma({
   termini,
-  yjetFillestare,
+  yjetEPrekur,
 }: {
   termini: TerminiIKlientit;
-  yjetFillestare: number;
+  yjetEPrekur?: string;
 }) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
@@ -58,9 +58,8 @@ function Forma({
   const insets = useSafeAreaInsets();
   const vlereso = useVleresoTerminin();
   // Yjet e prekur te karta "Si ishte qethja?" vijnë të zgjedhur.
-  const [yjet, setYjet] = useState(
-    termini.vleresimi_yjet ??
-      (yjetFillestare >= 1 && yjetFillestare <= 5 ? yjetFillestare : 0),
+  const [yjet, setYjet] = useState(() =>
+    yjetFillestare(yjetEPrekur, termini.vleresimi_yjet),
   );
   const [komenti, setKomenti] = useState("");
 

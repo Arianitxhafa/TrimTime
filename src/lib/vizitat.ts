@@ -155,6 +155,25 @@ export function bashkoHistorikun(vizitat: VizitaEKlientit[]) {
   );
 }
 
+// Vizita e fundit që klienti ende s'e ka vlerësuar. Serveri e lejon edhe ndryshimin e një vlerësimi
+// të dhënë, ndaj `mund_te_vleresohet` vetëm nuk mjafton.
+export function vizitaPerVleresim(
+  terminet: TerminiIKlientit[] | undefined,
+): TerminiIKlientit | undefined {
+  return (terminet ?? [])
+    .filter((x) => x.mund_te_vleresohet && x.vleresimi_yjet === null)
+    .sort((a, b) => b.fillon_me.localeCompare(a.fillon_me))[0];
+}
+
+// Yjet me të cilët hapet faqja e vlerësimit: ata që sapo u prekën, pastaj vlerësimi i dhënë më parë.
+export function yjetFillestare(
+  tePrekur: string | undefined,
+  teDhene: number | null,
+): number {
+  const n = Number(tePrekur);
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : (teDhene ?? 0);
+}
+
 // Lidhjet dhe njoftimet e vjetra mund të mbajnë id-në e shërbimit të dytë.
 export function gjejViziten<T extends { id: string; idte?: string[] }>(
   terminet: T[] | undefined,

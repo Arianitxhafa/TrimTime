@@ -9,6 +9,8 @@ import {
   bashkoVizitat,
   gjejViziten,
   pjesaEKalendarit,
+  vizitaPerVleresim,
+  yjetFillestare,
 } from "../vizitat";
 
 const termini = (ndryshime: Partial<TerminiIKlientit>) =>
@@ -137,5 +139,36 @@ describe("pjesaEKalendarit", () => {
 
   it("nga dy të anuluar në të njëjtën orë mbetet një", () => {
     expect(idte([blloku("a", "10:00"), blloku("b", "10:00")])).toEqual(["a"]);
+  });
+});
+
+describe("vlerësimi", () => {
+  const eVjeter = termini({
+    id: "1",
+    fillon_me: "2026-12-20T08:00:00+00:00",
+    mund_te_vleresohet: true,
+  });
+  const eVleresuar = termini({
+    id: "2",
+    fillon_me: "2026-12-24T17:00:00+00:00",
+    mund_te_vleresohet: true,
+    vleresimi_yjet: 5,
+  });
+
+  it("vizita e vlerësuar nuk pyetet përsëri", () => {
+    expect(vizitaPerVleresim([eVleresuar])).toBeUndefined();
+    expect(vizitaPerVleresim([eVleresuar, eVjeter])?.id).toBe("1");
+    expect(vizitaPerVleresim(undefined)).toBeUndefined();
+  });
+
+  it("dy yje të prekur mbeten dy, edhe kur ka një vlerësim me pesë", () => {
+    expect(yjetFillestare("2", 5)).toBe(2);
+    expect(yjetFillestare("2", null)).toBe(2);
+  });
+
+  it("pa prekur asnjë yll shfaqet vlerësimi i dhënë, ose asnjë", () => {
+    expect(yjetFillestare(undefined, 4)).toBe(4);
+    expect(yjetFillestare(undefined, null)).toBe(0);
+    expect(yjetFillestare("9", null)).toBe(0);
   });
 });
