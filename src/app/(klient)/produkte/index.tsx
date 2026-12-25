@@ -262,7 +262,7 @@ function KartaEProduktit({
             ) : null}
           </View>
           <View style={styles.kartaTeksti}>
-            <Text style={styles.emri} numberOfLines={1}>
+            <Text style={styles.emri} numberOfLines={2}>
               {emriNeGjuhe(p.emri, p.emri_en)}
             </Text>
             <Text style={styles.kategoria} numberOfLines={1}>
@@ -416,7 +416,10 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     emri: {
       ...shkronjat.titullBold,
       color: ngjyrat.teksti,
-      fontSize: 16,
+      fontSize: 15,
+      lineHeight: 20,
+      // Vend për dy rreshta, që çmimet në një radhë të rrinë në të njëjtën lartësi.
+      minHeight: 40,
     },
     kategoria: {
       color: ngjyrat.tekstiDyte,
