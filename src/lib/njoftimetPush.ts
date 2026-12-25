@@ -52,9 +52,10 @@ export async function cregjistroNjoftimetPush(): Promise<void> {
 //  "ndryshim" → klienti e ndryshoi orën: njoftohet berberi, edhe me email;
 //  "statusi"  → stafi e konfirmoi ose refuzoi: njoftohet klienti, edhe me email;
 //  "porosi"   → klienti sapo porositi nga dyqani: njoftohet stafi, pronari edhe me email;
-//  "porosi_statusi" → stafi e bëri porosinë gati ose e anuloi: njoftohet klienti, edhe me email.
+//  "porosi_statusi" → stafi e bëri porosinë gati ose e anuloi: njoftohet klienti, edhe me email;
+//  "stafi"    → kjo llogari kërkoi të hyjë në staf: njoftohen pronarët, edhe me email.
 export function dergoNjoftimin(
-  lloji: "kerkese" | "anulim" | "ndryshim" | "statusi" | "porosi" | "porosi_statusi",
+  lloji: "kerkese" | "anulim" | "ndryshim" | "statusi" | "porosi" | "porosi_statusi" | "stafi",
   id: string | null | undefined,
 ) {
   if (!id) return;

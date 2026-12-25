@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { dergoNjoftimin } from "../lib/njoftimetPush";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
 import { STUDIO_ID } from "../lib/studio";
@@ -21,9 +22,18 @@ export type KerkesaPerStaf = { profili_id: string; emri: string; krijuar_me: str
 
 // Kërkesa e berberit te pronari; pa efekt kur është dërguar më parë. Kthen "staf" kur llogaria
 // është tashmë në staf dhe s'ka çka të kërkojë.
+// Pronarët njoftohen vetëm për kërkesën e re, jo kur dërgohet përsëri.
 export async function kerkoStafin() {
+  const { data: sesioni } = await supabase.auth.getSession();
+  const une = sesioni.session?.user.id;
+  const { data: eMeparshme } = await supabase
+    .from("kerkesat_e_stafit")
+    .select("profili_id")
+    .eq("profili_id", une ?? "")
+    .maybeSingle();
   const { data, error } = await supabase.rpc("kerko_te_behesh_staf");
   if (error) throw error;
+  if (data === "ne_pritje" && !eMeparshme) dergoNjoftimin("stafi", une);
   return data as "staf" | "ne_pritje";
 }
 
@@ -73,6 +83,8 @@ export function useKerkesatPerStaf(eshtePronar: boolean) {
   return useQuery({
     queryKey: ["kerkesat-per-staf"],
     enabled: eshtePronar,
+    // Kush e hap Stafin nga njoftimi duhet ta shohë kërkesën menjëherë.
+    staleTime: 0,
     refetchInterval: 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("kerkesat_per_staf");
