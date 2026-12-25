@@ -9,9 +9,11 @@ import {
 import { useStilet, useTema } from "../context/TemaContext";
 import { dataISO, formatoDaten, oraEDates } from "../lib/datat";
 import { formatoCmimin } from "../lib/formatimi";
+import { eshteOnline } from "../lib/lidhja";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Butoni from "./Butoni";
+import { GabimiIFormes } from "./KornizaAuth";
 import { emriNeGjuhe } from "../lib/emratNeGjuhe";
 
 type Props = {
@@ -42,7 +44,7 @@ export default function KartaEPorosise({
   function ne(statusi: StatusiIPorosise) {
     if (statusi === "anuluar") prekja.mesatare();
     else prekja.sukses();
-    ndrysho.mutate({ id: p.id, statusi });
+    ndrysho.mutate({ id: p.id, statusi }, { onError: () => prekja.gabim() });
   }
 
   return (
@@ -101,6 +103,12 @@ export default function KartaEPorosise({
         <Text style={styles.totaliEtiketa}>{t("rezervimi.totali")}</Text>
         <Text style={styles.totaliVlera}>{formatoCmimin(p.totali_centa)}</Text>
       </View>
+
+      {ndrysho.isError ? (
+        <GabimiIFormes
+          mesazhi={t(eshteOnline() ? "pergjithshme.gabimPapritur" : "offline.duhetInterneti")}
+        />
+      ) : null}
 
       {perStafin && (p.statusi === "e_re" || p.statusi === "gati") ? (
         <View style={styles.veprimet}>
