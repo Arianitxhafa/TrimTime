@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 import Butoni from "../components/Butoni";
+import ButoniGoogle from "../components/ButoniGoogle";
 import FushaEFteses, { kodiIFtesesIVlefshem } from "../components/FushaEFteses";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
@@ -152,6 +153,7 @@ export default function Regjistrimi() {
         gabimi={provuar ? gabimet.perseritja : null}
       />
       <Butoni titulli={t("auth.krijo")} onPress={regjistrohu} ngarkohet={ngarkohet} style={styles.butoni} />
+      <ButoniGoogle kodiFteses={kodiFteses} onGabimi={setGabimi} />
       <FushaEFteses kodi={kodiFteses} onKodi={setKodiFteses} gabimi={provuar ? gabimet.kodi : null} />
     </KornizaAuth>
   );

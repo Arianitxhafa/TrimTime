@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 import Butoni from "../components/Butoni";
+import ButoniGoogle from "../components/ButoniGoogle";
 import FushaEFteses, { kodiIFtesesIVlefshem } from "../components/FushaEFteses";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
@@ -13,7 +14,7 @@ import { ruajFtesenNePritje } from "../lib/ftesaNePritje";
 import { supabase } from "../lib/supabase";
 import { type Ngjyrat } from "../theme";
 
-// Hyrja me email + fjalëkalim. Numri i telefonit shtohet më vonë te "Të dhënat e mia".
+// Hyrja me email + fjalëkalim, ose me Google. Numri i telefonit shtohet më vonë te "Të dhënat e mia".
 export default function Hyrja() {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
@@ -111,6 +112,7 @@ export default function Hyrja() {
         ngarkohet={ngarkohet}
         style={styles.butoni}
       />
+      <ButoniGoogle kodiFteses={kodiFteses} onGabimi={setGabimi} />
       <FushaEFteses kodi={kodiFteses} onKodi={setKodiFteses} gabimi={provuar ? gabimet.kodi : null} />
     </KornizaAuth>
   );
