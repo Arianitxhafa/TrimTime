@@ -2,24 +2,43 @@ import * as Location from "expo-location";
 import { useCallback, useEffect, useState } from "react";
 import { AppState, Platform } from "react-native";
 import { pyetTeCilesimet } from "../lib/lejet";
-import type { Koordinata } from "../lib/tipet";
+import { SAKTESIA_MINIMALE_M, type PikaGPS } from "../lib/navigimi";
+
+// Pse nuk ka vendndodhje: mungon leja, GPS-i i telefonit është i fikur, ose s'ka sinjal.
+export type ProblemiIVendndodhjes = "leja" | "gps" | "sinjali";
 
 type Gjendja = {
-  pika: Koordinata;
-  // Drejtimi i lëvizjes në gradë (0 = veri); null kur klienti s'po lëviz.
+  pika: PikaGPS;
+  // Drejtimi i fundit i lëvizjes në gradë (0 = veri); null derisa klienti të lëvizë.
   kursi: number | null;
   // null derisa të dihet nëse leja është dhënë.
   kaLeje: boolean | null;
+  problemi: ProblemiIVendndodhjes | null;
 };
 
 // Pa leje, harta qendrohet te Studio Burimi (Mitrovicë).
-const PIKA_PA_LEJE: Koordinata = { lat: 42.8874874, lng: 20.8706086 };
+const PIKA_PA_LEJE: PikaGPS = {
+  lat: 42.8874874,
+  lng: 20.8706086,
+  saktesia: null,
+};
 
-function ngaPozita(p: Location.LocationObject): Omit<Gjendja, "kaLeje"> {
+const paVendndodhje = (problemi: ProblemiIVendndodhjes): Gjendja => ({
+  pika: PIKA_PA_LEJE,
+  kursi: null,
+  kaLeje: false,
+  problemi,
+});
+
+function ngaPozita(p: Location.LocationObject): Pick<Gjendja, "pika" | "kursi"> {
   const kursi = p.coords.heading;
   const levizje = (p.coords.speed ?? 0) > 0.5;
   return {
-    pika: { lat: p.coords.latitude, lng: p.coords.longitude },
+    pika: {
+      lat: p.coords.latitude,
+      lng: p.coords.longitude,
+      saktesia: p.coords.accuracy,
+    },
     kursi: levizje && kursi != null && kursi >= 0 ? kursi : null,
   };
 }
@@ -30,31 +49,40 @@ function eshteEPerafert(leja: Location.LocationPermissionResponse): boolean {
 }
 
 // Vendndodhja e saktë e përdoruesit për hartën. Leja kërkohet vetëm kur hapet harta, jo më pas
-// hyrjes. Me `meNavigim` pika ndiqet çdo 5 m me saktësinë e navigimit; përndryshe çdo 50 m.
+// hyrjes. Me `meNavigim` pika ndiqet çdo 5 m me saktësinë e navigimit; përndryshe çdo 10 m.
 export function useVendndodhjaIme(meNavigim = false) {
   const [gjendja, setGjendja] = useState<Gjendja>({
     pika: PIKA_PA_LEJE,
     kursi: null,
     kaLeje: null,
+    problemi: null,
   });
+  // Gjatë navigimit: leximi i fundit ishte tepër i pasaktë dhe u la jashtë.
+  const [gpsIDobet, setGpsIDobet] = useState(false);
   const [ePerafert, setEPerafert] = useState(false);
 
   // Lexon pikën me lejen e dhënë; null kur s'ka leje ose GPS-i nuk përgjigjet.
   const lexo = useCallback(
     async (
       leja: Location.LocationPermissionResponse,
-    ): Promise<Koordinata | null> => {
+    ): Promise<PikaGPS | null> => {
+      if (!leja.granted) {
+        setGjendja(paVendndodhje("leja"));
+        return null;
+      }
       try {
-        if (!leja.granted) throw new Error("pa leje");
         setEPerafert(eshteEPerafert(leja));
         const pozita = await Location.getCurrentPositionAsync({
           accuracy: Location.Accuracy.High,
         });
         const eRe = ngaPozita(pozita);
-        setGjendja({ ...eRe, kaLeje: true });
+        setGjendja({ ...eRe, kaLeje: true, problemi: null });
         return eRe.pika;
       } catch {
-        setGjendja({ pika: PIKA_PA_LEJE, kursi: null, kaLeje: false });
+        const iNdezur = await Location.hasServicesEnabledAsync().catch(
+          () => true,
+        );
+        setGjendja(paVendndodhje(iNdezur ? "sinjali" : "gps"));
         return null;
       }
     },
@@ -62,13 +90,27 @@ export function useVendndodhjaIme(meNavigim = false) {
   );
 
   // Dritarja e sistemit kur mund të dalë ende; përndryshe pyetja që hap Cilësimet e telefonit.
-  const kerkoLeje = useCallback(async (): Promise<Koordinata | null> => {
+  const kerkoLeje = useCallback(async (): Promise<PikaGPS | null> => {
+    // GPS-i i fikur për gjithë telefonin: Android e ndez me një prekje, iOS vetëm te Cilësimet.
+    if (!(await Location.hasServicesEnabledAsync().catch(() => true))) {
+      const uNdez =
+        Platform.OS === "android" &&
+        (await Location.enableNetworkProviderAsync().then(
+          () => true,
+          () => false,
+        ));
+      if (!uNdez) {
+        setGjendja(paVendndodhje("gps"));
+        if (Platform.OS === "ios") pyetTeCilesimet("gps");
+        return null;
+      }
+    }
     const eTanishme = await Location.getForegroundPermissionsAsync().catch(
       () => null,
     );
     if (!eTanishme) return null;
     if (!eTanishme.granted && !eTanishme.canAskAgain) {
-      setGjendja({ pika: PIKA_PA_LEJE, kursi: null, kaLeje: false });
+      setGjendja(paVendndodhje("leja"));
       pyetTeCilesimet("vendndodhja");
       return null;
     }
@@ -128,8 +170,20 @@ export function useVendndodhjaIme(meNavigim = false) {
             distanceInterval: 5,
             timeInterval: 1000,
           }
-        : { accuracy: Location.Accuracy.High, distanceInterval: 50 },
-      (p) => setGjendja({ ...ngaPozita(p), kaLeje: true }),
+        : { accuracy: Location.Accuracy.High, distanceInterval: 10 },
+      (p) => {
+        const iDobet =
+          meNavigim && (p.coords.accuracy ?? 0) > SAKTESIA_MINIMALE_M;
+        setGpsIDobet(iDobet);
+        if (iDobet) return;
+        const eRe = ngaPozita(p);
+        setGjendja((g) => ({
+          ...eRe,
+          kursi: eRe.kursi ?? g.kursi,
+          kaLeje: true,
+          problemi: null,
+        }));
+      },
     )
       .then((abonimi) => {
         if (aktiv) ndalo = () => abonimi.remove();
@@ -142,5 +196,5 @@ export function useVendndodhjaIme(meNavigim = false) {
     };
   }, [kaLeje, meNavigim]);
 
-  return { ...gjendja, ePerafert, kerkoLeje, saktesoje };
+  return { ...gjendja, ePerafert, gpsIDobet, kerkoLeje, saktesoje };
 }

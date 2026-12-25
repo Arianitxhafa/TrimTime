@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import MapView from "./HartaBaze";
+import MapView, { type HartaBaze } from "./HartaBaze";
 import { useStilet, useTema } from "../context/TemaContext";
 import type { Koordinata } from "../lib/tipet";
 import { gjejAdresen, merrVendndodhjen, type AdresaEGjetur } from "../lib/vendndodhja";
@@ -21,9 +21,9 @@ const ZMADHIMI = { latitudeDelta: 0.005, longitudeDelta: 0.005 };
 // Harta lëviz poshtë një kunje fikse në qendër: qendra e hartës është vendndodhja.
 export default function ZgjedhesiVendndodhjes({ vlera, onNdrysho, onAdresa }: Props) {
   const { t } = useTranslation();
-  const { ngjyrat, eshteErret } = useTema();
+  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
-  const harta = useRef<MapView>(null);
+  const harta = useRef<HartaBaze>(null);
   const [kerkohet, setKerkohet] = useState(false);
 
   async function perdorVendndodhjen() {
@@ -41,9 +41,7 @@ export default function ZgjedhesiVendndodhjes({ vlera, onNdrysho, onAdresa }: Pr
           ref={harta}
           style={StyleSheet.absoluteFill}
           initialRegion={{ latitude: vlera.lat, longitude: vlera.lng, ...ZMADHIMI }}
-          userInterfaceStyle={eshteErret ? "dark" : "light"}
           showsUserLocation
-          showsMyLocationButton={false}
           onRegionChangeComplete={async (r) => {
             const k = { lat: r.latitude, lng: r.longitude };
             onNdrysho(k);

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { rrugaMeEShkurter } from "../lib/navigimi";
+import { renditRruget } from "../lib/navigimi";
 import type { Koordinata } from "../lib/tipet";
 
 export type MenyraEUdhetimit = "makine" | "kembe";
@@ -48,7 +48,7 @@ async function pritRadhen() {
   if (kur > tani) await new Promise((vazhdo) => setTimeout(vazhdo, kur - tani));
 }
 
-async function merrRrugen(nga: Koordinata, deri: Koordinata, menyra: MenyraEUdhetimit): Promise<Rruga> {
+async function merrRrugen(nga: Koordinata, deri: Koordinata, menyra: MenyraEUdhetimit): Promise<Rruga[]> {
   const url = `${SERVERI}/${PROFILI[menyra]}/${nga.lng},${nga.lat};${deri.lng},${deri.lat}?alternatives=3&overview=full&geometries=geojson&steps=true`;
   await pritRadhen();
   const pergjigja = await fetch(url, { headers: { "User-Agent": "StudioBurimi/1.0" } });
@@ -62,15 +62,15 @@ async function merrRrugen(nga: Koordinata, deri: Koordinata, menyra: MenyraEUdhe
       legs?: { steps?: HapiOSRM[] }[];
     }[];
   };
-  // Serveri e rendit të parën më të shpejtën; klientit i tregohet më e shkurtra.
-  const rruga = rrugaMeEShkurter(trupi.routes ?? []);
-  if (trupi.code !== "Ok" || !rruga) throw new Error(`OSRM ${trupi.code}`);
-  return {
+  // Serveri e rendit të parën më të shpejtën; klientit i tregohet së pari më e shkurtra.
+  const rruget = renditRruget(trupi.routes ?? []);
+  if (trupi.code !== "Ok" || rruget.length === 0) throw new Error(`OSRM ${trupi.code}`);
+  return rruget.map((rruga) => ({
     koordinatat: rruga.geometry.coordinates.map(([lng, lat]) => ({ latitude: lat, longitude: lng })),
     distanca_m: rruga.distance,
     kohezgjatja_s: rruga.duration,
     hapat: lexoHapat(rruga.legs?.[0]?.steps ?? []),
-  };
+  }));
 }
 
 // Hapat pa njoftimet dhe pa hapat bosh në mes. Dalja nga rrethrrotullimi mbetet: mban emrin e
@@ -96,7 +96,8 @@ export function useRruga(nga: Koordinata | null, deri: Koordinata | null, menyra
   return useQuery({
     // E rrumbullakosur në ~10 m, që lëvizjet e vogla të GPS-it të mos e kërkojnë rrugën sërish.
     queryKey: [
-      "rruga",
+      // Emër i ri: telefoni ruan ende përgjigjet e vjetra "rruga", me vetëm një rrugë.
+      "rruget",
       menyra,
       nga && Math.round(nga.lat * 1e4),
       nga && Math.round(nga.lng * 1e4),

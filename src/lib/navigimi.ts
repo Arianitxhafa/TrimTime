@@ -95,9 +95,11 @@ export type Progresi = {
 // Pragu: kur manovra është më afër se kaq pas klientit, konsiderohet e kryer.
 const TOLERANCA_E_HAPIT_M = 8;
 // Brenda kësaj distance nga Studio, klienti ka arritur.
-export const PRAGU_I_MBERRITJES_M = 30;
+const PRAGU_I_MBERRITJES_M = 30;
+// Kaq metra para fundit të rrugës, rruga quhet e kryer.
+const FUNDI_I_RRUGES_M = 15;
 // Më larg se kaq nga vija, rruga rillogaritet.
-export const PRAGU_I_DEVIJIMIT_M = 50;
+const PRAGU_I_DEVIJIMIT_M = 50;
 
 export function progresi(r: RrugaEPergatitur, p: Pike, fundi: Pike): Progresi {
   const { koordinatat, kumulative, hapatNe_m } = r;
@@ -133,7 +135,10 @@ export function progresi(r: RrugaEPergatitur, p: Pike, fundi: Pike): Progresi {
     deriHapit_m: Math.max(0, (hapatNe_m[hapi] ?? gjatesia) - pozita),
     mbetur_m: mbetur,
     devijimi_m: Number.isFinite(devijimi) ? devijimi : 0,
-    iArritur: distanca(p, fundi) < PRAGU_I_MBERRITJES_M,
+    // Me makinë rruga mbaron te rruga më e afërt, jo te dera: edhe fundi i saj është mbërritje.
+    iArritur:
+      distanca(p, fundi) < PRAGU_I_MBERRITJES_M ||
+      (mbetur < FUNDI_I_RRUGES_M && devijimi < PRAGU_I_MBERRITJES_M),
   };
 }
 
@@ -145,12 +150,52 @@ export function rrumbullakoPerNavigim(metra: number): number {
   return Math.round(metra / 100) * 100;
 }
 
-// Nga rrugët që ofron serveri, ajo me më pak metra.
-export function rrugaMeEShkurter<T extends { distance: number }>(
-  rruget: T[],
-): T | undefined {
-  return rruget.reduce<T | undefined>(
-    (eMira, r) => (!eMira || r.distance < eMira.distance ? r : eMira),
-    undefined,
+// Rrugët e serverit nga më e shkurtra te më e gjata; klienti mund ta zgjedhë cilëndo.
+export function renditRruget<T extends { distance: number }>(rruget: T[]): T[] {
+  return [...rruget].sort((a, b) => a.distance - b.distance).slice(0, 3);
+}
+
+// Drejtimi nga a te b në gradë (0 = veri, 90 = lindje).
+export function drejtimiMes(a: Pike, b: Pike): number {
+  const dx =
+    (b.longitude - a.longitude) * Math.cos(a.latitude * SHKALLA);
+  const dy = b.latitude - a.latitude;
+  return (Math.atan2(dx, dy) / SHKALLA + 360) % 360;
+}
+
+// ── Cilësia e GPS-it ───────────────────────────────────────────────────────
+
+// `saktesia` është rrezja e gabimit në metra, siç e jep telefoni.
+export type PikaGPS = { lat: number; lng: number; saktesia: number | null };
+
+// Gjatë navigimit, leximet më të pasakta se kaq nuk e lëvizin klientin në hartë.
+export const SAKTESIA_MINIMALE_M = 60;
+
+const siPike = (p: PikaGPS): Pike => ({ latitude: p.lat, longitude: p.lng });
+
+// Leximi i parë i GPS-it është shpesh i pasaktë. Rruga niset sërish kur klienti ka lëvizur, ose kur
+// pika bëhet dukshëm më e saktë dhe del në një vend tjetër.
+export function duhetNisjeERe(nisja: PikaGPS | null, pika: PikaGPS): boolean {
+  if (!nisja) return true;
+  const larg = distanca(siPike(nisja), siPike(pika));
+  if (larg > 40) return true;
+  return (
+    larg > 10 &&
+    nisja.saktesia !== null &&
+    pika.saktesia !== null &&
+    pika.saktesia < nisja.saktesia / 2
+  );
+}
+
+// A ka dalë klienti nga rruga? Pasaktësia e GPS-it zbritet, dhe pa u larguar nga nisja s'ka çka të
+// rillogaritet: në oborr rruga më e afërt mund të jetë larg që në fillim.
+export function kaDaleNgaRruga(
+  devijimi_m: number,
+  nisja: PikaGPS,
+  pika: PikaGPS,
+): boolean {
+  return (
+    devijimi_m - (pika.saktesia ?? 0) / 2 > PRAGU_I_DEVIJIMIT_M &&
+    distanca(siPike(nisja), siPike(pika)) > 30
   );
 }

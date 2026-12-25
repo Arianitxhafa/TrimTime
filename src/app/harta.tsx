@@ -1,7 +1,8 @@
 import { useKeepAwake } from "expo-keep-awake";
 import { router } from "expo-router";
 import * as Speech from "expo-speech";
-import { useEffect, useMemo, useRef, useState } from "react";
+import * as WebBrowser from "expo-web-browser";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -10,13 +11,18 @@ import {
   Text,
   View,
 } from "react-native";
-import MapView, { Marker, Polyline } from "../components/HartaBaze";
+import MapView, {
+  Marker,
+  Polyline,
+  type HartaBaze,
+} from "../components/HartaBaze";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokali } from "../api/lokalet";
 import {
   useRruga,
   type HapiIRruges,
   type MenyraEUdhetimit,
+  type Rruga,
 } from "../api/udhezimet";
 import Butoni from "../components/Butoni";
 import Ikona, { ikonat, type EmriIkones } from "../components/Ikona";
@@ -25,19 +31,32 @@ import { useStilet, useTema } from "../context/TemaContext";
 import { useVendndodhjaIme } from "../hooks/useVendndodhjaIme";
 import { formatoDistancen, formatoKohezgjatjen } from "../lib/formatimi";
 import {
+  distanca,
+  drejtimiMes,
+  duhetNisjeERe,
+  kaDaleNgaRruga,
   pergatitRrugen,
-  PRAGU_I_DEVIJIMIT_M,
   progresi,
   rrumbullakoPerNavigim,
+  type PikaGPS,
 } from "../lib/navigimi";
 import { prekja } from "../lib/prekja";
 import { STUDIO_ID } from "../lib/studio";
-import type { Koordinata } from "../lib/tipet";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 
 const ZMADHIMI = { latitudeDelta: 0.006, longitudeDelta: 0.006 };
 // Rruga rillogaritet më shpesh se kaq vetëm nëse klienti del sërish nga rruga.
 const PUSHIMI_I_RILLOGARITJES_MS = 10_000;
+// Rruga është e kaltër, si te hartat që njohin të gjithë; e kuqja e markës mbetet për Studion.
+const VIJA = {
+  zgjedhur: "#4285F4",
+  ana: "#0B57D0",
+  tjeter: "#9DB2CE",
+  anaTjeter: "#6F86A6",
+  // Pjesa pa rrugë në hartë: nga klienti te rruga dhe nga rruga te dera e Studios.
+  lidhja: "#7A8794",
+};
+const RAPORTO_GABIM = "https://www.openstreetmap.org/fixthemap";
 
 // Përkthyesi i thjeshtuar për funksionet ndihmëse jashtë komponentit.
 type Perkthyesi = (
@@ -46,37 +65,52 @@ type Perkthyesi = (
 ) => string;
 
 // Harta e Studios, e gjitha brenda aplikacionit dhe pa panel poshtë:
-//  * pamja: harta e plotë (satelit) me gjilpërën e Studios dhe rrugën nga klienti; sipër shiriti me
-//    emrin dhe butoni "Nis", poshtë tij koha dhe distanca e rrugës më të shkurtër me makinë dhe në këmbë;
+//  * pamja: harta e plotë me gjilpërën e Studios dhe rrugën nga klienti; sipër shiriti me emrin dhe
+//    butoni "Nis", poshtë tij koha dhe distanca me makinë dhe në këmbë, dhe rrugët e tjera kur ka;
 //  * navigimi: harta ndjek klientin, baneri me kthesën e radhës, zëri, rillogaritja kur del nga rruga
 //    dhe mbërritja te Studio.
 export default function Harta() {
   const { t, i18n } = useTranslation();
   const perkthe = t as unknown as Perkthyesi;
-  const { ngjyrat, eshteErret } = useTema();
+  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
-  const harta = useRef<MapView>(null);
+  const harta = useRef<HartaBaze>(null);
   const studio = useLokali(STUDIO_ID).data ?? null;
 
   const [neNavigim, setNeNavigim] = useState(false);
-  const { pika, kursi, kaLeje, ePerafert, kerkoLeje, saktesoje } =
-    useVendndodhjaIme(neNavigim);
+  const {
+    pika,
+    kursi,
+    kaLeje,
+    problemi,
+    ePerafert,
+    gpsIDobet,
+    kerkoLeje,
+    saktesoje,
+  } = useVendndodhjaIme(neNavigim);
   const [menyra, setMenyra] = useState<MenyraEUdhetimit>("makine");
-  // Harta hapet gjithmonë në satelit (me emrat e rrugëve); butoni i shtresave kalon te harta e zakonshme.
-  const [satelit, setSatelit] = useState(true);
+  // Cila nga rrugët e gjetura është zgjedhur; e para është më e shkurtra.
+  const [zgjedhja, setZgjedhja] = useState(0);
+  // Harta e çelët ose e errët ndjek temën; butoni i shtresave kalon te sateliti.
+  const [satelit, setSatelit] = useState(false);
   // Ora për "mbërrin në" gjatë navigimit, e rifreskuar çdo 30 sekonda.
   const [oraENavigimit, setOraENavigimit] = useState(() => Date.now());
 
-  // Gjatë navigimit rruga niset nga pika e nisjes (ose e rillogaritjes), jo nga çdo lëvizje.
-  const [nisja, setNisja] = useState<Koordinata | null>(null);
+  // Rruga niset nga kjo pikë, jo nga çdo lëvizje. Para navigimit ndjek GPS-in kur ai saktësohet ose
+  // kur klienti largohet; gjatë navigimit ndryshon vetëm te rillogaritja.
+  const [nisja, setNisja] = useState<PikaGPS | null>(null);
+  if (!neNavigim && kaLeje && duhetNisjeERe(nisja, pika)) {
+    setNisja(pika);
+    setZgjedhja(0);
+  }
   const kohaERillogaritjes = useRef(0);
   const [ndiq, setNdiq] = useState(true);
   const [zeri, setZeri] = useState(true);
   const [kaZe, setKaZe] = useState(false);
 
   const deri = studio ? { lat: studio.lat, lng: studio.lng } : null;
-  const origjina = neNavigim ? nisja : kaLeje ? pika : null;
+  const origjina = neNavigim || kaLeje ? nisja : null;
   // Të dyja llogariten që klienti t'i krahasojë; gjatë navigimit vetëm ajo e zgjedhura.
   const rrugaMakine = useRruga(
     neNavigim && menyra !== "makine" ? null : origjina,
@@ -89,18 +123,21 @@ export default function Harta() {
     "kembe",
   );
   const rruga = menyra === "makine" ? rrugaMakine : rrugaKembe;
-  const rrugaNeHarte = origjina ? rruga.data : undefined;
+  const rruget = rruga.data ?? [];
+  const nrIZgjedhur = Math.min(zgjedhja, Math.max(0, rruget.length - 1));
+  const eZgjedhura: Rruga | undefined = rruget[nrIZgjedhur];
+  const rrugaNeHarte = origjina ? eZgjedhura : undefined;
 
   // Progresi i navigimit: hapi i radhës, sa mbetet, a ka dalë nga rruga, a ka arritur.
   const ePergatitur = useMemo(
     () =>
-      neNavigim && rruga.data
+      neNavigim && eZgjedhura
         ? pergatitRrugen(
-            rruga.data.koordinatat,
-            rruga.data.hapat.map((h) => h.vendi),
+            eZgjedhura.koordinatat,
+            eZgjedhura.hapat.map((h) => h.vendi),
           )
         : null,
-    [neNavigim, rruga.data],
+    [neNavigim, eZgjedhura],
   );
   const pikaIme = { latitude: pika.lat, longitude: pika.lng };
   const pikaEStudios = studio
@@ -111,20 +148,38 @@ export default function Harta() {
       ? progresi(ePergatitur, pikaIme, pikaEStudios)
       : null;
   const hapiIRadhes =
-    prog && rruga.data ? rruga.data.hapat[prog.hapi] : undefined;
+    prog && eZgjedhura ? eZgjedhura.hapat[prog.hapi] : undefined;
   const hapiPastaj =
-    prog && rruga.data ? rruga.data.hapat[prog.hapi + 1] : undefined;
+    prog && eZgjedhura ? eZgjedhura.hapat[prog.hapi + 1] : undefined;
   const iArritur = prog?.iArritur ?? false;
   const jashteRruges =
-    neNavigim && !iArritur && (prog?.devijimi_m ?? 0) > PRAGU_I_DEVIJIMIT_M;
+    neNavigim &&
+    !iArritur &&
+    prog !== null &&
+    nisja !== null &&
+    kaDaleNgaRruga(prog.devijimi_m, nisja, pika);
+  const poRillogaritet = jashteRruges || (neNavigim && rruga.isPlaceholderData);
+  // Shigjeta dhe kamera: drejtimi i lëvizjes, ose i rrugës derisa klienti të niset.
+  const fillimi = eZgjedhura?.koordinatat;
+  const drejtimi =
+    kursi ??
+    (fillimi && fillimi.length > 1 ? drejtimiMes(fillimi[0], fillimi[1]) : 0);
 
   // Rillogaritja: kur klienti del nga rruga, rruga e re niset nga aty ku është.
   useEffect(() => {
     if (!jashteRruges || rruga.isFetching) return;
-    if (Date.now() - kohaERillogaritjes.current < PUSHIMI_I_RILLOGARITJES_MS)
-      return;
-    kohaERillogaritjes.current = Date.now();
-    setNisja(pika);
+    // Pritja mbaron vetë, edhe kur klienti ka ndaluar dhe GPS-i s'jep më lëvizje.
+    const pritja =
+      kohaERillogaritjes.current + PUSHIMI_I_RILLOGARITJES_MS - Date.now();
+    const k = setTimeout(
+      () => {
+        kohaERillogaritjes.current = Date.now();
+        setNisja(pika);
+        setZgjedhja(0);
+      },
+      Math.max(0, pritja),
+    );
+    return () => clearTimeout(k);
   }, [jashteRruges, rruga.isFetching, pika]);
 
   useEffect(() => {
@@ -182,29 +237,27 @@ export default function Harta() {
   // Kamera: Studio në fillim, e gjithë rruga kur vjen ose ndryshon mënyra; te navigimi ndjek klientin.
   // Pas kësaj harta mbetet aty ku e lë klienti.
   const kamera = useRef<string | null>(null);
-  const drejtimiIFundit = useRef(0);
   useEffect(() => {
     if (!studio) return;
     if (neNavigim) {
       if (!ndiq) return;
-      if (kursi != null) drejtimiIFundit.current = kursi;
       kamera.current = "navigim";
       harta.current?.animateCamera(
         {
           center: { latitude: pika.lat, longitude: pika.lng },
-          heading: drejtimiIFundit.current,
+          heading: drejtimi,
           pitch: 55,
-          altitude: 450,
           zoom: 17.5,
         },
         { duration: 700 },
       );
       return;
     }
-    const celesi = rrugaNeHarte ? `rruga-${menyra}` : "studio";
+    const celesi = rrugaNeHarte ? `rruga-${menyra}-${nrIZgjedhur}` : "studio";
     if (kamera.current === celesi) return;
-    kamera.current = celesi;
     const k = setTimeout(() => {
+      // Shënohet vetëm kur lëvizja bëhet vërtet: një lexim i GPS-it në mes e anulon këtë pritje.
+      kamera.current = celesi;
       if (rrugaNeHarte) {
         harta.current?.fitToCoordinates(
           [
@@ -213,7 +266,7 @@ export default function Harta() {
           ],
           {
             edgePadding: {
-              top: insets.top + 170,
+              top: insets.top + 215,
               right: 70,
               bottom: insets.bottom + 60,
               left: 50,
@@ -227,7 +280,6 @@ export default function Harta() {
             center: { latitude: studio.lat, longitude: studio.lng },
             heading: 0,
             pitch: 0,
-            altitude: 900,
             zoom: 16.5,
           },
           { duration: 400 },
@@ -239,21 +291,50 @@ export default function Harta() {
     neNavigim,
     ndiq,
     pika,
-    kursi,
+    drejtimi,
     rrugaNeHarte,
     studio,
     menyra,
+    nrIZgjedhur,
     insets.top,
     insets.bottom,
   ]);
 
+  // Vija me pika aty ku harta s'ka rrugë: nga klienti te fillimi i rrugës dhe nga fundi te Studio.
+  const lidhjet = useMemo(() => {
+    const k = rrugaNeHarte?.koordinatat;
+    if (!k?.length || !studio) return [];
+    const dera = { latitude: studio.lat, longitude: studio.lng };
+    const skajet = [[k[k.length - 1], dera]];
+    if (nisja)
+      skajet.push([{ latitude: nisja.lat, longitude: nisja.lng }, k[0]]);
+    return skajet.filter(([x, y]) => distanca(x, y) > 8);
+  }, [rrugaNeHarte, studio, nisja]);
+
+  function zgjidhRrugen(i: number) {
+    prekja.zgjedhje();
+    setZgjedhja(i);
+  }
+
+  // Emri i rrugës për klientin: më e shkurtra, më e shpejta ose vetëm numri.
+  const meEShpejta = rruget.reduce(
+    (m, r, i) => (r.kohezgjatja_s < rruget[m].kohezgjatja_s ? i : m),
+    0,
+  );
+  const emriIRruges = (i: number) =>
+    i === 0
+      ? t("harta.rrugaShkurter")
+      : i === meEShpejta
+        ? t("harta.rrugaShpejte")
+        : t("harta.rrugaTjeter", { nr: i + 1 });
+
   function shfaqGjitheRrugen() {
-    if (!rruga.data || !studio) return;
+    if (!eZgjedhura || !studio) return;
     prekja.lehte();
     setNdiq(false);
     harta.current?.fitToCoordinates(
       [
-        ...rruga.data.koordinatat,
+        ...eZgjedhura.koordinatat,
         { latitude: studio.lat, longitude: studio.lng },
       ],
       {
@@ -284,7 +365,6 @@ export default function Harta() {
         center: { latitude: ku.lat, longitude: ku.lng },
         heading: 0,
         pitch: 0,
-        altitude: 800,
         zoom: 17,
       },
       { duration: 400 },
@@ -299,7 +379,8 @@ export default function Harta() {
     thenaAfer.current = null;
     thenaMberritja.current = false;
     kohaERillogaritjes.current = Date.now();
-    setNisja(ku);
+    // Me rrugën tashmë në hartë, navigimi niset pikërisht nga ajo që zgjodhi klienti.
+    if (!origjina) setNisja(ku);
     setNdiq(true);
     setOraENavigimit(Date.now());
     setNeNavigim(true);
@@ -325,8 +406,8 @@ export default function Harta() {
 
   // Koha që mbetet gjatë navigimit, me shpejtësinë mesatare të rrugës.
   const mbeturS =
-    prog && rruga.data && rruga.data.distanca_m > 0
-      ? (prog.mbetur_m * rruga.data.kohezgjatja_s) / rruga.data.distanca_m
+    prog && eZgjedhura && eZgjedhura.distanca_m > 0
+      ? (prog.mbetur_m * eZgjedhura.kohezgjatja_s) / eZgjedhura.distanca_m
       : null;
 
   return (
@@ -341,15 +422,14 @@ export default function Harta() {
           ...ZMADHIMI,
         }}
         mapType={satelit ? "hybrid" : "standard"}
-        userInterfaceStyle={eshteErret ? "dark" : "light"}
-        showsUserLocation={kaLeje === true}
-        showsMyLocationButton={false}
-        showsCompass={false}
-        showsBuildings
-        pitchEnabled
-        tintColor={ngjyrat.ari}
+        une={
+          kaLeje
+            ? { ...pikaIme, drejtimi: neNavigim ? drejtimi : null }
+            : null
+        }
         mapPadding={{
-          top: insets.top + 64,
+          // Gjatë navigimit klienti qëndron poshtë mesit, që të shihet rruga përpara.
+          top: insets.top + (neNavigim ? 260 : 64),
           right: 0,
           bottom: neNavigim ? 120 : insets.bottom,
           left: 0,
@@ -358,50 +438,57 @@ export default function Harta() {
           if (neNavigim && detajet?.isGesture) setNdiq(false);
         }}
       >
+        {!neNavigim && rrugaNeHarte
+          ? rruget.map((r, i) =>
+              i === nrIZgjedhur ? null : (
+                <Fragment key={`${menyra}-${i}`}>
+                  <Polyline
+                    coordinates={r.koordinatat}
+                    strokeColor={VIJA.anaTjeter}
+                    strokeWidth={9}
+                  />
+                  <Polyline
+                    coordinates={r.koordinatat}
+                    strokeColor={VIJA.tjeter}
+                    strokeWidth={6}
+                    rendi={1}
+                    onPress={() => zgjidhRrugen(i)}
+                  />
+                </Fragment>
+              ),
+            )
+          : null}
         {rrugaNeHarte ? (
           <>
-            {/* Kontur i bardhë poshtë vijës së artë, si rruga te Google Maps. */}
+            {/* Me makinë vijë e plotë me kontur; në këmbë pika të kaltra mbi të bardhë. */}
             <Polyline
               coordinates={rrugaNeHarte.koordinatat}
-              strokeColor="#FFFFFF"
+              strokeColor={menyra === "kembe" ? "#FFFFFF" : VIJA.ana}
               strokeWidth={neNavigim ? 14 : 10}
-              lineCap="round"
-              lineJoin="round"
+              rendi={2}
             />
             <Polyline
               coordinates={rrugaNeHarte.koordinatat}
-              strokeColor={ngjyrat.ari}
+              strokeColor={VIJA.zgjedhur}
               strokeWidth={neNavigim ? 9 : 6}
-              lineCap="round"
-              lineJoin="round"
-              lineDashPattern={menyra === "kembe" ? [2, 10] : undefined}
+              lineDashPattern={menyra === "kembe" ? [1, 10] : undefined}
+              rendi={3}
             />
-            {rrugaNeHarte.koordinatat.length > 0 ? (
+            {lidhjet.map((l, i) => (
               <Polyline
-                coordinates={[
-                  rrugaNeHarte.koordinatat[rrugaNeHarte.koordinatat.length - 1],
-                  { latitude: studio.lat, longitude: studio.lng },
-                ]}
-                strokeColor={ngjyrat.ari}
-                strokeWidth={4}
-                lineCap="round"
-                lineDashPattern={[2, 8]}
+                key={i}
+                coordinates={l}
+                strokeColor={VIJA.lidhja}
+                strokeWidth={5}
+                lineDashPattern={[1, 10]}
+                rendi={4}
               />
-            ) : null}
+            ))}
           </>
         ) : null}
         <Marker
           coordinate={{ latitude: studio.lat, longitude: studio.lng }}
-          anchor={{ x: 0.5, y: 1 }}
-          tracksViewChanges={false}
-        >
-          <View style={styles.shenjuesi}>
-            <View style={styles.gjilpera}>
-              <Ikona emri={ikonat.gershere} madhesia={18} ngjyra="#FFFFFF" />
-            </View>
-            <View style={styles.maja} />
-          </View>
-        </Marker>
+        />
       </MapView>
 
       {neNavigim ? (
@@ -426,7 +513,22 @@ export default function Harta() {
                   </Text>
                 </View>
               </View>
-            ) : jashteRruges || !hapiIRadhes || !prog ? (
+            ) : rruga.isError ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void rruga.refetch()}
+                style={styles.baneriKryesor}
+              >
+                <View style={styles.baneriTeksti}>
+                  <Text style={styles.baneriUdhezimi}>
+                    {t("harta.gabimRruga")}
+                  </Text>
+                  <Text style={styles.baneriNen}>
+                    {t("harta.provoPerseri")}
+                  </Text>
+                </View>
+              </Pressable>
+            ) : poRillogaritet || !hapiIRadhes || !prog ? (
               <View style={styles.baneriKryesor}>
                 <ActivityIndicator color={ngjyrat.mbiAri} />
                 <Text style={styles.baneriUdhezimi}>
@@ -534,6 +636,9 @@ export default function Harta() {
                       style={styles.ngarkimi}
                     />
                   )}
+                  {gpsIDobet ? (
+                    <Text style={styles.zbehte}>{t("harta.gpsIDobet")}</Text>
+                  ) : null}
                 </View>
                 <Butoni
                   titulli={t("harta.perfundo")}
@@ -582,16 +687,22 @@ export default function Harta() {
                     hitSlop={6}
                   >
                     <Text style={styles.nentitulli} numberOfLines={1}>
-                      {t("harta.lejoVendndodhjen")}
+                      {problemi === "gps"
+                        ? t("harta.gpsIFikur")
+                        : problemi === "sinjali"
+                          ? t("harta.paSinjal")
+                          : t("harta.lejoVendndodhjen")}
                     </Text>
                   </Pressable>
                 ) : rruga.isError ? (
                   <Text style={styles.nentitulli} numberOfLines={1}>
                     {t("harta.gabimRruga")}
                   </Text>
-                ) : rruga.data ? (
+                ) : eZgjedhura ? (
                   <Text style={styles.nentitulli} numberOfLines={1}>
-                    {t("harta.meEShkurtra")}
+                    {nrIZgjedhur === 0
+                      ? t("harta.meEShkurtra")
+                      : emriIRruges(nrIZgjedhur)}
                   </Text>
                 ) : (kaLeje ?? true) ? (
                   <ActivityIndicator
@@ -633,16 +744,18 @@ export default function Harta() {
                   ] as const
                 ).map(([m, r, ikona]) => {
                   const eZgjedhur = menyra === m;
+                  const e = eZgjedhur ? eZgjedhura : r.data?.[0];
                   const ngjyra = eZgjedhur ? ngjyrat.mbiAri : ngjyrat.teksti;
                   return (
                     <Pressable
                       key={m}
                       accessibilityRole="button"
-                      accessibilityLabel={`${t(`harta.${m}`)}${r.data ? `, ${formatoKohezgjatjen(Math.max(1, Math.round(r.data.kohezgjatja_s / 60)))}, ${formatoDistancen(r.data.distanca_m)}` : ""}`}
+                      accessibilityLabel={`${t(`harta.${m}`)}${e ? `, ${formatoKohezgjatjen(Math.max(1, Math.round(e.kohezgjatja_s / 60)))}, ${formatoDistancen(e.distanca_m)}` : ""}`}
                       accessibilityState={{ selected: eZgjedhur }}
                       onPress={() => {
                         prekja.zgjedhje();
                         setMenyra(m);
+                        if (!eZgjedhur) setZgjedhja(0);
                       }}
                       style={styles.menyraPrekja}
                     >
@@ -653,20 +766,20 @@ export default function Harta() {
                         ]}
                       >
                         <Ikona emri={ikona} madhesia={18} ngjyra={ngjyra} />
-                        {r.data ? (
+                        {e ? (
                           <View>
                             <Text style={[styles.menyraKoha, { color: ngjyra }]}>
                               {formatoKohezgjatjen(
                                 Math.max(
                                   1,
-                                  Math.round(r.data.kohezgjatja_s / 60),
+                                  Math.round(e.kohezgjatja_s / 60),
                                 ),
                               )}
                             </Text>
                             <Text
                               style={[styles.menyraDistanca, { color: ngjyra }]}
                             >
-                              {formatoDistancen(r.data.distanca_m)}
+                              {formatoDistancen(e.distanca_m)}
                             </Text>
                           </View>
                         ) : r.isError ? (
@@ -681,6 +794,36 @@ export default function Harta() {
                   );
                 })}
               </View>
+              {rruget.length > 1 ? (
+                <View style={styles.rruget}>
+                  {rruget.map((x, i) => (
+                    <Pressable
+                      key={i}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: i === nrIZgjedhur }}
+                      onPress={() => zgjidhRrugen(i)}
+                      hitSlop={4}
+                    >
+                      <SiperfaqjaNotuese
+                        style={[
+                          styles.rrugaTjeter,
+                          i === nrIZgjedhur && { borderColor: VIJA.zgjedhur },
+                        ]}
+                      >
+                        <Text style={styles.ePerafertTeksti}>
+                          {emriIRruges(i)}
+                        </Text>
+                        <Text style={styles.rrugaTjeterKoha}>
+                          {formatoKohezgjatjen(
+                            Math.max(1, Math.round(x.kohezgjatja_s / 60)),
+                          )}
+                          , {formatoDistancen(x.distanca_m)}
+                        </Text>
+                      </SiperfaqjaNotuese>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
               {ePerafert ? (
                 <Pressable
                   accessibilityRole="button"
@@ -714,12 +857,16 @@ export default function Harta() {
           </View>
 
           {rrugaNeHarte ? (
-            <Text
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={10}
+              onPress={() => void WebBrowser.openBrowserAsync(RAPORTO_GABIM)}
               style={[styles.atribuimi, { bottom: insets.bottom + 6 }]}
-              pointerEvents="none"
             >
-              {t("harta.atribuimiRruges")}
-            </Text>
+              <Text style={styles.atribuimiTeksti}>
+                {t("harta.atribuimiRruges")}
+              </Text>
+            </Pressable>
           ) : null}
         </>
       )}
@@ -846,35 +993,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    shenjuesi: {
-      alignItems: "center",
-    },
-    gjilpera: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      borderWidth: 3,
-      borderColor: "#FFFFFF",
-      backgroundColor: ngjyrat.ari,
-      alignItems: "center",
-      justifyContent: "center",
-      shadowColor: "#000",
-      shadowOpacity: 0.3,
-      shadowRadius: 4,
-      shadowOffset: { width: 0, height: 2 },
-      elevation: 4,
-    },
-    maja: {
-      width: 0,
-      height: 0,
-      marginTop: -2,
-      borderLeftWidth: 7,
-      borderRightWidth: 7,
-      borderTopWidth: 10,
-      borderLeftColor: "transparent",
-      borderRightColor: "transparent",
-      borderTopColor: "#FFFFFF",
-    },
     siper: {
       position: "absolute",
       left: hapesira.lg,
@@ -939,6 +1057,22 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontSize: 12,
       fontWeight: "600",
     },
+    rruget: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: hapesira.sm,
+    },
+    rrugaTjeter: {
+      paddingHorizontal: hapesira.md,
+      paddingVertical: 7,
+      borderRadius: 16,
+      borderWidth: 2,
+    },
+    rrugaTjeterKoha: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 12,
+      fontWeight: "600",
+    },
     ePerafert: {
       paddingHorizontal: hapesira.md,
       paddingVertical: 10,
@@ -983,15 +1117,16 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     atribuimi: {
       position: "absolute",
       right: hapesira.md,
-      color: "#FFFFFF",
-      fontSize: 10,
-      fontWeight: "600",
       // Sfond i errët, që shkrimi të mos përzihet me emrat e vendeve në hartë.
       backgroundColor: "rgba(0,0,0,0.65)",
       paddingHorizontal: 8,
       paddingVertical: 3,
       borderRadius: 9,
-      overflow: "hidden",
+    },
+    atribuimiTeksti: {
+      color: "#FFFFFF",
+      fontSize: 10,
+      fontWeight: "600",
     },
     baneri: {
       position: "absolute",

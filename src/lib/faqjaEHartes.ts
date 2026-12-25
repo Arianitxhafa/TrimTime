@@ -1,8 +1,13 @@
-// Faqja e hartës për Android (MapLibre GL me hartat e Esri), e hapur brenda një WebView nga
-// src/components/HartaBaze.android.tsx. Aplikacioni e drejton me window.harta.*
+// Faqja e hartës (MapLibre GL), e hapur brenda një WebView nga src/components/HartaBaze.tsx, njësoj në
+// iOS dhe Android. Aplikacioni e drejton me window.harta.*
+//
+// Harta e zakonshme vjen nga OpenFreeMap (pa çelës dhe pa pagesë) dhe ngjyroset këtu: e çelët me rrugë
+// kryesore të verdha dhe ndërtesa 3D, ose e errët sipas temës. Sateliti është i Esri. Kur OpenFreeMap
+// nuk përgjigjet, hapet harta e rrugëve e Esri.
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
+const STILI = "https://tiles.openfreemap.org/styles/liberty";
 
-export const FAQJA_E_HARTES = `<!DOCTYPE html>
+export const faqjaEHartes = (eErret: boolean) => `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -10,101 +15,207 @@ export const FAQJA_E_HARTES = `<!DOCTYPE html>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <style>
-html,body,#harta{margin:0;height:100%;background:transparent}
-.une{width:16px;height:16px;border-radius:50%;background:#1F6FEB;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
-.gjilpera{width:36px;height:46px}
-.burimi{position:absolute;left:6px;bottom:4px;font:600 9px sans-serif;color:#fff;text-shadow:0 0 3px #000;pointer-events:none}
+html,body,#harta{margin:0;height:100%;background:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.une{width:16px;height:16px;border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.shigjeta{width:46px;height:46px}
+.gjilpera{width:40px;height:51px}
+.burimi{position:absolute;left:6px;bottom:4px;font:600 9px sans-serif;padding:2px 5px;border-radius:6px;color:#3C4043;background:rgba(255,255,255,.75);pointer-events:none}
+.burimi.erret{color:#fff;background:rgba(0,0,0,.55)}
 </style>
 </head>
 <body>
-<div id="harta"></div><div class="burimi">Esri, Maxar, Earthstar Geographics</div>
+<div id="harta"></div><div class="burimi" id="burimi"></div>
 <script>
 (function () {
+  var NGJYRAT = {
+    celet: { sfondi: "#F5F6F7", uji: "#8FD9EE", parku: "#CDEFD5", zona: "#EEF0F5", ndertesa: "#E6E8EC", kufiri: "#D5D9E0",
+      n3d: "#D9DDE4", rruga: "#FFFFFF", anaERruges: "#BECAD8", kryesore: "#FBD977", anaKryesore: "#E9B949",
+      hekurudha: "#C4C7CC", emri: "#4A5568", halo: "#FFFFFF" },
+    erret: { sfondi: "#1D2430", uji: "#0F3B52", parku: "#1E3B33", zona: "#232B38", ndertesa: "#28303D", kufiri: "#323C4B",
+      n3d: "#36414F", rruga: "#3D495A", anaERruges: "#2A3341", kryesore: "#8A7440", anaKryesore: "#54482C",
+      hekurudha: "#465264", emri: "#C5CEDA", halo: "#1D2430" },
+    satelit: { emri: "#FFFFFF", halo: "rgba(0,0,0,.75)" }
+  };
+  var HIQEN = /natural_earth|area_pattern|hatching|transit_rail/;
+  var tema = "${eErret ? "erret" : "celet"}", lloji = "standard", rezerve = false, m = null, shtresat = [];
+
+  var dergo = function (x) { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(x)); };
+  var ll = function (p) { return [p.longitude, p.latitude]; };
+  var hapesira = { top: 0, right: 0, bottom: 0, left: 0 }, une = null, uneLloji = "", gjilpera = null, vijat = {}, nr = 0;
+
+  // Ngjyrat e një shtrese për temën dhe llojin e tanishëm.
+  function pamja(l) {
+    var c = NGJYRAT[lloji === "hybrid" ? "satelit" : tema], p = {}, i = l.id;
+    if (l.type === "symbol") {
+      if (l.layout && l.layout["text-field"] && i.indexOf("shield") < 0) {
+        p["text-color"] = c.emri; p["text-halo-color"] = c.halo; p["text-halo-width"] = 1.4;
+      }
+    } else if (lloji === "hybrid") return p;
+    else if (i === "background") p["background-color"] = c.sfondi;
+    else if (l.type === "fill-extrusion") { p["fill-extrusion-color"] = c.n3d; p["fill-extrusion-opacity"] = 0.85; }
+    else if (l.type === "fill") {
+      if (i === "water") p["fill-color"] = c.uji;
+      else if (/^park$|wood|grass|pitch|track|cemetery/.test(i)) p["fill-color"] = c.parku;
+      else if (i === "building") { p["fill-color"] = c.ndertesa; p["fill-outline-color"] = c.kufiri; }
+      else if (i === "landuse_residential") p["fill-color"] = c.sfondi;
+      else p["fill-color"] = c.zona;
+    } else if (l.type === "line") {
+      if (/waterway/.test(i)) p["line-color"] = c.uji;
+      else if (/casing/.test(i)) p["line-color"] = /motorway|trunk/.test(i) ? c.anaKryesore : c.anaERruges;
+      else if (/motorway|trunk/.test(i)) p["line-color"] = c.kryesore;
+      else if (/rail/.test(i)) p["line-color"] = c.hekurudha;
+      else if (/^(road|bridge|tunnel)_/.test(i)) p["line-color"] = c.rruga;
+      else if (i === "park_outline") p["line-opacity"] = 0;
+    }
+    return p;
+  }
+  function eDukshme(l) {
+    if (rezerve) return l.id === "rruget" || lloji === "hybrid";
+    if (l.id === "satelit") return lloji === "hybrid";
+    return lloji !== "hybrid" || l.type === "symbol";
+  }
+  function ngjyros() {
+    shtresat.forEach(function (l) {
+      m.setLayoutProperty(l.id, "visibility", eDukshme(l) ? "visible" : "none");
+      if (rezerve || l.id === "satelit") return;
+      var p = pamja(l);
+      for (var k in p) m.setPaintProperty(l.id, k, p[k]);
+    });
+    burimi();
+  }
+  function burimi() {
+    var e = document.getElementById("burimi"), esri = lloji === "hybrid" ? "Esri, Maxar, Earthstar Geographics" : "";
+    e.textContent = rezerve ? (esri || "Esri, OpenStreetMap contributors")
+      : (esri ? esri + " \\u00b7 " : "") + "OpenFreeMap \\u00a9 OpenMapTiles \\u00a9 OpenStreetMap";
+    e.className = "burimi" + (lloji === "hybrid" || tema === "erret" ? " erret" : "");
+    e.style.bottom = (hapesira.bottom + 28) + "px";
+  }
+
   var raster = function (s) {
     return { type: "raster", tileSize: 256, maxzoom: 18, tiles: ["${ESRI}/" + s + "/MapServer/tile/{z}/{y}/{x}"] };
   };
-  var shtresa = function (id) { return { id: id, type: "raster", source: id }; };
-  var m = new maplibregl.Map({
-    container: "harta", attributionControl: false, center: [20.8705625, 42.8874375], zoom: 15, maxZoom: 20,
-    style: {
-      version: 8,
-      sources: {
-        rruget: raster("World_Street_Map"),
-        satelit: raster("World_Imagery"),
-        emratRruget: raster("Reference/World_Transportation"),
-        emratVendet: raster("Reference/World_Boundaries_and_Places")
-      },
-      layers: ["rruget", "satelit", "emratRruget", "emratVendet"].map(shtresa)
-    }
-  });
-  var dergo = function (x) { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(x)); };
-  var ll = function (p) { return [p.longitude, p.latitude]; };
-  var hapesira = { top: 0, right: 0, bottom: 0, left: 0 }, une = null, gjilpera = null, vijat = {}, nr = 0;
+  function stiliRezerve() {
+    rezerve = true;
+    return { version: 8, sources: { rruget: raster("World_Street_Map"), satelit: raster("World_Imagery"),
+        emratRruget: raster("Reference/World_Transportation"), emratVendet: raster("Reference/World_Boundaries_and_Places") },
+      layers: ["rruget", "satelit", "emratRruget", "emratVendet"].map(function (id) { return { id: id, type: "raster", source: id }; }) };
+  }
+  function stiliKryesor(s) {
+    s.layers = s.layers.filter(function (l) { return !HIQEN.test(l.id); });
+    delete s.sources.ne2_shaded;
+    s.layers.forEach(function (l) {
+      l.paint = l.paint || {};
+      if (l.type === "fill") delete l.paint["fill-pattern"];
+      // Emrat shqip kur ekzistojnë ("Mitrovica e Veriut", jo "North Mitrovica").
+      if (l.layout && JSON.stringify(l.layout["text-field"] || "").indexOf("name_en") >= 0)
+        l.layout["text-field"] = ["coalesce", ["get", "name:sq"], ["get", "name:latin"], ["get", "name"]];
+      var p = pamja(l);
+      for (var k in p) l.paint[k] = p[k];
+    });
+    s.sources.satelit = raster("World_Imagery");
+    s.layers.splice(1, 0, { id: "satelit", type: "raster", source: "satelit", layout: { visibility: "none" } });
+    return s;
+  }
+  // Rruga vizatohet nën emrat e vendeve; ato me "rendi" më të madh mbi të tjerat.
+  function rendit() {
+    var emrat = null;
+    // Emri i parë pas shtresës së fundit të rrugëve dhe ndërtesave, që asnjë urë të mos e mbulojë vijën.
+    for (var i = shtresat.length - 1; !rezerve && i >= 0 && shtresat[i].type === "symbol"; i--) emrat = shtresat[i];
+    Object.keys(vijat).map(function (k) { return vijat[k]; })
+      .sort(function (a, b) { return a.rendi - b.rendi || a.nr - b.nr; })
+      .forEach(function (v) { m.moveLayer(v.id, emrat ? emrat.id : undefined); });
+  }
 
-  // Zona ruan gjerësinë gjeografike, si react-native-maps.
-  window.harta = {
-    kamera: function (k, koha) {
-      m.easeTo({ center: ll(k.center), bearing: k.heading || 0, pitch: k.pitch || 0,
-        zoom: k.zoom || m.getZoom(), padding: hapesira, duration: koha });
-    },
-    zona: function (z, koha) {
-      m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
-      m.fitBounds([[z.longitude - z.longitudeDelta / 2, z.latitude - z.latitudeDelta / 2],
-        [z.longitude + z.longitudeDelta / 2, z.latitude + z.latitudeDelta / 2]], { duration: koha });
-    },
-    perfshi: function (pikat, kufijte, meLevizje) {
-      if (!pikat.length) return;
-      var b = new maplibregl.LngLatBounds();
-      pikat.forEach(function (p) { b.extend(ll(p)); });
-      m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
-      m.fitBounds(b, { padding: kufijte || 40, bearing: 0, pitch: 0, maxZoom: 18, duration: meLevizje ? 500 : 0 });
-    },
-    lloji: function (l) {
-      ["satelit", "emratRruget", "emratVendet"].forEach(function (id) {
-        m.setLayoutProperty(id, "visibility", l === "hybrid" ? "visible" : "none");
-      });
-    },
-    hapesira: function (h) { hapesira = h; },
-    une: function (p) {
-      if (!une) {
-        var e = document.createElement("div"); e.className = "une";
-        une = new maplibregl.Marker({ element: e }).setLngLat(ll(p)).addTo(m);
-      } else une.setLngLat(ll(p));
-    },
-    gjilpera: function (p, ngjyra) {
-      if (gjilpera) gjilpera.remove();
-      var e = document.createElement("div"); e.className = "gjilpera";
-      e.innerHTML = '<svg width="36" height="46" viewBox="0 0 36 46"><path d="M18 45C18 45 34 28 34 17.5A16 16 0 1 0 2 17.5C2 28 18 45 18 45Z" stroke="#fff" stroke-width="3"/><circle cx="18" cy="17.5" r="6" fill="#fff"/></svg>';
-      e.querySelector("path").setAttribute("fill", ngjyra);
-      gjilpera = new maplibregl.Marker({ element: e, anchor: "bottom" }).setLngLat(ll(p)).addTo(m);
-    },
-    vija: function (celesi, pikat, ngjyra, trashesia, vizat) {
-      var te = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: pikat.map(ll) } };
-      var id = vijat[celesi];
-      if (!id) {
-        id = vijat[celesi] = "vija" + (++nr);
-        m.addSource(id, { type: "geojson", data: te });
-        m.addLayer({ id: id, type: "line", source: id, layout: { "line-cap": "round", "line-join": "round" } });
-      } else m.getSource(id).setData(te);
-      m.setPaintProperty(id, "line-color", ngjyra);
-      m.setPaintProperty(id, "line-width", trashesia);
-      m.setPaintProperty(id, "line-dasharray",
-        vizat ? vizat.map(function (v) { return v / trashesia; }) : undefined);
-    },
-    hiqVijen: function (celesi) {
-      var id = vijat[celesi];
-      if (!id) return;
-      delete vijat[celesi];
-      m.removeLayer(id); m.removeSource(id);
-    }
-  };
-  m.on("moveend", function (e) {
-    var b = m.getBounds(), c = m.getCenter();
-    dergo({ lloji: "zona", isGesture: !!e.originalEvent, zona: { latitude: c.lat, longitude: c.lng,
-      latitudeDelta: b.getNorth() - b.getSouth(), longitudeDelta: b.getEast() - b.getWest() } });
-  });
-  // "style.load" nuk pret pllakat e hartës: punon edhe me internet të ngadaltë.
-  m.once("style.load", function () { dergo({ lloji: "gati" }); });
+  function nis(stili) {
+    m = new maplibregl.Map({ container: "harta", attributionControl: false, center: [20.8706086, 42.8874874],
+      zoom: 15, maxZoom: 20, style: stili });
+    shtresat = stili.layers;
+    window.harta = {
+      kamera: function (k, koha) {
+        m.easeTo({ center: ll(k.center), bearing: k.heading || 0, pitch: k.pitch || 0,
+          zoom: k.zoom || m.getZoom(), padding: hapesira, duration: koha });
+      },
+      // Zona ruan gjerësinë gjeografike, si react-native-maps.
+      zona: function (z, koha) {
+        m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
+        m.fitBounds([[z.longitude - z.longitudeDelta / 2, z.latitude - z.latitudeDelta / 2],
+          [z.longitude + z.longitudeDelta / 2, z.latitude + z.latitudeDelta / 2]], { duration: koha });
+      },
+      perfshi: function (pikat, kufijte, meLevizje) {
+        if (!pikat.length) return;
+        var b = new maplibregl.LngLatBounds();
+        pikat.forEach(function (p) { b.extend(ll(p)); });
+        m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
+        m.fitBounds(b, { padding: kufijte || 40, bearing: 0, pitch: 0, maxZoom: 18, duration: meLevizje ? 500 : 0 });
+      },
+      lloji: function (l) { if (l !== lloji) { lloji = l; ngjyros(); } },
+      tema: function (te) { if (te !== tema) { tema = te; ngjyros(); } },
+      hapesira: function (h) { hapesira = h; burimi(); },
+      // Pika e kaltër; gjatë navigimit shigjetë që tregon drejtimin.
+      une: function (p, drejtimi) {
+        var l = drejtimi === null || drejtimi === undefined ? "une" : "shigjeta";
+        if (!une || uneLloji !== l) {
+          if (une) une.remove();
+          var e = document.createElement("div"); e.className = uneLloji = l;
+          if (l === "shigjeta") e.innerHTML = '<svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#fff" stroke="rgba(0,0,0,.18)"/><path d="M23 8L35 36L23 30L11 36Z" fill="#1A73E8"/></svg>';
+          une = new maplibregl.Marker({ element: e, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat(ll(p)).addTo(m);
+        } else une.setLngLat(ll(p));
+        une.setRotation(drejtimi || 0);
+      },
+      gjilpera: function (p, ngjyra) {
+        if (gjilpera) gjilpera.remove();
+        var e = document.createElement("div"); e.className = "gjilpera";
+        e.innerHTML = '<svg width="40" height="51" viewBox="0 0 36 46"><path d="M18 45C18 45 34 28 34 17.5A16 16 0 1 0 2 17.5C2 28 18 45 18 45Z" stroke="#fff" stroke-width="2"/><g transform="translate(9.6 9) scale(.7)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></g></svg>';
+        e.querySelector("path").setAttribute("fill", ngjyra);
+        gjilpera = new maplibregl.Marker({ element: e, anchor: "bottom" }).setLngLat(ll(p)).addTo(m);
+      },
+      vija: function (celesi, pikat, ngjyra, trashesia, vizat, rendi, prekshme) {
+        var te = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: pikat.map(ll) } };
+        var v = vijat[celesi];
+        if (!v) {
+          nr++;
+          v = vijat[celesi] = { id: "vija" + nr, nr: nr };
+          m.addSource(v.id, { type: "geojson", data: te });
+          m.addLayer({ id: v.id, type: "line", source: v.id, layout: { "line-cap": "round", "line-join": "round" } });
+        } else m.getSource(v.id).setData(te);
+        v.rendi = rendi; v.prekshme = prekshme;
+        m.setPaintProperty(v.id, "line-color", ngjyra);
+        m.setPaintProperty(v.id, "line-width", trashesia);
+        m.setPaintProperty(v.id, "line-dasharray",
+          vizat ? vizat.map(function (x) { return x / trashesia; }) : undefined);
+        rendit();
+      },
+      hiqVijen: function (celesi) {
+        var v = vijat[celesi];
+        if (!v) return;
+        delete vijat[celesi];
+        m.removeLayer(v.id); m.removeSource(v.id);
+      }
+    };
+    burimi();
+    m.on("moveend", function (e) {
+      var b = m.getBounds(), c = m.getCenter();
+      dergo({ lloji: "zona", isGesture: !!e.originalEvent, zona: { latitude: c.lat, longitude: c.lng,
+        latitudeDelta: b.getNorth() - b.getSouth(), longitudeDelta: b.getEast() - b.getWest() } });
+    });
+    m.on("click", function (e) {
+      var tePrekshme = Object.keys(vijat).filter(function (k) { return vijat[k].prekshme; });
+      if (!tePrekshme.length) return;
+      var x = e.point.x, y = e.point.y;
+      var f = m.queryRenderedFeatures([[x - 14, y - 14], [x + 14, y + 14]],
+        { layers: tePrekshme.map(function (k) { return vijat[k].id; }) })[0];
+      if (f) dergo({ lloji: "prekje", celesi: tePrekshme.filter(function (k) { return vijat[k].id === f.layer.id; })[0] });
+    });
+    // "style.load" nuk pret pllakat e hartës: punon edhe me internet të ngadaltë.
+    m.once("style.load", function () { dergo({ lloji: "gati" }); });
+  }
+
+  var ndalimi = new AbortController(), ora = setTimeout(function () { ndalimi.abort(); }, 6000);
+  fetch("${STILI}", { signal: ndalimi.signal })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(stiliKryesor)
+    .catch(stiliRezerve)
+    .then(function (s) { clearTimeout(ora); nis(s); });
 })();
 </script>
 </body>
