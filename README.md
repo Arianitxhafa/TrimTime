@@ -54,7 +54,7 @@ Të dyja pjesët janë në të njëjtin aplikacion. Pas hyrjes hapet pjesa që i
 | **Këshilltari i stilit** | Nga një selfie propozon tri qethje sipas formës së fytyrës, të lidhura me shërbimet e Studios. |
 | **Njoftimet** | Push dhe email kur termini konfirmohet, zhvendoset ose anulohet dhe kur porosia është gati. Kujtesa 24 orë dhe 2 orë para terminit. |
 | **Dyqani** | Produktet me kërkim, kategori dhe renditje, shporta dhe porositë. Merren dhe paguhen në Studio. |
-| **Harta** | Rruga deri te Studio me makinë ose në këmbë, me kohën, distancën dhe udhëzime me zë brenda aplikacionit. |
+| **Harta** | Rruga deri te Studio me makinë, në këmbë ose me biçikletë, me rrugë të tjera, listën e hapave, udhëzime me zë, 3D, satelit dhe kohën kur duhet nisur për termin, të gjitha brenda aplikacionit. |
 | **Vlerësimet** | Yje dhe koment pas vizitës, me përgjigje nga Studio. |
 
 ### Për stafin
