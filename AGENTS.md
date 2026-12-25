@@ -7,7 +7,7 @@ The app serves one barbershop only: **Studio Burimi**. (The repo and Expo slug a
 - The shop is one row in `lokalet`; its id is `STUDIO_ID` in `src/lib/studio.ts`. Don't add multi-shop features back (discovery, map of shops, shop creation).
 - **Client:** opens the Studio tab (services, prices, barbers, hours, reviews), books, cancels or reschedules, rates visits and earns loyalty rewards.
 - **Staff (owner / barber):** manages the shop, services, hours, staff, calendar, clients (CRM), promotions and analytics.
-- **Roles come from the database:** an account is staff when it is an active member of Studio Burimi in `anetaret_e_lokalit` (`useModiAktiv`). Everyone signs up as a client; barbers join the staff with the owner's invite code.
+- **Roles come from the database:** an account is staff when it is an active member of Studio Burimi in `anetaret_e_lokalit` (`useModiAktiv`). Everyone signs up as a client; barbers sign in or sign up through “Punon te Studio Burimi?”, which sends a request (`kerkesat_e_stafit`) that the owner accepts in Stafi.
 - **Payment happens at the shop;** cash only, and staff mark the appointment as paid (no card payments; the database still has the unused `karte` value). Online payments come later, because Stripe doesn't support businesses in Kosovo.
 
 ### Conventions

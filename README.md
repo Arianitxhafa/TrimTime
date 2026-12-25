@@ -69,7 +69,7 @@ Të dyja pjesët janë në të njëjtin aplikacion. Pas hyrjes hapet pjesa që i
 | **Analitika** | Të ardhurat dhe ecuria e punës sipas periudhës. |
 | **Dyqani** | Produktet, stoku dhe porositë, nga *e re* te *gati* dhe *e marrë*. |
 | **Studio** | Orari, shërbimet, çmimet, promocionet, karta e besnikërisë, portofoli, kodi QR dhe përgjigjet te vlerësimet. |
-| **Stafi** | Berberët bashkohen me kodin e ftesës së pronarit dhe secili mund të ketë orarin e vet. |
+| **Stafi** | Berberët hyjnë ose regjistrohen si staf, pronari i pranon me një prekje, dhe secili mund të ketë orarin e vet. |
 
 ### Në gjithë aplikacionin
 
