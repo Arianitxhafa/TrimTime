@@ -8,7 +8,6 @@
 // (te pronari, kur berberi s'ka email).
 // Funksioni kontrollon që termini/porosia është e klientit që e thërret, merr email-in e tij
 // (email-i i rikuperimit, ose email-i i llogarisë kur është i vërtetë) dhe e dërgon me Gmail.
-// Email-et shkruhen gjithmonë shqip, edhe kur aplikacioni është në anglisht.
 // Klienti pa email s'merr asgjë (berberi po). Dështimi i email-it nuk e prish rezervimin.
 //
 // Sekretet (Supabase → Edge Functions → Secrets): GMAIL_USER, GMAIL_APP_PASSWORD,
@@ -40,8 +39,11 @@ const MUAJT = [
   "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor",
 ];
 
-function data(iso: string) {
+function data(iso: string, gjuha: string) {
   const d = new Date(iso);
+  if (gjuha === "en") {
+    return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: ZONA }).format(d);
+  }
   // Dita sipas orës së Kosovës, si YYYY-MM-DD.
   const [viti, muaji, dita] = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(d).split("-").map(Number);
   return `${DITET[new Date(Date.UTC(viti, muaji - 1, dita)).getUTCDay()]}, ${dita} ${MUAJT[muaji - 1]}`;
@@ -81,8 +83,10 @@ Deno.serve(async (kerkesa) => {
   const { data: rikuperimi } = await db.from("rikuperimi").select("email").eq("perdoruesi_id", user.id).maybeSingle();
   const email = rikuperimi?.email ?? (user.email && !user.email.endsWith(DOMENI_I_TELEFONIT) ? user.email : null);
 
-  const { data: profili } = await db.from("profilet").select("emri").eq("id", user.id).maybeSingle();
+  const { data: profili } = await db.from("profilet").select("emri, gjuha").eq("id", user.id).maybeSingle();
+  const gjuha = profili?.gjuha === "en" ? "en" : "sq";
   const emri = (profili?.emri ?? "").split(" ")[0];
+  const en = gjuha === "en";
 
   let subjekti = "";
   let rreshtat: string[] = [];
@@ -93,8 +97,25 @@ Deno.serve(async (kerkesa) => {
     if (!email) return pergjigju({ ok: true, derguar: false });
     // Vetëm për llogari të sapokrijuara, që thirrja të mos përdoret për të dërguar emaile pa fund.
     if (Date.now() - new Date(user.created_at).getTime() > 15 * 60 * 1000) return pergjigju({ ok: true, derguar: false });
-    subjekti = "Mirë se erdhe në Studio Burimi";
-    rreshtat = [
+    subjekti = en ? "Welcome to Studio Burimi" : "Mirë se erdhe në Studio Burimi";
+    rreshtat = en
+      ? [
+          `Hi ${emri},`,
+          "",
+          "Your Studio Burimi account was created successfully.",
+          "",
+          "In the app you can now:",
+          "· book with your favourite barber in a few taps",
+          "· cancel or change a booking under My bookings",
+          "· order products and pick them up at the studio",
+          "· collect visits and earn rewards",
+          "",
+          `You sign in with this email: ${email}`,
+          "",
+          "See you at the studio!",
+          "Studio Burimi",
+        ]
+      : [
           `Përshëndetje ${emri},`,
           "",
           "Llogaria jote në Studio Burimi u krijua me sukses.",
@@ -130,43 +151,54 @@ Deno.serve(async (kerkesa) => {
     const lista = terminet ?? [];
     const { data: sherbimet } = await db
       .from("sherbimet")
-      .select("id, emri")
+      .select("id, emri, emri_en")
       .in("id", lista.map((x) => x.sherbimi_id).filter(Boolean));
     const { data: berberi } = await db.from("profilet").select("emri").eq("id", termini.berberi_id).maybeSingle();
     const { data: lokali } = await db.from("lokalet").select("emri, adresa, qyteti, telefoni").eq("id", termini.lokali_id).maybeSingle();
 
     const fillimi = lista[0]?.fillon_me;
     const totali = lista.reduce((s, x) => s + (x.cmimi_centa ?? 0), 0);
+    // Në anglisht emri anglisht i shërbimit, kur stafi e ka plotësuar.
     const emratESherbimeve = lista.map((x) => {
       const s = sherbimet?.find((y) => y.id === x.sherbimi_id);
-      return s?.emri || "—";
+      return (en && s?.emri_en) || s?.emri || "—";
     });
 
     // Termini në pritje nuk paraqitet si i konfirmuar: Studio e konfirmon më vonë.
     const nePritje = termini.statusi === "ne_pritje";
     const studio = lokali?.emri ?? "Studio Burimi";
     subjekti = nePritje
-      ? `Kërkesa për termin u dërgua: ${data(fillimi)} në ${ora(fillimi)}`
-      : `Termini u konfirmua: ${data(fillimi)} në ${ora(fillimi)}`;
+      ? en
+        ? `Booking request sent: ${data(fillimi, gjuha)} at ${ora(fillimi)}`
+        : `Kërkesa për termin u dërgua: ${data(fillimi, gjuha)} në ${ora(fillimi)}`
+      : en
+        ? `Booking confirmed: ${data(fillimi, gjuha)} at ${ora(fillimi)}`
+        : `Termini u konfirmua: ${data(fillimi, gjuha)} në ${ora(fillimi)}`;
     rreshtat = [
-      `Përshëndetje ${emri},`,
+      en ? `Hi ${emri},` : `Përshëndetje ${emri},`,
       "",
       nePritje
-        ? `Kërkesa jote për termin te ${studio} u dërgua. Ende nuk është e konfirmuar: kur ${studio} ta pranojë, e sheh si të konfirmuar në aplikacion.`
-        : `Termini yt te ${studio} është i konfirmuar.`,
+        ? en
+          ? `Your booking request at ${studio} was sent. It isn't confirmed yet: you'll see it as Confirmed in the app once ${studio} accepts it.`
+          : `Kërkesa jote për termin te ${studio} u dërgua. Ende nuk është e konfirmuar: kur ${studio} ta pranojë, e sheh si të konfirmuar në aplikacion.`
+        : en
+          ? `Your booking at ${studio} is confirmed.`
+          : `Termini yt te ${studio} është i konfirmuar.`,
       "",
-      `Data: ${data(fillimi)}`,
-      `Ora: ${ora(fillimi)}–${ora(lista[lista.length - 1].mbaron_me)}`,
-      `Berberi: ${berberi?.emri ?? "—"}`,
-      `Shërbimet: ${emratESherbimeve.join(", ")}`,
-      `Totali: ${euro(totali)} (paguhet në Studio)`,
+      `${en ? "Date" : "Data"}: ${data(fillimi, gjuha)}`,
+      `${en ? "Time" : "Ora"}: ${ora(fillimi)}–${ora(lista[lista.length - 1].mbaron_me)}`,
+      `${en ? "Barber" : "Berberi"}: ${berberi?.emri ?? "—"}`,
+      `${en ? "Services" : "Shërbimet"}: ${emratESherbimeve.join(", ")}`,
+      `${en ? "Total" : "Totali"}: ${euro(totali)} (${en ? "paid at the studio" : "paguhet në Studio"})`,
       "",
-      `${lokali?.adresa ?? ""}, ${lokali?.qyteti ?? ""}${lokali?.telefoni ? ` · ${lokali.telefoni}` : ""}`,
+      `${lokali?.adresa ?? ""}, ${en ? (lokali?.qyteti ?? "").replace(/ë(?=\s*$)/, "a") : (lokali?.qyteti ?? "")}${lokali?.telefoni ? ` · ${lokali.telefoni}` : ""}`,
       "",
-      "Mund ta anulosh ose ndryshosh në aplikacion, te Terminet e mia.",
+      en
+        ? "You can cancel or change it in the app under My bookings."
+        : "Mund ta anulosh ose ndryshosh në aplikacion, te Terminet e mia.",
     ];
 
-    // Berberi merr email për kërkesën e re, që ta konfirmojë. Me emrin e klientit.
+    // Berberi merr email për kërkesën e re, që ta konfirmojë. Në gjuhën e tij, me emrin e klientit.
     // Vetëm për termine të sapokrijuara, që thirrja të mos përdoret për t'i dërguar emaile pa fund.
     const iRi = Date.now() - new Date(termini.krijuar_me).getTime() < 15 * 60 * 1000;
     if (nePritje && iRi && termini.berberi_id) {
@@ -190,31 +222,41 @@ Deno.serve(async (kerkesa) => {
         }
       }
       const pertePronarin = marresi !== termini.berberi_id;
-      const { data: pb } = await db.from("profilet").select("emri").eq("id", marresi).maybeSingle();
-      const klienti = termini.emri_klientit || profili?.emri || "Një klient";
+      const { data: pb } = await db.from("profilet").select("emri, gjuha").eq("id", marresi).maybeSingle();
+      const enB = pb?.gjuha === "en";
+      const gjB = enB ? "en" : "sq";
+      const klienti = termini.emri_klientit || profili?.emri || (enB ? "A client" : "Një klient");
       if (emailIBerberit) {
         perBerberin = {
           email: emailIBerberit,
-          subjekti: `Kërkesë e re për termin: ${data(fillimi)} në ${ora(fillimi)}`,
+          subjekti: enB
+            ? `New booking request: ${data(fillimi, gjB)} at ${ora(fillimi)}`
+            : `Kërkesë e re për termin: ${data(fillimi, gjB)} në ${ora(fillimi)}`,
           rreshtat: [
-            `Përshëndetje ${(pb?.emri ?? "").split(" ")[0]},`,
+            enB ? `Hi ${(pb?.emri ?? "").split(" ")[0]},` : `Përshëndetje ${(pb?.emri ?? "").split(" ")[0]},`,
             "",
             pertePronarin
-              ? `${klienti} dërgoi një kërkesë për termin te ${berberi?.emri ?? "një berber"}.`
-              : `${klienti} dërgoi një kërkesë për termin te ti.`,
+              ? enB
+                ? `${klienti} sent a booking request with ${berberi?.emri ?? "a barber"}.`
+                : `${klienti} dërgoi një kërkesë për termin te ${berberi?.emri ?? "një berber"}.`
+              : enB
+                ? `${klienti} sent a booking request with you.`
+                : `${klienti} dërgoi një kërkesë për termin te ti.`,
             "",
-            `Data: ${data(fillimi)}`,
-            `Ora: ${ora(fillimi)}–${ora(lista[lista.length - 1].mbaron_me)}`,
-            `Shërbimet: ${lista
+            `${enB ? "Date" : "Data"}: ${data(fillimi, gjB)}`,
+            `${enB ? "Time" : "Ora"}: ${ora(fillimi)}–${ora(lista[lista.length - 1].mbaron_me)}`,
+            `${enB ? "Services" : "Shërbimet"}: ${lista
               .map((x) => {
                 const s = sherbimet?.find((y) => y.id === x.sherbimi_id);
-                return s?.emri || "—";
+                return (enB && s?.emri_en) || s?.emri || "—";
               })
               .join(", ")}`,
-            ...(termini.telefoni_klientit ? [`Telefoni: ${termini.telefoni_klientit}`] : []),
-            ...(termini.shenime ? [`Shënim: ${termini.shenime}`] : []),
+            ...(termini.telefoni_klientit ? [`${enB ? "Phone" : "Telefoni"}: ${termini.telefoni_klientit}`] : []),
+            ...(termini.shenime ? [`${enB ? "Note" : "Shënim"}: ${termini.shenime}`] : []),
             "",
-            "Hap aplikacionin (Sot) për ta konfirmuar ose refuzuar. Klienti pret përgjigjen tënde.",
+            enB
+              ? "Open the app (Today) to confirm or decline it. The client waits for your answer."
+              : "Hap aplikacionin (Sot) për ta konfirmuar ose refuzuar. Klienti pret përgjigjen tënde.",
           ],
         };
       }
@@ -222,31 +264,43 @@ Deno.serve(async (kerkesa) => {
   } else {
     const { data: porosia } = await db
       .from("porosite")
-      .select("id, totali_centa, shenime, porosite_artikujt(emri, cmimi_centa, sasia)")
+      .select("id, totali_centa, shenime, porosite_artikujt(emri, cmimi_centa, sasia, produkti_id)")
       .eq("id", id)
       .eq("klienti_id", user.id)
       .maybeSingle();
     if (!porosia) return pergjigju({ ok: false }, 404);
     if (!email) return pergjigju({ ok: true, derguar: false });
     const numri = `#${porosia.id.slice(0, 6).toUpperCase()}`;
-    subjekti = `Porosia ${numri} u pranua`;
+    subjekti = en ? `Order ${numri} received` : `Porosia ${numri} u pranua`;
+    // Artikujt ruajnë emrin shqip të produktit; në anglisht merret emri anglisht nga produktet.
     const artikujt = (porosia.porosite_artikujt ?? []) as {
       emri: string;
       cmimi_centa: number;
       sasia: number;
+      produkti_id: string | null;
     }[];
+    const emratEn = new Map<string, string>();
+    if (en) {
+      const { data: produktet } = await db
+        .from("produktet")
+        .select("id, emri_en")
+        .in("id", artikujt.map((a) => a.produkti_id).filter(Boolean));
+      for (const p of produktet ?? []) if (p.emri_en) emratEn.set(p.id, p.emri_en);
+    }
     rreshtat = [
-      `Përshëndetje ${emri},`,
+      en ? `Hi ${emri},` : `Përshëndetje ${emri},`,
       "",
-      `Porosia jote ${numri} te Studio Burimi u dërgua me sukses.`,
+      en ? `Your order ${numri} at Studio Burimi was sent successfully.` : `Porosia jote ${numri} te Studio Burimi u dërgua me sukses.`,
       "",
       ...artikujt.map(
         (a) =>
-          `${a.sasia} × ${a.emri} — ${euro(a.cmimi_centa * a.sasia)}`,
+          `${a.sasia} × ${(a.produkti_id && emratEn.get(a.produkti_id)) || a.emri} — ${euro(a.cmimi_centa * a.sasia)}`,
       ),
-      `Totali: ${euro(porosia.totali_centa)}`,
+      `${en ? "Total" : "Totali"}: ${euro(porosia.totali_centa)}`,
       "",
-      "Merre dhe paguaje në Studio. Kur të jetë gati, e sheh te Porositë e mia.",
+      en
+        ? "Pick it up and pay at the studio. We'll show it as Ready in the app."
+        : "Merre dhe paguaje në Studio. Kur të jetë gati, e sheh te Porositë e mia.",
     ];
   }
 
