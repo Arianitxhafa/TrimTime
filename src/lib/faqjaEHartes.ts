@@ -1,19 +1,19 @@
 // Faqja e hartës (MapLibre GL), e hapur brenda një WebView nga src/components/HartaBaze.tsx, njësoj në
 // iOS dhe Android. Aplikacioni e drejton me window.harta.*
 //
-// Harta e zakonshme vjen nga OpenFreeMap (pa çelës dhe pa pagesë) dhe ngjyroset këtu: e çelët me rrugë
-// kryesore të verdha dhe ndërtesa 3D, ose e errët sipas temës. Sateliti është i Esri. Kur OpenFreeMap
-// nuk përgjigjet, hapet harta e rrugëve e Esri.
+// Mitrovica me rrethinë vjen nga paketa e ruajtur në aplikacion (src/lib/paketaEHartes.ts), pa internet.
+// Jashtë saj harta vjen nga OpenFreeMap (pa çelës dhe pa pagesë). Ngjyroset këtu: e çelët me rrugë
+// kryesore të verdha dhe ndërtesa 3D, ose e errët sipas temës. Sateliti është i Esri. Pa paketën dhe pa
+// OpenFreeMap, hapet harta e rrugëve e Esri.
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
-const STILI = "https://tiles.openfreemap.org/styles/liberty";
+const OFM = "https://tiles.openfreemap.org";
+const MAPLIBRE = "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl";
 
-export const faqjaEHartes = (eErret: boolean) => `<!DOCTYPE html>
+export const faqjaEHartes = (eErret: boolean, paketa: string | null) => `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <style>
 html,body,#harta{margin:0;height:100%;background:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .une{width:16px;height:16px;border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
@@ -25,6 +25,7 @@ html,body,#harta{margin:0;height:100%;background:transparent;-webkit-user-select
 </head>
 <body>
 <div id="harta"></div><div class="burimi" id="burimi"></div>
+<script type="text/plain" id="paketa">${paketa ?? ""}</script>
 <script>
 (function () {
   var NGJYRAT = {
@@ -210,12 +211,73 @@ html,body,#harta{margin:0;height:100%;background:transparent;-webkit-user-select
     m.once("style.load", function () { dergo({ lloji: "gati" }); });
   }
 
-  var ndalimi = new AbortController(), ora = setTimeout(function () { ndalimi.abort(); }, 6000);
-  fetch("${STILI}", { signal: ndalimi.signal })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(stiliKryesor)
-    .catch(stiliRezerve)
-    .then(function (s) { clearTimeout(ora); nis(s); });
+  function merr(adresa, sinjali) {
+    return fetch(adresa, { signal: sinjali }).then(function (r) { if (!r.ok) throw new Error(r.status); return r; });
+  }
+  function shto(lloji, vetite) {
+    return new Promise(function (po, jo) {
+      var e = document.createElement(lloji);
+      for (var k in vetite) e[k] = vetite[k];
+      e.onload = po; e.onerror = jo;
+      document.head.appendChild(e);
+    });
+  }
+
+  // Hap paketën e ruajtur; kthen funksionin që jep një skedar sipas emrit.
+  function hapPaketen() {
+    var e = document.getElementById("paketa"), b64 = e.textContent;
+    e.remove();
+    if (!b64 || !window.DecompressionStream) return Promise.reject(new Error("pa paketë"));
+    var s = atob(b64), b = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer().then(function (h) {
+      var n = new DataView(h).getUint32(0, true), indeksi = JSON.parse(new TextDecoder().decode(new Uint8Array(h, 4, n)));
+      return function (emri) {
+        var v = indeksi[emri];
+        return v && h.slice(4 + n + v[0], 4 + n + v[0] + v[1]);
+      };
+    });
+  }
+
+  // Adresat "paketa://" lexohen nga aplikacioni; ç'mungon aty (qytetet e tjera) kërkohet te OpenFreeMap.
+  var adresaEPllakave = null;
+  function pllakaNgaInterneti(emri, sinjali) {
+    adresaEPllakave = adresaEPllakave || merr("${OFM}/planet").then(function (r) { return r.json(); })
+      .then(function (j) { return j.tiles[0]; });
+    adresaEPllakave.catch(function () { adresaEPllakave = null; });
+    var p = emri.split("/");
+    return adresaEPllakave.then(function (a) {
+      return merr(a.replace("{z}", p[1]).replace("{x}", p[2]).replace("{y}", p[3]), sinjali);
+    });
+  }
+  function stiliNgaPaketa(skedari) {
+    var teksti = function (emri) { return new TextDecoder().decode(skedari(emri)); };
+    shto("style", { textContent: teksti("maplibre.css") });
+    shto("script", { textContent: teksti("maplibre.js") });
+    maplibregl.addProtocol("paketa", function (kerkesa, ndalimi) {
+      var emri = decodeURIComponent(kerkesa.url.slice(9)), d = skedari(emri);
+      if (d) return Promise.resolve({ data: kerkesa.type === "json" ? JSON.parse(new TextDecoder().decode(d)) : d });
+      return (emri.indexOf("pllakat/") === 0 ? pllakaNgaInterneti(emri, ndalimi.signal)
+        : merr("${OFM}/fonts/" + encodeURI(emri.slice(9)) + ".pbf", ndalimi.signal))
+        .then(function (r) { return r.arrayBuffer(); }).then(function (a) { return { data: a }; });
+    });
+    var s = JSON.parse(teksti("stili"));
+    s.sources.openmaptiles = { type: "vector", tiles: ["paketa://pllakat/{z}/{x}/{y}"], maxzoom: 14 };
+    s.glyphs = "paketa://shkronjat/{fontstack}/{range}";
+    s.sprite = "paketa://ikonat";
+    return stiliKryesor(s);
+  }
+  function stiliNgaInterneti() {
+    var ndalimi = new AbortController(), ora = setTimeout(function () { ndalimi.abort(); }, 6000);
+    shto("link", { rel: "stylesheet", crossOrigin: "anonymous", href: "${MAPLIBRE}.css",
+      integrity: "sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" }).catch(function () {});
+    var maplibre = window.maplibregl ? null : shto("script", { crossOrigin: "anonymous", src: "${MAPLIBRE}.js",
+      integrity: "sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" });
+    var stili = merr("${OFM}/styles/liberty", ndalimi.signal).then(function (r) { return r.json(); })
+      .then(stiliKryesor).catch(stiliRezerve).then(function (s) { clearTimeout(ora); return s; });
+    return Promise.all([stili, maplibre]).then(function (x) { return x[0]; });
+  }
+  hapPaketen().then(stiliNgaPaketa).catch(stiliNgaInterneti).then(nis);
 })();
 </script>
 </body>

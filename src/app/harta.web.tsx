@@ -4,7 +4,7 @@ import Ikona, { ikonat } from "../components/Ikona";
 import { useStilet, useTema } from "../context/TemaContext";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 
-// react-native-maps nuk punon në web: harta me rrugën është vetëm në telefon.
+// Faqja e hartës hapet në WebView, që nuk punon në web: harta me rrugën është vetëm në telefon.
 export default function Harta() {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();

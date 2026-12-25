@@ -16,6 +16,7 @@ import {
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
 import { faqjaEHartes } from "../lib/faqjaEHartes";
+import { paketaEHartes } from "../lib/paketaEHartes";
 import { useTema } from "../context/TemaContext";
 
 // Harta e aplikacionit në iOS dhe Android: MapLibre brenda një WebView (src/lib/faqjaEHartes.ts), pa
@@ -80,7 +81,20 @@ function MapView({
   children,
 }: Props) {
   const { ngjyrat, eshteErret } = useTema();
-  const [html] = useState(() => faqjaEHartes(eshteErret));
+  // Faqja ndërtohet një herë, me temën e hapjes; ndryshimet e mëvonshme dërgohen me "tema".
+  const [html, setHtml] = useState<string | null>(null);
+  const ndertoje = useEffectEvent((paketa: string | null) =>
+    setHtml(faqjaEHartes(eshteErret, paketa)),
+  );
+  useEffect(() => {
+    let aktiv = true;
+    paketaEHartes().then((p) => {
+      if (aktiv) ndertoje(p);
+    });
+    return () => {
+      aktiv = false;
+    };
+  }, []);
   const faqja = useRef<WebView<object>>(null);
   const gati = useRef(false);
   const radha = useRef<string[]>([]);
@@ -164,39 +178,47 @@ function MapView({
   }, [dergo, showsUserLocation, brezi]);
 
   return (
-    <View key={brezi} style={[{ overflow: "hidden" }, style]}>
-      <WebView<object>
-        ref={faqja}
-        source={{ html, baseUrl: ADRESA_BAZE }}
-        originWhitelist={["*"]}
-        style={{ flex: 1, backgroundColor: ngjyrat.siperfaqja2 }}
-        overScrollMode="never"
-        scrollEnabled={false}
-        bounces={false}
-        contentInsetAdjustmentBehavior="never"
-        onContentProcessDidTerminate={rindertoje}
-        onRenderProcessGone={rindertoje}
-        setSupportMultipleWindows={false}
-        onMessage={({ nativeEvent }) => {
-          const m = JSON.parse(nativeEvent.data) as
-            | { lloji: "gati" }
-            | { lloji: "prekje"; celesi: string }
-            | { lloji: "zona"; zona: Zona; isGesture: boolean };
-          if (m.lloji === "prekje") {
-            prekjet.current.get(m.celesi)?.();
-            return;
-          }
-          if (m.lloji === "zona") {
-            zona.current = m.zona;
-            onRegionChangeComplete?.(m.zona, { isGesture: m.isGesture });
-            return;
-          }
-          gati.current = true;
-          const kodi = `window.harta.zona(${JSON.stringify(zona.current)},0);${radha.current.join("")}true;`;
-          radha.current = [];
-          faqja.current?.injectJavaScript(kodi);
-        }}
-      />
+    <View
+      key={brezi}
+      style={[
+        { overflow: "hidden", backgroundColor: ngjyrat.siperfaqja2 },
+        style,
+      ]}
+    >
+      {html !== null && (
+        <WebView<object>
+          ref={faqja}
+          source={{ html, baseUrl: ADRESA_BAZE }}
+          originWhitelist={["*"]}
+          style={{ flex: 1, backgroundColor: ngjyrat.siperfaqja2 }}
+          overScrollMode="never"
+          scrollEnabled={false}
+          bounces={false}
+          contentInsetAdjustmentBehavior="never"
+          onContentProcessDidTerminate={rindertoje}
+          onRenderProcessGone={rindertoje}
+          setSupportMultipleWindows={false}
+          onMessage={({ nativeEvent }) => {
+            const m = JSON.parse(nativeEvent.data) as
+              | { lloji: "gati" }
+              | { lloji: "prekje"; celesi: string }
+              | { lloji: "zona"; zona: Zona; isGesture: boolean };
+            if (m.lloji === "prekje") {
+              prekjet.current.get(m.celesi)?.();
+              return;
+            }
+            if (m.lloji === "zona") {
+              zona.current = m.zona;
+              onRegionChangeComplete?.(m.zona, { isGesture: m.isGesture });
+              return;
+            }
+            gati.current = true;
+            const kodi = `window.harta.zona(${JSON.stringify(zona.current)},0);${radha.current.join("")}true;`;
+            radha.current = [];
+            faqja.current?.injectJavaScript(kodi);
+          }}
+        />
+      )}
       <KonteksiIHartes.Provider value={konteksti}>
         {children}
       </KonteksiIHartes.Provider>
