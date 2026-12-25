@@ -228,43 +228,45 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
 
           {/* Rezervimi: kartë e palëvizshme nën butonat, jo shirit që noton mbi shërbimet. */}
           {mundTeRezervoje && (
-            <View style={styles.fundi}>
-              {l.id === STUDIO_ID ? (
-                <Image
-                  source={FOTO_E_LOKALIT}
-                  style={styles.fundiFoto}
-                  contentFit="cover"
-                />
-              ) : null}
-              <View style={styles.fundiTeksti}>
-                {qethja ? (
-                  <Text style={styles.fundiCmimi} numberOfLines={1}>
-                    {t("lokali.cmimiISherbimit", {
-                      sherbimi: emriNeGjuhe(qethja.emri, qethja.emri_en),
-                      cmimi: formatoCmimin(qethja.cmimi_centa),
-                    })}
-                  </Text>
-                ) : l.cmimi_min !== null ? (
-                  <Text style={styles.fundiCmimi}>
-                    {t("lokali.ngaCmimi", {
-                      cmimi: formatoCmimin(l.cmimi_min),
-                    })}
-                  </Text>
+            <View style={[styles.fundi, styles.fundiKolone]}>
+              <View style={styles.fundiRreshti}>
+                {l.id === STUDIO_ID ? (
+                  <Image
+                    source={FOTO_E_LOKALIT}
+                    style={styles.fundiFoto}
+                    contentFit="cover"
+                  />
                 ) : null}
-                <Text style={styles.fundiShenim}>
-                  {afatiIAnulimit(l) > 0
-                    ? t("rezervimi.anulimiInfo", {
-                        afati: formatoAfatin(afatiIAnulimit(l), t),
-                      })
-                    : t("rezervimi.anulimiKurdo")}
-                </Text>
+                <View style={styles.fundiTeksti}>
+                  {qethja ? (
+                    <Text style={styles.fundiCmimi} numberOfLines={1}>
+                      {t("lokali.cmimiISherbimit", {
+                        sherbimi: emriNeGjuhe(qethja.emri, qethja.emri_en),
+                        cmimi: formatoCmimin(qethja.cmimi_centa),
+                      })}
+                    </Text>
+                  ) : l.cmimi_min !== null ? (
+                    <Text style={styles.fundiCmimi}>
+                      {t("lokali.ngaCmimi", {
+                        cmimi: formatoCmimin(l.cmimi_min),
+                      })}
+                    </Text>
+                  ) : null}
+                </View>
+                <Butoni
+                  titulli={t("profiliLokalit.rezervo")}
+                  ikona={ikonat.kalendar}
+                  onPress={() => hapRezervimin()}
+                  style={styles.rezervo}
+                />
               </View>
-              <Butoni
-                titulli={t("profiliLokalit.rezervo")}
-                ikona={ikonat.kalendar}
-                onPress={() => hapRezervimin()}
-                style={styles.rezervo}
-              />
+              <Text style={[styles.fundiShenim, styles.fundiShenimPoshte]}>
+                {afatiIAnulimit(l) > 0
+                  ? t("rezervimi.anulimiInfo", {
+                      afati: formatoAfatin(afatiIAnulimit(l), t),
+                    })
+                  : t("rezervimi.anulimiKurdo")}
+              </Text>
             </View>
           )}
 
@@ -1106,6 +1108,24 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: ngjyrat.kufiri,
       marginTop: hapesira.lg,
+    },
+    // Shënimi i anulimit rri poshtë, në gjithë gjerësinë, jo i ngushtuar pranë butonit.
+    fundiKolone: {
+      flexDirection: "column",
+      alignItems: "stretch",
+      gap: hapesira.sm,
+    },
+    fundiRreshti: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: hapesira.md,
+    },
+    fundiShenimPoshte: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 13,
+      lineHeight: 18,
+      paddingHorizontal: hapesira.sm,
+      paddingBottom: hapesira.xs,
     },
     fundiFoto: {
       width: 52,
