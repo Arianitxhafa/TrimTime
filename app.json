@@ -74,6 +74,13 @@
           "preventAutomaticLimitedAccessAlert": true
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/njoftimi.png",
+          "color": "#C8232B"
+        }
+      ],
       "expo-image",
       "expo-web-browser",
       [
