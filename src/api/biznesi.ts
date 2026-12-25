@@ -77,6 +77,11 @@ export function useTerminetPerNjoftim(lokaliId: string | undefined, berberiId: s
   return { terminet, lexuarMe: dataUpdatedAt };
 }
 
+// Të gjitha terminet nga sot deri në 30 ditë (e njëjta pyetje), për kartelën "Termini i radhës".
+export function useTerminetEAfert(lokaliId: string | undefined, sot: string) {
+  return useTerminetEPeriudhes(lokaliId, sot, shtoDite(sot, DITET_E_AFERTA));
+}
+
 // Pushimet që prekin periudhën [nga, deri) (datat ISO në UTC).
 export function usePushimet(lokaliId: string | undefined, nga: string, deri: string, profiliId?: string) {
   return useQuery({

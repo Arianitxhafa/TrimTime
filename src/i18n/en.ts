@@ -543,6 +543,7 @@ export const en: Perkthimet = {
     mirembrema: "Good evening",
     terminiIRadhes: "Next appointment",
     asnjeIHapur: "No open appointments this day",
+    asnjeNeDitetETjera: "No open appointments in the next 30 days either.",
     teArdhura: "Revenue",
     kerko: "Search client or service",
     teGjitha: "All",

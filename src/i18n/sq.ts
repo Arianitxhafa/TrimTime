@@ -540,6 +540,7 @@ export const sq = {
     mirembrema: "Mirëmbrëma",
     terminiIRadhes: "Termini i radhës",
     asnjeIHapur: "Nuk ka termine të hapura këtë ditë",
+    asnjeNeDitetETjera: "Edhe 30 ditët e ardhshme s'kanë termine të hapura.",
     teArdhura: "Të ardhura",
     kerko: "Kërko klientin ose shërbimin",
     teGjitha: "Të gjitha",

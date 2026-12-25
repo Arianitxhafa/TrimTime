@@ -17,6 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
+import { useTerminetEAfert } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import { useTerminetELokalit } from "../../api/terminet";
 import BrifinguIDites from "../../components/BrifinguIDites";
@@ -36,6 +37,7 @@ import { formatoCmimin } from "../../lib/formatimi";
 import { STATUSET, type StatusiTerminit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { terminiNeDiteTjeter } from "../../lib/vizitat";
 
 type Filtri = "te_gjitha" | StatusiTerminit;
 
@@ -83,11 +85,18 @@ export default function Sot() {
     .reduce((shuma, x) => shuma + x.cmimi_centa, 0);
 
   const tani = new Date().toISOString();
-  const iRadhes = lista.find(
+  const iKesajDite = lista.find(
     (x) =>
       (x.statusi === "konfirmuar" || x.statusi === "ne_pritje") &&
       (data !== sot || x.fillon_me >= tani),
   );
+  // Kur dita e zgjedhur s'ka termin të hapur, shfaqet më i afërti i ditëve të tjera, me datën e tij.
+  const teAfert = useTerminetEAfert(lokali?.id, sot);
+  const neDiteTjeter =
+    iKesajDite || terminet.isPending
+      ? undefined
+      : terminiNeDiteTjeter(teAfert.data, data, Date.parse(tani));
+  const iRadhes = iKesajDite ?? neDiteTjeter;
 
   const teFiltruara = useMemo(() => {
     const k = kerkimi.trim().toLowerCase();
@@ -171,7 +180,9 @@ export default function Sot() {
         <Animated.View>
           <Pressable
             accessibilityRole="button"
-            onPress={() => hapTerminin(iRadhes.id, data)}
+            onPress={() =>
+              hapTerminin(iRadhes.id, neDiteTjeter?.data_lokale ?? data)
+            }
             style={({ pressed }) => [styles.iRadhes, pressed && styles.shtypur]}
           >
             <Image
@@ -189,6 +200,11 @@ export default function Sot() {
               </Text>
               <Ikona emri={ikonat.djathtas} madhesia={18} ngjyra="#FFFFFF" />
             </View>
+            {neDiteTjeter ? (
+              <Text style={styles.iRadhesData}>
+                {formatoDaten(neDiteTjeter.data_lokale, t)}
+              </Text>
+            ) : null}
             <Text style={styles.iRadhesOra}>{iRadhes.ora_lokale}</Text>
             <Text style={styles.iRadhesKlienti}>{iRadhes.klienti_emri}</Text>
             <Text style={styles.iRadhesSherbimi}>
@@ -200,6 +216,11 @@ export default function Sot() {
       ) : (
         <View style={[styles.iRadhes, styles.iRadhesBosh]}>
           <Text style={styles.iRadhesBoshTeksti}>{t("sot.asnjeIHapur")}</Text>
+          {teAfert.isSuccess ? (
+            <Text style={styles.iRadhesBoshNen}>
+              {t("sot.asnjeNeDitetETjera")}
+            </Text>
+          ) : null}
         </View>
       )}
 
@@ -519,6 +540,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       letterSpacing: 0.6,
       opacity: 0.7,
     },
+    iRadhesData: {
+      ...shkronjat.titullBold,
+      color: "#FFFFFF",
+      fontSize: 18,
+    },
     iRadhesOra: {
       ...shkronjat.etiketeBold,
       color: "#FFFFFF",
@@ -539,6 +565,8 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       marginTop: 2,
     },
     iRadhesBosh: {
+      paddingTop: hapesira.xl,
+      gap: 4,
       backgroundColor: ngjyrat.siperfaqja,
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
@@ -547,6 +575,10 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.tekstiDyte,
       fontSize: 15,
       fontWeight: "600",
+    },
+    iRadhesBoshNen: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 13,
     },
     brifingu: {
       marginBottom: hapesira.md,
