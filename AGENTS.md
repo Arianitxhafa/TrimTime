@@ -13,7 +13,7 @@ The app serves one barbershop only: **Studio Burimi**. (The Expo slug, the Andro
 ### Conventions
 
 - Code identifiers, file names and commit messages are in Albanian. Keep new code consistent with them.
-- All user-facing text goes in `src/i18n/sq.ts` (default) and `src/i18n/en.ts`, never hardcoded in a screen.
+- All user-facing text goes in `src/i18n/sq.ts` (default) and `src/i18n/en.ts`, never hardcoded in a screen. Names, descriptions and the address from the database go through `useEmratNeGjuhe()`: React Compiler would keep the old language if a screen called the functions in `src/lib/emratNeGjuhe` directly.
 - Styling uses `useStilet` and `useTema` with tokens from `src/theme`, so every screen works in dark and light mode.
 - Data access goes through the React Query hooks in `src/api/`.
 
