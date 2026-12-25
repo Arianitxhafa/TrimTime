@@ -147,6 +147,17 @@ export function pjesaEKalendarit(terminet: TerminiIKalendarit[]) {
   return dukshem;
 }
 
+// Rezervimi që klienti e ka në një ditë: lejohet vetëm një në ditë (serveri e kontrollon me TT013).
+// I anuluari dhe ai ku klienti nuk erdhi nuk numërohen.
+export function rezervimiNeDite<T extends Pick<TerminiIKlientit, "data_lokale" | "statusi">>(
+  terminet: T[] | undefined,
+  data: string,
+): T | undefined {
+  return terminet?.find(
+    (x) => x.data_lokale === data && ["ne_pritje", "konfirmuar", "perfunduar"].includes(x.statusi),
+  );
+}
+
 // Termini i hapur më i afërt në një ditë tjetër, kur dita e zgjedhur te "Sot" s'ka asnjë.
 export function terminiNeDiteTjeter(
   terminet: TerminiIKalendarit[] | undefined,

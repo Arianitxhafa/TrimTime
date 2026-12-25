@@ -10,6 +10,7 @@ import {
   gjejViziten,
   oratEFillimit,
   pjesaEKalendarit,
+  rezervimiNeDite,
   terminiNeDiteTjeter,
   vizitaPerVleresim,
   yjetFillestare,
@@ -220,5 +221,24 @@ describe("oratEFillimit", () => {
         "2026-12-26T09:00:00+01:00",
       ),
     ).toEqual(["2026-12-26T08:00:00.000Z", "2026-12-26T08:35:00.000Z"]);
+  });
+});
+
+describe("rezervimiNeDite", () => {
+  const lista = [
+    termini({ id: "anuluar", data_lokale: "2027-01-05", statusi: "anuluar" }),
+    termini({ id: "mungoi", data_lokale: "2027-01-05", statusi: "nuk_erdhi" }),
+    termini({ id: "pritje", data_lokale: "2027-01-06", statusi: "ne_pritje" }),
+    termini({ id: "kryer", data_lokale: "2027-01-07", statusi: "perfunduar" }),
+  ];
+
+  it("e gjen terminin e hapur ose të kryer të asaj dite", () => {
+    expect(rezervimiNeDite(lista, "2027-01-06")?.id).toBe("pritje");
+    expect(rezervimiNeDite(lista, "2027-01-07")?.id).toBe("kryer");
+  });
+
+  it("i anuluari dhe ai që mungoi e lënë ditën të lirë", () => {
+    expect(rezervimiNeDite(lista, "2027-01-05")).toBeUndefined();
+    expect(rezervimiNeDite(undefined, "2027-01-05")).toBeUndefined();
   });
 });
