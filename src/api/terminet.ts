@@ -38,6 +38,8 @@ export function mesazhiIGabimitTeRezervimit(gabimi: unknown, t: TFunction): stri
       return t("vleresimet.gabimNukMundet");
     case "TT006":
       return t("besnikeria.gabimPaShperblim");
+    case "TT013":
+      return t("rezervimi.gabimNjeNeDite");
     case "TT009":
       return t("rezervimi.gabimAprovimi");
     case "TT007":

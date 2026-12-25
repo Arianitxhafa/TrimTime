@@ -19,7 +19,7 @@ import {
   type OraEBerberit,
 } from "../../api/rezervimi";
 import { useSherbimet } from "../../api/sherbimet";
-import { mesazhiIGabimitTeRezervimit } from "../../api/terminet";
+import { mesazhiIGabimitTeRezervimit, useTerminetEMia } from "../../api/terminet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../components/Ikona";
@@ -31,6 +31,7 @@ import { dataISO, formatoDaten, shtoDite } from "../../lib/datat";
 import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
 import { prekja } from "../../lib/prekja";
 import { STUDIO_ID } from "../../lib/studio";
+import { rezervimiNeDite } from "../../lib/vizitat";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
 
@@ -86,9 +87,11 @@ export default function OrariIRezervimit() {
     oraParam ?? null,
   );
   const oret = useOraretEBerberit(berberiId, data, kohezgjatja);
+  // Një rezervim në ditë: kur klienti e ka tashmë, në vend të orëve del termini i tij.
+  const terminiIDites = rezervimiNeDite(useTerminetEMia().data, data);
   const ora =
     oraEZgjedhur ??
-    (oraNgaAsistenti
+    (oraNgaAsistenti && !terminiIDites
       ? ((oret.data ?? []).find(
           (o) => o.ora === oraNgaAsistenti && o.statusi === "e_lire",
         ) ?? null)
@@ -277,7 +280,31 @@ export default function OrariIRezervimit() {
           {formatoDaten(data, t)} · {emri} · {formatoKohezgjatjen(kohezgjatja)}
         </Text>
 
-        {!oret.data && oret.isError ? (
+        {terminiIDites ? (
+          <View style={styles.bosh}>
+            <Ikona
+              emri={ikonat.kalendar}
+              madhesia={26}
+              ngjyra={ngjyrat.ari}
+            />
+            <Text style={styles.keTermin}>
+              {t("rezervimi.keTermin", { ora: terminiIDites.ora_lokale })}
+            </Text>
+            <Text style={styles.boshTeksti}>
+              {t("rezervimi.keTerminTeksti")}
+            </Text>
+            <View style={styles.keTerminButoni}>
+              <Butoni
+                titulli={t("rezervimi.shikoTerminet")}
+                varianti="dytesor"
+                onPress={() => {
+                  router.dismissAll();
+                  router.navigate("/terminet-e-mia");
+                }}
+              />
+            </View>
+          </View>
+        ) : !oret.data && oret.isError ? (
           <EkraniINgarkimit pyetjet={[oret]} />
         ) : oret.isPending ? (
           <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
@@ -308,12 +335,19 @@ export default function OrariIRezervimit() {
           </View>
         )}
 
-        <View style={styles.legjenda}>
-          <Legjenda statusi="e_lire" teksti={t("rezervimi.eLire")} />
-          <Legjenda statusi="ne_pritje" teksti={t("rezervimi.nePritje")} />
-          <Legjenda statusi="e_rezervuar" teksti={t("rezervimi.eRezervuar")} />
-        </View>
-        <Text style={styles.shenimi}>{t("rezervimi.shenimiPritjes")}</Text>
+        {terminiIDites ? null : (
+          <>
+            <View style={styles.legjenda}>
+              <Legjenda statusi="e_lire" teksti={t("rezervimi.eLire")} />
+              <Legjenda statusi="ne_pritje" teksti={t("rezervimi.nePritje")} />
+              <Legjenda
+                statusi="e_rezervuar"
+                teksti={t("rezervimi.eRezervuar")}
+              />
+            </View>
+            <Text style={styles.shenimi}>{t("rezervimi.shenimiPritjes")}</Text>
+          </>
+        )}
       </ScrollView>
 
       {kalendari ? (
@@ -350,7 +384,7 @@ export default function OrariIRezervimit() {
         ) : null}
         <Butoni
           titulli={ora ? t("rezervimi.konfirmo") : t("rezervimi.zgjidhOren")}
-          joAktiv={!ora || teZgjedhurat.length === 0}
+          joAktiv={!ora || Boolean(terminiIDites) || teZgjedhurat.length === 0}
           ngarkohet={rezervo.isPending}
           onPress={konfirmo}
         />
@@ -532,6 +566,16 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       gap: hapesira.sm,
       paddingVertical: hapesira.xxl,
+    },
+    keTermin: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 18,
+      textAlign: "center",
+    },
+    keTerminButoni: {
+      alignSelf: "stretch",
+      marginTop: hapesira.md,
     },
     boshTeksti: {
       color: ngjyrat.tekstiDyte,
