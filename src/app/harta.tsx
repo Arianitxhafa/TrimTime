@@ -986,8 +986,12 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: "#FFFFFF",
       fontSize: 10,
       fontWeight: "600",
-      textShadowColor: "rgba(0,0,0,0.6)",
-      textShadowRadius: 3,
+      // Sfond i errët, që shkrimi të mos përzihet me emrat e vendeve në hartë.
+      backgroundColor: "rgba(0,0,0,0.65)",
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 9,
+      overflow: "hidden",
     },
     baneri: {
       position: "absolute",
