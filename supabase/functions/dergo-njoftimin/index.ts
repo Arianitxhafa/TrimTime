@@ -12,6 +12,8 @@
 //                               pronari me email;
 //   { lloji: "porosi_statusi", id } → stafi e bëri porosinë gati ose e anuloi: njoftohet klienti, me
 //                               push dhe me email.
+//   { lloji: "stafi", id }   → dikush kërkoi të hyjë në staf (id = llogaria e vet): njoftohen të gjithë
+//                               pronarët, me push dhe me email.
 // Berberi pa telefon me njoftime (ose pa email) njoftohet përmes pronarëve.
 // Funksioni kontrollon që thirrësi ka të drejtë (klienti i terminit, ose anëtar aktiv i stafit) dhe
 // që veprimi sapo ka ndodhur, që thirrja të mos përdoret për të dërguar njoftime pa fund.
@@ -26,8 +28,11 @@ const KOKAT = {
   "Content-Type": "application/json",
 };
 const DOMENI_I_TELEFONIT = "@tel.studioburimi.app";
+const STUDIO_ID = "7828d796-304f-4253-aa38-a748cbcd5365";
 const ZONA = "Europe/Belgrade";
 const DRITARJA_MS = 15 * 60 * 1000;
+// Kërkesën për staf mund ta dërgojë çdo llogari, ndaj dritarja e saj është më e shkurtër.
+const DRITARJA_E_STAFIT_MS = 2 * 60 * 1000;
 
 function pergjigju(trupi: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(trupi), { status, headers: KOKAT });
@@ -79,7 +84,7 @@ Deno.serve(async (kerkesa) => {
   } catch {
     return pergjigju({ ok: false }, 400);
   }
-  if (!["kerkese", "anulim", "ndryshim", "statusi", "porosi", "porosi_statusi"].includes(lloji) || !/^[0-9a-f-]{36}$/i.test(id)) return pergjigju({ ok: false }, 400);
+  if (!["kerkese", "anulim", "ndryshim", "statusi", "porosi", "porosi_statusi", "stafi"].includes(lloji) || !/^[0-9a-f-]{36}$/i.test(id)) return pergjigju({ ok: false }, 400);
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
@@ -90,6 +95,8 @@ Deno.serve(async (kerkesa) => {
   if (!user) return pergjigju({ ok: false }, 401);
 
   if (lloji === "porosi" || lloji === "porosi_statusi") return await njoftoPerPorosine(db, user.id, lloji, id);
+
+  if (lloji === "stafi") return await njoftoPerStafin(db, user.id, id);
 
   const { data: termini } = await db
     .from("terminet")
@@ -310,6 +317,44 @@ async function njoftoPerPorosine(db: any, thirresi: string, lloji: "porosi" | "p
   return await dergoPush(db, marresit, profilet ?? [], teksti, emailDerguar);
 }
 
+// Kërkesa për staf: e thërret ai që sapo e dërgoi; njoftohen pronarët, që ta pranojnë ose refuzojnë.
+// deno-lint-ignore no-explicit-any
+async function njoftoPerStafin(db: any, thirresi: string, id: string) {
+  const { data: kerkesa } = await db
+    .from("kerkesat_e_stafit")
+    .select("krijuar_me")
+    .eq("profili_id", thirresi)
+    .maybeSingle();
+  if (id !== thirresi || !kerkesa || Date.now() - new Date(kerkesa.krijuar_me).getTime() > DRITARJA_E_STAFIT_MS) {
+    return pergjigju({ ok: true, derguar: 0 });
+  }
+  const { data: anetaret } = await db
+    .from("anetaret_e_lokalit")
+    .select("profili_id")
+    .eq("lokali_id", STUDIO_ID)
+    .eq("roli", "pronar")
+    .eq("aktiv", true);
+  const pronaret = ((anetaret ?? []) as { profili_id: string }[]).map((a) => a.profili_id);
+  const { data: profilet } = await db.from("profilet").select("id, emri, gjuha").in("id", [thirresi, ...pronaret]);
+  // Emrin e shkruan vetë kërkuesi: një rresht dhe i shkurtër.
+  const emri = String(((profilet ?? []) as Profili[]).find((p) => p.id === thirresi)?.emri ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+  const teksti: Teksti = (en) => ({
+    title: en ? "New staff request" : "Kërkesë e re për staf",
+    body: en ? `${emri || "Someone"} wants to join the staff.` : `${emri || "Dikush"} kërkon të hyjë në staf.`,
+    url: "/menaxho/stafi",
+  });
+  const emailet = await Promise.all(
+    pronaret.map(async (p) => {
+      const email = await emailIPerdoruesit(db, p);
+      return email ? await dergoEmailin(email, p, profilet ?? [], teksti, "kerkesa_e_stafit") : false;
+    }),
+  );
+  return await dergoPush(db, pronaret, profilet ?? [], teksti, emailet.includes(true));
+}
+
 type Bileta = { status: string; id?: string; details?: { error?: string } };
 
 // Vetëm gjendja dhe kodi i gabimit: tokenat dhe të dhënat e klientëve nuk shkruhen në log.
@@ -379,7 +424,7 @@ async function tokenat(db: any, perdoruesit: string[]): Promise<{ tokeni: string
   return data ?? [];
 }
 
-type RastiIEmailit = "konfirmuar" | "anuluar" | "stafi" | "porosi_stafi" | "porosi_gati";
+type RastiIEmailit = "konfirmuar" | "anuluar" | "stafi" | "porosi_stafi" | "porosi_gati" | "kerkesa_e_stafit";
 
 // Email-i me të njëjtin tekst si njoftimi push: te klienti (konfirmuar/anuluar) ose te stafi.
 async function dergoEmailin(
@@ -435,6 +480,10 @@ async function dergoEmailin(
                 ? en
                   ? "Open the app (Orders) and mark it as ready when it is prepared."
                   : "Hap aplikacionin (Porositë) dhe shënoje gati kur ta përgatisësh."
+                : rasti === "kerkesa_e_stafit"
+                ? en
+                  ? "Accept or decline it in the app, under Shop → Staff. Staff can see clients' names and phone numbers, so accept only people you know."
+                  : "Pranoje ose refuzoje në aplikacion, te Lokali → Stafi. Stafi i sheh emrat dhe telefonat e klientëve, prandaj prano vetëm kë e njeh."
                 : en
                 ? "See the day's bookings in the app (Today)."
                 : "Terminet e ditës i sheh në aplikacion (Sot).",
