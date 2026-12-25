@@ -69,8 +69,8 @@ const RAPORTO_GABIM = "https://www.openstreetmap.org/fixthemap";
 
 // Harta e Studios, e gjitha brenda aplikacionit dhe pa panel poshtë:
 //  * pamja: harta e plotë me gjilpërën e Studios dhe rrugën nga klienti; sipër shiriti me emrin dhe
-//    butoni "Nis", poshtë tij koha dhe distanca me makinë, në këmbë dhe me biçikletë, dhe rrugët e
-//    tjera kur ka; gjilpëra dhe "i" hapin panelin me të dhënat e Studios dhe hapat;
+//    butoni "Nis", poshtë tij koha dhe distanca me makinë, në këmbë dhe me biçikletë; rrugët e
+//    tjera janë vija gri që zgjidhen me prekje; gjilpëra dhe "i" hapin panelin me të dhënat e Studios dhe hapat;
 //  * navigimi: harta ndjek klientin, baneri me kthesën e radhës, zëri, rillogaritja kur del nga rruga
 //    dhe mbërritja te Studio.
 export default function Harta() {
@@ -865,36 +865,6 @@ export default function Harta() {
                   );
                 })}
               </View>
-              {rruget.length > 1 ? (
-                <View style={styles.rruget}>
-                  {rruget.map((x, i) => (
-                    <Pressable
-                      key={i}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: i === nrIZgjedhur }}
-                      onPress={() => zgjidhRrugen(i)}
-                      hitSlop={4}
-                    >
-                      <SiperfaqjaNotuese
-                        style={[
-                          styles.rrugaTjeter,
-                          i === nrIZgjedhur && { borderColor: VIJA.zgjedhur },
-                        ]}
-                      >
-                        <Text style={styles.ePerafertTeksti}>
-                          {emriIRruges(i)}
-                        </Text>
-                        <Text style={styles.rrugaTjeterKoha}>
-                          {formatoKohezgjatjen(
-                            Math.max(1, Math.round(x.kohezgjatja_s / 60)),
-                          )}
-                          , {formatoDistancen(x.distanca_m)}
-                        </Text>
-                      </SiperfaqjaNotuese>
-                    </Pressable>
-                  ))}
-                </View>
-              ) : null}
               {nisu ? (
                 <SiperfaqjaNotuese style={styles.ePerafert}>
                   <Text style={styles.ePerafertTeksti}>
@@ -1109,24 +1079,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontSize: 15,
     },
     menyraDistanca: {
-      fontSize: 12,
-      fontWeight: "600",
-    },
-    rruget: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      // Vend për butonat e rrumbullakët djathtas.
-      marginRight: 46 + hapesira.sm,
-      gap: hapesira.sm,
-    },
-    rrugaTjeter: {
-      paddingHorizontal: hapesira.md,
-      paddingVertical: 7,
-      borderRadius: 16,
-      borderWidth: 2,
-    },
-    rrugaTjeterKoha: {
-      color: ngjyrat.tekstiDyte,
       fontSize: 12,
       fontWeight: "600",
     },
