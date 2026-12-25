@@ -75,7 +75,7 @@ export default function EkraniCilesimeve() {
     prekja.zgjedhje();
     setGjuha(kodi);
     setTimeout(() => ndryshoGjuhen(kodi), 0);
-    // Email-et e konfirmimit nga serveri ndjekin gjuhën e profilit.
+    // Njoftimet push nga serveri ndjekin gjuhën e profilit; email-et janë gjithmonë shqip.
     void supabase.auth.getUser().then(({ data }) => {
       if (data.user)
         void supabase

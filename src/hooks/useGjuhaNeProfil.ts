@@ -4,9 +4,9 @@ import { useAuth } from "../context/AuthContext";
 import { gjuhaAktuale } from "../i18n";
 import { supabase } from "../lib/supabase";
 
-// Serveri (email-et e konfirmimit) e lexon gjuhën nga profilet.gjuha, që vendosej vetëm në
+// Serveri (njoftimet push) e lexon gjuhën nga profilet.gjuha, që vendosej vetëm në
 // regjistrim. Kur përdoruesi ndryshon gjuhën në aplikacion, ose hyn me gjuhë tjetër, profili
-// përditësohet që email-et të vijnë në gjuhën që sheh në aplikacion.
+// përditësohet që njoftimet të vijnë në gjuhën që sheh në aplikacion. Email-et janë gjithmonë shqip.
 export function useGjuhaNeProfil() {
   const { i18n } = useTranslation();
   const { profili } = useAuth();
