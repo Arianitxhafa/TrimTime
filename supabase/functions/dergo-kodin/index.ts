@@ -31,11 +31,9 @@ Deno.serve(async (kerkesa) => {
   if (kerkesa.method !== "POST") return pergjigju(405);
 
   let identiteti = "";
-  let gjuha = "sq";
   try {
     const trupi = await kerkesa.json();
     identiteti = String(trupi.identiteti ?? trupi.telefoni ?? "").trim().slice(0, 254);
-    gjuha = trupi.gjuha === "en" ? "en" : "sq";
   } catch {
     return pergjigju(400);
   }
@@ -63,16 +61,11 @@ Deno.serve(async (kerkesa) => {
   }
 
   const kodi = `${rreshti.kodi.slice(0, 3)} ${rreshti.kodi.slice(3)}`;
-  const teksti =
-    gjuha === "en"
-      ? {
-          subjekti: `Studio Burimi code: ${kodi}`,
-          trupi: `Your code for a new Studio Burimi password is ${kodi}.\n\nIt's valid for 15 minutes. If you didn't ask for it, ignore this email.`,
-        }
-      : {
-          subjekti: `Kodi i Studio Burimit: ${kodi}`,
-          trupi: `Kodi yt për fjalëkalim të ri në Studio Burimi është ${kodi}.\n\nVlen 15 minuta. Nëse nuk e ke kërkuar ti, injoroje këtë email.`,
-        };
+  // Email-et shkruhen gjithmonë shqip, edhe kur aplikacioni është në anglisht.
+  const teksti = {
+    subjekti: `Kodi i Studio Burimit: ${kodi}`,
+    trupi: `Kodi yt për fjalëkalim të ri në Studio Burimi është ${kodi}.\n\nVlen 15 minuta. Nëse nuk e ke kërkuar ti, injoroje këtë email.`,
+  };
 
   try {
     const transporti = nodemailer.createTransport({
