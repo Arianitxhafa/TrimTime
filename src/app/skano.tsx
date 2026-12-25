@@ -26,7 +26,7 @@ type Rezultati =
   | { lloji: "checkin"; lokaliId: string; teDhenat: CheckIn }
   | { lloji: "gabim"; mesazhi: string; lokaliId?: string };
 
-// Skaneri i QR-ve të TrimTime: klienti bën check-in në lokal, berberi bashkohet me ftesë.
+// Skaneri i QR-ve të Studios: klienti bën check-in në lokal, berberi bashkohet me ftesë.
 export default function Skano() {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();

@@ -1,4 +1,4 @@
-// Përmbajtja e kodeve QR të TrimTime. Skema është e njëjtë me "scheme" në app.json, që kodi të
+// Përmbajtja e kodeve QR të aplikacionit. Skema është e njëjtë me "scheme" në app.json, që kodi të
 // hapë aplikacionin edhe kur skanohet me kamerën e telefonit.
 
 const SKEMA = "trimtime://";

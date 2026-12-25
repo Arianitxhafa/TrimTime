@@ -1,25 +1,9 @@
 import type { Perkthimet } from "./index";
 
 export const en: Perkthimet = {
-  shtetet: {
-    XK: "Kosovo",
-    AL: "Albania",
-    MK: "North Macedonia",
-    ME: "Montenegro",
-    RS: "Serbia",
-    DE: "Germany",
-    CH: "Switzerland",
-    AT: "Austria",
-    SE: "Sweden",
-    IT: "Italy",
-    GB: "United Kingdom",
-    US: "United States",
-  },
   pergjithshme: {
-    vazhdo: "Continue",
     anulo: "Cancel",
     gabimPapritur: "Something went wrong. Please try again.",
-    seShpejti: "Coming soon",
     atribuimiOsm: "Shop data: © OpenStreetMap contributors",
     atribuimiNumrat: "Some shop data from the Numrat.com directory",
     mbyll: "Close",
@@ -77,11 +61,6 @@ export const en: Perkthimet = {
     keLlogari: "Already have an account?",
     krijo: "Create account",
     kthehuTeHyrja: "Back to sign in",
-    rivendosTitulli: "Reset password",
-    rivendosTeksti:
-      "Enter your email and we'll send you a link to set a new password.",
-    dergo: "Send link",
-    uDergua: "If an account exists for this email, the link has been sent.",
     gabimEmail: "Enter a valid email.",
     gabimFjalekalimi: "Password must be at least 8 characters.",
     gabimFjalekalimiBosh: "Enter your password.",
@@ -101,36 +80,23 @@ export const en: Perkthimet = {
     lidhjaPavlefshme: "This link no longer works",
     lidhjaPavlefshmeTeksti:
       "The link has expired or was already used. Request a new one from the sign-in screen.",
-    prefiksi: "Prefix",
     gabimKonfirmimi:
       "The account was created, but the studio hasn't opened sign-up yet. Try again later.",
   },
   tabs: {
     produkte: "Products",
-    zbulo: "Discover",
-    harta: "Map",
     terminet: "Bookings",
     profili: "Profile",
     sot: "Today",
     kalendari: "Calendar",
     klientet: "Clients",
     lokali: "Shop",
-    studio: "Studio",
     ballina: "Home",
     rezervo: "Book",
     cilesimet: "Settings",
   },
-  roli: {
-    etiketaKlient: "Client",
-    etiketaBiznes: "Barber · Shop",
-  },
   profili: {
-    llogaria: "Account",
-    cilesimet: "Settings",
     dil: "Sign out",
-    dilTitulli: "Sign out?",
-    dilMesazhi: "You'll need to sign in again with your email and password.",
-    dilKonfirmo: "Yes, sign out",
     perdorues: "User",
     kartat: "Loyalty cards",
     teDhenat: "My details",
@@ -144,16 +110,8 @@ export const en: Perkthimet = {
     gabimEmailIZene: "This email already has another account. Enter a different email.",
     gabimTelefoni: "Enter a valid phone number.",
     ruaj: "Save",
-    jeBerber: "Work at Studio Burimi? Join with a code",
-    vizita: "Visits",
-    shpenzuar: "Spent",
-    iRadhes: "Next appointment",
-    shikoStudion: "View the studio",
-    thirrStudion: "Call the studio",
-    udhezimet: "Directions to the studio",
   },
   cilesimet: {
-    titulli: "Settings",
     gjuha: "Language",
     fshiLlogarine: "Delete account",
     fshirjaTitulli: "Delete your account?",
@@ -187,9 +145,6 @@ export const en: Perkthimet = {
     aiTitulli: "AI assistant",
     aiTeksti:
       "“Book in your own words” understands your request on your phone. Only when the AI assistant is on are your text or selfie sent to Google Gemini, just for the answer, and Studio Burimi doesn't store them; on the free plan Google may use them to improve its services. Staff use AI to add bookings in their own words (the text they type or dictate is sent, including the client's name and phone if they mention them), for the daily briefing (without client names) and to suggest replies to reviews.",
-    osmTitulli: "Shops",
-    osmTeksti:
-      "Data for shops that haven't signed up themselves comes from © OpenStreetMap contributors (ODbL) and the public Numrat.com directory.",
     emailTitulli: "Email and notifications",
     emailTeksti:
       "We use your email only for signing in, for news about your own appointments and orders (confirmed, cancelled, changed) and for the code when you forget your password. Phone notifications are reminders and news about your appointments, sent through Expo's service; turn them off any time in Settings.",
@@ -208,7 +163,6 @@ export const en: Perkthimet = {
     paTermin: "Walk-in",
     krijoTitulli: "You're not on the studio team yet",
     krijoTeksti: "Ask the owner for an invite code and enter it here.",
-    krijo: "Create shop",
     keKod: "Join with an invite code",
     publikuar: "Published",
     publikuarTeksti: "Clients can see your shop on the map and in search.",
@@ -230,7 +184,6 @@ export const en: Perkthimet = {
     mbyllur: "Closed",
     ngaCmimi: "from {{cmimi}}",
     cmimiISherbimit: "{{sherbimi}} · {{cmimi}}",
-    nrSherbimeve: "{{numri}} services",
     vleresimet: "Reviews",
     promocionet: "Promotions",
     besnikeria: "Loyalty card",
@@ -259,7 +212,6 @@ export const en: Perkthimet = {
     shtoInterval: "Add interval",
     zgjidhOren: "Pick a time",
     ruaj: "Save hours",
-    uRuajt: "Hours saved",
     gabimMbivendosje: "Intervals on the same day must not overlap.",
   },
   sherbimet: {
@@ -290,12 +242,6 @@ export const en: Perkthimet = {
     gabimCmimi: "Enter a valid price, e.g. 8 or 8.50.",
     gabimNePerdorim:
       "This service has bookings, so it can't be deleted. Hide it instead.",
-    shembullKlasike: "Classic haircut",
-    shembullModerne: "Modern cut (fade)",
-    shembullMjeker: "Beard trim",
-    shembullKombinim: "Haircut and beard",
-    shembullLarje: "Wash and style",
-    shembullFemije: "Kids' haircut",
   },
   stafi: {
     titulli: "Staff",
@@ -327,8 +273,6 @@ export const en: Perkthimet = {
     ndryshoFoton: "Change",
     shtoFoton: "Add photo",
     ruaj: "Save changes",
-    uRuajt: "Changes saved",
-    lejaFotove: "Allow photo access in your phone's settings to add photos.",
   },
   zbulo: {
     gabim: "Couldn't load shops.",
@@ -409,8 +353,6 @@ export const en: Perkthimet = {
     uNeRruge: "{{udhezimi}} onto {{rruga}}",
   },
   profiliLokalit: {
-    kerkoTermin: "Request a slot",
-    kerkoTerminTeksti: "Pick a day and time; the request goes to the barber.",
     thirr: "Call",
     udhezimet: "Directions",
     ndaj: "Share",
@@ -424,7 +366,6 @@ export const en: Perkthimet = {
     nukUGjetTeksti: "It may have been removed or isn't published yet.",
     kthehu: "Go back",
     paSherbime: "This shop hasn't added services yet.",
-    larg: "{{distanca}} away",
     orariINjohur:
       "Opening hours aren't known yet. Call or drop by before you go.",
   },
@@ -585,7 +526,6 @@ export const en: Perkthimet = {
   },
   termini: {
     titulli: "Appointment details",
-    ora: "Time",
     kohezgjatja: "Duration",
     sherbimi: "Service",
     cmimi: "Price",
@@ -769,13 +709,11 @@ export const en: Perkthimet = {
     paVleresime: "No reviews yet",
     boshTeksti: "Reviews appear here once clients rate their visits.",
     shikoTeGjitha: "See all",
-    ngarkoMeShume: "Load more",
     pergjigjjaELokalit: "Response from the shop",
     pergjigju: "Reply",
     ndryshoPergjigjen: "Edit reply",
     pergjigjjaShembull: "Thanks for visiting us!",
     ruajPergjigjen: "Save reply",
-    vetemPronari: "Only the owner can reply to reviews.",
     gabimNukMundet: "This appointment can no longer be rated.",
   },
   promocionet: {
@@ -793,7 +731,6 @@ export const en: Perkthimet = {
     ditet: "Days",
     cdoDite: "Every day",
     orari: "Only at certain hours",
-    gjitheDiten: "All day",
     nga: "From",
     deri: "To",
     vlenNga: "Starts on (YYYY-MM-DD)",
@@ -813,7 +750,6 @@ export const en: Perkthimet = {
     etiketa: "−{{perqindja}}%",
     deriMe: "until {{data}}",
     gabimTitulli: "Enter a title (2–60 characters).",
-    gabimPerqindja: "The discount must be between 5 and 90%.",
     gabimOrari: "The end time must be after the start time.",
     gabimDitet: "Pick at least one day.",
     gabimData: "Use the YYYY-MM-DD format; the end can't be before the start.",
@@ -837,16 +773,9 @@ export const en: Perkthimet = {
     etiketa: "Men's barber",
   },
   ballina: {
-    pershendetja: "Welcome",
-    pershendetjaMeEmer: "Welcome, {{emri}}",
-    klient: "Clients",
-    termineTitulli: "Appointments",
-    termineTeksti: "Pick the service, the barber and a time that suits you.",
     rezervo: "Book an appointment",
-    terminetEMia: "My appointments",
     hapurDeri: "Open until {{ora}}",
     studioTeksti: "Men's barber in Mitrovica.",
-    shikoStudion: "View the studio",
     rruga: "Directions to the studio",
     tung: "Hi {{emri}}",
     tungPaEmer: "Hi there",
@@ -862,55 +791,12 @@ export const en: Perkthimet = {
     sherbimet: "Services",
     teGjitha: "See all",
   },
-  pritja: {
-    koka: "Verification",
-    titulli: "Your account is being reviewed.",
-    teksti:
-      "Studio Burimi approves every new account. As soon as yours is approved, the app opens.",
-    statusiAktual: "Current status",
-    nePritje: "Pending",
-    refuzuar: "Declined",
-    refuzuarTitulli: "Your account wasn't approved.",
-    refuzuarTeksti: "If you think this is a mistake, contact the studio.",
-    rifresko: "Refresh status",
-  },
-  aprovimi: {
-    titulli: "New accounts",
-    aprovo: "Approve",
-    refuzo: "Decline",
-  },
   lejet: {
-    hapi: "Step {{numri}} of 2",
-    njoftimetTitulli: "Never miss an appointment",
-    njoftimetShenimi: "You can turn them off anytime in Settings.",
-    lejoNjoftimet: "Allow notifications",
-    joTani: "Not now",
-    gatiTitulli: "All set!",
-    titulli: "Find your way to the studio",
-    vendndodhjaTeksti:
-      "With your location we show the route to Studio Burimi and how many minutes away you are, walking or driving. Choose “Allow” and keep “Precise Location” on.",
-    njoftimetTeksti:
-      "We remind you before your appointment and tell you when the studio confirms it or a time frees up.",
-    lejoVendndodhjen: "Allow location",
-    lejuarSakte: "Allowed · precise",
-    perafert:
-      "You only allowed approximate location. In Settings → Location, turn on “Precise Location”.",
-    perafertAndroid:
-      "You only allowed approximate location. Tap “Allow” again and choose “Precise”.",
-    mohuar:
-      "Without your location we can't show the route to the studio. Tap “Allow location” again and choose “Allow”.",
-    refuzuar:
-      "Location is blocked. Open your phone's Settings and choose “While using the app”.",
-    hapCilesimet: "Open Settings",
     vazhdo: "Continue",
-    zgjidhMeDore: "I don't want to: pick my city by hand",
-    privatesia:
-      "Your location is used only on your phone for the route to the studio and is never stored.",
   },
   portofoli: {
     titulli: "Portfolio",
     punimet: "Our work",
-    shto: "Add photo",
     bejFoto: "Take photo",
     ngaGaleria: "From library",
     pershkrimi: "Caption (optional)",
@@ -925,7 +811,6 @@ export const en: Perkthimet = {
     fshiKonfirmo: "Yes, delete",
     paLejeKamere:
       "Allow camera access in your phone's Settings to take photos.",
-    nga: "by {{berberi}}",
   },
   stili: {
     titulli: "The style you want (optional)",
@@ -954,7 +839,6 @@ export const en: Perkthimet = {
     hapLokalin: "Open shop profile",
     arriti: "Arrived",
     ftesaQr: "Or scan the invite QR code",
-    shfaqQr: "QR code",
     vetemTelefon: "Scanning only works on a phone.",
   },
   dyqani: {
@@ -1126,9 +1010,6 @@ export const en: Perkthimet = {
     sugjerimet: "Suggestions",
     sugjeroPergjigje: "Suggest a reply with AI",
     titulli: "Assistant",
-    ballinaTitulli: "Book in your own words",
-    ballinaTeksti:
-      "Type e.g. “Fade tomorrow after 5 pm” and we'll find the time.",
     rezervoTitulli: "Book in your own words",
     rezervoTeksti:
       "Say what you want and when. AI understands it and shows the free times.",

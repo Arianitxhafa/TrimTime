@@ -1,23 +1,7 @@
 export const sq = {
-  shtetet: {
-    XK: "Kosova",
-    AL: "Shqipëria",
-    MK: "Maqedonia e Veriut",
-    ME: "Mali i Zi",
-    RS: "Serbia",
-    DE: "Gjermania",
-    CH: "Zvicra",
-    AT: "Austria",
-    SE: "Suedia",
-    IT: "Italia",
-    GB: "Mbretëria e Bashkuar",
-    US: "SHBA",
-  },
   pergjithshme: {
-    vazhdo: "Vazhdo",
     anulo: "Anulo",
     gabimPapritur: "Ndodhi një gabim. Provo përsëri.",
-    seShpejti: "Së shpejti",
     atribuimiOsm: "Të dhënat e lokaleve: © OpenStreetMap contributors",
     atribuimiNumrat: "Të dhëna lokalesh nga katalogu Numrat.com",
     mbyll: "Mbyll",
@@ -74,11 +58,6 @@ export const sq = {
     keLlogari: "Ke llogari?",
     krijo: "Krijo llogarinë",
     kthehuTeHyrja: "Kthehu te hyrja",
-    rivendosTitulli: "Rivendos fjalëkalimin",
-    rivendosTeksti:
-      "Shkruaj email-in tënd dhe do të të dërgojmë një lidhje për të vendosur fjalëkalim të ri.",
-    dergo: "Dërgo lidhjen",
-    uDergua: "Nëse ekziston një llogari me këtë email, lidhja u dërgua.",
     gabimEmail: "Shkruaj një email të vlefshëm.",
     gabimFjalekalimi: "Fjalëkalimi duhet të ketë të paktën 8 karaktere.",
     gabimFjalekalimiBosh: "Shkruaj fjalëkalimin.",
@@ -97,36 +76,23 @@ export const sq = {
     lidhjaPavlefshme: "Lidhja nuk vlen më",
     lidhjaPavlefshmeTeksti:
       "Lidhja ka skaduar ose është përdorur. Kërko një të re nga ekrani i hyrjes.",
-    prefiksi: "Prefiksi",
     gabimKonfirmimi:
       "Llogaria u krijua, por Studio ende s'e ka hapur regjistrimin. Provo më vonë.",
   },
   tabs: {
     produkte: "Produkte",
-    zbulo: "Zbulo",
-    harta: "Harta",
     terminet: "Terminet",
     profili: "Profili",
     sot: "Sot",
     kalendari: "Kalendari",
     klientet: "Klientët",
     lokali: "Lokali",
-    studio: "Studio",
     ballina: "Ballina",
     rezervo: "Rezervo",
     cilesimet: "Cilësimet",
   },
-  roli: {
-    etiketaKlient: "Klient",
-    etiketaBiznes: "Berber · Lokal",
-  },
   profili: {
-    llogaria: "Llogaria",
-    cilesimet: "Cilësimet",
     dil: "Dil nga llogaria",
-    dilTitulli: "Të dalësh nga llogaria?",
-    dilMesazhi: "Do të duhet të hysh përsëri me email dhe fjalëkalim.",
-    dilKonfirmo: "Po, dil",
     perdorues: "Përdorues",
     kartat: "Kartat e besnikërisë",
     teDhenat: "Të dhënat e mia",
@@ -140,16 +106,8 @@ export const sq = {
     gabimEmailIZene: "Ky email ka tashmë një llogari tjetër. Shkruaj një email tjetër.",
     gabimTelefoni: "Shkruaj një numër telefoni të vlefshëm.",
     ruaj: "Ruaj",
-    jeBerber: "Punon te Studio Burimi? Bashkohu me kod",
-    vizita: "Vizita",
-    shpenzuar: "Shpenzuar",
-    iRadhes: "Termini i radhës",
-    shikoStudion: "Shiko Studion",
-    thirrStudion: "Thirr Studion",
-    udhezimet: "Rruga deri te Studio",
   },
   cilesimet: {
-    titulli: "Cilësimet",
     gjuha: "Gjuha",
     fshiLlogarine: "Fshi llogarinë",
     fshirjaTitulli: "Ta fshijmë llogarinë?",
@@ -183,9 +141,6 @@ export const sq = {
     aiTitulli: "Asistenti AI",
     aiTeksti:
       "“Rezervo me fjalë” e kupton kërkesën në telefon. Vetëm kur asistenti AI është aktiv, teksti ose selfie dërgohen te Google Gemini vetëm për përgjigjen dhe nuk ruhen nga Studio Burimi; në planin falas Google mund t'i përdorë për të përmirësuar shërbimet e veta. Stafi e përdor AI për të shtuar termine me fjalë (dërgohet teksti që shkruan ose dikton, edhe emri dhe telefoni i klientit nëse i përmend), për brifingun e ditës (pa emra klientësh) dhe për të sugjeruar përgjigje te vlerësimet.",
-    osmTitulli: "Lokalet",
-    osmTeksti:
-      "Të dhënat e lokaleve që nuk janë regjistruar vetë vijnë nga © OpenStreetMap contributors (ODbL) dhe nga katalogu publik Numrat.com.",
     emailTitulli: "Email-i dhe njoftimet",
     emailTeksti:
       "Email-in e përdorim vetëm për hyrjen, për lajmet e termineve dhe porosive të tua (konfirmimi, anulimi, ndryshimi) dhe për kodin kur harron fjalëkalimin. Njoftimet në telefon janë kujtesa dhe lajme për terminet, dhe dërgohen përmes shërbimit të Expo-s; i ndal kur të duash te Cilësimet.",
@@ -204,7 +159,6 @@ export const sq = {
     paTermin: "Hyr direkt",
     krijoTitulli: "Nuk je ende në stafin e Studios",
     krijoTeksti: "Kërkoji pronarit një kod ftese dhe shkruaje këtu.",
-    krijo: "Krijo lokalin",
     keKod: "Bashkohu me kodin e ftesës",
     publikuar: "I publikuar",
     publikuarTeksti: "Klientët e shohin lokalin në hartë dhe në kërkim.",
@@ -226,7 +180,6 @@ export const sq = {
     mbyllur: "Mbyllur",
     ngaCmimi: "nga {{cmimi}}",
     cmimiISherbimit: "{{sherbimi}} · {{cmimi}}",
-    nrSherbimeve: "{{numri}} shërbime",
     vleresimet: "Vlerësimet",
     promocionet: "Promocionet",
     besnikeria: "Karta e besnikërisë",
@@ -255,7 +208,6 @@ export const sq = {
     shtoInterval: "Shto interval",
     zgjidhOren: "Zgjidh orën",
     ruaj: "Ruaj orarin",
-    uRuajt: "Orari u ruajt",
     gabimMbivendosje: "Intervalet e së njëjtës ditë nuk duhet të mbivendosen.",
   },
   sherbimet: {
@@ -286,12 +238,6 @@ export const sq = {
     gabimCmimi: "Shkruaj një çmim të vlefshëm, p.sh. 8 ose 8,50.",
     gabimNePerdorim:
       "Ky shërbim ka termine, ndaj nuk fshihet. Fshihe nga rezervimet.",
-    shembullKlasike: "Prerje klasike",
-    shembullModerne: "Prerje moderne (fade)",
-    shembullMjeker: "Rregullim i mjekrës",
-    shembullKombinim: "Prerje dhe mjekër",
-    shembullLarje: "Larje dhe stilim",
-    shembullFemije: "Prerje për fëmijë",
   },
   stafi: {
     titulli: "Stafi",
@@ -323,9 +269,6 @@ export const sq = {
     ndryshoFoton: "Ndrysho",
     shtoFoton: "Shto foto",
     ruaj: "Ruaj ndryshimet",
-    uRuajt: "Ndryshimet u ruajtën",
-    lejaFotove:
-      "Lejo qasjen në foto te cilësimet e telefonit për të shtuar foto.",
   },
   zbulo: {
     gabim: "Lokalet nuk u ngarkuan.",
@@ -406,8 +349,6 @@ export const sq = {
     uNeRruge: "{{udhezimi}} në {{rruga}}",
   },
   profiliLokalit: {
-    kerkoTermin: "Kërko termin",
-    kerkoTerminTeksti: "Zgjidh ditën dhe orën; kërkesa i shkon berberit.",
     thirr: "Thirr",
     udhezimet: "Udhëzimet",
     ndaj: "Ndaj",
@@ -421,7 +362,6 @@ export const sq = {
     nukUGjetTeksti: "Mund të jetë hequr ose nuk është publikuar ende.",
     kthehu: "Kthehu",
     paSherbime: "Ky lokal nuk ka shtuar ende shërbime.",
-    larg: "{{distanca}} larg",
     orariINjohur:
       "Orari nuk dihet ende. Thirr ose kalo nga lokali para se të shkosh.",
   },
@@ -583,7 +523,6 @@ export const sq = {
   },
   termini: {
     titulli: "Detajet e terminit",
-    ora: "Ora",
     kohezgjatja: "Kohëzgjatja",
     sherbimi: "Shërbimi",
     cmimi: "Çmimi",
@@ -769,13 +708,11 @@ export const sq = {
     boshTeksti:
       "Vlerësimet shfaqen këtu pasi klientët të vlerësojnë vizitat e tyre.",
     shikoTeGjitha: "Shiko të gjitha",
-    ngarkoMeShume: "Ngarko më shumë",
     pergjigjjaELokalit: "Përgjigjja e lokalit",
     pergjigju: "Përgjigju",
     ndryshoPergjigjen: "Ndrysho përgjigjen",
     pergjigjjaShembull: "Faleminderit që na vizituat!",
     ruajPergjigjen: "Ruaj përgjigjen",
-    vetemPronari: "Vetëm pronari mund t'u përgjigjet vlerësimeve.",
     gabimNukMundet: "Ky termin nuk mund të vlerësohet më.",
   },
   promocionet: {
@@ -793,7 +730,6 @@ export const sq = {
     ditet: "Ditët",
     cdoDite: "Çdo ditë",
     orari: "Vetëm në disa orë",
-    gjitheDiten: "Gjithë ditën",
     nga: "Nga",
     deri: "Deri",
     vlenNga: "Fillon më (VVVV-MM-DD)",
@@ -813,7 +749,6 @@ export const sq = {
     etiketa: "−{{perqindja}}%",
     deriMe: "deri më {{data}}",
     gabimTitulli: "Shkruaj një titull (2–60 shkronja).",
-    gabimPerqindja: "Zbritja duhet të jetë nga 5 deri 90%.",
     gabimOrari: "Ora e mbarimit duhet të jetë pas fillimit.",
     gabimDitet: "Zgjidh të paktën një ditë.",
     gabimData:
@@ -838,16 +773,9 @@ export const sq = {
     etiketa: "Berber për meshkuj",
   },
   ballina: {
-    pershendetja: "Mirë se erdhe",
-    pershendetjaMeEmer: "Mirë se erdhe, {{emri}}",
-    klient: "Klientë",
-    termineTitulli: "Termine",
-    termineTeksti: "Zgjidh shërbimin, berberin dhe orën që të përshtatet.",
     rezervo: "Rezervo termin",
-    terminetEMia: "Terminet e mia",
     hapurDeri: "Hapur deri në {{ora}}",
     studioTeksti: "Berber për meshkuj në Mitrovicë.",
-    shikoStudion: "Shiko Studion",
     rruga: "Rruga deri te Studio",
     tung: "Përshëndetje, {{emri}}",
     tungPaEmer: "Përshëndetje",
@@ -863,55 +791,12 @@ export const sq = {
     sherbimet: "Shërbimet",
     teGjitha: "Të gjitha",
   },
-  pritja: {
-    koka: "Verifikimi",
-    titulli: "Llogaria juaj po kontrollohet.",
-    teksti:
-      "Studio Burimi e aprovon çdo llogari të re. Sapo të aprovohet, hapet vetë aplikacioni.",
-    statusiAktual: "Statusi aktual",
-    nePritje: "Në pritje",
-    refuzuar: "Refuzuar",
-    refuzuarTitulli: "Llogaria nuk u aprovua.",
-    refuzuarTeksti: "Nëse mendon se është gabim, kontakto Studion.",
-    rifresko: "Rifresko statusin",
-  },
-  aprovimi: {
-    titulli: "Llogari të reja",
-    aprovo: "Aprovo",
-    refuzo: "Refuzo",
-  },
   lejet: {
-    hapi: "Hapi {{numri}} nga 2",
-    njoftimetTitulli: "Mos e humb terminin",
-    njoftimetShenimi: "Mund t'i ndalësh kur të duash te Cilësimet.",
-    lejoNjoftimet: "Lejo njoftimet",
-    joTani: "Jo tani",
-    gatiTitulli: "Gati!",
-    titulli: "Gjej rrugën deri te Studio",
-    vendndodhjaTeksti:
-      "Me vendndodhjen tënde të tregojmë rrugën deri te Studio Burimi dhe sa minuta larg je, në këmbë ose me makinë. Zgjidh “Lejo” dhe lëre “Vendndodhja e saktë” të ndezur.",
-    njoftimetTeksti:
-      "Të kujtojmë para terminit dhe të njoftojmë kur Studio e konfirmon ose kur lirohet një orë.",
-    lejoVendndodhjen: "Lejo vendndodhjen",
-    lejuarSakte: "Lejuar · e saktë",
-    perafert:
-      "Ke lejuar vetëm vendndodhjen e përafërt. Te Cilësimet → Vendndodhja ndiz “Vendndodhja e saktë”.",
-    perafertAndroid:
-      "Ke lejuar vetëm vendndodhjen e përafërt. Prek sërish “Lejo” dhe zgjidh “E saktë”.",
-    mohuar:
-      "Pa vendndodhjen nuk të tregojmë dot rrugën deri te Studio. Prek sërish “Lejo vendndodhjen” dhe zgjidh “Lejo”.",
-    refuzuar:
-      "Vendndodhja është e bllokuar. Hape te Cilësimet e telefonit dhe zgjidh “Gjatë përdorimit”.",
-    hapCilesimet: "Hap Cilësimet",
     vazhdo: "Vazhdo",
-    zgjidhMeDore: "S'dua ta lejoj: zgjidh qytetin me dorë",
-    privatesia:
-      "Vendndodhja përdoret vetëm në telefonin tënd për rrugën deri te Studio dhe nuk ruhet.",
   },
   portofoli: {
     titulli: "Portofoli",
     punimet: "Punimet",
-    shto: "Shto foto",
     bejFoto: "Bëj foto",
     ngaGaleria: "Nga galeria",
     pershkrimi: "Përshkrimi (opsional)",
@@ -925,7 +810,6 @@ export const sq = {
     fshiMesazhi: "Fotoja hiqet nga profili i lokalit.",
     fshiKonfirmo: "Po, fshije",
     paLejeKamere: "Lejo kamerën te Cilësimet e telefonit për të bërë foto.",
-    nga: "nga {{berberi}}",
   },
   stili: {
     titulli: "Stili që dëshiron (opsional)",
@@ -953,7 +837,6 @@ export const sq = {
     hapLokalin: "Hap profilin e lokalit",
     arriti: "Arriti",
     ftesaQr: "Ose skano kodin QR të ftesës",
-    shfaqQr: "Kodi QR",
     vetemTelefon: "Skanimi punon vetëm në telefon.",
   },
   dyqani: {
@@ -1124,8 +1007,6 @@ export const sq = {
     sugjerimet: "Sugjerime",
     sugjeroPergjigje: "Sugjero përgjigje me AI",
     titulli: "Asistenti",
-    ballinaTitulli: "Rezervo me fjalë",
-    ballinaTeksti: "Shkruaj p.sh. “Fade nesër pas 17:00” dhe të gjejmë orën.",
     rezervoTitulli: "Rezervo me fjalë",
     rezervoTeksti:
       "Shkruaj çka do dhe kur. AI e kupton dhe të tregon orët e lira.",
