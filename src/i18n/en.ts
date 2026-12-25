@@ -500,6 +500,8 @@ export const en: Perkthimet = {
     teKaluara: "Past",
     boshTitulli: "No bookings yet",
     boshTeksti: "Book your first appointment at Studio Burimi.",
+    boshArdhshme: "No upcoming bookings",
+    boshArdhshmeTeksti: "Choose the barber and time that suit you.",
     boshKaluara: "No past bookings yet.",
     zbulo: "Discover shops",
     me: "with {{berberi}}",

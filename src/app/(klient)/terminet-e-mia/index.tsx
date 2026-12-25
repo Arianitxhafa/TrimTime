@@ -27,6 +27,7 @@ import DialogKonfirmimi from "../../../components/DialogKonfirmimi";
 import Ikona, { ikonat, type EmriIkones } from "../../../components/Ikona";
 import { GabimiIFormes } from "../../../components/KornizaAuth";
 import KartaSiIshte from "../../../components/KartaSiIshte";
+import LogoStudio from "../../../components/LogoStudio";
 import TerminiIRadhes from "../../../components/TerminiIRadhes";
 import Yjet from "../../../components/Yjet";
 import Animated from "react-native-reanimated";
@@ -172,13 +173,17 @@ export default function TerminetEMia() {
               </View>
               <Text style={styles.boshTitulli}>
                 {skeda === "teArdhshme"
-                  ? t("terminetEMia.boshTitulli")
+                  ? teKaluara.length > 0
+                    ? t("terminetEMia.boshArdhshme")
+                    : t("terminetEMia.boshTitulli")
                   : t("terminetEMia.boshKaluara")}
               </Text>
               {skeda === "teArdhshme" && (
                 <>
                   <Text style={styles.boshTeksti}>
-                    {t("terminetEMia.boshTeksti")}
+                    {teKaluara.length > 0
+                      ? t("terminetEMia.boshArdhshmeTeksti")
+                      : t("terminetEMia.boshTeksti")}
                   </Text>
                   <Butoni
                     titulli={t("profiliLokalit.rezervo")}
@@ -319,19 +324,15 @@ function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
         }
         style={styles.kartaKoka}
       >
-        <View style={styles.logo}>
-          {termini.lokali_logo_url ? (
-            <Image
-              source={{ uri: termini.lokali_logo_url }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-            />
-          ) : (
-            <Text style={styles.logoShkronja}>
-              {termini.lokali_emri.charAt(0).toUpperCase()}
-            </Text>
-          )}
-        </View>
+        {termini.lokali_logo_url ? (
+          <Image
+            source={{ uri: termini.lokali_logo_url }}
+            style={styles.logo}
+            contentFit="cover"
+          />
+        ) : (
+          <LogoStudio madhesia={44} />
+        )}
         <View style={styles.kokaTeksti}>
           <Text style={styles.lokali} numberOfLines={1}>
             {termini.lokali_emri}
@@ -591,16 +592,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     logo: {
       width: 44,
       height: 44,
-      borderRadius: 13,
-      backgroundColor: ngjyrat.ari,
-      alignItems: "center",
-      justifyContent: "center",
-      overflow: "hidden",
-    },
-    logoShkronja: {
-      ...shkronjat.titullBold,
-      color: ngjyrat.mbiAri,
-      fontSize: 20,
+      borderRadius: 22,
     },
     kokaTeksti: {
       flex: 1,

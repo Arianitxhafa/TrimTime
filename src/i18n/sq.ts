@@ -497,6 +497,8 @@ export const sq = {
     teKaluara: "Të kaluara",
     boshTitulli: "Asnjë termin ende",
     boshTeksti: "Rezervo terminin e parë te Studio Burimi.",
+    boshArdhshme: "Asnjë termin i ardhshëm",
+    boshArdhshmeTeksti: "Zgjidh berberin dhe orën që të përshtatet.",
     boshKaluara: "Ende pa termine të kaluara.",
     zbulo: "Zbulo lokalet",
     me: "me {{berberi}}",
