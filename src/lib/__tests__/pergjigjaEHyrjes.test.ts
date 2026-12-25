@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { emriNgaLlogaria, lexoPergjigjenEHyrjes } from "../pergjigjaEHyrjes";
+import { adresaEKthimit, emriNgaLlogaria, lexoPergjigjenEHyrjes } from "../pergjigjaEHyrjes";
 
 describe("lexoPergjigjenEHyrjes", () => {
   it("merr tokenat nga lidhja e kthimit, në Expo Go dhe në APK", () => {
@@ -17,6 +17,15 @@ describe("lexoPergjigjenEHyrjes", () => {
     expect(lexoPergjigjenEHyrjes("trimtime://hyrja?error=server_error&error_code=unexpected_failure").lloji).toBe("gabim");
     expect(lexoPergjigjenEHyrjes("trimtime://hyrja#access_token=vetem").lloji).toBe("gabim");
     expect(lexoPergjigjenEHyrjes("trimtime://hyrja").lloji).toBe("gabim");
+  });
+});
+
+describe("adresaEKthimit", () => {
+  it("zëvendëson vetëm numrat IP të Expo Go", () => {
+    expect(adresaEKthimit("exp://192.168.100.98:8081/--/hyrja")).toBe("exp://localhost:8081/--/hyrja");
+    for (const url of ["trimtime://hyrja", "exp://u.expo.dev/abc/--/hyrja", "http://localhost:8081/hyrja"]) {
+      expect(adresaEKthimit(url)).toBe(url);
+    }
   });
 });
 

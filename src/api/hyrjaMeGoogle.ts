@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
-import { lexoPergjigjenEHyrjes } from "../lib/pergjigjaEHyrjes";
+import { adresaEKthimit, lexoPergjigjenEHyrjes } from "../lib/pergjigjaEHyrjes";
 import { supabase } from "../lib/supabase";
 import { dergoMireseardhjen } from "./konfirmimet";
 
@@ -27,7 +27,7 @@ export function useGoogleINdezur() {
 // Hap faqen e Google në shfletuesin e sistemit dhe, kur kthehet, hap sesionin. Llogaria me të njëjtin
 // email lidhet vetë nga Supabase; ndryshe krijohet një e re, si klient.
 export async function hyrMeGoogle(): Promise<"brenda" | "anuluar"> {
-  const kthimi = Linking.createURL("/hyrja");
+  const kthimi = adresaEKthimit(Linking.createURL("/hyrja"));
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     // "select_account": në telefon të përbashkët zgjidhet llogaria, në vend që të merret e fundit.
