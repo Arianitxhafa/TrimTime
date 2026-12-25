@@ -1,7 +1,6 @@
 import { ndizNjoftimetTeCilesimet } from "../lib/lejaENjoftimeve";
 import { regjistroNjoftimetPush } from "../lib/njoftimetPush";
 import { useHapesiraETabeve } from "../hooks/useHapesiraETabeve";
-import { supabase } from "../lib/supabase";
 import Constants from "expo-constants";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState, type ReactNode } from "react";
@@ -75,14 +74,7 @@ export default function EkraniCilesimeve() {
     prekja.zgjedhje();
     setGjuha(kodi);
     setTimeout(() => ndryshoGjuhen(kodi), 0);
-    // Email-et e konfirmimit nga serveri ndjekin gjuhën e profilit.
-    void supabase.auth.getUser().then(({ data }) => {
-      if (data.user)
-        void supabase
-          .from("profilet")
-          .update({ gjuha: kodi })
-          .eq("id", data.user.id);
-    });
+    // Profilin në server e përditëson useGjuhaNeProfil, që email-et të vijnë në këtë gjuhë.
   }
 
   async function ndryshoNjoftimet() {
