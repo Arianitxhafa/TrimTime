@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
+import { useEffect } from "react";
+import { Platform } from "react-native";
 import { renditRruget } from "../lib/navigimi";
+import { paketaEHartes } from "../lib/paketaEHartes";
 import type { Koordinata } from "../lib/tipet";
 
 export type MenyraEUdhetimit = "makine" | "kembe" | "biciklete";
@@ -117,6 +120,12 @@ export function useRruga(nga: Koordinata | null, deri: Koordinata | null, menyra
 // "Udhëzimet": klienti dhe stafi hapin hartën brenda aplikacionit (rruga, koha, hapat dhe navigimi),
 // pa dalë te Apple Maps ose Google Maps.
 export function useHapUdhezimet() {
+  // Harta e ruajtur (2,6 MB) lexohet pak pasi del butoni, që të jetë gati kur klienti e prek.
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const k = setTimeout(() => void paketaEHartes(), 800);
+    return () => clearTimeout(k);
+  }, []);
   return (_lokali: Koordinata) => {
     router.push("/harta");
   };
