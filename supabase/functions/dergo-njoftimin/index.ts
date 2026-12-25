@@ -381,7 +381,7 @@ async function tokenat(db: any, perdoruesit: string[]): Promise<{ tokeni: string
 
 type RastiIEmailit = "konfirmuar" | "anuluar" | "stafi" | "porosi_stafi" | "porosi_gati";
 
-// Email-i me të njëjtin tekst si njoftimi push: te klienti (konfirmuar/anuluar) ose te stafi.
+// Email-i me të njëjtin tekst si njoftimi push, por gjithmonë shqip: te klienti (konfirmuar/anuluar) ose te stafi.
 async function dergoEmailin(
   email: string,
   marresiId: string,
@@ -390,9 +390,8 @@ async function dergoEmailin(
   rasti: RastiIEmailit,
 ): Promise<boolean> {
   const profili = profilet.find((p) => p.id === marresiId);
-  const en = profili?.gjuha === "en";
   const emri = (profili?.emri ?? "").split(" ")[0];
-  const { title, body } = teksti(en, marresiId);
+  const { title, body } = teksti(false, marresiId);
 
   const derguesi = Deno.env.get("GMAIL_USER");
   const llogariaSmtp = Deno.env.get("SMTP_USER") ?? derguesi;
@@ -415,28 +414,18 @@ async function dergoEmailin(
         to: email,
         subject: title.replace(" ✓", ""),
         text: [
-          en ? `Hi ${emri},` : `Përshëndetje ${emri},`,
+          `Përshëndetje ${emri},`,
           "",
           body,
           "",
           rasti === "konfirmuar"
-            ? en
-              ? "You can cancel or change it in the app under My bookings."
-              : "Mund ta anulosh ose ndryshosh në aplikacion, te Terminet e mia."
+            ? "Mund ta anulosh ose ndryshosh në aplikacion, te Terminet e mia."
             : rasti === "anuluar"
-              ? en
-                ? "We're sorry for the inconvenience."
-                : "Na vjen keq për shqetësimin."
+              ? "Na vjen keq për shqetësimin."
               : rasti === "porosi_gati"
-                ? en
-                  ? "You can see it in the app under My orders."
-                  : "E sheh në aplikacion, te Porositë e mia."
+                ? "E sheh në aplikacion, te Porositë e mia."
                 : rasti === "porosi_stafi"
-                ? en
-                  ? "Open the app (Orders) and mark it as ready when it is prepared."
-                  : "Hap aplikacionin (Porositë) dhe shënoje gati kur ta përgatisësh."
-                : en
-                ? "See the day's bookings in the app (Today)."
+                ? "Hap aplikacionin (Porositë) dhe shënoje gati kur ta përgatisësh."
                 : "Terminet e ditës i sheh në aplikacion (Sot).",
           "",
           "Studio Burimi",
