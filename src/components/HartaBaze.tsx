@@ -15,6 +15,7 @@ import {
 } from "react";
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
+import { gjuhaAktuale } from "../i18n";
 import { faqjaEHartes } from "../lib/faqjaEHartes";
 import { paketaEHartes } from "../lib/paketaEHartes";
 import { useTema } from "../context/TemaContext";
@@ -93,7 +94,7 @@ function MapView({
   // Faqja ndërtohet një herë, me temën e hapjes; ndryshimet e mëvonshme dërgohen me "tema".
   const [html, setHtml] = useState<string | null>(null);
   const ndertoje = useEffectEvent((paketa: string | null) =>
-    setHtml(faqjaEHartes(eshteErret, paketa)),
+    setHtml(faqjaEHartes(eshteErret, paketa, gjuhaAktuale() === "en")),
   );
   useEffect(() => {
     let aktiv = true;

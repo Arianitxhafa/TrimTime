@@ -9,7 +9,7 @@ const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
 const OFM = "https://tiles.openfreemap.org";
 const MAPLIBRE = "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl";
 
-export const faqjaEHartes = (eErret: boolean, paketa: string | null) => `<!DOCTYPE html>
+export const faqjaEHartes = (eErret: boolean, paketa: string | null, anglisht = false) => `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -107,9 +107,9 @@ html,body,#harta{margin:0;height:100%;background:transparent;-webkit-user-select
     s.layers.forEach(function (l) {
       l.paint = l.paint || {};
       if (l.type === "fill") delete l.paint["fill-pattern"];
-      // Emrat shqip kur ekzistojnë ("Mitrovica e Veriut", jo "North Mitrovica").
+      // Emrat në gjuhën e aplikacionit: "Mitrovica e Veriut" ose "North Mitrovica".
       if (l.layout && JSON.stringify(l.layout["text-field"] || "").indexOf("name_en") >= 0)
-        l.layout["text-field"] = ["coalesce", ["get", "name:sq"], ["get", "name:latin"], ["get", "name"]];
+        l.layout["text-field"] = ["coalesce", ["get", "${anglisht ? "name:en" : "name:sq"}"], ["get", "name:sq"], ["get", "name:latin"], ["get", "name"]];
       var p = pamja(l);
       for (var k in p) l.paint[k] = p[k];
     });
