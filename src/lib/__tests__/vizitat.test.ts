@@ -232,13 +232,13 @@ describe("rezervimiNeDite", () => {
     termini({ id: "kryer", data_lokale: "2027-01-07", statusi: "perfunduar" }),
   ];
 
-  it("e gjen terminin e hapur ose të kryer të asaj dite", () => {
+  it("e gjen terminin e hapur të asaj dite", () => {
     expect(rezervimiNeDite(lista, "2027-01-06")?.id).toBe("pritje");
-    expect(rezervimiNeDite(lista, "2027-01-07")?.id).toBe("kryer");
   });
 
-  it("i anuluari dhe ai që mungoi e lënë ditën të lirë", () => {
+  it("i përfunduari, i anuluari dhe ai që mungoi e lënë ditën të lirë", () => {
     expect(rezervimiNeDite(lista, "2027-01-05")).toBeUndefined();
+    expect(rezervimiNeDite(lista, "2027-01-07")).toBeUndefined();
     expect(rezervimiNeDite(undefined, "2027-01-05")).toBeUndefined();
   });
 });
