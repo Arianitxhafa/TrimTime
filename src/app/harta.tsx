@@ -52,6 +52,7 @@ import { nisjaPerTermin } from "../lib/nisjaPerTermin";
 import { prekja } from "../lib/prekja";
 import { STUDIO_ID } from "../lib/studio";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 const ZMADHIMI = { latitudeDelta: 0.006, longitudeDelta: 0.006 };
 // Rruga rillogaritet më shpesh se kaq vetëm nëse klienti del sërish nga rruga.
@@ -74,6 +75,7 @@ const RAPORTO_GABIM = "https://www.openstreetmap.org/fixthemap";
 //  * navigimi: harta ndjek klientin, baneri me kthesën e radhës, zëri, rillogaritja kur del nga rruga
 //    dhe mbërritja te Studio.
 export default function Harta() {
+  const { adresaNeGjuhe } = useEmratNeGjuhe();
   const { t, i18n } = useTranslation();
   const perkthe = t as unknown as Perkthyesi;
   const { ngjyrat } = useTema();
@@ -757,7 +759,7 @@ export default function Harta() {
                 ) : eZgjedhura ? (
                   <Text style={styles.nentitulli} numberOfLines={1}>
                     {rruget.length === 1
-                      ? studio.adresa
+                      ? adresaNeGjuhe(studio.adresa)
                       : emriIRruges(nrIZgjedhur)}
                   </Text>
                 ) : (kaLeje ?? true) ? (

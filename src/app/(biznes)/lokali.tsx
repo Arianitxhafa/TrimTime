@@ -22,7 +22,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useStilet, useTema } from "../../context/TemaContext";
 import type { Lokali } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
-import { qytetiNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import Celesi from "../../components/Celesi";
 import { OraMbiFoto, SfondiIOres } from "../../components/ZonaEOres";
 
@@ -75,6 +75,7 @@ function PaLokal({ gabim = false, onRiprovo }: { gabim?: boolean; onRiprovo?: ()
 }
 
 function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: boolean }) {
+  const { adresaNeGjuhe } = useEmratNeGjuhe();
   // Fotoja ka kaluar pas orës: ora merr sfondin e faqes.
   const [kaloiFoton, setKaloiFoton] = useState(false);
   const { t } = useTranslation();
@@ -136,7 +137,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
           </View>
           <Text style={styles.emri}>{lokali.emri}</Text>
           <Text style={styles.adresa}>
-            {lokali.adresa}, {qytetiNeGjuhe(lokali.qyteti)}
+            {adresaNeGjuhe(lokali.adresa, lokali.qyteti)}
           </Text>
         </View>
 

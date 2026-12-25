@@ -36,7 +36,7 @@ import { eshteOnline } from "../lib/lidhja";
 import { prekja } from "../lib/prekja";
 import { STUDIO_ID } from "../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 const SHEMBUJT = [
   "asistenti.shembull1",
@@ -47,6 +47,7 @@ const SHEMBUJT = [
 // Asistenti: "Rezervo me fjalë" (Gemini në server, ose lexuesi falas në telefon) dhe këshilltari i
 // stilit me selfie (vetëm me AI). Çdo rezultat çon te orari i rezervimit, i gatshëm.
 export default function Asistenti() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

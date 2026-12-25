@@ -12,7 +12,7 @@ import { ikonat } from "../../components/Ikona";
 import { useAuth } from "../../context/AuthContext";
 import { useShporta } from "../../context/ShportaContext";
 import { useNjoftimetNeApp } from "../../hooks/useNjoftimetNeApp";
-import { formatoDaten } from "../../lib/datat";
+import { formatoDatenNeFjali } from "../../lib/datat";
 import { njoftoOrenELire } from "../../lib/kujtesat";
 import type { NeListenEPritjes } from "../../lib/tipet";
 
@@ -42,7 +42,7 @@ export default function KlientLayout() {
         t("listaEPritjes.njoftimiTitulli"),
         t("listaEPritjes.njoftimiTeksti", {
           lokali: ePritur?.lokali_emri ?? "Studio Burimi",
-          data: formatoDaten(hyrja.data, t).toLowerCase(),
+          data: formatoDatenNeFjali(hyrja.data, t),
         }),
         {
           lokaliId: hyrja.lokali_id,

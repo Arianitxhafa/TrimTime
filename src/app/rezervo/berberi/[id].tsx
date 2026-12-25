@@ -24,13 +24,14 @@ import { formatoCmimin, formatoCmiminESherbimit, formatoKohezgjatjen } from "../
 import { prekja } from "../../../lib/prekja";
 import { STUDIO_ID } from "../../../lib/studio";
 import { hapesira, shkronjat, type Ngjyrat } from "../../../theme";
-import { emriNeGjuhe } from "../../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../../hooks/useEmratNeGjuhe";
 
 const MAX_SHERBIME = 5;
 
 // Profili i berberit: emri dhe shërbimet e Studios. Klienti zgjedh një ose disa shërbime me "+";
 // të zgjedhurat mbushen me ar. Poshtë, totali dhe "Zgjidh datën dhe orën".
 export default function ProfiliIBerberit() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

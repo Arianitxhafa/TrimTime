@@ -29,7 +29,7 @@ import { useShtypja } from "../../../hooks/useShtypja";
 import { formatoCmimin } from "../../../lib/formatimi";
 import { prekja } from "../../../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../../../theme";
-import { emriNeGjuhe } from "../../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../../hooks/useEmratNeGjuhe";
 
 type Renditja = "teRejat" | "cmimiRrites" | "cmimiZbrites";
 const RENDITJET: Renditja[] = ["teRejat", "cmimiRrites", "cmimiZbrites"];
@@ -38,6 +38,7 @@ const DITE_TE_REJA = 14;
 // Dyqani i Studios: kërkimi dhe "Porositë", kategoritë, renditja dhe rrjeta me produktet. Butoni i
 // shportës noton poshtë sapo shtohet diçka.
 export default function Produktet() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -64,7 +65,7 @@ export default function Produktet() {
     if (renditja === "cmimiZbrites")
       return [...te].sort((a, b) => b.cmimi_centa - a.cmimi_centa);
     return te;
-  }, [produktet.data, kerkimi, kategoria, renditja]);
+  }, [produktet.data, kerkimi, kategoria, renditja, emriNeGjuhe]);
 
   const koka = (
     <View style={styles.koka}>
@@ -227,6 +228,7 @@ function KartaEProduktit({
   produkti: Produkti;
   vonesa: number;
 }) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const shtypja = useShtypja(0.96);

@@ -43,7 +43,7 @@ import {
   statusetMetaErrta,
   type Ngjyrat,
 } from "../../theme";
-import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import { gjejViziten } from "../../lib/vizitat";
 
 function kthehu() {
@@ -52,6 +52,7 @@ function kthehu() {
 }
 
 export default function DetajetTerminit() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -439,6 +440,7 @@ function Pagesa({
   termini: TerminiILokalit;
   mundTePaguhet: boolean;
 }) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat, statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);

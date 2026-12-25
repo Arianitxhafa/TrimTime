@@ -60,7 +60,7 @@ import {
   STUDIO_ID,
 } from "../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
-import { emriNeGjuhe, pershkrimiNeGjuhe, qytetiNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 type Props = {
   id: string;
@@ -71,6 +71,7 @@ type Props = {
 // Faqja e lokalit: kopertina, shërbimet me çmime, ofertat, punimet, berberët, orari, vlerësimet dhe
 // shiriti i rezervimit. Te klienti është tab-i Studio; stafi e hap si "Shiko si klient".
 export default function FaqjaELokalit({ id, neTab = false }: Props) {
+  const { emriNeGjuhe, pershkrimiNeGjuhe, qytetiNeGjuhe, adresaNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -192,7 +193,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
               ngjyra={ngjyrat.tekstiDyte}
             />
             <Text style={styles.adresa}>
-              {l.adresa}, {qytetiNeGjuhe(l.qyteti)}
+              {adresaNeGjuhe(l.adresa, l.qyteti)}
             </Text>
           </View>
 
@@ -221,7 +222,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
               teksti={t("profiliLokalit.ndaj")}
               onPress={() =>
                 Share.share({
-                  message: `${l.emri} · ${l.adresa}, ${qytetiNeGjuhe(l.qyteti)}\n${LidhjetExpo.createURL(`/lokali/${l.id}`, { scheme: SKEMA })}`,
+                  message: `${l.emri} · ${adresaNeGjuhe(l.adresa, l.qyteti)}\n${LidhjetExpo.createURL(`/lokali/${l.id}`, { scheme: SKEMA })}`,
                 })
               }
             />
@@ -514,6 +515,7 @@ function Ofertat({
   sherbimet: Sherbimi[];
   kaKarte: boolean;
 }) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

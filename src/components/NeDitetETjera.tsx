@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useNdryshimetEAfert } from "../api/biznesi";
 import { useStilet } from "../context/TemaContext";
 import { formatoDaten } from "../lib/datat";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import BadgeStatusi from "./BadgeStatusi";
 
@@ -20,6 +20,7 @@ export default function NeDitetETjera({
   lokaliId: string;
   dataEHapur: string;
 }) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const [teGjitha, setTeGjitha] = useState(false);

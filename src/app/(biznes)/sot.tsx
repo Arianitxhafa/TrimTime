@@ -37,7 +37,7 @@ import { useSot } from "../../hooks/useSot";
 import { formatoCmimin } from "../../lib/formatimi";
 import { STATUSET, type StatusiTerminit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
-import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import { terminiNeDiteTjeter } from "../../lib/vizitat";
 
 type Filtri = "te_gjitha" | StatusiTerminit;
@@ -56,6 +56,7 @@ function hapTerminin(id: string, data: string) {
 }
 
 export default function Sot() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat, statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);
@@ -111,7 +112,7 @@ export default function Sot() {
           x.sherbimi_emri.toLowerCase().includes(k) ||
           emriNeGjuhe(x.sherbimi_emri).toLowerCase().includes(k)),
     );
-  }, [lista, filtri, kerkimi]);
+  }, [lista, filtri, kerkimi, emriNeGjuhe]);
 
   const kaFiltra = filtri !== "te_gjitha" || kerkimi.trim() !== "";
 

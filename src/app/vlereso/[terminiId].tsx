@@ -27,7 +27,7 @@ import type { TerminiIKlientit } from "../../lib/tipet";
 import { gjejViziten, yjetFillestare } from "../../lib/vizitat";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
-import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 
 export default function Vlereso() {
   const { terminiId, yjet } = useLocalSearchParams<{
@@ -52,6 +52,7 @@ function Forma({
   termini: TerminiIKlientit;
   yjetEPrekur?: string;
 }) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

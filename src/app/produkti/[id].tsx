@@ -14,10 +14,11 @@ import { useStilet } from "../../context/TemaContext";
 import { formatoCmimin } from "../../lib/formatimi";
 import { prekja } from "../../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
-import { emriNeGjuhe, pershkrimiNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 
 // Produkti: foto e madhe, kategoria, çmimi, përshkrimi, sasia dhe "Shto në shportë".
 export default function ProduktiDetaje() {
+  const { emriNeGjuhe, pershkrimiNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();

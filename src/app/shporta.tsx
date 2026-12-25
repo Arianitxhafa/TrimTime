@@ -16,10 +16,11 @@ import { useStilet, useTema } from "../context/TemaContext";
 import { formatoCmimin } from "../lib/formatimi";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 // Shporta: artikujt me sasi, shënimi dhe "Porosit". Porosia merret dhe paguhet në Studio.
 export default function Shporta() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

@@ -20,7 +20,7 @@ import {
 } from "../api/vleresimet";
 import { useStilet, useTema } from "../context/TemaContext";
 import { SKEMA } from "../lib/qr";
-import { qytetiNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 import { formatoDistancen } from "../lib/formatimi";
 import {
   ikonaEHapit,
@@ -64,6 +64,7 @@ export default function PaneliIHartes({
   treD,
   onTreD,
 }: Props) {
+  const { adresaNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const perkthe = t as unknown as Perkthyesi;
   const { ngjyrat, statusetMeta } = useTema();
@@ -74,7 +75,7 @@ export default function PaneliIHartes({
     studio,
     useVleresimetNgaGoogle(studio.id).data ?? [],
   );
-  const adresa = `${studio.adresa}, ${qytetiNeGjuhe(studio.qyteti)}`;
+  const adresa = adresaNeGjuhe(studio.adresa, studio.qyteti);
   const vendi = `${studio.lat},${studio.lng}`;
   const hap = (adresaEWebit: string) =>
     void Linking.openURL(adresaEWebit).catch(() => {});

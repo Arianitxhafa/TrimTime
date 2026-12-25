@@ -30,7 +30,7 @@ import { formatoDaten } from "../../lib/datat";
 import { formatoCmimin } from "../../lib/formatimi";
 import type { KlientiILokalit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
-import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 
 export default function DetajetEKlientit() {
   const { celesi } = useLocalSearchParams<{ celesi: string }>();
@@ -57,6 +57,7 @@ function Detajet({
   lokaliId: string;
   klienti: KlientiILokalit;
 }) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

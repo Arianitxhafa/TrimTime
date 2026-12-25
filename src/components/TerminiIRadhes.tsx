@@ -9,7 +9,7 @@ import { FOTO_E_LOKALIT } from "../lib/studio";
 import type { TerminiIKlientit } from "../lib/tipet";
 import { hapesira, rrezja, shkronjat } from "../theme";
 import ShiritiIBerberit from "./ShiritiIBerberit";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 type Props = {
   termini: TerminiIKlientit;
@@ -32,6 +32,7 @@ function saLarg(fillonMe: string, tani: number) {
 // Karta e terminit të radhës te "Terminet": mbi foton e Studios, me numërim mbrapsht që
 // rifreskohet çdo minutë dhe një pikë që pulson kur termini është sot.
 export default function TerminiIRadhes({ termini }: Props) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const [tani, setTani] = useState(() => Date.now());
 

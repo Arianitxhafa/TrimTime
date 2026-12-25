@@ -18,7 +18,7 @@ import FushaTekstit from "./FushaTekstit";
 import Ikona, { ikonat } from "./Ikona";
 import { GabimiIFormes } from "./KornizaAuth";
 import Yjet from "./Yjet";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 type Props = {
   vleresimi: Vleresimi;
@@ -30,6 +30,7 @@ export default function KartaEVleresimit({
   vleresimi,
   mundTePergjigjet = false,
 }: Props) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

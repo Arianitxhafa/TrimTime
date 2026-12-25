@@ -18,10 +18,11 @@ import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoCmimin } from "../../lib/formatimi";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
-import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 
 // Produktet e Studios për pronarin: të gjitha, edhe të fshehurat, me stokun. Shtyp për t'i ndryshuar.
 export default function ProduktetEStudios() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

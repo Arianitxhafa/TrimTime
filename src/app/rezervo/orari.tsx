@@ -27,19 +27,20 @@ import { GabimiIFormes } from "../../components/KornizaAuth";
 import KalendariIMuajit from "../../components/KalendariIMuajit";
 import ShiritiIBerberit from "../../components/ShiritiIBerberit";
 import { useStilet, useTema } from "../../context/TemaContext";
-import { dataISO, formatoDaten, shtoDite } from "../../lib/datat";
+import { dataISO, formatoDaten, formatoDatenNeFjali, shtoDite } from "../../lib/datat";
 import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
 import { prekja } from "../../lib/prekja";
 import { STUDIO_ID } from "../../lib/studio";
 import { rezervimiNeDite } from "../../lib/vizitat";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
-import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 
 const DITE_PERPARA = 30;
 
 // Orari i rezervimit: ditët me shigjeta, të gjitha orët e berberit me statusin e tyre (e lirë, në
 // pritje, e rezervuar) dhe legjenda poshtë. Vetëm orët e lira zgjidhen; konfirmimi rezervon në server.
 export default function OrariIRezervimit() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -164,11 +165,11 @@ export default function OrariIRezervimit() {
         <Animated.Text style={styles.suksesiTeksti}>
           {studio?.pranimi_automatik
             ? t("rezervimi.suksesKonfirmuar", {
-                data: formatoDaten(data, t).toLowerCase(),
+                data: formatoDatenNeFjali(data, t),
                 ora: ora.ora,
               })
             : t("rezervimi.suksesPritje", {
-                data: formatoDaten(data, t).toLowerCase(),
+                data: formatoDatenNeFjali(data, t),
                 ora: ora.ora,
               })}
         </Animated.Text>

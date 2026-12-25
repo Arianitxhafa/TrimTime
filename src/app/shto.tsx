@@ -40,7 +40,7 @@ import { formatoCmiminESherbimit, formatoKohezgjatjen } from "../lib/formatimi";
 import type { OraELire } from "../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../theme";
 import HyrjaMeRadhe from "../components/HyrjaMeRadhe";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 function kthehu() {
   if (router.canGoBack()) router.back();
@@ -49,6 +49,7 @@ function kthehu() {
 
 // Termin i shtuar nga stafi: klient pa llogari (walk-in ose rezervim me telefon).
 export default function ShtoTermin() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();

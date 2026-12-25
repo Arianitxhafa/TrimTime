@@ -4,7 +4,7 @@ import { useStilet, useTema } from "../context/TemaContext";
 import type { Besnikeria } from "../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 type Props = {
   besnikeria: Besnikeria;
@@ -15,6 +15,7 @@ type Props = {
 
 // Karta me pika: secila pikë e mbushur është një vizitë drejt shpërblimit të ardhshëm.
 export default function KartaEBesnikerise({ besnikeria: b, titulli, shenimi }: Props) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

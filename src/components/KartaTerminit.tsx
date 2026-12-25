@@ -7,7 +7,7 @@ import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Avatar from "./Avatar";
 import BadgeStatusi from "./BadgeStatusi";
 import Ikona, { ikonat } from "./Ikona";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 type Props = {
   termini: TerminiILokalit;
@@ -15,6 +15,7 @@ type Props = {
 };
 
 export default function KartaTerminit({ termini, onPress }: Props) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat, statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);

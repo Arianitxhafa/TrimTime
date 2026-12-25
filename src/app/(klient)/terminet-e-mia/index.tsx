@@ -32,14 +32,14 @@ import TerminiIRadhes from "../../../components/TerminiIRadhes";
 import Yjet from "../../../components/Yjet";
 import Animated from "react-native-reanimated";
 import { useStilet, useTema } from "../../../context/TemaContext";
-import { formatoDaten } from "../../../lib/datat";
+import { formatoDaten, formatoDatenNeFjali } from "../../../lib/datat";
 import { formatoCmimin } from "../../../lib/formatimi";
 import { shtoNeKalendar } from "../../../lib/kalendari";
 import { anuloKujtesat, sinkronizoKujtesat } from "../../../lib/kujtesat";
 import type { TerminiIKlientit } from "../../../lib/tipet";
 import { useHapUdhezimet } from "../../../api/udhezimet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
-import { emriNeGjuhe } from "../../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../../hooks/useEmratNeGjuhe";
 
 type Skeda = "teArdhshme" | "teKaluara";
 
@@ -203,7 +203,7 @@ export default function TerminetEMia() {
           titulli={t("terminetEMia.anuloTitulli")}
           mesazhi={t("terminetEMia.anuloMesazhi", {
             lokali: perTeAnuluar.lokali_emri,
-            data: formatoDaten(perTeAnuluar.data_lokale, t).toLowerCase(),
+            data: formatoDatenNeFjali(perTeAnuluar.data_lokale, t),
             ora: perTeAnuluar.ora_lokale,
           })}
           tekstiKonfirmimit={t("terminetEMia.anuloKonfirmo")}
@@ -222,6 +222,7 @@ export default function TerminetEMia() {
 
 // Ditët ku klienti pret një orë të lirë; kur lirohet, karta theksohet me "Rezervo".
 function ListaEPritjes() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -306,6 +307,7 @@ type KartaProps = {
 };
 
 function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
+  const { emriNeGjuhe, adresaNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const hapUdhezimet = useHapUdhezimet();
   const { ngjyrat } = useTema();
@@ -417,7 +419,7 @@ function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
               mbaron: new Date(
                 fillon.getTime() + termini.kohezgjatja_min * 60_000,
               ),
-              vendi: `${termini.lokali_emri}, ${termini.lokali_adresa}, ${termini.lokali_qyteti}`,
+              vendi: `${termini.lokali_emri}, ${adresaNeGjuhe(termini.lokali_adresa, termini.lokali_qyteti)}`,
               shenime: t("terminetEMia.me", { berberi: termini.berberi_emri }),
             });
           }}

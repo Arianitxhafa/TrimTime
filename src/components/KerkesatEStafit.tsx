@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useKerkesatPerStaf, useStafiPaLlogari, useVendosKerkesen, type KerkesaPerStaf } from "../api/stafi";
 import { useStilet } from "../context/TemaContext";
-import { dataISO, formatoDaten } from "../lib/datat";
+import { dataISO, formatoDatenNeFjali } from "../lib/datat";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Avatar from "./Avatar";
 import Butoni from "./Butoni";
@@ -48,7 +48,7 @@ export default function KerkesatEStafit() {
               <View style={styles.teksti}>
                 <Text style={styles.emri}>{k.emri || "—"}</Text>
                 <Text style={styles.data}>
-                  {t("stafi.kerkoiMe", { data: formatoDaten(dataISO(new Date(k.krijuar_me)), t).toLowerCase() })}
+                  {t("stafi.kerkoiMe", { data: formatoDatenNeFjali(dataISO(new Date(k.krijuar_me)), t) })}
                 </Text>
               </View>
             </View>

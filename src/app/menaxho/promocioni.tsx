@@ -29,7 +29,7 @@ import { dataISO } from "../../lib/datat";
 import type { Promocioni, Sherbimi } from "../../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
-import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import Celesi from "../../components/Celesi";
 
 const PERQINDJET = [5, 10, 15, 20, 25, 30, 40, 50];
@@ -71,6 +71,7 @@ type FormaProps = {
 };
 
 function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();

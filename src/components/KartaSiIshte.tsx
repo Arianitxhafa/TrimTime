@@ -13,7 +13,7 @@ import { formatoDaten } from "../lib/datat";
 import type { TerminiIKlientit } from "../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 import { vizitaPerVleresim } from "../lib/vizitat";
 
 // "Si ishte qethja?": termini i fundit i përfunduar që s'është vlerësuar ende. Prekja e një ylli
@@ -25,6 +25,7 @@ export default function KartaSiIshte({
   terminet: TerminiIKlientit[] | undefined;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

@@ -20,7 +20,7 @@ import { planifikoKujtesat } from "../../lib/kujtesat";
 import type { OraELire, TerminiIKlientit } from "../../lib/tipet";
 import { hapesira, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
-import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import { gjejViziten } from "../../lib/vizitat";
 
 export default function Riplanifiko() {
@@ -37,6 +37,7 @@ export default function Riplanifiko() {
 }
 
 function Zgjedhja({ termini }: { termini: TerminiIKlientit }) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();

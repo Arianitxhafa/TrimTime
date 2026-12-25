@@ -44,14 +44,14 @@ import { GabimiIFormes } from "../../components/KornizaAuth";
 import RrjetaEOrareve from "../../components/RrjetaEOrareve";
 import ZgjedhesiIDites from "../../components/ZgjedhesiIDites";
 import { useStilet, useTema } from "../../context/TemaContext";
-import { ditetEArdhshme, formatoDaten } from "../../lib/datat";
+import { ditetEArdhshme, formatoDaten, formatoDatenNeFjali } from "../../lib/datat";
 import { formatoCmimin, formatoCmiminESherbimit, formatoKohezgjatjen } from "../../lib/formatimi";
 import { shtoNeKalendar } from "../../lib/kalendari";
 import { afatiIAnulimit, formatoAfatin } from "../../lib/afatiIAnulimit";
 import { planifikoKujtesat } from "../../lib/kujtesat";
 import type { OraELire } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
-import { emriNeGjuhe, qytetiNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 
 const DITET_PERPARA = 30;
 
@@ -64,6 +64,7 @@ type Suksesi = {
 };
 
 export default function Rezervo() {
+  const { emriNeGjuhe, adresaNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -212,7 +213,7 @@ export default function Rezervo() {
 
   if (suksesi) {
     const l = lokali.data;
-    const dataTekst = formatoDaten(suksesi.data, t).toLowerCase();
+    const dataTekst = formatoDatenNeFjali(suksesi.data, t);
     return (
       <View style={[styles.container, styles.qendra, styles.suksesi]}>
         <Stack.Screen
@@ -296,7 +297,7 @@ export default function Rezervo() {
                 mbaron: new Date(
                   fillon.getTime() + suksesi.kohezgjatjaMin * 60_000,
                 ),
-                vendi: `${l.emri}, ${l.adresa}, ${qytetiNeGjuhe(l.qyteti)}`,
+                vendi: `${l.emri}, ${adresaNeGjuhe(l.adresa, l.qyteti)}`,
               });
             }}
           />
@@ -326,7 +327,7 @@ export default function Rezervo() {
       >
         <KokaERezervimit
           emri={lokali.data.emri}
-          adresa={`${lokali.data.adresa}, ${qytetiNeGjuhe(lokali.data.qyteti)}`}
+          adresa={adresaNeGjuhe(lokali.data.adresa, lokali.data.qyteti)}
           hapi={!sherbimi ? 0 : !ora ? 1 : 2}
         />
         <Text style={styles.seksioni}>{t("rezervimi.sherbimi")}</Text>

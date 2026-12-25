@@ -32,7 +32,7 @@ import {
 import { formatoCmimin } from "../../lib/formatimi";
 import type { Pushimi, TerminiIKalendarit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
-import { emriNeGjuhe } from "../../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import { pjesaEKalendarit } from "../../lib/vizitat";
 
 type Pamja = "dita" | "java";
@@ -474,6 +474,7 @@ function Blloku({
   kompakt: boolean;
   vonesa: number;
 }) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);

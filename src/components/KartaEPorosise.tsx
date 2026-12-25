@@ -14,7 +14,7 @@ import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Butoni from "./Butoni";
 import { GabimiIFormes } from "./KornizaAuth";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 type Props = {
   porosia: Porosia;
@@ -29,6 +29,7 @@ export default function KartaEPorosise({
   perStafin = false,
   vonesa = 0,
 }: Props) {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);

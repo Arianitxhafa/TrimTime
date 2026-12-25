@@ -20,7 +20,7 @@ import { useModiAktiv } from "../hooks/useModiAktiv";
 import { prekja } from "../lib/prekja";
 import { lexoQr } from "../lib/qr";
 import { hapesira, type Ngjyrat } from "../theme";
-import { emriNeGjuhe } from "../lib/emratNeGjuhe";
+import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 
 type Rezultati =
   | { lloji: "checkin"; lokaliId: string; teDhenat: CheckIn }
@@ -28,6 +28,7 @@ type Rezultati =
 
 // Skaneri i QR-ve të Studios: klienti bën check-in në lokal.
 export default function Skano() {
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
