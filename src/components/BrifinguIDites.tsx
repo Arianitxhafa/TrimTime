@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { mesazhiIAsistentit, useBrifingu } from "../api/asistenti";
@@ -23,12 +24,15 @@ type Props = { lokaliId: string; data: string; terminet: TerminiILokalit[] };
 // "Brifingu i ditës": AI lexon terminet e ditës (pa emra klientësh) dhe i thotë stafit sa e
 // mbushur është dita, çka duhet kujdes dhe çka mund të bëjnë për orët e lira.
 export default function BrifinguIDites({ lokaliId, data, terminet }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // Teksti i AI-t është i shkruar në një gjuhë: pas ndërrimit të saj krijohet sërish.
+  const [gjuhaETekstit, setGjuhaETekstit] = useState("");
   const styles = useStilet(krijoStilet);
   const stafi = useStafi(lokaliId);
   const brifingu = useBrifingu();
 
   function krijo() {
+    setGjuhaETekstit(i18n.language);
     brifingu.mutate({
       lokaliId,
       data,
@@ -44,7 +48,7 @@ export default function BrifinguIDites({ lokaliId, data, terminet }: Props) {
     });
   }
 
-  const r = brifingu.data;
+  const r = gjuhaETekstit === i18n.language ? brifingu.data : undefined;
 
   // Shumat i llogarit aplikacioni, njësoj si kutia "Të ardhura" te Sot. AI s'i merr çmimet, sepse
   // mblidhte edhe terminet ku klienti s'erdhi.
