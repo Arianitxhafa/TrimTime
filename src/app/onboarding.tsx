@@ -76,7 +76,7 @@ export default function Onboarding() {
       />
 
       <View style={[styles.koka, { paddingTop: insets.top + hapesira.sm }]}>
-        {faqja > 0 ? <ButoniKthehu ngjyra="#FFFFFF" onPress={kthehu} /> : <View />}
+        {faqja > 0 ? <ButoniKthehu mbiFoto onPress={kthehu} /> : <View />}
         {!eFundit && (
           <Pressable accessibilityRole="button" onPress={perfundoOnboarding} hitSlop={12} style={styles.kaloButoni}>
             <Text style={styles.kalo}>{t("onboarding.kalo")}</Text>

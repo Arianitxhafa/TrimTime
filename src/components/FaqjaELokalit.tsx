@@ -579,7 +579,7 @@ function Ofertat({
   );
 }
 
-// Shigjeta e kthimit: mbi foto pa asnjë sfond, pastaj me ngjyrën e faqes.
+// Shigjeta e kthimit: mbi foto pa asnjë sfond, pastaj me sfondin e faqes.
 function Koka({ mbiFoto = false }: { mbiFoto?: boolean }) {
   const { ngjyrat } = useTema();
   const insets = useSafeAreaInsets();
@@ -597,7 +597,7 @@ function Koka({ mbiFoto = false }: { mbiFoto?: boolean }) {
         backgroundColor: mbiFoto ? "transparent" : ngjyrat.sfondi,
       }}
     >
-      <ButoniKthehu ngjyra={mbiFoto ? "#FFFFFF" : ngjyrat.ari} />
+      <ButoniKthehu mbiFoto={mbiFoto} />
     </View>
   );
 }

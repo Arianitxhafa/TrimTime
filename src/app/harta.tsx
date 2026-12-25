@@ -1,5 +1,4 @@
 import { useKeepAwake } from "expo-keep-awake";
-import { router } from "expo-router";
 import * as Speech from "expo-speech";
 import * as WebBrowser from "expo-web-browser";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -431,7 +430,7 @@ export default function Harta() {
       <View style={[styles.container, styles.qendra]}>
         <ActivityIndicator color={ngjyrat.ari} />
         <View style={[styles.siper, { top: insets.top + 2 }]}>
-          <ButoniKthehu ngjyra={ngjyrat.ari} />
+          <ButoniKthehu />
         </View>
       </View>
     );
@@ -732,23 +731,7 @@ export default function Harta() {
             pointerEvents="box-none"
           >
             <SiperfaqjaNotuese style={styles.fusha}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t("harta.kthehu")}
-                hitSlop={10}
-                onPress={() =>
-                  router.canGoBack()
-                    ? router.back()
-                    : router.navigate("/ballina")
-                }
-                style={styles.kthehu}
-              >
-                <Ikona
-                  emri={ikonat.majtas}
-                  madhesia={18}
-                  ngjyra={ngjyrat.teksti}
-                />
-              </Pressable>
+              <ButoniKthehu />
               <View style={styles.fushaTeksti}>
                 <Text style={styles.emri} numberOfLines={1}>
                   {studio.emri}
@@ -1019,13 +1002,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       paddingLeft: hapesira.sm,
       paddingRight: 8,
       paddingVertical: 8,
-    },
-    kthehu: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      alignItems: "center",
-      justifyContent: "center",
     },
     fushaTeksti: {
       flex: 1,

@@ -77,7 +77,7 @@ export default function KornizaAuth({
 
       {onKthehu ? (
         <View style={[styles.kthehu, { top: insets.top + 2 }]}>
-          <ButoniKthehu ngjyra="#FFFFFF" onPress={onKthehu} />
+          <ButoniKthehu mbiFoto onPress={onKthehu} />
         </View>
       ) : null}
     </View>

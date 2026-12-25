@@ -15,7 +15,7 @@ export default function Harta() {
   return (
     <View style={styles.container}>
       <View style={[styles.kthehu, { top: insets.top + 2 }]}>
-        <ButoniKthehu ngjyra={ngjyrat.ari} />
+        <ButoniKthehu />
       </View>
       <Ikona emri={ikonat.harta} madhesia={36} ngjyra={ngjyrat.ari} />
       <Text style={styles.titulli}>{t("harta.webTitulli")}</Text>

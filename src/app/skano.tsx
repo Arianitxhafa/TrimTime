@@ -6,14 +6,14 @@ import {
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBejCheckIn, type CheckIn } from "../api/checkIn";
 import { mesazhiIGabimitTeRezervimit } from "../api/terminet";
 import Butoni from "../components/Butoni";
+import { ButoniKthehu } from "../components/ButoniKthehu";
 import Ikona, { ikonat } from "../components/Ikona";
-import SiperfaqjaNotuese from "../components/SiperfaqjaNotuese";
 import { OraMbiFoto } from "../components/ZonaEOres";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
@@ -186,17 +186,9 @@ export default function Skano() {
         </View>
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("harta.kthehu")}
-        onPress={mbyll}
-        hitSlop={10}
-        style={[styles.mbyll, { top: insets.top + hapesira.md }]}
-      >
-        <SiperfaqjaNotuese style={styles.mbyllRrethi}>
-          <Ikona emri={ikonat.majtas} madhesia={20} ngjyra="#FFFFFF" />
-        </SiperfaqjaNotuese>
-      </Pressable>
+      <View style={[styles.kthehu, { top: insets.top + 2 }]}>
+        <ButoniKthehu mbiFoto />
+      </View>
     </View>
   );
 }
@@ -304,17 +296,8 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: hapesira.sm,
       marginTop: hapesira.lg,
     },
-    mbyll: {
+    kthehu: {
       position: "absolute",
-      left: hapesira.lg,
-    },
-    mbyllRrethi: {
-      backgroundColor: "#1D1D1D",
-      borderColor: "#333333",
-      width: 42,
-      height: 42,
-      borderRadius: 21,
-      alignItems: "center",
-      justifyContent: "center",
+      left: hapesira.md,
     },
   });
