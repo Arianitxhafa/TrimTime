@@ -97,7 +97,7 @@ export default function Harta() {
   const [menyra, setMenyra] = useState<MenyraEUdhetimit>("makine");
   // Cila nga rrugët e gjetura është zgjedhur; e para është më e shkurtra.
   const [zgjedhja, setZgjedhja] = useState(0);
-  // Harta e çelët ose e errët ndjek temën; butoni i shtresave kalon te sateliti.
+  // Harta e çelët ose e errët ndjek temën; sateliti zgjidhet te paneli.
   const [satelit, setSatelit] = useState(false);
   const [paneliHapur, setPaneliHapur] = useState(false);
   // Si e ka kthyer klienti hartën me gishta: busulla del vetëm kur veriu s'është lart.
@@ -347,7 +347,7 @@ export default function Harta() {
   );
   const emriIRruges = (i: number) =>
     i === 0
-      ? t("harta.rrugaShkurter")
+      ? t("harta.meEShkurtra")
       : i === meEShpejta
         ? t("harta.rrugaShpejte")
         : t("harta.rrugaTjeter", { nr: i + 1 });
@@ -769,8 +769,8 @@ export default function Harta() {
                   </Text>
                 ) : eZgjedhura ? (
                   <Text style={styles.nentitulli} numberOfLines={1}>
-                    {nrIZgjedhur === 0
-                      ? t("harta.meEShkurtra")
+                    {rruget.length === 1
+                      ? studio.adresa
                       : emriIRruges(nrIZgjedhur)}
                   </Text>
                 ) : (kaLeje ?? true) ? (
@@ -895,15 +895,6 @@ export default function Harta() {
           {/* Nën rreshtin e mënyrave, që të tria të kenë vend. */}
           <View style={[styles.anash, { top: insets.top + 144 }]}>
             <ButoniIHartes
-              ikona={ikonat.shtresat}
-              etiketa={t("harta.llojiIHartes")}
-              aktiv={satelit}
-              onPress={() => {
-                prekja.zgjedhje();
-                setSatelit((s) => !s);
-              }}
-            />
-            <ButoniIHartes
               ikona={ikonat.vendi}
               etiketa={t("harta.vendndodhjaIme")}
               onPress={() => void qendrozo()}
@@ -964,13 +955,11 @@ function ButoniIHartes({
   ikona,
   etiketa,
   onPress,
-  aktiv = false,
   theksuar = false,
 }: {
   ikona: EmriIkones;
   etiketa: string;
   onPress: () => void;
-  aktiv?: boolean;
   theksuar?: boolean;
 }) {
   const { ngjyrat } = useTema();
@@ -979,7 +968,6 @@ function ButoniIHartes({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={etiketa}
-      accessibilityState={{ selected: aktiv }}
       onPress={onPress}
     >
       <SiperfaqjaNotuese
@@ -991,9 +979,7 @@ function ButoniIHartes({
         <Ikona
           emri={ikona}
           madhesia={18}
-          ngjyra={
-            theksuar ? ngjyrat.mbiAri : aktiv ? ngjyrat.ari : ngjyrat.teksti
-          }
+          ngjyra={theksuar ? ngjyrat.mbiAri : ngjyrat.teksti}
         />
       </SiperfaqjaNotuese>
     </Pressable>

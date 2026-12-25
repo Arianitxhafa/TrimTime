@@ -371,11 +371,9 @@ export const sq = {
     webTitulli: "Harta është në telefon",
     webTeksti:
       "Hap aplikacionin në telefon për hartën me rrugën deri te Studio Burimi.",
-    llojiIHartes: "Ndrysho llojin e hartës",
     lejoVendndodhjen: "Lejo vendndodhjen",
     nis: "Nis",
     meEShkurtra: "Rruga më e shkurtër",
-    rrugaShkurter: "Më e shkurtra",
     rrugaShpejte: "Më e shpejta",
     rrugaTjeter: "Rruga {{nr}}",
     gpsIFikur: "Ndiz vendndodhjen e telefonit",

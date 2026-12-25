@@ -374,10 +374,8 @@ export const en: Perkthimet = {
     webTitulli: "The map is on your phone",
     webTeksti:
       "Open the app on your phone for the map with the route to Studio Burimi.",
-    llojiIHartes: "Change map type",
     lejoVendndodhjen: "Allow location",
     meEShkurtra: "Shortest route",
-    rrugaShkurter: "Shortest",
     rrugaShpejte: "Fastest",
     rrugaTjeter: "Route {{nr}}",
     gpsIFikur: "Turn on your phone's location",
