@@ -34,11 +34,13 @@ Të dyja pjesët janë në të njëjtin aplikacion. Pas hyrjes hapet pjesa që i
 
 ## Pamja e aplikacionit
 
-| Hyrja | Ballina | Studio | Zgjedhja e berberit |
+| Hyrja | Fjalëkalim i ri | Ballina | Studio |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/pamjet/hyrja.jpg" width="200" alt="Hyrja me email ose me Google"> | <img src="docs/pamjet/ballina.jpg" width="200" alt="Ballina e klientit me termin, vlerësim dhe asistentin AI"> | <img src="docs/pamjet/studio.jpg" width="200" alt="Faqja e Studio Burimit me foton, kontaktet dhe rezervimin"> | <img src="docs/pamjet/berberet.jpg" width="200" alt="Lista e berberëve: Bujar, Behar dhe Burim"> |
-| **Zgjedhja e shërbimeve** | **Dyqani** | **Termin i ri me AI (stafi)** |  |
-| <img src="docs/pamjet/sherbimet.jpg" width="200" alt="Shërbimet e berberit me kohën dhe çmimin"> | <img src="docs/pamjet/dyqani.jpg" width="200" alt="Produktet me kërkim, kategori dhe renditje"> | <img src="docs/pamjet/termin-i-ri.jpg" width="200" alt="Stafi shton një termin me shkrim ose me zë"> |  |
+| <img src="docs/pamjet/hyrja.jpg" width="200" alt="Hyrja me email ose me Google"> | <img src="docs/pamjet/fjalekalimi.jpg" width="200" alt="Rivendosja e fjalëkalimit me kod në email"> | <img src="docs/pamjet/ballina.jpg" width="200" alt="Ballina e klientit me termin, vlerësim dhe asistentin AI"> | <img src="docs/pamjet/studio.jpg" width="200" alt="Faqja e Studio Burimit me foton, kontaktet dhe rezervimin"> |
+| **Zgjedhja e berberit** | **Zgjedhja e shërbimeve** | **Dyqani** | **Asistenti AI** |
+| <img src="docs/pamjet/berberet.jpg" width="200" alt="Lista e berberëve: Bujar, Behar dhe Burim"> | <img src="docs/pamjet/sherbimet.jpg" width="200" alt="Shërbimet e berberit me kohën dhe çmimin"> | <img src="docs/pamjet/dyqani.jpg" width="200" alt="Produktet me kërkim, kategori dhe renditje"> | <img src="docs/pamjet/asistenti.jpg" width="200" alt="Rezervimi me fjalë ose me zë dhe sugjerimi i qethjes nga një selfie"> |
+| **Harta** | **Cilësimet** | **Termin i ri me AI (stafi)** |   |
+| <img src="docs/pamjet/harta.jpg" width="200" alt="Harta me rrugën më të shkurtër deri te Studio, me makinë ose në këmbë"> | <img src="docs/pamjet/cilesimet.jpg" width="200" alt="Gjuha, tema, porositë dhe fjalëkalimi"> | <img src="docs/pamjet/termin-i-ri.jpg" width="200" alt="Stafi shton një termin me shkrim ose me zë"> |   |
 
 ---
 
