@@ -20,11 +20,12 @@ import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import FushaTekstit from "../../components/FushaTekstit";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { GabimiIFormes } from "../../components/KornizaAuth";
+import LogoStudio from "../../components/LogoStudio";
 import ZgjedhesiVendndodhjes from "../../components/ZgjedhesiVendndodhjes";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { afatiIAnulimit, formatoAfatin } from "../../lib/afatiIAnulimit";
 import type { Koordinata, Lokali } from "../../lib/tipet";
-import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import Celesi from "../../components/Celesi";
 
@@ -138,7 +139,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
             {lokali.logo_url ? (
               <Image source={{ uri: lokali.logo_url }} style={StyleSheet.absoluteFill} contentFit="cover" />
             ) : (
-              <Text style={styles.logoShkronja}>{lokali.emri.charAt(0).toUpperCase()}</Text>
+              <LogoStudio madhesia={72} />
             )}
             {ngarkohetFoto === "logo" && (
               <View style={styles.fotoNgarkohet}>
@@ -320,16 +321,10 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     logo: {
       width: 72,
       height: 72,
-      borderRadius: 20,
-      backgroundColor: ngjyrat.ari,
+      borderRadius: 36,
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
-    },
-    logoShkronja: {
-      ...shkronjat.titull,
-      color: ngjyrat.mbiAri,
-      fontSize: 30,
     },
     logoTeksti: {
       gap: 4,

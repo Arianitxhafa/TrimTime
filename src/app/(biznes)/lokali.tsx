@@ -128,10 +128,8 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
           <View style={styles.logo}>
             {lokali.logo_url ? (
               <Image source={{ uri: lokali.logo_url }} style={StyleSheet.absoluteFill} contentFit="cover" />
-            ) : lokali.id === STUDIO_ID ? (
-              <LogoStudio madhesia={80} />
             ) : (
-              <Text style={styles.logoShkronja}>{lokali.emri.charAt(0).toUpperCase()}</Text>
+              <LogoStudio madhesia={80} />
             )}
           </View>
           <Text style={styles.emri}>{lokali.emri}</Text>
@@ -421,11 +419,6 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
-    },
-    logoShkronja: {
-      ...shkronjat.titull,
-      color: ngjyrat.mbiAri,
-      fontSize: 36,
     },
     emri: {
       ...shkronjat.titull,
