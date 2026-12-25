@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { renditRruget } from "../lib/navigimi";
 import type { Koordinata } from "../lib/tipet";
 
-export type MenyraEUdhetimit = "makine" | "kembe";
+export type MenyraEUdhetimit = "makine" | "kembe" | "biciklete";
 
 // Një hap i rrugës, si te navigimi: manovra (kthehu majtas, rrethrrotullim...), rruga dhe distanca
 // deri te hapi tjetër. Teksti ndërtohet në ekran, në gjuhën e klientit.
@@ -36,6 +36,7 @@ const SERVERI = "https://routing.openstreetmap.de";
 const PROFILI: Record<MenyraEUdhetimit, string> = {
   makine: "routed-car/route/v1/driving",
   kembe: "routed-foot/route/v1/foot",
+  biciklete: "routed-bike/route/v1/driving",
 };
 
 // Një kërkesë në sekondë: rruga me makinë dhe ajo në këmbë kërkohen njëra pas tjetrës.

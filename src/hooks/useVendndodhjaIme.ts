@@ -11,6 +11,8 @@ type Gjendja = {
   pika: PikaGPS;
   // Drejtimi i fundit i lëvizjes në gradë (0 = veri); null derisa klienti të lëvizë.
   kursi: number | null;
+  // Metra në sekondë; null kur telefoni nuk e di.
+  shpejtesia: number | null;
   // null derisa të dihet nëse leja është dhënë.
   kaLeje: boolean | null;
   problemi: ProblemiIVendndodhjes | null;
@@ -26,11 +28,12 @@ const PIKA_PA_LEJE: PikaGPS = {
 const paVendndodhje = (problemi: ProblemiIVendndodhjes): Gjendja => ({
   pika: PIKA_PA_LEJE,
   kursi: null,
+  shpejtesia: null,
   kaLeje: false,
   problemi,
 });
 
-function ngaPozita(p: Location.LocationObject): Pick<Gjendja, "pika" | "kursi"> {
+function ngaPozita(p: Location.LocationObject): Pick<Gjendja, "pika" | "kursi" | "shpejtesia"> {
   const kursi = p.coords.heading;
   const levizje = (p.coords.speed ?? 0) > 0.5;
   return {
@@ -40,6 +43,8 @@ function ngaPozita(p: Location.LocationObject): Pick<Gjendja, "pika" | "kursi"> 
       saktesia: p.coords.accuracy,
     },
     kursi: levizje && kursi != null && kursi >= 0 ? kursi : null,
+    shpejtesia:
+      p.coords.speed != null && p.coords.speed >= 0 ? p.coords.speed : null,
   };
 }
 
@@ -54,6 +59,7 @@ export function useVendndodhjaIme(meNavigim = false) {
   const [gjendja, setGjendja] = useState<Gjendja>({
     pika: PIKA_PA_LEJE,
     kursi: null,
+    shpejtesia: null,
     kaLeje: null,
     problemi: null,
   });
@@ -163,6 +169,8 @@ export function useVendndodhjaIme(meNavigim = false) {
     if (kaLeje !== true) return;
     let aktiv = true;
     let ndalo: (() => void) | null = null;
+    // Kur klienti ndalet, GPS-i nuk dërgon më lexime: shpejtësia e fundit do të mbetej në ekran.
+    let ndalesa: ReturnType<typeof setTimeout> | undefined;
     Location.watchPositionAsync(
       meNavigim
         ? {
@@ -183,6 +191,12 @@ export function useVendndodhjaIme(meNavigim = false) {
           kaLeje: true,
           problemi: null,
         }));
+        clearTimeout(ndalesa);
+        if (eRe.shpejtesia)
+          ndalesa = setTimeout(
+            () => setGjendja((g) => ({ ...g, shpejtesia: 0 })),
+            5000,
+          );
       },
     )
       .then((abonimi) => {
@@ -192,6 +206,7 @@ export function useVendndodhjaIme(meNavigim = false) {
       .catch(() => {});
     return () => {
       aktiv = false;
+      clearTimeout(ndalesa);
       ndalo?.();
     };
   }, [kaLeje, meNavigim]);
