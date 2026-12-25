@@ -13,7 +13,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { View, type StyleProp, type ViewStyle } from "react-native";
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
 import { faqjaEHartes } from "../lib/faqjaEHartes";
 import { paketaEHartes } from "../lib/paketaEHartes";
@@ -111,8 +111,11 @@ function MapView({
   const prekjet = useRef(new Map<string, () => void>());
   // Kur sistemi e mbyll faqen (telefoni pa memorie), harta ndërtohet nga fillimi me gjithë përmbajtjen.
   const [brezi, setBrezi] = useState(0);
+  // Rrethi i pritjes shihet derisa faqja e hartës të jetë gati.
+  const [poHapet, setPoHapet] = useState(true);
   const rindertoje = () => {
     gati.current = false;
+    setPoHapet(true);
     radha.current = [];
     setBrezi((b) => b + 1);
   };
@@ -223,11 +226,17 @@ function MapView({
               return;
             }
             gati.current = true;
+            setPoHapet(false);
             const kodi = `window.harta.zona(${JSON.stringify(zona.current)},0);${radha.current.join("")}true;`;
             radha.current = [];
             faqja.current?.injectJavaScript(kodi);
           }}
         />
+      )}
+      {poHapet && (
+        <View style={[StyleSheet.absoluteFill, { justifyContent: "center" }]} pointerEvents="none">
+          <ActivityIndicator size="large" color={ngjyrat.ari} />
+        </View>
       )}
       <KonteksiIHartes.Provider value={konteksti}>
         {children}
