@@ -26,7 +26,7 @@ type Rezultati =
   | { lloji: "checkin"; lokaliId: string; teDhenat: CheckIn }
   | { lloji: "gabim"; mesazhi: string; lokaliId?: string };
 
-// Skaneri i QR-ve të Studios: klienti bën check-in në lokal, berberi bashkohet me ftesë.
+// Skaneri i QR-ve të Studios: klienti bën check-in në lokal.
 export default function Skano() {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
@@ -70,12 +70,6 @@ export default function Skano() {
         },
         onSettled: () => setDuke(false),
       });
-      return;
-    }
-
-    if (qr?.lloji === "ftesa") {
-      prekja.sukses();
-      router.replace({ pathname: "/bashkohu", params: { kodi: qr.kodi } });
       return;
     }
 

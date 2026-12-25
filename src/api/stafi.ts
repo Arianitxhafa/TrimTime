@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
-import type { AnetariIStafit, RoliNeLokal } from "../lib/tipet";
+import { useAuth } from "../context/AuthContext";
+import { STUDIO_ID } from "../lib/studio";
+import type { AnetariIStafit } from "../lib/tipet";
 import { celesat } from "./klienti";
 
 export function useStafi(lokaliId: string | undefined) {
@@ -15,27 +17,85 @@ export function useStafi(lokaliId: string | undefined) {
   });
 }
 
-// Kodi i ftesës jep rolin e zgjedhur: "pronar" (bashkëpronar) ose "berber".
-export function useKrijoFtesen(lokaliId: string) {
+export type KerkesaPerStaf = { profili_id: string; emri: string; krijuar_me: string };
+
+// Kërkesa e berberit te pronari; pa efekt kur është dërguar më parë. Kthen "staf" kur llogaria
+// është tashmë në staf dhe s'ka çka të kërkojë.
+export async function kerkoStafin() {
+  const { data, error } = await supabase.rpc("kerko_te_behesh_staf");
+  if (error) throw error;
+  return data as "staf" | "ne_pritje";
+}
+
+export function useKerkoStafin() {
+  const klienti = useQueryClient();
   return useMutation({
-    mutationFn: async (roli: RoliNeLokal) => {
-      const { data, error } = await supabase.rpc("krijo_ftesen", { p_lokali_id: lokaliId, p_roli: roli });
-      if (error) throw error;
-      return { kodi: data as string, roli };
+    mutationFn: kerkoStafin,
+    onSettled: () => klienti.invalidateQueries({ queryKey: ["kerkesa-ime"] }),
+  });
+}
+
+// Gjendja e kërkesës sime. Rifreskohet ndërsa ekrani është i hapur; sapo pronari pranon, rifreskohet
+// edhe roli dhe aplikacioni kalon te pjesa e stafit.
+export function useKerkesaIme() {
+  const klienti = useQueryClient();
+  const perdoruesiId = useAuth().sesioni?.user.id;
+  return useQuery({
+    queryKey: ["kerkesa-ime", perdoruesiId],
+    enabled: Boolean(perdoruesiId),
+    staleTime: 0,
+    refetchInterval: 10_000,
+    queryFn: async (): Promise<"ne_pritje" | "staf" | "asnje"> => {
+      const kerkesa = await supabase
+        .from("kerkesat_e_stafit")
+        .select("profili_id")
+        .eq("profili_id", perdoruesiId!)
+        .maybeSingle();
+      if (kerkesa.error) throw kerkesa.error;
+      if (kerkesa.data) return "ne_pritje";
+      const anetari = await supabase
+        .from("anetaret_e_lokalit")
+        .select("roli")
+        .eq("profili_id", perdoruesiId!)
+        .eq("lokali_id", STUDIO_ID)
+        .eq("aktiv", true)
+        .maybeSingle();
+      if (anetari.error) throw anetari.error;
+      if (!anetari.data) return "asnje";
+      void klienti.invalidateQueries({ queryKey: ["lokali-im"] });
+      return "staf";
     },
   });
 }
 
-export function usePranoFtesen() {
-  const klienti = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (kodi: string) => {
-      const { data, error } = await supabase.rpc("prano_ftesen", { p_kodi: kodi.trim().toUpperCase() });
+// Kërkesat e hapura; serveri ia kthen vetëm pronarit.
+export function useKerkesatPerStaf(eshtePronar: boolean) {
+  return useQuery({
+    queryKey: ["kerkesat-per-staf"],
+    enabled: eshtePronar,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("kerkesat_per_staf");
       if (error) throw error;
-      return data as string;
+      return (data ?? []) as KerkesaPerStaf[];
     },
-    onSuccess: () => klienti.invalidateQueries({ queryKey: ["lokali-im"] }),
+  });
+}
+
+export function useVendosKerkesen() {
+  const klienti = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ profiliId, vendimi }: { profiliId: string; vendimi: "berber" | "pronar" | "refuzo" }) => {
+      const { error } = await supabase.rpc("vendos_kerkesen_per_staf", {
+        p_profili_id: profiliId,
+        p_vendimi: vendimi,
+      });
+      if (error) throw error;
+    },
+    onSettled: () => {
+      void klienti.invalidateQueries({ queryKey: ["kerkesat-per-staf"] });
+      void klienti.invalidateQueries({ queryKey: ["stafi"] });
+    },
   });
 }
 

@@ -1,18 +1,15 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLokaliIm } from "../../api/lokalet";
-import { useKrijoFtesen, useNdryshoAnetarin, useStafi } from "../../api/stafi";
+import { useNdryshoAnetarin, useStafi } from "../../api/stafi";
 import Avatar from "../../components/Avatar";
-import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
-import { ikonat } from "../../components/Ikona";
-import KartaQr from "../../components/KartaQr";
+import KerkesatEStafit from "../../components/KerkesatEStafit";
 import { GabimiIFormes } from "../../components/KornizaAuth";
-import { qrIFteses } from "../../lib/qr";
 import { useAuth } from "../../context/AuthContext";
 import { useStilet } from "../../context/TemaContext";
-import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 
 export default function MenaxhoStafin() {
@@ -23,7 +20,6 @@ export default function MenaxhoStafin() {
   const lokali = lokaliIm.data?.lokali;
   const eshtePronar = lokaliIm.data?.roli === "pronar";
   const stafi = useStafi(lokali?.id);
-  const fto = useKrijoFtesen(lokali?.id ?? "");
   const ndrysho = useNdryshoAnetarin(lokali?.id ?? "");
 
   if (!lokali || !stafi.data) {
@@ -34,7 +30,7 @@ export default function MenaxhoStafin() {
     <ScrollView bounces={false} overScrollMode="never" style={styles.container} contentContainerStyle={styles.permbajtja}>
       <HyrjaMeRadhe>
       <GabimiIFormes
-        mesazhi={fto.isError || ndrysho.isError ? t("pergjithshme.gabimPapritur") : null}
+        mesazhi={ndrysho.isError ? t("pergjithshme.gabimPapritur") : null}
       />
 
       <View style={styles.grupi}>
@@ -73,55 +69,7 @@ export default function MenaxhoStafin() {
         })}
       </View>
 
-      {eshtePronar && (
-        <View style={styles.ftesa}>
-          {fto.data ? (
-            <>
-              <KartaQr
-                vlera={qrIFteses(fto.data.kodi)}
-                titulli={lokali.emri}
-                nentitulli={fto.data.kodi}
-                madhesia={180}
-              />
-              <Text style={styles.kodi} selectable>
-                {fto.data.kodi}
-              </Text>
-              <Text style={styles.ftesaRoli}>
-                {fto.data.roli === "pronar" ? t("stafi.kodiPronar") : t("stafi.kodiBerber")}
-              </Text>
-              <Text style={styles.ftesaTeksti}>{t("stafi.ftoTeksti")}</Text>
-              <Butoni
-                titulli={t("stafi.ndaj")}
-                ikona={ikonat.ndaj}
-                onPress={() =>
-                  Share.share({
-                    message: t("stafi.mesazhiNdarjes", { lokali: lokali.emri, kodi: fto.data.kodi }),
-                  })
-                }
-              />
-              <Butoni titulli={t("stafi.kodTjeter")} varianti="dytesor" onPress={() => fto.reset()} />
-            </>
-          ) : (
-            <>
-              <Butoni
-                titulli={t("stafi.ftoPronar")}
-                ikona={ikonat.shto}
-                ngarkohet={fto.isPending && fto.variables === "pronar"}
-                joAktiv={fto.isPending}
-                onPress={() => fto.mutate("pronar")}
-              />
-              <Butoni
-                titulli={t("stafi.fto")}
-                varianti="dytesor"
-                ikona={ikonat.shto}
-                ngarkohet={fto.isPending && fto.variables === "berber"}
-                joAktiv={fto.isPending}
-                onPress={() => fto.mutate("berber")}
-              />
-            </>
-          )}
-        </View>
-      )}
+      {eshtePronar && <KerkesatEStafit />}
       </HyrjaMeRadhe>
     </ScrollView>
   );
@@ -186,33 +134,5 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     veprimiRrezik: {
       color: ngjyrat.rrezik,
-    },
-    ftesa: {
-      backgroundColor: ngjyrat.siperfaqja,
-      borderRadius: rrezja.lg,
-      borderWidth: 1,
-      borderColor: ngjyrat.kufiri,
-      padding: hapesira.lg,
-      gap: hapesira.md,
-    },
-    kodi: {
-      ...shkronjat.etiketeBold,
-      color: ngjyrat.ari,
-      fontSize: 34,
-      letterSpacing: 6,
-      textAlign: "center",
-      fontVariant: ["tabular-nums"],
-    },
-    ftesaRoli: {
-      ...shkronjat.etiketeBold,
-      color: ngjyrat.teksti,
-      fontSize: 15,
-      textAlign: "center",
-    },
-    ftesaTeksti: {
-      color: ngjyrat.tekstiDyte,
-      fontSize: 14,
-      lineHeight: 20,
-      textAlign: "center",
     },
   });

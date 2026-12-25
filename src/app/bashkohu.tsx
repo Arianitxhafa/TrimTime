@@ -1,53 +1,59 @@
-import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { router } from "expo-router";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from "react-native";
-import { usePranoFtesen } from "../api/stafi";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useKerkesaIme, useKerkoStafin } from "../api/stafi";
 import Butoni from "../components/Butoni";
-import FushaTekstit from "../components/FushaTekstit";
-import { ikonat } from "../components/Ikona";
-import { useStilet } from "../context/TemaContext";
+import EkraniINgarkimit from "../components/EkraniINgarkimit";
+import Ikona, { ikonat } from "../components/Ikona";
+import { GabimiIFormes } from "../components/KornizaAuth";
+import { useStilet, useTema } from "../context/TemaContext";
+import { useModiAktiv } from "../hooks/useModiAktiv";
+import { eshteOnline } from "../lib/lidhja";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
-import HyrjaMeRadhe from "../components/HyrjaMeRadhe";
 
+function mbyll() {
+  if (router.canGoBack()) router.back();
+  else router.replace("/");
+}
+
+// Berberi pa anëtarësi: kërkesa te pronari dhe gjendja e saj. Sapo pronari e pranon, hapet pjesa e stafit.
 export default function Bashkohu() {
   const { t } = useTranslation();
+  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
-  const prano = usePranoFtesen();
-  // Nga skaneri i QR-së vjen kodi i plotësuar.
-  const { kodi: kodiNgaQr } = useLocalSearchParams<{ kodi?: string }>();
-  const [kodi, setKodi] = useState(kodiNgaQr?.toUpperCase().slice(0, 8) ?? "");
+  const modi = useModiAktiv();
+  const kerkesa = useKerkesaIme();
+  const dergo = useKerkoStafin();
+  const nePritje = kerkesa.data === "ne_pritje";
 
-  const iPlote = /^[A-Z2-9]{8}$/.test(kodi);
+  useEffect(() => {
+    if (modi === "biznes") mbyll();
+  }, [modi]);
+
+  if (!kerkesa.data) return <EkraniINgarkimit pyetjet={[kerkesa]} />;
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
-        <HyrjaMeRadhe>
-        <Text style={styles.titulli}>{t("stafi.bashkohuTitulli")}</Text>
-        <Text style={styles.teksti}>{t("stafi.bashkohuTeksti")}</Text>
-        <FushaTekstit
-          etiketa={t("stafi.kodi")}
-          ikona={ikonat.dryni}
-          value={kodi}
-          onChangeText={(v) => setKodi(v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8))}
-          placeholder="ABCD2345"
-          autoCapitalize="characters"
-          autoCorrect={false}
-          maxLength={8}
-          gabimi={prano.isError ? t("stafi.gabimKodi") : null}
-        />
+    <ScrollView bounces={false} overScrollMode="never" style={styles.container} contentContainerStyle={styles.permbajtja}>
+      <View style={styles.ikona}>
+        <Ikona emri={nePritje ? ikonat.ora : ikonat.klientet} madhesia={32} ngjyra={ngjyrat.ari} />
+      </View>
+      <Text style={styles.titulli}>{t(nePritje ? "stafi.nePritjeTitulli" : "stafi.bashkohuTitulli")}</Text>
+      <Text style={styles.teksti}>{t(nePritje ? "stafi.nePritjeTeksti" : "stafi.bashkohuTeksti")}</Text>
+      <GabimiIFormes
+        mesazhi={
+          dergo.isError ? t(eshteOnline() ? "pergjithshme.gabimPapritur" : "offline.duhetInterneti") : null
+        }
+      />
+      {nePritje ? null : (
         <Butoni
-          titulli={t("stafi.bashkohu")}
-          joAktiv={!iPlote}
-          ngarkohet={prano.isPending}
-          onPress={() => prano.mutate(kodi, { onSuccess: () => router.back() })}
+          titulli={t("stafi.dergoKerkesen")}
+          ngarkohet={dergo.isPending || kerkesa.data === "staf"}
+          onPress={() => dergo.mutate()}
         />
-        <Text style={styles.ose}>{t("qr.ftesaQr")}</Text>
-        <Butoni titulli={t("qr.skano")} varianti="dytesor" ikona={ikonat.skano} onPress={() => router.push("/skano")} />
-        </HyrjaMeRadhe>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      )}
+      <Butoni titulli={t("auth.vazhdoSiKlient")} varianti="dytesor" onPress={mbyll} />
+    </ScrollView>
   );
 }
 
@@ -59,25 +65,31 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     permbajtja: {
       padding: hapesira.xl,
+      paddingTop: hapesira.xxl,
+      gap: hapesira.md,
+    },
+    ikona: {
+      width: 72,
+      height: 72,
+      borderRadius: 36,
+      alignSelf: "center",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: ngjyrat.ariIErret,
     },
     titulli: {
       ...shkronjat.titull,
       color: ngjyrat.teksti,
-      fontSize: 28,
+      fontSize: 26,
       letterSpacing: -0.5,
+      textAlign: "center",
+      marginTop: hapesira.sm,
     },
     teksti: {
       color: ngjyrat.tekstiDyte,
-      fontSize: 15,
-      lineHeight: 22,
-      marginTop: 6,
-      marginBottom: hapesira.xl,
-    },
-    ose: {
-      color: ngjyrat.tekstiZbehte,
-      fontSize: 13,
+      fontSize: 16,
+      lineHeight: 23,
       textAlign: "center",
-      marginTop: hapesira.xl,
-      marginBottom: hapesira.sm,
+      marginBottom: hapesira.lg,
     },
   });

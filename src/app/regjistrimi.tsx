@@ -1,17 +1,17 @@
-import { Link } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 import Butoni from "../components/Butoni";
 import ButoniGoogle from "../components/ButoniGoogle";
-import FushaEFteses, { kodiIFtesesIVlefshem } from "../components/FushaEFteses";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
 import KornizaAuth, { GabimiIFormes } from "../components/KornizaAuth";
+import LidhjaEStafit from "../components/LidhjaEStafit";
 import { useStilet } from "../context/TemaContext";
 import { gjuhaAktuale } from "../i18n";
 import { emailIVlefshem, mesazhiIGabimit } from "../lib/gabimetEAuth";
-import { ruajFtesenNePritje } from "../lib/ftesaNePritje";
+import { ruajHyrjenSiStaf } from "../lib/hyrjaSiStaf";
 import { supabase } from "../lib/supabase";
 import { dergoMireseardhjen } from "../api/konfirmimet";
 import { type Ngjyrat } from "../theme";
@@ -24,11 +24,12 @@ const GJATESIA_MIN_FJALEKALIMIT = 8;
 export default function Regjistrimi() {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
+  // "staf": berberi, nga "Punon te Studio Burimi?".
+  const siStaf = useLocalSearchParams<{ roli?: string }>().roli === "staf";
   const [emri, setEmri] = useState("");
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [perseritja, setPerseritja] = useState("");
-  const [kodiFteses, setKodiFteses] = useState("");
   const [provuar, setProvuar] = useState(false);
   const [ngarkohet, setNgarkohet] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
@@ -38,28 +39,27 @@ export default function Regjistrimi() {
     email: emailIVlefshem(email) ? null : t("auth.gabimEmail"),
     fjalekalimi: fjalekalimi.length >= GJATESIA_MIN_FJALEKALIMIT ? null : t("auth.gabimFjalekalimi"),
     perseritja: perseritja === fjalekalimi ? null : t("auth.gabimNukPerputhen"),
-    kodi: kodiIFtesesIVlefshem(kodiFteses) ? null : t("auth.gabimKodiFteses"),
   };
 
   async function regjistrohu() {
     setProvuar(true);
     setGabimi(null);
-    if (gabimet.emri || gabimet.email || gabimet.fjalekalimi || gabimet.perseritja || gabimet.kodi) return;
+    if (gabimet.emri || gabimet.email || gabimet.fjalekalimi || gabimet.perseritja) return;
 
     setNgarkohet(true);
-    // Ruhet para regjistrimit: sapo hapet sesioni, _layout.tsx hap "Bashkohu me stafin" me këtë kod.
-    ruajFtesenNePritje(kodiFteses);
+    // Ruhet para regjistrimit: sapo hapet sesioni, _layout.tsx i dërgon pronarit kërkesën e berberit.
+    ruajHyrjenSiStaf(siStaf);
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password: fjalekalimi,
       // Trigger-i krijo_profilin_e_ri e merr emrin nga këtu. Çdo llogari e re është klient; stafi
-      // bashkohet më pas me kodin e ftesës.
+      // bashkohet kur pronari ia pranon kërkesën.
       options: { data: { emri: emri.trim(), gjuha: gjuhaAktuale() } },
     });
 
     if (error) {
       setNgarkohet(false);
-      ruajFtesenNePritje("");
+      ruajHyrjenSiStaf(false);
       setGabimi(
         error.code === "user_already_exists" || error.code === "email_exists"
           ? t("auth.gabimEkziston")
@@ -70,14 +70,14 @@ export default function Regjistrimi() {
     // Email-i ekziston: Supabase nuk kthen gabim, por përdoruesi i kthyer s'ka asnjë identitet.
     if (data.user && data.user.identities?.length === 0) {
       setNgarkohet(false);
-      ruajFtesenNePritje("");
+      ruajHyrjenSiStaf(false);
       setGabimi(t("auth.gabimEkziston"));
       return;
     }
     // Pa sesion: "Confirm email" është i ndezur në Supabase (duhet të jetë i fikur).
     if (!data.session) {
       setNgarkohet(false);
-      ruajFtesenNePritje("");
+      ruajHyrjenSiStaf(false);
       setGabimi(t("auth.gabimKonfirmimi"));
       return;
     }
@@ -87,12 +87,12 @@ export default function Regjistrimi() {
 
   return (
     <KornizaAuth
-      titulli={t("auth.regjistrimiTitulli")}
-      nentitulli={t("auth.regjistrimiNentitulli")}
+      titulli={t(siStaf ? "auth.stafiRegjistrimiTitulli" : "auth.regjistrimiTitulli")}
+      nentitulli={t(siStaf ? "auth.stafiNentitulli" : "auth.regjistrimiNentitulli")}
       fundi={
         <>
           <Text style={styles.tekstiFundit}>{t("auth.keLlogari")}</Text>
-          <Link href="/hyrja" replace style={styles.lidhja}>
+          <Link href={{ pathname: "/hyrja", params: siStaf ? { roli: "staf" } : {} }} replace style={styles.lidhja}>
             {t("auth.hyr")}
           </Link>
         </>
@@ -153,8 +153,8 @@ export default function Regjistrimi() {
         gabimi={provuar ? gabimet.perseritja : null}
       />
       <Butoni titulli={t("auth.krijo")} onPress={regjistrohu} ngarkohet={ngarkohet} style={styles.butoni} />
-      <ButoniGoogle kodiFteses={kodiFteses} onGabimi={setGabimi} />
-      <FushaEFteses kodi={kodiFteses} onKodi={setKodiFteses} gabimi={provuar ? gabimet.kodi : null} />
+      <ButoniGoogle siStaf={siStaf} onGabimi={setGabimi} />
+      <LidhjaEStafit siStaf={siStaf} />
     </KornizaAuth>
   );
 }

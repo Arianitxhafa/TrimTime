@@ -4,20 +4,19 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import Svg, { Path } from "react-native-svg";
 import { hyrMeGoogle, useGoogleINdezur } from "../api/hyrjaMeGoogle";
 import { useStilet, useTema } from "../context/TemaContext";
-import { ruajFtesenNePritje } from "../lib/ftesaNePritje";
+import { ruajHyrjenSiStaf } from "../lib/hyrjaSiStaf";
 import { eshteOnline } from "../lib/lidhja";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
-import { kodiIFtesesIVlefshem } from "./FushaEFteses";
 
 type Props = {
-  kodiFteses: string;
+  siStaf: boolean;
   onGabimi: (mesazhi: string | null) => void;
 };
 
 // "Vazhdo me Google" te hyrja dhe regjistrimi, nën butonin kryesor. Nuk shfaqet derisa Google të jetë
-// ndezur te Supabase. Kodi i ftesës vlen njësoj si te hyrja me email.
-export default function ButoniGoogle({ kodiFteses, onGabimi }: Props) {
+// ndezur te Supabase. Stafi hyn njësoj si me email.
+export default function ButoniGoogle({ siStaf, onGabimi }: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -29,21 +28,17 @@ export default function ButoniGoogle({ kodiFteses, onGabimi }: Props) {
   async function vazhdo() {
     prekja.lehte();
     onGabimi(null);
-    if (!kodiIFtesesIVlefshem(kodiFteses)) {
-      onGabimi(t("auth.gabimKodiFteses"));
-      return;
-    }
     if (!eshteOnline()) {
       onGabimi(t("offline.duhetInterneti"));
       return;
     }
     setNgarkohet(true);
-    // Ruhet para hyrjes: sapo hapet sesioni, _layout.tsx hap "Bashkohu me stafin" me këtë kod.
-    ruajFtesenNePritje(kodiFteses);
+    // Ruhet para hyrjes: sapo hapet sesioni, _layout.tsx dërgon kërkesën e stafit.
+    ruajHyrjenSiStaf(siStaf);
     try {
-      if ((await hyrMeGoogle()) === "anuluar") ruajFtesenNePritje("");
+      if ((await hyrMeGoogle()) === "anuluar") ruajHyrjenSiStaf(false);
     } catch {
-      ruajFtesenNePritje("");
+      ruajHyrjenSiStaf(false);
       onGabimi(t("auth.gabimGoogle"));
     } finally {
       setNgarkohet(false);

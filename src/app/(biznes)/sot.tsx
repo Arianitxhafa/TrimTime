@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
 import { useTerminetEAfert } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
+import { useKerkesatPerStaf } from "../../api/stafi";
 import { useTerminetELokalit } from "../../api/terminet";
 import BrifinguIDites from "../../components/BrifinguIDites";
 import Butoni from "../../components/Butoni";
@@ -66,6 +67,8 @@ export default function Sot() {
   const emriIPare = emriIShfaqur.includes("@")
     ? ""
     : emriIShfaqur.split(" ")[0];
+
+  const kerkesat = useKerkesatPerStaf(lokaliIm.data?.roli === "pronar").data?.length;
 
   const sot = useSot();
   const ditet = useMemo(() => ditetEArdhshme(14, ngaISO(sot)), [sot]);
@@ -173,6 +176,18 @@ export default function Sot() {
       <View style={styles.ditet}>
         <ZgjedhesiIDites ditet={ditet} zgjedhur={data} onZgjidh={setData} />
       </View>
+
+      {kerkesat ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/menaxho/stafi")}
+          style={({ pressed }) => [styles.kerkesat, pressed && styles.shtypur]}
+        >
+          <Ikona emri={ikonat.klientet} madhesia={20} ngjyra={ngjyrat.ari} />
+          <Text style={styles.kerkesatTeksti}>{t("stafi.kerkesat", { count: kerkesat })}</Text>
+          <Ikona emri={ikonat.djathtas} madhesia={14} ngjyra={ngjyrat.tekstiZbehte} />
+        </Pressable>
+      ) : null}
 
       <NeDitetETjera lokaliId={lokali.id} dataEHapur={data} />
 
@@ -464,6 +479,25 @@ function Statistika({
 
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
+    kerkesat: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: hapesira.md,
+      minHeight: 52,
+      paddingHorizontal: hapesira.lg,
+      marginBottom: hapesira.md,
+      backgroundColor: ngjyrat.siperfaqja,
+      borderRadius: rrezja.lg,
+      borderCurve: "continuous",
+      borderWidth: 1,
+      borderColor: ngjyrat.kufiri,
+    },
+    kerkesatTeksti: {
+      ...shkronjat.etiketeBold,
+      flex: 1,
+      color: ngjyrat.teksti,
+      fontSize: 15,
+    },
     container: {
       flex: 1,
       backgroundColor: ngjyrat.sfondi,

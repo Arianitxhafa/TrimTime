@@ -12,6 +12,7 @@ import { usePorositeEStudios, useProduktet } from "../../api/dyqani";
 import { useLokaliIm, usePerditesoLokalin } from "../../api/lokalet";
 import { useOrari } from "../../api/orari";
 import { useSherbimet } from "../../api/sherbimet";
+import { useKerkesatPerStaf } from "../../api/stafi";
 import Butoni from "../../components/Butoni";
 import Ikona, { ikonat, type EmriIkones } from "../../components/Ikona";
 import LogoStudio from "../../components/LogoStudio";
@@ -66,7 +67,7 @@ function PaLokal({ gabim = false, onRiprovo }: { gabim?: boolean; onRiprovo?: ()
         {gabim ? (
           <Butoni titulli={t("zbulo.provoPerseri")} ikona={ikonat.kthe} onPress={() => onRiprovo?.()} />
         ) : (
-          <Butoni titulli={t("lokali.keKod")} ikona={ikonat.qr} onPress={() => router.push("/bashkohu")} />
+          <Butoni titulli={t("stafi.dergoKerkesen")} ikona={ikonat.klientet} onPress={() => router.push("/bashkohu")} />
         )}
       </View>
     </View>
@@ -87,6 +88,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
   const perdoruesiId = useAuth().sesioni?.user.id;
   const porosite = usePorositeEStudios(true);
   const produktet = useProduktet();
+  const kerkesat = useKerkesatPerStaf(eshtePronar).data?.length;
   const porositeEHapura = porosite.data?.filter((p) => p.statusi === "e_re" || p.statusi === "gati").length;
 
   const kaSherbime = (sherbimet.data ?? []).some((s) => s.aktiv);
@@ -189,7 +191,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
                   },
                 ]
               : []),
-            { ikona: ikonat.klientet, titulli: t("lokali.stafi"), href: "/menaxho/stafi" as Href },
+            { ikona: ikonat.klientet, titulli: t("lokali.stafi"), vlera: kerkesat ? String(kerkesat) : undefined, href: "/menaxho/stafi" as Href },
             {
               ikona: ikonat.shenime,
               titulli: t("dyqani.porosite"),
