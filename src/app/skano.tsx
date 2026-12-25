@@ -188,13 +188,13 @@ export default function Skano() {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t("pergjithshme.anulo")}
+        accessibilityLabel={t("harta.kthehu")}
         onPress={mbyll}
         hitSlop={10}
         style={[styles.mbyll, { top: insets.top + hapesira.md }]}
       >
         <SiperfaqjaNotuese style={styles.mbyllRrethi}>
-          <Ikona emri={ikonat.mbyll} madhesia={20} ngjyra="#FFFFFF" />
+          <Ikona emri={ikonat.majtas} madhesia={20} ngjyra="#FFFFFF" />
         </SiperfaqjaNotuese>
       </Pressable>
     </View>
@@ -306,7 +306,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     mbyll: {
       position: "absolute",
-      right: hapesira.lg,
+      left: hapesira.lg,
     },
     mbyllRrethi: {
       backgroundColor: "#1D1D1D",

@@ -7,6 +7,7 @@ import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useAnimatedSty
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import Butoni from "../components/Butoni";
+import { ButoniKthehu } from "../components/ButoniKthehu";
 import ShiritiIBerberit from "../components/ShiritiIBerberit";
 import { OraMbiFoto } from "../components/ZonaEOres";
 import { usePreferencat } from "../context/PreferencatContext";
@@ -44,6 +45,11 @@ export default function Onboarding() {
     },
   );
 
+  function kthehu() {
+    setFaqja(faqja - 1);
+    scrollRef.current?.scrollTo({ x: gjeresia * (faqja - 1), animated: true });
+  }
+
   const eFundit = faqja === faqet.length - 1;
 
   function tjetra() {
@@ -70,6 +76,7 @@ export default function Onboarding() {
       />
 
       <View style={[styles.koka, { paddingTop: insets.top + hapesira.sm }]}>
+        {faqja > 0 ? <ButoniKthehu ngjyra="#FFFFFF" onPress={kthehu} /> : <View />}
         {!eFundit && (
           <Pressable accessibilityRole="button" onPress={perfundoOnboarding} hitSlop={12} style={styles.kaloButoni}>
             <Text style={styles.kalo}>{t("onboarding.kalo")}</Text>
@@ -169,9 +176,10 @@ const krijoStilet = (_ngjyrat: Ngjyrat) =>
     koka: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "flex-end",
+      justifyContent: "space-between",
       minHeight: 44,
-      paddingHorizontal: hapesira.xl,
+      paddingLeft: hapesira.md,
+      paddingRight: hapesira.xl,
     },
     kaloButoni: {
       paddingHorizontal: 14,

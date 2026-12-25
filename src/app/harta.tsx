@@ -26,6 +26,7 @@ import {
   type Rruga,
 } from "../api/udhezimet";
 import Butoni from "../components/Butoni";
+import { ButoniKthehu } from "../components/ButoniKthehu";
 import Ikona, { ikonat, type EmriIkones } from "../components/Ikona";
 import PaneliIHartes from "../components/PaneliIHartes";
 import SiperfaqjaNotuese from "../components/SiperfaqjaNotuese";
@@ -429,6 +430,9 @@ export default function Harta() {
     return (
       <View style={[styles.container, styles.qendra]}>
         <ActivityIndicator color={ngjyrat.ari} />
+        <View style={[styles.siper, { top: insets.top + 2 }]}>
+          <ButoniKthehu ngjyra={ngjyrat.ari} />
+        </View>
       </View>
     );
   }

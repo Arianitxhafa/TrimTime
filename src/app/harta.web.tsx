@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ButoniKthehu } from "../components/ButoniKthehu";
 import Ikona, { ikonat } from "../components/Ikona";
 import { useStilet, useTema } from "../context/TemaContext";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
@@ -9,8 +11,12 @@ export default function Harta() {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
+  const insets = useSafeAreaInsets();
   return (
     <View style={styles.container}>
+      <View style={[styles.kthehu, { top: insets.top + 2 }]}>
+        <ButoniKthehu ngjyra={ngjyrat.ari} />
+      </View>
       <Ikona emri={ikonat.harta} madhesia={36} ngjyra={ngjyrat.ari} />
       <Text style={styles.titulli}>{t("harta.webTitulli")}</Text>
       <Text style={styles.teksti}>{t("harta.webTeksti")}</Text>
@@ -27,6 +33,10 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: hapesira.md,
       padding: hapesira.xl,
       backgroundColor: ngjyrat.sfondi,
+    },
+    kthehu: {
+      position: "absolute",
+      left: hapesira.md,
     },
     titulli: {
       ...shkronjat.titull,
