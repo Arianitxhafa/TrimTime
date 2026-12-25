@@ -76,6 +76,12 @@ export function useVendndodhjaIme(meNavigim = false) {
         setGjendja(paVendndodhje("leja"));
         return null;
       }
+      // Vendi që telefoni e di tashmë: rruga del menjëherë, pa pritur leximin e ri të GPS-it.
+      const eFundit = await Location.getLastKnownPositionAsync({
+        maxAge: 60_000,
+        requiredAccuracy: 100,
+      }).catch(() => null);
+      if (eFundit) setGjendja({ ...ngaPozita(eFundit), kaLeje: true, problemi: null });
       try {
         setEPerafert(eshteEPerafert(leja));
         const pozita = await Location.getCurrentPositionAsync({
@@ -88,6 +94,8 @@ export function useVendndodhjaIme(meNavigim = false) {
         const iNdezur = await Location.hasServicesEnabledAsync().catch(
           () => true,
         );
+        // Pa sinjal për lexim të ri mbetet vendi që telefoni e dinte.
+        if (iNdezur && eFundit) return ngaPozita(eFundit).pika;
         setGjendja(paVendndodhje(iNdezur ? "sinjali" : "gps"));
         return null;
       }
