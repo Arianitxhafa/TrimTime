@@ -1,7 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { dergoKonfirmimin } from "./konfirmimet";
 import { dergoNjoftimin } from "../lib/njoftimetPush";
 import { supabase } from "../lib/supabase";
+import type { CmimiITerminit, Sherbimi } from "../lib/tipet";
+import { oratEFillimit } from "../lib/vizitat";
 
 export type StatusiIOres = "e_lire" | "ne_pritje" | "e_rezervuar" | "pa_vend" | "pushim" | "kaluar";
 
@@ -19,7 +21,12 @@ export function useOraretEBerberit(berberiId: string | undefined, data: string, 
     enabled: Boolean(berberiId) && kohezgjatjaMin > 0,
     staleTime: 10_000,
     refetchInterval: 30_000,
-    placeholderData: (meParshme) => meParshme,
+    // Orët e mëparshme mbahen në ekran vetëm kur ndryshon kohëzgjatja. Për një ditë ose berber tjetër
+    // jo: klienti do të prekte një orë të ditës së vjetër dhe do të rezervonte ditën e gabuar.
+    placeholderData: (meParshme, pyetjaEMeparshme) =>
+      pyetjaEMeparshme?.queryKey[1] === berberiId && pyetjaEMeparshme?.queryKey[2] === data
+        ? meParshme
+        : undefined,
     queryFn: async () => {
       const { data: oret, error } = await supabase.rpc("oraret_e_berberit", {
         p_berberi_id: berberiId!,
@@ -29,6 +36,33 @@ export function useOraretEBerberit(berberiId: string | undefined, data: string, 
       if (error) throw error;
       return (oret ?? []) as OraEBerberit[];
     },
+  });
+}
+
+// Totali me promocionet, i llogaritur në server për secilin shërbim në orën e vet. Derisa të vijë
+// përgjigjja (ose kur dështon) kthehet null dhe ekrani tregon çmimin bazë.
+export function useTotaliIRezervimit(
+  lokaliId: string,
+  sherbimet: Pick<Sherbimi, "id" | "kohezgjatja_min" | "pushimi_pas_min">[],
+  fillonMe: string | null,
+): number | null {
+  const fillimet = fillonMe ? oratEFillimit(sherbimet, fillonMe) : [];
+  return useQueries({
+    queries: fillimet.map((koha, i) => ({
+      queryKey: ["cmimi-i-terminit", lokaliId, sherbimet[i].id, koha],
+      staleTime: 60_000,
+      queryFn: async () => {
+        const { data, error } = await supabase
+          .rpc("cmimi_i_terminit", { p_lokali_id: lokaliId, p_sherbimi_id: sherbimet[i].id, p_fillon_me: koha })
+          .maybeSingle<CmimiITerminit>();
+        if (error) throw error;
+        return data;
+      },
+    })),
+    combine: (cmimet) =>
+      cmimet.length > 0 && cmimet.every((c) => c.data)
+        ? cmimet.reduce((shuma, c) => shuma + (c.data?.cmimi_centa ?? 0), 0)
+        : null,
   });
 }
 

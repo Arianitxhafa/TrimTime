@@ -15,11 +15,13 @@ import { useLokali } from "../../api/lokalet";
 import {
   useOraretEBerberit,
   useRezervoMeSherbime,
+  useTotaliIRezervimit,
   type OraEBerberit,
 } from "../../api/rezervimi";
 import { useSherbimet } from "../../api/sherbimet";
 import { mesazhiIGabimitTeRezervimit } from "../../api/terminet";
 import Butoni from "../../components/Butoni";
+import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { GabimiIFormes } from "../../components/KornizaAuth";
 import KalendariIMuajit from "../../components/KalendariIMuajit";
@@ -68,7 +70,7 @@ export default function OrariIRezervimit() {
     (shuma, s) => shuma + s.kohezgjatja_min + s.pushimi_pas_min,
     0,
   );
-  const totali = teZgjedhurat.reduce((shuma, s) => shuma + s.cmimi_centa, 0);
+  const totaliBaze = teZgjedhurat.reduce((shuma, s) => shuma + s.cmimi_centa, 0);
 
   const sot = dataISO(new Date());
   const [data, setData] = useState(() =>
@@ -91,6 +93,10 @@ export default function OrariIRezervimit() {
           (o) => o.ora === oraNgaAsistenti && o.statusi === "e_lire",
         ) ?? null)
       : null);
+  // Çmimi që do të paguajë klienti, me promocionin e orës së zgjedhur.
+  const totali =
+    useTotaliIRezervimit(STUDIO_ID, teZgjedhurat, ora?.fillon_me ?? null) ??
+    totaliBaze;
   const rezervo = useRezervoMeSherbime();
   const [uRezervua, setURezervua] = useState(false);
   const [kalendari, setKalendari] = useState(false);
@@ -106,6 +112,9 @@ export default function OrariIRezervimit() {
 
   function konfirmo() {
     if (!ora || !berberiId) return;
+    // Ora e gjetur nga asistenti ngurtësohet: pas rezervimit s'është më "e lirë" dhe do të humbiste.
+    setOra(ora);
+    setOraNgaAsistenti(null);
     rezervo.mutate(
       {
         berberiId,
@@ -253,6 +262,8 @@ export default function OrariIRezervimit() {
             onPress={() => {
               prekja.zgjedhje();
               setOra(null);
+              setOraNgaAsistenti(null);
+              rezervo.reset();
               setData(sot);
             }}
             style={[styles.sot, data === sot && styles.joAktiv]}
@@ -266,7 +277,9 @@ export default function OrariIRezervimit() {
           {formatoDaten(data, t)} · {emri} · {formatoKohezgjatjen(kohezgjatja)}
         </Text>
 
-        {oret.isPending ? (
+        {!oret.data && oret.isError ? (
+          <EkraniINgarkimit pyetjet={[oret]} />
+        ) : oret.isPending ? (
           <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
         ) : lista.length === 0 ? (
           <Animated.View style={styles.bosh}>

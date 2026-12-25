@@ -8,6 +8,7 @@ import {
   bashkoTerminetELokalit,
   bashkoVizitat,
   gjejViziten,
+  oratEFillimit,
   pjesaEKalendarit,
   vizitaPerVleresim,
   yjetFillestare,
@@ -170,5 +171,19 @@ describe("vlerësimi", () => {
     expect(yjetFillestare(undefined, 4)).toBe(4);
     expect(yjetFillestare(undefined, null)).toBe(0);
     expect(yjetFillestare("9", null)).toBe(0);
+  });
+});
+
+describe("oratEFillimit", () => {
+  it("çdo shërbim fillon kur mbaron i mëparshmi, me pushimin", () => {
+    expect(
+      oratEFillimit(
+        [
+          { kohezgjatja_min: 30, pushimi_pas_min: 5 },
+          { kohezgjatja_min: 15, pushimi_pas_min: 0 },
+        ],
+        "2026-12-26T09:00:00+01:00",
+      ),
+    ).toEqual(["2026-12-26T08:00:00.000Z", "2026-12-26T08:35:00.000Z"]);
   });
 });

@@ -174,6 +174,19 @@ export function yjetFillestare(
   return Number.isInteger(n) && n >= 1 && n <= 5 ? n : (teDhene ?? 0);
 }
 
+// Shërbimet e një rezervimi bëhen njëri pas tjetrit: ora kur fillon secili, si në server.
+export function oratEFillimit(
+  sherbimet: { kohezgjatja_min: number; pushimi_pas_min: number }[],
+  fillonMe: string,
+): string[] {
+  let koha = Date.parse(fillonMe);
+  return sherbimet.map((s) => {
+    const fillimi = new Date(koha).toISOString();
+    koha += (s.kohezgjatja_min + s.pushimi_pas_min) * 60_000;
+    return fillimi;
+  });
+}
+
 // Lidhjet dhe njoftimet e vjetra mund të mbajnë id-në e shërbimit të dytë.
 export function gjejViziten<T extends { id: string; idte?: string[] }>(
   terminet: T[] | undefined,
