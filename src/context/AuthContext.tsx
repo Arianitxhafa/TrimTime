@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { supabase } from "../lib/supabase";
+import { emriNgaLlogaria } from "../lib/pergjigjaEHyrjes";
 import { cregjistroNjoftimetPush } from "../lib/njoftimetPush";
 import { eshteEmailITelefonit, telefoniNgaEmaili } from "../lib/telefoni";
 
@@ -63,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const perdoruesiId = sesioni?.user.id;
+  const emriILlogarise = emriNgaLlogaria(sesioni?.user.user_metadata);
 
   useEffect(() => {
     if (!perdoruesiId) return;
@@ -71,25 +73,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // "*": para migrimit të aprovimit kolona "statusi" mungon dhe del null.
       const pergjigja = await supabase.from("profilet").select("*").eq("id", perdoruesiId).maybeSingle<Profili>();
       if (!aktiv) return;
-      if (pergjigja.data) setProfili({ ...pergjigja.data, statusi: pergjigja.data.statusi ?? null });
+      const iMarri = pergjigja.data;
+      if (iMarri) {
+        // Hyrja e parë me Google: trigger-i e krijon profilin pa emër, ndaj merret ai i llogarisë Google.
+        const emriMungon = !iMarri.emri && emriILlogarise !== "";
+        setProfili({ ...iMarri, emri: iMarri.emri || emriILlogarise, statusi: iMarri.statusi ?? null });
+        if (emriMungon) {
+          await supabase.from("profilet").update({ emri: emriILlogarise }).eq("id", perdoruesiId).eq("emri", "");
+          if (!aktiv) return;
+        }
+      }
       setProfiliIdINgarkuar(perdoruesiId);
     })();
     return () => {
       aktiv = false;
     };
-  }, [perdoruesiId, rifreskimi]);
+  }, [perdoruesiId, emriILlogarise, rifreskimi]);
 
   // Profili i një përdoruesi të mëparshëm nuk shfaqet pas daljes ose ndërrimit të llogarisë.
   const profiliAktual = profili?.id === perdoruesiId ? profili : null;
 
   const vlera = useMemo<VleraKontekstit>(() => {
-    const emriNgaRegjistrimi = sesioni?.user.user_metadata?.emri;
     return {
       sesioni,
       profili: profiliAktual,
       emriIShfaqur:
         profiliAktual?.emri ||
-        (typeof emriNgaRegjistrimi === "string" ? emriNgaRegjistrimi : "") ||
+        emriILlogarise ||
         (eshteEmailITelefonit(sesioni?.user.email) ? telefoniNgaEmaili(sesioni!.user.email!) : sesioni?.user.email) ||
         "",
       ngarkohet,
@@ -128,7 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfili(data);
       },
     };
-  }, [sesioni, profiliAktual, ngarkohet, perdoruesiId, profiliIdINgarkuar]);
+  }, [sesioni, profiliAktual, emriILlogarise, ngarkohet, perdoruesiId, profiliIdINgarkuar]);
 
   return <AuthContext.Provider value={vlera}>{children}</AuthContext.Provider>;
 }
