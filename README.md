@@ -5,9 +5,9 @@
   <img src="assets/logo/logo-ngjyra-mbi-te-bardhe.svg" alt="Studio Burimi" width="360">
 </picture>
 
-### Aplikacioni zyrtar i berberisë Studio Burimi, Mitrovicë
+### The official app of Studio Burimi, a barbershop in Mitrovica
 
-Rezervime, dyqan dhe menaxhim i punës së përditshme, në një aplikacion të vetëm për iOS dhe Android.
+Bookings, a shop and the day-to-day running of the studio, in one app for iOS and Android.
 
 ![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-121212?logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React_Native-0.88-121212?logo=react&logoColor=white)
@@ -15,98 +15,98 @@ Rezervime, dyqan dhe menaxhim i punës së përditshme, në një aplikacion të 
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres-121212?logo=supabase&logoColor=white)
 ![Gemini](https://img.shields.io/badge/AI-Google_Gemini-C8232B?logo=googlegemini&logoColor=white)
 
-[Pamja](#pamja-e-aplikacionit) · [Veçoritë](#veçoritë) · [Arkitektura](#arkitektura) · [Instalimi](#instalimi) · [Siguria](#siguria-dhe-privatësia) · [Autori](#autori)
+[Screenshots](#screenshots) · [Features](#features) · [Architecture](#architecture) · [Setup](#setup) · [Security](#security-and-privacy) · [Author](#author)
 
 </div>
 
 ---
 
-## Përmbledhje
+## Overview
 
-Studio Burimi është berberi për meshkuj në Rrugën Skënderbeu, Mitrovicë, ku punojnë Burim, Bujar dhe Behar Bajrami. Aplikacioni i zëvendëson telefonatat dhe fletoren e termineve:
+Studio Burimi is a men's barbershop on Skënderbeu Street in Mitrovica, where Burim, Bujar and Behar Bajrami work. The app replaces the phone calls and the appointment notebook:
 
-- **Klienti** zgjedh berberin, shërbimet dhe orën, e ndjek terminin dhe porosit produkte.
-- **Stafi** i konfirmon kërkesat dhe menaxhon ditën, klientët, dyqanin dhe të ardhurat.
+- **Clients** pick a barber, services and a time, follow their booking and order products.
+- **Staff** confirm requests and manage the day, the clients, the shop and the revenue.
 
-Të dyja pjesët janë në të njëjtin aplikacion. Pas hyrjes hapet pjesa që i takon llogarisë, sipas rolit në bazën e të dhënave.
+Both sides live in the same app. After sign-in, each account opens the side that matches its role in the database.
 
 ---
 
-## Pamja e aplikacionit
+## Screenshots
 
-| Hyrja | Fjalëkalim i ri | Ballina | Studio |
+| Sign in | New password | Home | Studio |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/pamjet/hyrja.jpg" width="200" alt="Hyrja me email ose me Google"> | <img src="docs/pamjet/fjalekalimi.jpg" width="200" alt="Rivendosja e fjalëkalimit me kod në email"> | <img src="docs/pamjet/ballina.jpg" width="200" alt="Ballina e klientit me termin, vlerësim dhe asistentin AI"> | <img src="docs/pamjet/studio.jpg" width="200" alt="Faqja e Studio Burimit me foton, kontaktet dhe rezervimin"> |
-| **Zgjedhja e berberit** | **Zgjedhja e shërbimeve** | **Dyqani** | **Asistenti AI** |
-| <img src="docs/pamjet/berberet.jpg" width="200" alt="Lista e berberëve: Bujar, Behar dhe Burim"> | <img src="docs/pamjet/sherbimet.jpg" width="200" alt="Shërbimet e berberit me kohën dhe çmimin"> | <img src="docs/pamjet/dyqani.jpg" width="200" alt="Produktet me kërkim, kategori dhe renditje"> | <img src="docs/pamjet/asistenti.jpg" width="200" alt="Rezervimi me fjalë ose me zë dhe sugjerimi i qethjes nga një selfie"> |
-| **Harta** | **Cilësimet** | **Termin i ri me AI (stafi)** |   |
-| <img src="docs/pamjet/harta.jpg" width="200" alt="Harta me rrugën më të shkurtër deri te Studio, me makinë ose në këmbë"> | <img src="docs/pamjet/cilesimet.jpg" width="200" alt="Gjuha, tema, porositë dhe fjalëkalimi"> | <img src="docs/pamjet/termin-i-ri.jpg" width="200" alt="Stafi shton një termin me shkrim ose me zë"> |   |
+| <img src="docs/pamjet/hyrja.jpg" width="200" alt="Sign in with email or Google"> | <img src="docs/pamjet/fjalekalimi.jpg" width="200" alt="Password reset with a code sent by email"> | <img src="docs/pamjet/ballina.jpg" width="200" alt="Client home with the next appointment, a rating card and the AI assistant"> | <img src="docs/pamjet/studio.jpg" width="200" alt="Studio Burimi page with a photo, contacts and booking"> |
+| **Choose your barber** | **Booking schedule** | **Shop** | **AI assistant** |
+| <img src="docs/pamjet/berberet.jpg" width="200" alt="The barbers: Bujar, Behar and Burim"> | <img src="docs/pamjet/orari.jpg" width="200" alt="Free, pending and booked 30-minute slots for the chosen day"> | <img src="docs/pamjet/dyqani.jpg" width="200" alt="Products with search, categories and sorting"> | <img src="docs/pamjet/asistenti.jpg" width="200" alt="Booking in words or by voice, and a haircut suggestion from a selfie"> |
+| **Map** | **Bookings** |   |   |
+| <img src="docs/pamjet/harta.jpg" width="200" alt="Map with the shortest route to the studio, by car or on foot"> | <img src="docs/pamjet/terminet.jpg" width="200" alt="Upcoming and past bookings, with a star rating after the visit"> |   |   |
 
 ---
 
-## Veçoritë
+## Features
 
-### Për klientin
-
-| | |
-|---|---|
-| **Rezervimi** | Zgjedh berberin, një ose disa shërbime dhe orën. Kalendari i tregon orët si *e lirë*, *në pritje* ose *e rezervuar*. Disa shërbime bashkë mbeten një termin i vetëm. Çdo klient rezervon një herë në ditë. |
-| **Terminet e mia** | Terminet e ardhshme dhe të kaluara, ndryshimi i orës, anulimi brenda afatit të Studios dhe shtimi në kalendarin e telefonit. |
-| **Asistenti AI** | *“Dua fade nesër pas orës 5 te Bujari”*, me shkrim ose me zë, edhe në të folurën e Kosovës. Asistenti gjen orët e lira. |
-| **Këshilltari i stilit** | Nga një selfie propozon tri qethje sipas formës së fytyrës, të lidhura me shërbimet e Studios. |
-| **Njoftimet** | Push dhe email kur termini konfirmohet, zhvendoset ose anulohet dhe kur porosia është gati. Kujtesa 24 orë dhe 2 orë para terminit. |
-| **Dyqani** | Produktet me kërkim, kategori dhe renditje, shporta dhe porositë. Merren dhe paguhen në Studio. |
-| **Harta** | Rruga deri te Studio me makinë, në këmbë ose me biçikletë, me rrugë të tjera, listën e hapave, udhëzime me zë, 3D, satelit dhe kohën kur duhet nisur për termin, të gjitha brenda aplikacionit. |
-| **Vlerësimet** | Yje dhe koment pas vizitës, me përgjigje nga Studio. |
-
-### Për stafin
+### For clients
 
 | | |
 |---|---|
-| **Sot** | Terminet e ditës në kohë reale: konfirmo, përfundo, shëno mosardhjen ose anulo. Pagesa me para në dorë shënohet me një prekje. |
-| **Kalendari** | Pamja e ditës me një kolonë për çdo berber dhe pamja e javës, zhvendosja e termineve dhe pushimet. |
-| **Termin i ri** | Për klientët që telefonojnë ose vijnë pa termin. *“Arben, nesër në 3, fade te Bujari”* e plotëson formularin me AI. |
-| **Klientët** | Vizitat, shpenzimet, mosardhjet, statusi VIP dhe shënimet për secilin klient. |
-| **Brifingu i ditës** | AI përmbledh ditën: sa e mbushur është, çka kërkon kujdes dhe si të mbushen orët e lira. |
-| **Analitika** | Të ardhurat dhe ecuria e punës sipas periudhës. |
-| **Dyqani** | Produktet, stoku dhe porositë, nga *e re* te *gati* dhe *e marrë*. |
-| **Studio** | Orari, shërbimet, çmimet, promocionet, karta e besnikërisë, portofoli, kodi QR dhe përgjigjet te vlerësimet. |
-| **Stafi** | Berberët hyjnë ose regjistrohen si staf, pronari i pranon me një prekje, dhe secili mund të ketë orarin e vet. |
+| **Booking** | Pick a barber, one or more services and a time. The calendar shows each slot as *free*, *pending* or *booked*. Several services together stay a single appointment. Each client can book once per day. |
+| **My bookings** | Upcoming and past appointments, rescheduling, cancelling within the studio's time limit and adding to the phone's calendar. |
+| **AI assistant** | *“Fade tomorrow after 5 with Bujar”*, typed or spoken, even in the Kosovo dialect. The assistant finds the free times. |
+| **Style adviser** | From a selfie it suggests three haircuts that suit the face shape, linked to the studio's services. |
+| **Notifications** | Push and email when a booking is confirmed, moved or cancelled, and when an order is ready. Reminders 24 hours and 2 hours before the appointment. |
+| **Shop** | Products with search, categories and sorting, a cart and orders. Picked up and paid for at the studio. |
+| **Map** | The route to the studio by car, on foot or by bike, with alternative routes, a list of steps, voice guidance, 3D, satellite view and the time to leave for the appointment, all inside the app. |
+| **Reviews** | Stars and a comment after the visit, with replies from the studio. |
 
-### Në gjithë aplikacionin
+### For staff
 
-- **Dy gjuhë:** shqip dhe anglisht.
-- **Dy tema:** e çelët dhe e errët.
-- **Pa internet:** të dhënat e fundit mbeten të lexueshme, me shënim të qartë që mungon lidhja.
-- **Lejet:** njoftimet, vendndodhja, kamera, fotot dhe mikrofoni janë me zgjedhje. Rezervimi punon edhe pa to.
-- **Llogaria:** hyrje me email ose me Google, rikthim i fjalëkalimit me kod dhe fshirje e llogarisë nga vetë përdoruesi.
+| | |
+|---|---|
+| **Today** | The day's appointments in real time: confirm, complete, mark a no-show or cancel. A cash payment is recorded with one tap. |
+| **Calendar** | A day view with one column per barber and a week view, moving appointments and days off. |
+| **New booking** | For clients who call or walk in. *“Arben, tomorrow at 3, fade with Bujar”* fills in the form with AI. |
+| **Clients** | Visits, spending, no-shows, VIP status and notes for each client. |
+| **Daily briefing** | AI sums up the day: how full it is, what needs attention and how to fill the free slots. |
+| **Analytics** | Revenue and business trends by period. |
+| **Shop** | Products, stock and orders, from *new* to *ready* and *picked up*. |
+| **Studio** | Opening hours, services, prices, promotions, the loyalty card, the portfolio, the QR code and replies to reviews. |
+| **Staff** | Barbers sign in or sign up as staff, the owner approves them with one tap, and each can have their own hours. |
+
+### Across the app
+
+- **Two languages:** Albanian and English.
+- **Two themes:** light and dark.
+- **Offline:** the latest data stays readable, with a clear note that the connection is missing.
+- **Permissions:** notifications, location, camera, photos and microphone are optional. Booking works without them.
+- **Account:** sign-in with email or Google, password reset with a code and account deletion by the user.
 
 ---
 
-## Si rrjedh një rezervim
+## How a booking flows
 
 ```mermaid
 sequenceDiagram
-    actor K as Klienti
-    participant S as Serveri (Supabase)
-    actor B as Berberi
-    K->>S: Zgjedh berberin, shërbimet dhe orën
-    S->>S: Kontrollon orën dhe llogarit çmimin
-    S-->>K: Termini në pritje
-    S-->>B: Push dhe email: kërkesë e re
-    B->>S: Konfirmon ose anulon
-    S-->>K: Push dhe email me përgjigjen
+    actor C as Client
+    participant S as Server (Supabase)
+    actor B as Barber
+    C->>S: Picks the barber, services and time
+    S->>S: Checks the slot and computes the price
+    S-->>C: Booking pending
+    S-->>B: Push and email: new request
+    B->>S: Confirms or cancels
+    S-->>C: Push and email with the answer
 ```
 
-Termini quhet i konfirmuar vetëm pasi e pranon stafi. Pronari mund ta ndezë edhe pranimin automatik.
+A booking counts as confirmed only once the staff accept it. The owner can also turn on automatic acceptance.
 
 ---
 
-## Arkitektura
+## Architecture
 
 ```mermaid
 flowchart LR
-    A["Aplikacioni<br/>Expo · React Native"] -->|"RLS · RPC"| DB[("Postgres")]
+    A["App<br/>Expo · React Native"] -->|"RLS · RPC"| DB[("Postgres")]
     DB -->|Realtime| A
     A --> AU["Auth"]
     A --> ST["Storage"]
@@ -117,51 +117,51 @@ flowchart LR
     EF --> P["Expo Push"]
 ```
 
-| Shtresa | Teknologjia |
+| Layer | Technology |
 |---|---|
-| Aplikacioni | Expo SDK 58, React Native, TypeScript, Expo Router |
-| Të dhënat në telefon | TanStack Query me cache në AsyncStorage |
-| Serveri | Supabase: Postgres, Auth, Storage, Realtime, Edge Functions |
-| Inteligjenca artificiale | Google Gemini 3.5 Flash-Lite |
-| Njoftimet | Expo Push dhe SMTP |
-| Harta | MapLibre me OpenFreeMap (Mitrovica e ruajtur në aplikacion, `node skriptet/paketo-harten.mjs` e rifreskon), expo-location, rrugët nga OpenStreetMap (OSRM) |
-| Cilësia | Jest, ESLint, TypeScript |
+| App | Expo SDK 58, React Native, TypeScript, Expo Router |
+| Data on the phone | TanStack Query with an AsyncStorage cache |
+| Server | Supabase: Postgres, Auth, Storage, Realtime, Edge Functions |
+| Artificial intelligence | Google Gemini 3.5 Flash-Lite |
+| Notifications | Expo Push and SMTP |
+| Map | MapLibre with OpenFreeMap (Mitrovica bundled in the app, refreshed with `node skriptet/paketo-harten.mjs`), expo-location, routes from OpenStreetMap (OSRM) |
+| Quality | Jest, ESLint, TypeScript |
 
-**Vendime kryesore**
+**Key decisions**
 
-- Çmimet, zbritjet dhe orët e lira llogariten në server, kurrë në telefon.
-- Baza e të dhënave nuk lejon dy termine në të njëjtën orë te i njëjti berber, edhe kur dy klientë rezervojnë njëkohësisht.
-- Kur AI nuk përgjigjet, rezervimi me dorë vazhdon të punojë njësoj.
+- Prices, discounts and free slots are computed on the server, never on the phone.
+- The database does not allow two appointments at the same time with the same barber, even when two clients book at the same moment.
+- When the AI does not respond, manual booking keeps working the same way.
 
-### Struktura e projektit
+### Project structure
 
 ```
 src/
-├── app/           ekranet (Expo Router)
-│   ├── (klient)/  pjesa e klientit
-│   ├── (biznes)/  pjesa e stafit
-│   ├── rezervo/   rrjedha e rezervimit
-│   └── menaxho/   menaxhimi i Studios
-├── api/           hook-et e të dhënave
-├── components/    komponentët e përbashkët
-├── context/       llogaria, tema, preferencat, shporta
-├── hooks/         hook-et e përbashkëta
-├── i18n/          tekstet shqip dhe anglisht
-├── lib/           logjika e pavarur nga ekranet, me teste
-└── theme/         ngjyrat, shkronjat dhe hapësirat
+├── app/           screens (Expo Router)
+│   ├── (klient)/  client side
+│   ├── (biznes)/  staff side
+│   ├── rezervo/   booking flow
+│   └── menaxho/   studio management
+├── api/           data hooks
+├── components/    shared components
+├── context/       account, theme, preferences, cart
+├── hooks/         shared hooks
+├── i18n/          Albanian and English texts
+├── lib/           logic independent of the screens, with tests
+└── theme/         colours, fonts and spacing
 
 supabase/
 ├── functions/     Edge Functions
-└── migrations/    skema e bazës së të dhënave
+└── migrations/    database schema
 ```
 
-Emrat në kod, skedarët dhe commit-et janë në shqip.
+Names in the code, file names and commit messages are in Albanian.
 
 ---
 
-## Instalimi
+## Setup
 
-**Duhen:** Node.js, një projekt Supabase dhe Expo Go në telefon.
+**You need:** Node.js, a Supabase project and Expo Go on your phone.
 
 ```bash
 npm install
@@ -169,29 +169,29 @@ cp .env.example .env
 npx expo start
 ```
 
-Plotëso `.env` para nisjes, pastaj skano kodin QR me telefon.
+Fill in `.env` before starting, then scan the QR code with your phone.
 
-| Ndryshorja | Përshkrimi |
+| Variable | Description |
 |---|---|
-| `EXPO_PUBLIC_SUPABASE_URL` | Adresa e projektit Supabase |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Çelësi publik (publishable) |
-| `EXPO_PUBLIC_ASISTENTI_AI` | `po` e ndez asistentin AI, `jo` e fik |
+| `EXPO_PUBLIC_SUPABASE_URL` | The Supabase project URL |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | The public (publishable) key |
+| `EXPO_PUBLIC_ASISTENTI_AI` | `po` turns the AI assistant on, `jo` turns it off |
 
-### Serveri
+### Server
 
-1. Ekzekuto skedarët e `supabase/migrations/` sipas radhës së emrit, te Supabase → SQL Editor.
-2. Vendos funksionet e `supabase/functions/`:
+1. Run the files in `supabase/migrations/` in order of their names, in Supabase → SQL Editor.
+2. Deploy the functions in `supabase/functions/`:
 
-   | Funksioni | Detyra |
+   | Function | Job |
    |---|---|
-   | `asistenti` | Të gjitha kërkesat ndaj Google Gemini |
-   | `dergo-konfirmimin` | Email-et pas regjistrimit, rezervimit dhe porosisë |
-   | `dergo-njoftimin` | Njoftimet push dhe email-et për ndryshimet |
-   | `dergo-kodin` | Kodi për fjalëkalim të ri |
+   | `asistenti` | All requests to Google Gemini |
+   | `dergo-konfirmimin` | Emails after sign-up, booking and ordering |
+   | `dergo-njoftimin` | Push notifications and emails about changes |
+   | `dergo-kodin` | The code for a new password |
 
-3. Shto sekretet te Edge Functions → Secrets: `GEMINI_API_KEY`, si dhe `SMTP_HOST`, `SMTP_USER` dhe `SMTP_PASSWORD` (ose `GMAIL_USER` dhe `GMAIL_APP_PASSWORD`).
+3. Add the secrets in Edge Functions → Secrets: `GEMINI_API_KEY`, plus `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` (or `GMAIL_USER` and `GMAIL_APP_PASSWORD`).
 
-### Kontrollet
+### Checks
 
 ```bash
 npx tsc --noEmit
@@ -199,36 +199,36 @@ npx expo lint
 npm test
 ```
 
-### APK për Android
+### Android APK
 
 ```bash
 STUDIO_APK=1 npx eas-cli@latest build --platform android --profile preview
 ```
 
-Në Android njoftimet push punojnë vetëm në APK, jo në Expo Go.
+On Android, push notifications work only in the APK, not in Expo Go.
 
 ---
 
-## Siguria dhe privatësia
+## Security and privacy
 
-- **Row Level Security** në çdo tabelë: terminet dhe porositë i sheh vetëm klienti i tyre dhe stafi i Studios.
-- **Sekretet** ruhen vetëm në server. Në aplikacion shkon vetëm çelësi publik.
-- **AI** thirret vetëm nga përdorues të kyçur dhe ka kufi ditor. Brifingu i ditës dërgohet pa emrat e klientëve; te termini i ri me fjalë dërgohet teksti ashtu si e shkruan ose e thotë stafi.
-- **Fotot dhe zëri** për asistentin i dërgohen Google Gemini vetëm për përgjigjen dhe Studio nuk i ruan.
-- **Pagesat** bëhen në Studio, me para në dorë. Aplikacioni nuk kërkon të dhëna të kartave.
+- **Row Level Security** on every table: bookings and orders are visible only to their client and the studio staff.
+- **Secrets** are kept only on the server. Only the public key ships in the app.
+- **AI** can be called only by signed-in users and has a daily limit. The daily briefing is sent without client names; for a new booking in words, the text is sent as the staff member types or says it.
+- **Photos and voice** for the assistant are sent to Google Gemini only for the answer, and the studio does not store them.
+- **Payments** happen at the studio, in cash. The app never asks for card details.
 
-Politika e plotë: [docs/privatesia.md](docs/privatesia.md)
-
----
-
-## Përdorimi i AI gjatë zhvillimit
-
-Projekti është zhvilluar me ndihmën e **Claude Code (Anthropic)** për kodin, migrimet SQL, tekstet dhe dokumentacionin, sipas kërkesave dhe vendimeve të autorit. Ndryshimet kontrollohen me TypeScript, ESLint dhe Jest dhe provohen në telefon me Expo Go.
+Full policy: [docs/privatesia.md](docs/privatesia.md)
 
 ---
 
-## Autori
+## Use of AI during development
 
-**Arianit Xhafa**, Shkenca Kompjuterike, Universiteti “Isa Boletini” Mitrovicë.
+The project was developed with the help of **Claude Code (Anthropic)** for the code, SQL migrations, texts and documentation, following the author's requirements and decisions. Changes are checked with TypeScript, ESLint and Jest and tested on a phone with Expo Go.
 
-Projekt i lëndës *Zhvillimi i aplikacioneve mobile*, viti akademik 2026/27, i ndërtuar për Studio Burimin.
+---
+
+## Author
+
+**Arianit Xhafa**, Computer Science, “Isa Boletini” University of Mitrovica.
+
+A project for the *Mobile Application Development* course, academic year 2026/27, built for Studio Burimi.
