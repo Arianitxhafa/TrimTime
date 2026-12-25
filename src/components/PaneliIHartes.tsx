@@ -91,9 +91,7 @@ export default function PaneliIHartes({
           onPress={onMbyll}
           accessibilityLabel={t("pergjithshme.mbyll")}
         />
-        <View
-          style={[styles.paneli, { paddingBottom: insets.bottom + hapesira.md }]}
-        >
+        <View style={styles.paneli}>
           <View style={styles.koka}>
             <View style={styles.kokaTeksti}>
               <Text style={styles.emri}>{studio.emri}</Text>
@@ -137,7 +135,15 @@ export default function PaneliIHartes({
             </Pressable>
           </View>
 
-          <ScrollView bounces={false} overScrollMode="never">
+          <ScrollView
+            bounces={false}
+            overScrollMode="never"
+            style={styles.lista}
+            contentContainerStyle={[
+              styles.listaPermbajtja,
+              { paddingBottom: insets.bottom + hapesira.lg },
+            ]}
+          >
             <View style={styles.veprimet}>
               {studio.telefoni ? (
                 <Veprimi
@@ -340,6 +346,13 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: ngjyrat.siperfaqja2,
+    },
+    // Lista shkon deri te buza e panelit, që shiriti i lëvizjes të dalë anash numrave, jo mbi ta.
+    lista: {
+      marginRight: -hapesira.xl,
+    },
+    listaPermbajtja: {
+      paddingRight: hapesira.xl,
     },
     veprimet: {
       flexDirection: "row",
