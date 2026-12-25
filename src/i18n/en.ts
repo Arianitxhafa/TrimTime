@@ -269,6 +269,9 @@ export const en: Perkthimet = {
       "They will see appointments, clients and their phone numbers. Accept only someone you know who works at the Studio.",
     pronarPyetja:
       "They will have all your rights, including prices, revenue and staff. One owner can't remove another.",
+    kushEshte: "Who is this?",
+    berberIRi: "New barber",
+    merrVendin: "This account takes over {{emri}}'s place on the staff, including appointments. This can't be undone.",
     refuzoPyetja: "The request is deleted and the account stays a client.",
     siShtohet:
       "To add someone: they choose “Work at Studio Burimi?” on the sign-in screen, sign in or sign up, and their request shows up here.",

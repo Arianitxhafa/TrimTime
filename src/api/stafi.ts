@@ -82,19 +82,42 @@ export function useKerkesatPerStaf(eshtePronar: boolean) {
   });
 }
 
+// Berberët që janë në staf pa llogari; serveri ia kthen vetëm pronarit.
+export function useStafiPaLlogari(eshtePronar: boolean) {
+  return useQuery({
+    queryKey: ["stafi-pa-llogari"],
+    enabled: eshtePronar,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("stafi_pa_llogari");
+      if (error) throw error;
+      return (data ?? []) as { profili_id: string; emri: string }[];
+    },
+  });
+}
+
+// `iVjetri`: berberi pa llogari, vendin dhe terminet e të cilit i merr llogaria e re.
 export function useVendosKerkesen() {
   const klienti = useQueryClient();
   return useMutation({
-    mutationFn: async ({ profiliId, vendimi }: { profiliId: string; vendimi: "berber" | "pronar" | "refuzo" }) => {
+    mutationFn: async ({
+      profiliId,
+      vendimi,
+      iVjetri,
+    }: {
+      profiliId: string;
+      vendimi: "berber" | "pronar" | "refuzo";
+      iVjetri?: string;
+    }) => {
       const { error } = await supabase.rpc("vendos_kerkesen_per_staf", {
         p_profili_id: profiliId,
         p_vendimi: vendimi,
+        ...(iVjetri ? { p_i_vjetri: iVjetri } : {}),
       });
       if (error) throw error;
     },
     onSettled: () => {
-      void klienti.invalidateQueries({ queryKey: ["kerkesat-per-staf"] });
-      void klienti.invalidateQueries({ queryKey: ["stafi"] });
+      // Terminet mund të kenë kaluar te llogaria e re, ndaj rifreskohet gjithçka.
+      void klienti.invalidateQueries();
     },
   });
 }

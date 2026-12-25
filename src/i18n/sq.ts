@@ -265,6 +265,9 @@ export const sq = {
       "Do t'i shohë terminet, klientët dhe telefonat e tyre. Pranoje vetëm nëse e njeh dhe punon te Studio.",
     pronarPyetja:
       "Do t'i ketë të gjitha të drejtat e tua, edhe çmimet, të ardhurat dhe stafin. Pronari nuk mund të hiqet nga një pronar tjetër.",
+    kushEshte: "Kush është?",
+    berberIRi: "Berber i ri",
+    merrVendin: "Llogaria merr vendin e {{emri}} në staf, bashkë me terminet. Kjo nuk kthehet mbrapsht.",
     refuzoPyetja: "Kërkesa fshihet dhe llogaria mbetet klient.",
     siShtohet:
       "Për të shtuar dikë: ai zgjedh “Punon te Studio Burimi?” te hyrja, hyn ose regjistrohet, dhe kërkesa e tij del këtu.",
