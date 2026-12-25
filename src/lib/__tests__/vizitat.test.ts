@@ -10,6 +10,7 @@ import {
   gjejViziten,
   oratEFillimit,
   pjesaEKalendarit,
+  terminiNeDiteTjeter,
   vizitaPerVleresim,
   yjetFillestare,
 } from "../vizitat";
@@ -171,6 +172,40 @@ describe("vlerësimi", () => {
     expect(yjetFillestare(undefined, 4)).toBe(4);
     expect(yjetFillestare(undefined, null)).toBe(0);
     expect(yjetFillestare("9", null)).toBe(0);
+  });
+});
+
+describe("terminiNeDiteTjeter", () => {
+  const ne = (
+    id: string,
+    data: string,
+    statusi: TerminiIKalendarit["statusi"],
+  ) =>
+    ({
+      id,
+      data_lokale: data,
+      fillon_me: `${data}T10:00:00+00:00`,
+      statusi,
+    }) as TerminiIKalendarit;
+  const tani = Date.parse("2026-12-25T16:00:00Z");
+
+  it("jep terminin e hapur më të afërt, edhe kur është i konfirmuar", () => {
+    const lista = [
+      ne("larg", "2026-12-30", "ne_pritje"),
+      ne("afer", "2026-12-28", "konfirmuar"),
+      ne("anuluar", "2026-12-26", "anuluar"),
+      ne("kryer", "2026-12-27", "perfunduar"),
+    ];
+    expect(terminiNeDiteTjeter(lista, "2026-12-25", tani)?.id).toBe("afer");
+  });
+
+  it("nuk jep ditën e hapur, as terminet e kaluara", () => {
+    const lista = [
+      ne("kaluar", "2026-12-25", "konfirmuar"),
+      ne("hapur", "2026-12-28", "konfirmuar"),
+    ];
+    expect(terminiNeDiteTjeter(lista, "2026-12-28", tani)).toBeUndefined();
+    expect(terminiNeDiteTjeter(undefined, "2026-12-25", tani)).toBeUndefined();
   });
 });
 

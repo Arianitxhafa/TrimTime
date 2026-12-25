@@ -147,6 +147,22 @@ export function pjesaEKalendarit(terminet: TerminiIKalendarit[]) {
   return dukshem;
 }
 
+// Termini i hapur më i afërt në një ditë tjetër, kur dita e zgjedhur te "Sot" s'ka asnjë.
+export function terminiNeDiteTjeter(
+  terminet: TerminiIKalendarit[] | undefined,
+  dataEHapur: string,
+  tani: number,
+): TerminiIKalendarit | undefined {
+  return (terminet ?? [])
+    .filter(
+      (x) =>
+        (x.statusi === "konfirmuar" || x.statusi === "ne_pritje") &&
+        x.data_lokale !== dataEHapur &&
+        Date.parse(x.fillon_me) >= tani,
+    )
+    .sort((a, b) => Date.parse(a.fillon_me) - Date.parse(b.fillon_me))[0];
+}
+
 export function bashkoHistorikun(vizitat: VizitaEKlientit[]) {
   return bashko(
     vizitat,
