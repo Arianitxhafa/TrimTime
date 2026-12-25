@@ -48,7 +48,7 @@ Të dyja pjesët janë në të njëjtin aplikacion. Pas hyrjes hapet pjesa që i
 
 | | |
 |---|---|
-| **Rezervimi** | Zgjedh berberin, një ose disa shërbime dhe orën. Kalendari i tregon orët si *e lirë*, *në pritje* ose *e rezervuar*. Disa shërbime bashkë mbeten një termin i vetëm. |
+| **Rezervimi** | Zgjedh berberin, një ose disa shërbime dhe orën. Kalendari i tregon orët si *e lirë*, *në pritje* ose *e rezervuar*. Disa shërbime bashkë mbeten një termin i vetëm. Çdo klient rezervon një herë në ditë. |
 | **Terminet e mia** | Terminet e ardhshme dhe të kaluara, ndryshimi i orës, anulimi brenda afatit të Studios dhe shtimi në kalendarin e telefonit. |
 | **Asistenti AI** | *“Dua fade nesër pas orës 5 te Bujari”*, me shkrim ose me zë, edhe në të folurën e Kosovës. Asistenti gjen orët e lira. |
 | **Këshilltari i stilit** | Nga një selfie propozon tri qethje sipas formës së fytyrës, të lidhura me shërbimet e Studios. |
