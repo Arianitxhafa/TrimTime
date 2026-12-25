@@ -54,7 +54,8 @@ export default function KartaSiIshte({
             }
             style={({ pressed }) => [styles.ylli, pressed && { opacity: 0.6 }]}
           >
-            <Ikona emri={ikonat.yll} madhesia={30} ngjyra={ngjyrat.ari} />
+            {/* Bosh: klienti ende s'ka dhënë asnjë yll. */}
+            <Ikona emri={ikonat.yllBosh} madhesia={30} ngjyra={ngjyrat.ari} />
           </Pressable>
         ))}
       </View>

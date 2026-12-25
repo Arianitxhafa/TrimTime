@@ -34,6 +34,7 @@ export const ikonat = {
   majtas: { ios: "chevron.left", android: "chevron_left" },
   poshte: { ios: "chevron.down", android: "expand_more" },
   yll: { ios: "star.fill", android: "star" },
+  yllBosh: { ios: "star", android: "star_outline" },
   grafik: { ios: "chart.bar.fill", android: "bar_chart" },
   zhvendos: { ios: "arrow.left.arrow.right", android: "swap_horiz" },
   mbyll: { ios: "xmark", android: "close" },
