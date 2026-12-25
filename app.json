@@ -62,7 +62,7 @@
         {
           "photosPermission": "Studio Burimi përdor fotot për lokalin, portofolin e qethjeve dhe stilin që dëshiron.",
           "cameraPermission": "Studio Burimi përdor kamerën për të fotografuar qethjet dhe stilin që dëshiron.",
-          "microphonePermission": false
+          "microphonePermission": "Studio Burimi përdor mikrofonin vetëm kur i flet asistentit për të rezervuar ose për të shtuar një termin."
         }
       ],
       [
@@ -80,7 +80,7 @@
         "expo-camera",
         {
           "cameraPermission": "Studio Burimi përdor kamerën për të fotografuar qethjet dhe për të skanuar kodet QR.",
-          "microphonePermission": false,
+          "microphonePermission": "Studio Burimi përdor mikrofonin vetëm kur i flet asistentit për të rezervuar ose për të shtuar një termin.",
           "recordAudioAndroid": false
         }
       ],
@@ -94,7 +94,8 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Studio Burimi përdor mikrofonin vetëm kur i flet asistentit për të rezervuar ose për të shtuar një termin."
+          "microphonePermission": "Studio Burimi përdor mikrofonin vetëm kur i flet asistentit për të rezervuar ose për të shtuar një termin.",
+          "enableBackgroundPlayback": false
         }
       ]
     ],
