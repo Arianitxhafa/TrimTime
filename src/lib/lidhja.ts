@@ -10,7 +10,9 @@ function kaInternet(gjendja: Network.NetworkState): boolean {
 }
 
 // React Query ndalon kërkesat kur s'ka internet dhe i rinis vetë kur kthehet lidhja.
-onlineManager.setEventListener((vendosOnline) => {
+// Faqet e web-it përgatiten edhe në server, ku s'ka shfletues (window) dhe s'ka çfarë të dëgjohet.
+const neServer = Platform.OS === "web" && typeof window === "undefined";
+if (!neServer) onlineManager.setEventListener((vendosOnline) => {
   Network.getNetworkStateAsync()
     .then((gjendja) => vendosOnline(kaInternet(gjendja)))
     .catch(() => {});
