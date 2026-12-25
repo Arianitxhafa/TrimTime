@@ -1,7 +1,7 @@
--- J6 · Hyrja dhe RLS për TrimTime (hapat A dhe C të kartës së studentit).
+-- J6 · Hyrja dhe RLS për Studio Burimi (hapat A dhe C të kartës së studentit).
 --
 -- Ndjek shabllonin e kursit (hyrja-fillestare/supabase/j6-hyrja-rls.sql), por për tabelën e
--- TrimTime-it: public.lokalet në vend të public.porosite.
+-- Studio Burimit: public.lokalet në vend të public.porosite.
 --
 -- Këto rregulla ekzistojnë tashmë në bazë që nga migrimi 20261021120000_themeli.sql. Ky skedar i
 -- mbledh në një vend dhe i shpjegon. Mund të ekzekutohet sërish pa dëm: çdo policy fshihet
@@ -14,7 +14,7 @@
 begin;
 
 -- #region A · dera e mbyllur
--- A1 · Policy-të "zhvillim" të javës 5: në TrimTime nuk ka asnjë. Kontrolluar më 11.11.2026 me
+-- A1 · Policy-të "zhvillim" të javës 5: në Studio Burimi nuk ka asnjë. Kontrolluar më 11.11.2026 me
 --      select policyname from pg_policies
 --      where schemaname = 'public' and policyname ilike '%zhvillim%';
 --      → "No rows returned".
@@ -78,5 +78,5 @@ commit;
 -- Gabime që nuk i bëjmë:
 -- · using (true) për të dhëna personale: do t'ia jepte çdo rresht çdo llogarie.
 -- · Filtri .eq("klienti_id", …) vetëm në telefon: sulmuesi e thërret API-n pa të.
--- · Roli në user_metadata: atë e ndryshon vetë përdoruesi dhe bëhet admin. Rolet në TrimTime
+-- · Roli në user_metadata: atë e ndryshon vetë përdoruesi dhe bëhet admin. Rolet në Studio Burimi
 --   ruhen te tabela anetaret_e_lokalit, që përdoruesi s'mund ta ndryshojë për vete.

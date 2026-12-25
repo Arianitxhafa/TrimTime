@@ -36,8 +36,8 @@ export type Lokali = {
   promocioni_max: number | null;
 };
 
-// "osm": lokal i importuar nga OpenStreetMap, pa pronar në TrimTime.
-// "osm" dhe "numrat": lokale pa pronar në TrimTime (nga OpenStreetMap dhe katalogu Numrat.com).
+// "osm": lokal i importuar nga OpenStreetMap, pa pronar në aplikacion.
+// "osm" dhe "numrat": lokale pa pronar në aplikacion (nga OpenStreetMap dhe katalogu Numrat.com).
 export type BurimiILokalit = "trimtime" | "osm" | "numrat";
 
 export type LokaliPrane = {
@@ -52,12 +52,12 @@ export type LokaliPrane = {
   lng: number;
   distanca_m: number;
   i_hapur_tani: boolean;
-  // false: lokali nuk e ka orarin në TrimTime, ndaj i_hapur_tani nuk tregon asgjë.
+  // false: lokali nuk e ka orarin në aplikacion, ndaj i_hapur_tani nuk tregon asgjë.
   ka_orar: boolean;
   cmimi_min: number | null;
   nr_sherbimeve: number;
   burimi: BurimiILokalit;
-  // Lokal i TrimTime me shërbime: rezervohet në aplikacion.
+  // Lokal i aplikacionit me shërbime: rezervohet në aplikacion.
   rezervim_online: boolean;
   vleresimi_mesatar: number | null;
   nr_vleresimeve: number;

@@ -1,4 +1,4 @@
-# MODELI · si e përdorëm AI-n në TrimTime
+# MODELI · si e përdorëm AI-n në Studio Burimi
 
 Ekipi: Arianit Xhafa dhe Albert. Mjeti: **Claude Code** (Anthropic), në aplikacionin Claude për desktop.
 
@@ -7,7 +7,7 @@ Këtu shkruajmë sinqerisht çka e pyetëm, çka mbajtëm dhe çka kontrolluam v
 
 ## Çka e pyetëm AI-n
 
-**Gjatë semestrit (ndërtimi i TrimTime):**
+**Gjatë semestrit (ndërtimi i Studio Burimi):**
 - Skema e Supabase (tabelat, migrimet, RLS-i, funksionet RPC) dhe ekranet në Expo Router.
 - Shqipja si gjuhë kryesore, filtrat e kërkimit, vendndodhja, harta me udhëzime brenda aplikacionit.
 - Importi i berberive nga OpenStreetMap dhe Numrat.com (me atribuim).
@@ -17,7 +17,7 @@ Këtu shkruajmë sinqerisht çka e pyetëm, çka mbajtëm dhe çka kontrolluam v
 **Sot, për J6:**
 - Të kontrollojë repository-n sipas kontrollit automatik të J6.
 - Ta zhvendosë ekranin e hyrjes te `src/app/hyrja.tsx` (ishte te `src/app/(auth)/hyrja.tsx`).
-- Ta krahasojë `hyrja-fillestare.zip` me TrimTime.
+- Ta krahasojë `hyrja-fillestare.zip` me Studio Burimi.
 - Ta shkruajë `supabase/j6-hyrja-rls.sql` me shpjegime për çdo policy.
 - Të na ndihmojë me këtë skedar, `MODELI.md`.
 
@@ -25,7 +25,7 @@ Këtu shkruajmë sinqerisht çka e pyetëm, çka mbajtëm dhe çka kontrolluam v
 
 - **Mbajtëm** zhvendosjen e `hyrja.tsx`. Pamja dhe mënyra e hyrjes nuk ndryshuan.
 - **Nuk i kopjuam** pesë skedarët nga `hyrja-fillestare.zip` (`hyrja.ts`, `sesioni.tsx`, `ButoniDil.tsx` …).
-  TrimTime i kishte tashmë të njëjtat pjesë (`signInWithPassword`, `signUp`, `signOut`,
+  Studio Burimi i kishte tashmë të njëjtat pjesë (`signInWithPassword`, `signUp`, `signOut`,
   `onAuthStateChange`, `AppState`, `Stack.Protected`). Me to do të kishim dy sisteme hyrjeje.
 - **Mbajtëm** `j6-hyrja-rls.sql`: policy-të janë ato që ishin tashmë në bazë (nga migrimi
   `20261021120000_themeli.sql`), të mbledhura në një vend dhe të shpjeguara në shqip.

@@ -2,7 +2,7 @@ This is an Expo/React Native mobile application. Prioritize mobile-first pattern
 
 ## Studio Burimi
 
-The app serves one barbershop only: **Studio Burimi**. (The repo and Expo slug are still called TrimTime; until 26.11.2026 it was a catalog of every barbershop in Kosovo.) Built by Arianit Xhafa.
+The app serves one barbershop only: **Studio Burimi**. (The Expo slug, the Android/iOS package id, the storage keys and `lokalet.burimi` still use the old name `trimtime`: changing them would break installed apps, Firebase or EAS. Never show that name to users. Until 26.11.2026 it was a catalog of every barbershop in Kosovo.) Built by Arianit Xhafa.
 
 - The shop is one row in `lokalet`; its id is `STUDIO_ID` in `src/lib/studio.ts`. Don't add multi-shop features back (discovery, map of shops, shop creation).
 - **Client:** opens the Studio tab (services, prices, barbers, hours, reviews), books, cancels or reschedules, rates visits and earns loyalty rewards.
