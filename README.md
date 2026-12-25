@@ -122,7 +122,7 @@ flowchart LR
 | Serveri | Supabase: Postgres, Auth, Storage, Realtime, Edge Functions |
 | Inteligjenca artificiale | Google Gemini 3.5 Flash-Lite |
 | Njoftimet | Expo Push dhe SMTP |
-| Harta | react-native-maps, expo-location, rrugët nga OpenStreetMap (OSRM) |
+| Harta | MapLibre me OpenFreeMap, expo-location, rrugët nga OpenStreetMap (OSRM) |
 | Cilësia | Jest, ESLint, TypeScript |
 
 **Vendime kryesore**
