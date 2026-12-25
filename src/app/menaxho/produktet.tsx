@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProduktet } from "../../api/dyqani";
 import Butoni from "../../components/Butoni";
 import FotoEProduktit from "../../components/FotoEProduktit";
+import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoCmimin } from "../../lib/formatimi";
@@ -79,7 +80,9 @@ export default function ProduktetEStudios() {
           </Animated.View>
         )}
         ListEmptyComponent={
-          produktet.isPending ? (
+          !produktet.data && produktet.isError ? (
+            <EkraniINgarkimit pyetjet={[produktet]} />
+          ) : produktet.isPending ? (
             <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
           ) : (
             <View style={styles.bosh}>

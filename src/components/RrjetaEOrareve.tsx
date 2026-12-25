@@ -3,21 +3,30 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { useStilet, useTema } from "../context/TemaContext";
 import type { OraELire } from "../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
+import EkraniINgarkimit from "./EkraniINgarkimit";
 import Ikona, { ikonat } from "./Ikona";
 
 type Props = {
-  oraret: OraELire[] | undefined;
-  ngarkohet: boolean;
+  pyetja: {
+    data: OraELire[] | undefined;
+    isError: boolean;
+    isFetching: boolean;
+    refetch: () => unknown;
+  };
   zgjedhur: string | null;
   onZgjidh: (ora: OraELire) => void;
 };
 
-export default function RrjetaEOrareve({ oraret, ngarkohet, zgjedhur, onZgjidh }: Props) {
+export default function RrjetaEOrareve({ pyetja, zgjedhur, onZgjidh }: Props) {
+  const oraret = pyetja.data;
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
 
-  if (ngarkohet && !oraret) {
+  // Dështimi nuk është "s'ka orare": tregohet gabimi me "Provo përsëri".
+  if (pyetja.isError && !oraret) return <EkraniINgarkimit pyetjet={[pyetja]} />;
+
+  if (pyetja.isFetching && !oraret) {
     return <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />;
   }
 

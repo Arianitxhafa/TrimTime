@@ -301,7 +301,9 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
           {!ngaOsm && (
             <Text style={styles.seksioni}>{t("profiliLokalit.sherbimet")}</Text>
           )}
-          {ngaOsm ? null : sherbimetAktive.length === 0 ? (
+          {ngaOsm ? null : !sherbimet.data ? (
+            <EkraniINgarkimit pyetjet={[sherbimet]} />
+          ) : sherbimetAktive.length === 0 ? (
             <Text style={styles.paTeDhena}>
               {t("profiliLokalit.paSherbime")}
             </Text>

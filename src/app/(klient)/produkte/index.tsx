@@ -21,6 +21,7 @@ import {
   type Produkti,
 } from "../../../api/dyqani";
 import FotoEProduktit from "../../../components/FotoEProduktit";
+import EkraniINgarkimit from "../../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../../components/Ikona";
 import { useShporta } from "../../../context/ShportaContext";
 import { useStilet, useTema } from "../../../context/TemaContext";
@@ -171,7 +172,9 @@ export default function Produktet() {
           <KartaEProduktit produkti={item} vonesa={Math.min(index, 8) * 50} />
         )}
         ListEmptyComponent={
-          produktet.isPending ? (
+          !produktet.data && produktet.isError ? (
+            <EkraniINgarkimit pyetjet={[produktet]} />
+          ) : produktet.isPending ? (
             <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
           ) : (
             <View style={styles.bosh}>

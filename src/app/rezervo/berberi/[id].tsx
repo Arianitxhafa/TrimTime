@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSherbimet } from "../../../api/sherbimet";
 import { useStafi } from "../../../api/stafi";
 import Butoni from "../../../components/Butoni";
+import EkraniINgarkimit from "../../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../../components/Ikona";
 import LogoStudio from "../../../components/LogoStudio";
 import ShiritiIBerberit from "../../../components/ShiritiIBerberit";
@@ -111,7 +112,9 @@ export default function ProfiliIBerberit() {
           </Text>
         </Animated.View>
 
-        {sherbimet.isPending ? (
+        {!sherbimet.data && sherbimet.isError ? (
+          <EkraniINgarkimit pyetjet={[sherbimet]} />
+        ) : sherbimet.isPending ? (
           <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
         ) : (
           <View style={styles.lista}>

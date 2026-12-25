@@ -402,8 +402,7 @@ export default function Rezervo() {
 
             <Text style={styles.seksioni}>{t("rezervimi.ora")}</Text>
             <RrjetaEOrareve
-              oraret={oraret.data}
-              ngarkohet={oraret.isFetching}
+              pyetja={oraret}
               zgjedhur={ora?.fillon_me ?? null}
               onZgjidh={setOra}
             />

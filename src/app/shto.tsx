@@ -336,8 +336,7 @@ export default function ShtoTermin() {
             <>
               <Text style={styles.etiketa}>{t("rezervimi.ora")}</Text>
               <RrjetaEOrareve
-                oraret={oraret.data}
-                ngarkohet={oraret.isFetching}
+                pyetja={oraret}
                 zgjedhur={ora?.fillon_me ?? null}
                 onZgjidh={setOra}
               />

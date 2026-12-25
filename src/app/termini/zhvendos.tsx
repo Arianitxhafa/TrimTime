@@ -98,7 +98,7 @@ function Zgjedhja({ termini, berberet, dataEMeParshme }: Props) {
         />
 
         <Text style={styles.etiketa}>{t("rezervimi.ora")}</Text>
-        <RrjetaEOrareve oraret={oraret.data} ngarkohet={oraret.isFetching} zgjedhur={ora?.fillon_me ?? null} onZgjidh={setOra} />
+        <RrjetaEOrareve pyetja={oraret} zgjedhur={ora?.fillon_me ?? null} onZgjidh={setOra} />
 
         {zhvendos.isError && (
           <View style={styles.gabimi}>

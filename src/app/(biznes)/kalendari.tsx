@@ -19,6 +19,7 @@ import { useOrari } from "../../api/orari";
 import { useStafi } from "../../api/stafi";
 import KalendariIMuajit from "../../components/KalendariIMuajit";
 import KokaEBiznesit from "../../components/KokaEBiznesit";
+import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
 import {
@@ -141,6 +142,11 @@ export default function Kalendari() {
         <ActivityIndicator color={ngjyrat.ari} />
       </View>
     );
+  }
+
+  // Pa stafin s'ka kolona; "s'ka staf" do të ishte e pavërtetë kur thjesht s'u ngarkua.
+  if ((!lokaliIm.data && lokaliIm.isError) || (!stafi.data && stafi.isError)) {
+    return <EkraniINgarkimit pyetjet={[lokaliIm, stafi]} />;
   }
 
   if (!lokaliId || berberet.length === 0) {
