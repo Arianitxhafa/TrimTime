@@ -14,7 +14,7 @@ import HyrjaMeRadhe from "../components/HyrjaMeRadhe";
 import EkraniINgarkimit from "../components/EkraniINgarkimit";
 import { kaloNeEmail, ndryshoEmailin, useEmailIRikuperimit } from "../api/rivendosja";
 import { emailIVlefshem } from "../lib/gabimetEAuth";
-import { eshteEmailITelefonit, telefoniNgaEmaili } from "../lib/telefoni";
+import { eshteEmailITelefonit, eshteTelefon, telefoniNgaEmaili } from "../lib/telefoni";
 
 // Emri, telefoni dhe email-i i llogarisë (me të cilin hyn përdoruesi). Llogaritë e vjetra me numër
 // telefoni shtojnë këtu email-in dhe kalojnë në hyrje me email, si llogaritë e reja (kalo_ne_email).
@@ -39,7 +39,7 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
 
   const gabimet = {
     emri: emri.trim().length >= 2 ? null : t("auth.gabimEmri"),
-    telefoni: telefoni.trim() === "" || /^\+?[\d\s()-]{6,20}$/.test(telefoni.trim()) ? null : t("profili.gabimTelefoni"),
+    telefoni: telefoni.trim() === "" || eshteTelefon(telefoni) ? null : t("profili.gabimTelefoni"),
     email: (meTelefon && email.trim() === "") || emailIVlefshem(email) ? null : t("auth.gabimEmail"),
   };
 

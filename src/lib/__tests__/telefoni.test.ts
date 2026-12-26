@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { emailNgaTelefoni, eshteEmailITelefonit, numriNderkombetar, telefoniNgaEmaili } from "../telefoni";
+import { emailNgaTelefoni, eshteEmailITelefonit, eshteTelefon, numriNderkombetar, telefoniNgaEmaili } from "../telefoni";
 
 describe("telefoni (hyrja me numër pa SMS)", () => {
   it("heq zeron e parë dhe shton prefiksin", () => {
@@ -23,4 +23,9 @@ describe("telefoni (hyrja me numër pa SMS)", () => {
     expect(eshteEmailITelefonit("burimi@gmail.com")).toBe(false);
     expect(telefoniNgaEmaili(email)).toBe("+383 48 169 820");
   });
+});
+
+describe("eshteTelefon", () => {
+  it.each(["044 123 456", "+383 49 339 912", "049/339-912"])("pranon %s", (n) => expect(eshteTelefon(n)).toBe(true));
+  it.each(["12", "------", "abc", "044 abc 456", ""])("refuzon %s", (n) => expect(eshteTelefon(n)).toBe(false));
 });

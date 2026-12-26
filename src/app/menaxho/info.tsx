@@ -24,6 +24,7 @@ import LogoStudio from "../../components/LogoStudio";
 import ZgjedhesiVendndodhjes from "../../components/ZgjedhesiVendndodhjes";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { afatiIAnulimit, formatoAfatin } from "../../lib/afatiIAnulimit";
+import { eshteTelefon } from "../../lib/telefoni";
 import type { Koordinata, Lokali } from "../../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
@@ -64,6 +65,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
     emri: emri.trim().length >= 2 ? null : t("wizard.gabimEmri"),
     adresa: adresa.trim().length >= 3 ? null : t("wizard.gabimAdresa"),
     qyteti: qyteti.trim().length >= 2 ? null : t("wizard.gabimQyteti"),
+    telefoni: telefoni.trim() === "" || eshteTelefon(telefoni) ? null : t("profili.gabimTelefoni"),
   };
 
   async function zgjidhFoton(lloji: LlojiIFotos) {
@@ -86,7 +88,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
 
   function ruaj() {
     setProvuar(true);
-    if (gabimet.emri || gabimet.adresa || gabimet.qyteti) return;
+    if (gabimet.emri || gabimet.adresa || gabimet.qyteti || gabimet.telefoni) return;
     perditeso.mutate(
       {
         emri: emri.trim(),
@@ -186,6 +188,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
           onChangeText={setTelefoni}
           keyboardType="phone-pad"
           maxLength={30}
+          gabimi={provuar ? gabimet.telefoni : null}
         />
 
         <Text style={styles.etiketa}>{t("wizard.vendTitulli")}</Text>

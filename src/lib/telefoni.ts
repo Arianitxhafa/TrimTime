@@ -30,6 +30,12 @@ export function numriNderkombetar(prefiksi: string, numri: string): string | nul
   return `+${prefiksi}${shifrat}`;
 }
 
+// Numër i shkruar lirshëm ("044 123 456", "+383 49 339 912"): vetëm shifra e shenja telefoni, 6–15 shifra.
+export function eshteTelefon(teksti: string): boolean {
+  const shifrat = teksti.replace(/\D/g, "").length;
+  return /^\+?[\d\s()/.-]+$/.test(teksti.trim()) && shifrat >= 6 && shifrat <= 15;
+}
+
 export function emailNgaTelefoni(nderkombetar: string): string {
   return `${nderkombetar.replace(/\D/g, "")}@${DOMENI_I_TELEFONIT}`;
 }
