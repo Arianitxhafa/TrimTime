@@ -114,7 +114,7 @@ export const sq = {
     fshiLlogarine: "Fshi llogarinë",
     fshirjaTitulli: "Ta fshijmë llogarinë?",
     fshirjaMesazhi:
-      "Kjo nuk mund të kthehet. Fshihen profili, vlerësimet, kartat e besnikërisë, fotot e stilit dhe, nëse je pronar, lokali yt me të gjitha terminet. Terminet e ardhshme anulohen.",
+      "Kjo nuk mund të kthehet. Fshihen profili, vlerësimet, kartat e besnikërisë dhe fotot e stilit. Terminet e ardhshme anulohen; të kaluarat mbeten te Studio pa emrin tënd.",
     fshirjaKonfirmo: "Fshije",
     fshirjaNeVazhdim: "Duke fshirë…",
     fshirjaGabim:
@@ -162,7 +162,7 @@ export const sq = {
     krijoTitulli: "Nuk je ende në stafin e Studios",
     krijoTeksti: "Dërgoji pronarit një kërkesë për t'u bashkuar.",
     publikuar: "I publikuar",
-    publikuarTeksti: "Klientët e shohin lokalin në hartë dhe në kërkim.",
+    publikuarTeksti: "Klientët e shohin Studion dhe mund të rezervojnë.",
     draft: "I papublikuar",
     draftTeksti: "Vetëm ti dhe stafi e shihni lokalin.",
     kushtet: "Para publikimit",
@@ -281,7 +281,7 @@ export const sq = {
     ruaj: "Ruaj ndryshimet",
   },
   zbulo: {
-    gabim: "Lokalet nuk u ngarkuan.",
+    gabim: "Studio nuk u ngarkua.",
     provoPerseri: "Provo përsëri",
   },
   harta: {
@@ -527,8 +527,7 @@ export const sq = {
     paTermineTeksti: "Shto një termin ose prit rezervimet e klientëve.",
     pastroFiltrat: "Pastro filtrat",
     shtoTermin: "Shto termin",
-    paLokal:
-      "Krijo ose bashkohu me një lokal te tab-i Lokali për të pranuar termine.",
+    paLokal: "Nuk je më në stafin e Studio Burimit.",
     hapLokalin: "Hap Lokalin",
   },
   termini: {
@@ -693,7 +692,7 @@ export const sq = {
     gabimPaShperblim: "Klienti nuk ka ende shpërblim të disponueshëm.",
     boshTitulli: "Ende pa karta",
     boshTeksti:
-      "Kur lokalet ku shkon kanë kartë besnikërie, progresi yt shfaqet këtu.",
+      "Kur karta e besnikërisë është aktive, vizitat e tua numërohen këtu.",
   },
   vleresimet: {
     titulli: "Vlerësimet",

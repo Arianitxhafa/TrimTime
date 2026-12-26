@@ -118,7 +118,7 @@ export const en: Perkthimet = {
     fshiLlogarine: "Delete account",
     fshirjaTitulli: "Delete your account?",
     fshirjaMesazhi:
-      "This can't be undone. Your profile, reviews, loyalty cards, style photos and, if you're an owner, your shop with all its appointments will be deleted. Upcoming appointments are cancelled.",
+      "This can't be undone. Your profile, reviews, loyalty cards and style photos will be deleted. Upcoming appointments are cancelled; past ones stay with the studio without your name.",
     fshirjaKonfirmo: "Delete",
     fshirjaNeVazhdim: "Deleting…",
     fshirjaGabim:
@@ -166,7 +166,7 @@ export const en: Perkthimet = {
     krijoTitulli: "You're not on the studio team yet",
     krijoTeksti: "Send the owner a request to join.",
     publikuar: "Published",
-    publikuarTeksti: "Clients can see your shop on the map and in search.",
+    publikuarTeksti: "Clients can see the studio and book.",
     draft: "Not published",
     draftTeksti: "Only you and your staff can see the shop.",
     kushtet: "Before publishing",
@@ -285,7 +285,7 @@ export const en: Perkthimet = {
     ruaj: "Save changes",
   },
   zbulo: {
-    gabim: "Couldn't load shops.",
+    gabim: "Couldn't load the studio.",
     provoPerseri: "Try again",
   },
   harta: {
@@ -531,7 +531,7 @@ export const en: Perkthimet = {
     paTermineTeksti: "Add an appointment or wait for client bookings.",
     pastroFiltrat: "Clear filters",
     shtoTermin: "Add appointment",
-    paLokal: "Create or join a shop in the Shop tab to receive bookings.",
+    paLokal: "You're no longer on the Studio Burimi staff.",
     hapLokalin: "Open Shop",
   },
   termini: {
@@ -695,7 +695,7 @@ export const en: Perkthimet = {
     gabimPaShperblim: "This client has no reward available yet.",
     boshTitulli: "No cards yet",
     boshTeksti:
-      "When shops you visit have a loyalty card, your progress shows up here.",
+      "When the loyalty card is on, your visits are counted here.",
   },
   vleresimet: {
     titulli: "Reviews",
