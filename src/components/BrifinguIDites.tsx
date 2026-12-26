@@ -5,7 +5,7 @@ import { mesazhiIAsistentit, useBrifingu } from "../api/asistenti";
 import { useStafi } from "../api/stafi";
 import { useStilet } from "../context/TemaContext";
 import { formatoCmimin } from "../lib/formatimi";
-import { eshteOnline } from "../lib/lidhja";
+import { useEshteOnline } from "../lib/lidhja";
 import type { StatusiTerminit, TerminiILokalit } from "../lib/tipet";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import Butoni from "./Butoni";
@@ -25,6 +25,7 @@ type Props = { lokaliId: string; data: string; terminet: TerminiILokalit[] };
 // mbushur është dita, çka duhet kujdes dhe çka mund të bëjnë për orët e lira.
 export default function BrifinguIDites({ lokaliId, data, terminet }: Props) {
   const { t, i18n } = useTranslation();
+  const online = useEshteOnline();
   // Teksti i AI-t është i shkruar në një gjuhë: pas ndërrimit të saj krijohet sërish.
   const [gjuhaETekstit, setGjuhaETekstit] = useState("");
   const styles = useStilet(krijoStilet);
@@ -91,7 +92,7 @@ export default function BrifinguIDites({ lokaliId, data, terminet }: Props) {
           ) : null}
         </View>
       ) : null}
-      {brifingu.isError ? <GabimiIFormes mesazhi={mesazhiIAsistentit(brifingu.error, t, eshteOnline())} /> : null}
+      {brifingu.isError ? <GabimiIFormes mesazhi={mesazhiIAsistentit(brifingu.error, t, online)} /> : null}
       <Butoni
         titulli={r ? t("asistenti.rifresko") : t("asistenti.krijoBrifingun")}
         ikona={ikonat.asistenti}

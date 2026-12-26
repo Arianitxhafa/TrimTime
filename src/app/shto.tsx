@@ -36,7 +36,7 @@ import RrjetaEOrareve from "../components/RrjetaEOrareve";
 import ZgjedhesiIDites from "../components/ZgjedhesiIDites";
 import { useStilet } from "../context/TemaContext";
 import { ditetEArdhshme, ngaISO } from "../lib/datat";
-import { eshteOnline } from "../lib/lidhja";
+import { useEshteOnline } from "../lib/lidhja";
 import { formatoCmiminESherbimit, formatoKohezgjatjen } from "../lib/formatimi";
 import type { OraELire } from "../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../theme";
@@ -52,6 +52,7 @@ function kthehu() {
 export default function ShtoTermin() {
   const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
+  const online = useEshteOnline();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   // Nga kalendari vjen data; nga profili i klientit vijnë emri dhe telefoni.
@@ -214,7 +215,7 @@ export default function ShtoTermin() {
                   mesazhi={mesazhiIAsistentit(
                     plotesoMeAI.error,
                     t,
-                    eshteOnline(),
+                    online,
                   )}
                 />
               ) : null}

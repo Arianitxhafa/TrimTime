@@ -11,7 +11,7 @@ import FotoEProduktit from "../components/FotoEProduktit";
 import Ikona, { ikonat } from "../components/Ikona";
 import { GabimiIFormes } from "../components/KornizaAuth";
 import { useShporta } from "../context/ShportaContext";
-import { eshteOnline } from "../lib/lidhja";
+import { useEshteOnline } from "../lib/lidhja";
 import { useStilet, useTema } from "../context/TemaContext";
 import { formatoCmimin } from "../lib/formatimi";
 import { prekja } from "../lib/prekja";
@@ -22,6 +22,7 @@ import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 export default function Shporta() {
   const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
+  const online = useEshteOnline();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
@@ -38,7 +39,7 @@ export default function Shporta() {
         ? t("rezervimi.gabimAprovimi")
         : kodiIGabimit === "TT010"
           ? t("dyqani.gabimProdukti")
-          : eshteOnline()
+          : online
             ? t("pergjithshme.gabimPapritur")
             : t("offline.duhetInterneti");
 

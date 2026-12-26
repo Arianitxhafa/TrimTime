@@ -9,7 +9,7 @@ import Ikona, { ikonat } from "../components/Ikona";
 import { GabimiIFormes } from "../components/KornizaAuth";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
-import { eshteOnline } from "../lib/lidhja";
+import { useEshteOnline } from "../lib/lidhja";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 
 function mbyll() {
@@ -20,6 +20,7 @@ function mbyll() {
 // Berberi pa anëtarësi: kërkesa te pronari dhe gjendja e saj. Sapo pronari e pranon, hapet pjesa e stafit.
 export default function Bashkohu() {
   const { t } = useTranslation();
+  const online = useEshteOnline();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const modi = useModiAktiv();
@@ -42,7 +43,7 @@ export default function Bashkohu() {
       <Text style={styles.teksti}>{t(nePritje ? "stafi.nePritjeTeksti" : "stafi.bashkohuTeksti")}</Text>
       <GabimiIFormes
         mesazhi={
-          dergo.isError ? t(eshteOnline() ? "pergjithshme.gabimPapritur" : "offline.duhetInterneti") : null
+          dergo.isError ? t(online ? "pergjithshme.gabimPapritur" : "offline.duhetInterneti") : null
         }
       />
       {nePritje ? null : (

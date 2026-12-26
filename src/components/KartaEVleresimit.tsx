@@ -6,7 +6,7 @@ import {
   usePergjigjuVleresimit,
   type VleresimiNgaGoogle,
 } from "../api/vleresimet";
-import { eshteOnline } from "../lib/lidhja";
+import { useEshteOnline } from "../lib/lidhja";
 import { STUDIO_ID } from "../lib/studio";
 import { useStilet, useTema } from "../context/TemaContext";
 import { dataISO, formatoDaten, ngaISO } from "../lib/datat";
@@ -32,6 +32,7 @@ export default function KartaEVleresimit({
 }: Props) {
   const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
+  const online = useEshteOnline();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const pergjigju = usePergjigjuVleresimit();
@@ -111,7 +112,7 @@ export default function KartaEVleresimit({
                 pergjigju.isError
                   ? t("pergjithshme.gabimPapritur")
                   : sugjero.isError
-                    ? mesazhiIAsistentit(sugjero.error, t, eshteOnline())
+                    ? mesazhiIAsistentit(sugjero.error, t, online)
                     : null
               }
             />

@@ -9,7 +9,7 @@ import {
 import { useStilet, useTema } from "../context/TemaContext";
 import { dataISO, formatoDaten, oraEDates } from "../lib/datat";
 import { formatoCmimin } from "../lib/formatimi";
-import { eshteOnline } from "../lib/lidhja";
+import { useEshteOnline } from "../lib/lidhja";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Butoni from "./Butoni";
@@ -31,6 +31,7 @@ export default function KartaEPorosise({
 }: Props) {
   const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
+  const online = useEshteOnline();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const ndrysho = useNdryshoStatusinEPorosise();
@@ -107,7 +108,7 @@ export default function KartaEPorosise({
 
       {ndrysho.isError ? (
         <GabimiIFormes
-          mesazhi={t(eshteOnline() ? "pergjithshme.gabimPapritur" : "offline.duhetInterneti")}
+          mesazhi={t(online ? "pergjithshme.gabimPapritur" : "offline.duhetInterneti")}
         />
       ) : null}
 
