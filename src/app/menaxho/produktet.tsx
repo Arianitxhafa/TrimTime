@@ -60,7 +60,7 @@ export default function ProduktetEStudios() {
                 <FotoEProduktit produkti={p} madhesiaEIkones={22} />
               </View>
               <View style={styles.teksti}>
-                <Text style={styles.emri} numberOfLines={1}>
+                <Text style={styles.emri} numberOfLines={2}>
                   {emriNeGjuhe(p.emri, p.emri_en)}
                 </Text>
                 <Text style={styles.detaje} numberOfLines={1}>
