@@ -83,7 +83,12 @@ export default function Ballina() {
       <View style={styles.koka}>
         <View style={styles.kokaTeksti}>
           <Text style={styles.data}>{dataESotme}</Text>
-          <Text style={styles.pershendetja} numberOfLines={1}>
+          <Text
+            style={styles.pershendetja}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
             {emriIPare
               ? t("ballina.tung", { emri: emriIPare })
               : t("ballina.tungPaEmer")}
