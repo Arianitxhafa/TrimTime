@@ -542,6 +542,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     dataTeksti: {
       ...shkronjat.titullBold,
+      flexShrink: 1,
       color: ngjyrat.teksti,
       fontSize: 16,
     },
