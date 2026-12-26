@@ -22,6 +22,7 @@ The app serves one barbershop only: **Studio Burimi**. (The Expo slug, the Andro
 - Copy `.env.example` to `.env`. It holds only the project URL and the publishable (anon) key. Never put a `service_role`/secret key or the database password in the app, in the repo or in chat.
 - Schema changes go in a **new** file in `supabase/migrations/`. Never edit a migration that has already been run. Migrations are run by hand, in filename order, in Supabase → SQL Editor. Every new table needs RLS and explicit grants.
 - Prices, booking times and discounts are calculated on the server, not in the app.
+- Appointment reminders (24 h and 2 h before) and the rating request are sent by the database (`dergo_kujtesat()`, pg_cron every 5 minutes). Never schedule them on the phone: a cancelled appointment would still ring.
 
 ## Expo has changed — do not trust your training data
 
