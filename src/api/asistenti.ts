@@ -128,6 +128,25 @@ function sherbimiPerKategorine(
   return null;
 }
 
+// Kërkesa e kuptuar në telefon, pa AI.
+function kuptoNeTelefon(
+  teksti: string,
+  sherbimet: Sherbimi[],
+  berberet: AnetariIStafit[],
+): KerkesaEKuptuar {
+  const lexuar = kuptoKerkesen(teksti);
+  const sherbimi = sherbimiPerKategorine(lexuar.kategoria, sherbimet, teksti);
+  const berberi = berberet.find((b) => {
+    const emri = b.emri.split(" ")[0]?.toLowerCase();
+    return emri && emri.length > 2 && teksti.toLowerCase().includes(emri);
+  });
+  return {
+    ...lexuar,
+    sherbimi_id: sherbimi?.id ?? "asnje",
+    berberi_id: berberi?.profili_id ?? "kushdo",
+  };
+}
+
 // "Fade nesër pas 17:00 me Bujarin" → shërbimi, berberi, dita dhe orët e lira në atë interval.
 export function useRezervoMeFjale() {
   return useMutation({
@@ -138,26 +157,20 @@ export function useRezervoMeFjale() {
     }): Promise<RezultatiIRezervimit> => {
       let kerkesa: KerkesaEKuptuar;
       if (aiAktiv) {
-        kerkesa = await thirrAsistentin<KerkesaEKuptuar>({
-          veprimi: "rezervo",
-          teksti: p.teksti,
-          sherbimet: p.sherbimet.map((s) => ({ id: s.id, emri: s.emri })),
-          berberet: p.berberet.map((b) => ({ id: b.profili_id, emri: b.emri })),
-        });
+        try {
+          kerkesa = await thirrAsistentin<KerkesaEKuptuar>({
+            veprimi: "rezervo",
+            teksti: p.teksti,
+            sherbimet: p.sherbimet.map((s) => ({ id: s.id, emri: s.emri })),
+            berberet: p.berberet.map((b) => ({ id: b.profili_id, emri: b.emri })),
+          });
+        } catch (gabimi) {
+          // AI është i zënë ose s'përgjigjet: fjalitë e zakonshme kuptohen edhe në telefon.
+          kerkesa = kuptoNeTelefon(p.teksti, p.sherbimet, p.berberet);
+          if (!kerkesa.e_qarte) throw gabimi;
+        }
       } else {
-        const lexuar = kuptoKerkesen(p.teksti);
-        const sherbimi = sherbimiPerKategorine(lexuar.kategoria, p.sherbimet, p.teksti);
-        const berberi = p.berberet.find((b) => {
-          const emri = b.emri.split(" ")[0]?.toLowerCase();
-          return (
-            emri && emri.length > 2 && p.teksti.toLowerCase().includes(emri)
-          );
-        });
-        kerkesa = {
-          ...lexuar,
-          sherbimi_id: sherbimi?.id ?? "asnje",
-          berberi_id: berberi?.profili_id ?? "kushdo",
-        };
+        kerkesa = kuptoNeTelefon(p.teksti, p.sherbimet, p.berberet);
       }
 
       // Pa shërbim të përmendur merret i pari i Studios (zakonisht prerja klasike).
