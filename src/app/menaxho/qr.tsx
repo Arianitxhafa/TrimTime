@@ -26,7 +26,7 @@ export default function QrILokalit() {
   return (
     <ScrollView bounces={false} overScrollMode="never" style={styles.container} contentContainerStyle={styles.permbajtja}>
       <HyrjaMeRadhe>
-      <KartaQr vlera={lidhja} titulli={lokali.emri} nentitulli="STUDIO BURIMI" />
+      <KartaQr vlera={lidhja} titulli={lokali.emri} />
       <Text style={styles.teksti}>{t("qr.teksti")}</Text>
       <Butoni
         titulli={t("qr.ndaj")}
