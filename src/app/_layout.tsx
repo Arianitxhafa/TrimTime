@@ -61,6 +61,9 @@ export default function RootLayout() {
             maxAge: MOSHA_E_CACHE,
             buster: Constants.expoConfig?.version ?? "1",
           }}
+          // Të dhënat e ruajtura shfaqen menjëherë, por merren sërish në çdo hapje: ndryshe, kush e
+          // mbyll dhe e hap aplikacionin brenda një minute do të shihte p.sh. "Në pritje" pas konfirmimit.
+          onSuccess={() => void klientiIQuery.invalidateQueries()}
         >
           <AuthProvider>
             <ShportaProvider>
