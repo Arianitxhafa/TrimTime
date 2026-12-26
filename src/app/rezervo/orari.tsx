@@ -245,7 +245,12 @@ export default function OrariIRezervimit() {
             style={({ pressed }) => [styles.data, pressed && styles.oraShtypur]}
           >
             <Ikona emri={ikonat.kalendar} madhesia={15} ngjyra={ngjyrat.ari} />
-            <Text style={styles.dataTeksti} numberOfLines={1}>
+            <Text
+              style={styles.dataTeksti}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
               {formatoDaten(data, t)}
             </Text>
           </Pressable>
