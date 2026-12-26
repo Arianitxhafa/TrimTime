@@ -90,7 +90,7 @@ export default function KartaEPorosise({
       <View style={styles.artikujt}>
         {p.porosite_artikujt.map((a) => (
           <View key={a.id} style={styles.artikulli}>
-            <Text style={styles.artikulliEmri} numberOfLines={1}>
+            <Text style={styles.artikulliEmri} numberOfLines={2}>
               {a.sasia} × {emriNeGjuhe(a.emri)}
             </Text>
             <Text style={styles.artikulliCmimi}>
