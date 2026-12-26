@@ -77,7 +77,12 @@ export default function Butoni({
       ) : (
         ikona && <Ikona emri={ikona} madhesia={18} ngjyra={s.teksti} />
       )}
-      <Text style={[styles.teksti, { color: s.teksti }]} numberOfLines={1}>
+      <Text
+        style={[styles.teksti, { color: s.teksti }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+      >
         {titulli}
       </Text>
     </AnimatedPressable>
@@ -101,6 +106,7 @@ const styles = StyleSheet.create({
   },
   teksti: {
     ...shkronjat.etiketeBold,
+    flexShrink: 1,
     fontSize: 17,
     letterSpacing: -0.2,
   },

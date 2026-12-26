@@ -445,12 +445,16 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       height: 240,
       borderRadius: rrezja.lg,
     },
+    // Në ekranet e ngushta butonat bien njëri nën tjetrin, që teksti të mos pritet.
     butonat: {
       flexDirection: "row",
+      flexWrap: "wrap",
       gap: hapesira.md,
     },
     gjysme: {
-      flex: 1,
+      flexGrow: 1,
+      flexBasis: 140,
+      paddingHorizontal: hapesira.md,
     },
     privatesia: {
       color: ngjyrat.tekstiZbehte,
