@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSot } from "../hooks/useSot";
 import { useLokali } from "../api/lokalet";
 import { useOrari } from "../api/orari";
 import { useSherbimet } from "../api/sherbimet";
@@ -44,7 +45,7 @@ import { useStilet, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { SKEMA } from "../lib/qr";
 import { afatiIAnulimit, formatoAfatin } from "../lib/afatiIAnulimit";
-import { dataISO } from "../lib/datat";
+import { ngaISO } from "../lib/datat";
 import {
   formatoCmimin,
   formatoCmiminESherbimit,
@@ -72,6 +73,7 @@ type Props = {
 // shiriti i rezervimit. Te klienti është tab-i Studio; stafi e hap si "Shiko si klient".
 export default function FaqjaELokalit({ id, neTab = false }: Props) {
   const { emriNeGjuhe, pershkrimiNeGjuhe, qytetiNeGjuhe, adresaNeGjuhe } = useEmratNeGjuhe();
+  const sot = ngaISO(useSot()).getDay();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -121,7 +123,6 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
     sherbimetAktive.find((s) => /^qethj/i.test(s.emri.trim())) ??
     [...sherbimetAktive].sort((a, b) => a.renditja - b.renditja)[0];
   const berberet = (stafi.data ?? []).filter((a) => a.aktiv);
-  const sot = new Date().getDay();
   // Lokal nga OpenStreetMap ose Numrat.com: pa pronar, pa shërbime dhe pa rezervim online.
   const ngaOsm = l.burimi !== "trimtime";
   // Pa orar në aplikacion (shumica e lokaleve nga OpenStreetMap) nuk themi "Mbyllur": orari nuk dihet.
@@ -521,7 +522,7 @@ function Ofertat({
   const styles = useStilet(krijoStilet);
   const { sesioni } = useAuth();
   const promocionet = usePromocionet(lokali.id);
-  const sot = dataISO(new Date());
+  const sot = useSot();
   const teVlefshme = (promocionet.data ?? []).filter((p) => vlenSot(p, sot));
   const besnikeria = useBesnikeria(
     lokali.id,

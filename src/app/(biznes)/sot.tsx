@@ -16,6 +16,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTani } from "../../hooks/useTani";
 import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
 import { useTerminetEAfert } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
@@ -42,8 +43,8 @@ import { terminiNeDiteTjeter } from "../../lib/vizitat";
 
 type Filtri = "te_gjitha" | StatusiTerminit;
 
-function pershendetja(): "sot.mirmengjes" | "sot.mirdita" | "sot.mirembrema" {
-  const ora = new Date().getHours();
+function pershendetja(tani: number): "sot.mirmengjes" | "sot.mirdita" | "sot.mirembrema" {
+  const ora = new Date(tani).getHours();
   return ora < 11
     ? "sot.mirmengjes"
     : ora < 18
@@ -88,7 +89,8 @@ export default function Sot() {
     .filter((x) => x.statusi === "perfunduar")
     .reduce((shuma, x) => shuma + x.cmimi_centa, 0);
 
-  const tani = new Date().toISOString();
+  const taniMs = useTani();
+  const tani = new Date(taniMs).toISOString();
   const iKesajDite = lista.find(
     (x) =>
       (x.statusi === "konfirmuar" || x.statusi === "ne_pritje") &&
@@ -156,7 +158,7 @@ export default function Sot() {
             adjustsFontSizeToFit
             minimumFontScale={0.7}
           >
-            {t(pershendetja())}
+            {t(pershendetja(taniMs))}
             {emriIPare ? `, ${emriIPare}` : ""}
           </Text>
         </View>

@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSot } from "../../hooks/useSot";
 import { useLokali } from "../../api/lokalet";
 import {
   useOraretEBerberit,
@@ -27,7 +28,7 @@ import { GabimiIFormes } from "../../components/KornizaAuth";
 import KalendariIMuajit from "../../components/KalendariIMuajit";
 import ShiritiIBerberit from "../../components/ShiritiIBerberit";
 import { useStilet, useTema } from "../../context/TemaContext";
-import { dataISO, formatoDaten, formatoDatenNeFjali, shtoDite } from "../../lib/datat";
+import { formatoDaten, formatoDatenNeFjali, shtoDite } from "../../lib/datat";
 import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
 import { prekja } from "../../lib/prekja";
 import { STUDIO_ID } from "../../lib/studio";
@@ -74,7 +75,7 @@ export default function OrariIRezervimit() {
   );
   const totaliBaze = teZgjedhurat.reduce((shuma, s) => shuma + s.cmimi_centa, 0);
 
-  const sot = dataISO(new Date());
+  const sot = useSot();
   const [data, setData] = useState(() =>
     dataParam &&
     /^\d{4}-\d{2}-\d{2}$/.test(dataParam) &&
@@ -83,6 +84,7 @@ export default function OrariIRezervimit() {
       ? dataParam
       : sot,
   );
+  if (data < sot) setData(sot);
   const [oraEZgjedhur, setOra] = useState<OraEBerberit | null>(null);
   const [oraNgaAsistenti, setOraNgaAsistenti] = useState<string | null>(
     oraParam ?? null,

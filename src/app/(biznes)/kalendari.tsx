@@ -12,6 +12,8 @@ import {
 } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTani } from "../../hooks/useTani";
+import { useSot } from "../../hooks/useSot";
 import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
 import { usePushimet, useTerminetEPeriudhes } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
@@ -23,7 +25,6 @@ import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
 import {
-  dataISO,
   emriShkurterIDites,
   formatoDaten,
   ngaISO,
@@ -73,9 +74,16 @@ export default function Kalendari() {
   const lokaliIm = useLokaliIm();
   const lokaliId = lokaliIm.data?.lokali.id;
 
-  const sot = dataISO(new Date());
+  const taniMs = useTani();
+  const sot = useSot();
   const [pamja, setPamja] = useState<Pamja>("dita");
   const [data, setData] = useState(sot);
+  // Ka ndërruar dita me aplikacionin hapur: kush shihte ditën e sotme kalon te e reja.
+  const [sotIMeparshem, setSotIMeparshem] = useState(sot);
+  if (sotIMeparshem !== sot) {
+    setSotIMeparshem(sot);
+    if (data === sotIMeparshem) setData(sot);
+  }
   const [kalendariIMuajit, setKalendariIMuajit] = useState(false);
   const [berberiIJaves, setBerberiIJaves] = useState<string | null>(null);
 
@@ -183,7 +191,7 @@ export default function Kalendari() {
       ? hapesiraEKolonave / 7
       : Math.max(GJERESIA_MIN_E_KOLONES, hapesiraEKolonave / kolonat.length);
 
-  const tani = new Date();
+  const tani = new Date(taniMs);
   const minutatTani = tani.getHours() * 60 + tani.getMinutes();
 
   // Shifrat e periudhës në kokë: terminet (pa të anuluarat), të ardhurat e pritshme dhe ato të

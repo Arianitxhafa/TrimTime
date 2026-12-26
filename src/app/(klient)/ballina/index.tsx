@@ -1,9 +1,11 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTani } from "../../../hooks/useTani";
+import { useSot } from "../../../hooks/useSot";
 import { useHapesiraETabeve } from "../../../hooks/useHapesiraETabeve";
 import { useLokali } from "../../../api/lokalet";
 import { useOrari } from "../../../api/orari";
@@ -16,7 +18,7 @@ import LogoStudio from "../../../components/LogoStudio";
 import { celesiIDites } from "../../../components/RedaktoriIOrarit";
 import { useAuth } from "../../../context/AuthContext";
 import { useStilet, useTema } from "../../../context/TemaContext";
-import { formatoDaten } from "../../../lib/datat";
+import { formatoDaten, ngaISO } from "../../../lib/datat";
 import {
   formatoCmimin,
   formatoCmiminESherbimit,
@@ -50,9 +52,9 @@ export default function Ballina() {
   const sherbimet = (useSherbimet(STUDIO_ID).data ?? [])
     .filter((s) => s.aktiv)
     .slice(0, 4);
-  const [sot] = useState(() => new Date());
+  const sot = ngaISO(useSot());
 
-  const tani = terminet.dataUpdatedAt;
+  const tani = useTani();
   const iRadhes = (terminet.data ?? [])
     .filter(
       (x) =>

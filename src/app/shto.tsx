@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSot } from "../hooks/useSot";
 import { useLokaliIm } from "../api/lokalet";
 import { useSherbimet } from "../api/sherbimet";
 import { useStafi } from "../api/stafi";
@@ -34,7 +35,7 @@ import { GabimiIFormes } from "../components/KornizaAuth";
 import RrjetaEOrareve from "../components/RrjetaEOrareve";
 import ZgjedhesiIDites from "../components/ZgjedhesiIDites";
 import { useStilet } from "../context/TemaContext";
-import { ditetEArdhshme } from "../lib/datat";
+import { ditetEArdhshme, ngaISO } from "../lib/datat";
 import { eshteOnline } from "../lib/lidhja";
 import { formatoCmiminESherbimit, formatoKohezgjatjen } from "../lib/formatimi";
 import type { OraELire } from "../lib/tipet";
@@ -66,7 +67,8 @@ export default function ShtoTermin() {
   const stafi = useStafi(lokaliId);
   const shto = useShtoTerminNgaStafi();
 
-  const ditet = useMemo(() => ditetEArdhshme(30), []);
+  const sot = useSot();
+  const ditet = useMemo(() => ditetEArdhshme(30, ngaISO(sot)), [sot]);
   const [klienti, setKlienti] = useState(parametrat.emri ?? "");
   const [telefoni, setTelefoni] = useState(parametrat.telefoni ?? "");
   const [sherbimiId, setSherbimiId] = useState<string | null>(null);
@@ -76,6 +78,7 @@ export default function ShtoTermin() {
       ? dataNgaParametri
       : ditet[0],
   );
+  if (data < sot) setData(sot);
   const [oraEZgjedhur, setOra] = useState<OraELire | null>(null);
   const [oraNgaAI, setOraNgaAI] = useState<string | null>(null);
   const [fjalet, setFjalet] = useState("");

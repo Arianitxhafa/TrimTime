@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSot } from "../../../hooks/useSot";
 import {
   useFshiPushim,
   useOrariIBerberit,
@@ -104,7 +105,8 @@ function SeksioniIOrarit({ lokaliId, profiliId, fillestar, orariILokalit }: Seks
 function SeksioniIPushimeve({ lokaliId, profiliId }: { lokaliId: string; profiliId: string }) {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
-  const ditet = useMemo(() => ditetEArdhshme(90), []);
+  const sot = useSot();
+  const ditet = useMemo(() => ditetEArdhshme(90, ngaISO(sot)), [sot]);
   const [kufijt] = useState(() => ({ nga: new Date().toISOString(), deri: new Date(Date.now() + 365 * 86_400_000).toISOString() }));
   const pushimet = usePushimet(lokaliId, kufijt.nga, kufijt.deri, profiliId);
   const shto = useShtoPushim(lokaliId);

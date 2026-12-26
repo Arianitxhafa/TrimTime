@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSot } from "../../hooks/useSot";
 import {
   mesazhiIGabimitTeRezervimit,
   useOraretEVizites,
@@ -15,7 +16,7 @@ import { GabimiIFormes } from "../../components/KornizaAuth";
 import RrjetaEOrareve from "../../components/RrjetaEOrareve";
 import ZgjedhesiIDites from "../../components/ZgjedhesiIDites";
 import { useStilet } from "../../context/TemaContext";
-import { ditetEArdhshme, formatoDaten } from "../../lib/datat";
+import { ditetEArdhshme, formatoDaten, ngaISO } from "../../lib/datat";
 import { planifikoKujtesat } from "../../lib/kujtesat";
 import type { OraELire, TerminiIKlientit } from "../../lib/tipet";
 import { hapesira, type Ngjyrat } from "../../theme";
@@ -42,10 +43,12 @@ function Zgjedhja({ termini }: { termini: TerminiIKlientit }) {
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const riplanifiko = useRiplanifikoTerminin();
-  const ditet = useMemo(() => ditetEArdhshme(30), []);
+  const sot = useSot();
+  const ditet = useMemo(() => ditetEArdhshme(30, ngaISO(sot)), [sot]);
   const [data, setData] = useState(
     ditet.includes(termini.data_lokale) ? termini.data_lokale : ditet[0],
   );
+  if (data < sot) setData(sot);
   const [ora, setOra] = useState<OraELire | null>(null);
 
   // I njëjti berber; zhvendoset gjithë vizita (të gjitha shërbimet e rezervuara bashkë).

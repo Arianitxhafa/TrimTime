@@ -1,9 +1,9 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
+import { useTani } from "../hooks/useTani";
 import { formatoDaten } from "../lib/datat";
 import { FOTO_E_LOKALIT } from "../lib/studio";
 import type { TerminiIKlientit } from "../lib/tipet";
@@ -34,12 +34,7 @@ function saLarg(fillonMe: string, tani: number) {
 export default function TerminiIRadhes({ termini }: Props) {
   const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
-  const [tani, setTani] = useState(() => Date.now());
-
-  useEffect(() => {
-    const kohematesi = setInterval(() => setTani(Date.now()), 60_000);
-    return () => clearInterval(kohematesi);
-  }, []);
+  const tani = useTani();
 
   const larg = saLarg(termini.fillon_me, tani);
   const eSotme = larg !== null && larg.celesi !== "terminetEMia.pasDitesh";

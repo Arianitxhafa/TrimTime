@@ -11,6 +11,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { useTani } from "../../../hooks/useTani";
 import { useHapesiraETabeve } from "../../../hooks/useHapesiraETabeve";
 import {
   useLargohuNgaLista,
@@ -55,9 +56,8 @@ export default function TerminetEMia() {
     null,
   );
 
-  // Një termin është "i ardhshëm" derisa të mbarojë dhe të mos jetë mbyllur. Koha krahasohet
-  // me çastin kur u ngarkuan terminet, që lista të mos ndryshojë gjatë vizatimit.
-  const tani = terminet.dataUpdatedAt;
+  // Një termin është "i ardhshëm" derisa të mbarojë dhe të mos jetë mbyllur.
+  const tani = useTani();
   const { teArdhshme, teKaluara } = useMemo(() => {
     const lista = terminet.data ?? [];
     const eArdhshme = (x: TerminiIKlientit) =>

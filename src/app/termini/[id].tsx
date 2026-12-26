@@ -14,6 +14,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTani } from "../../hooks/useTani";
 import { useLokaliIm } from "../../api/lokalet";
 import { useFotoEStilit } from "../../api/stili";
 import {
@@ -57,6 +58,7 @@ export default function DetajetTerminit() {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
+  const tani = useTani();
   const { id, data = dataISO(new Date()) } = useLocalSearchParams<{
     id: string;
     data?: string;
@@ -100,8 +102,8 @@ export default function DetajetTerminit() {
 
   const { statusi } = termini;
   // "Nuk erdhi" vetëm pasi ka kaluar ora e terminit; "Përfundo" jo për ditët që vijnë.
-  const kaFilluar = Date.parse(termini.fillon_me) <= new Date().getTime();
-  const mundTePerfundoje = data <= dataISO(new Date());
+  const kaFilluar = Date.parse(termini.fillon_me) <= tani;
+  const mundTePerfundoje = data <= dataISO(new Date(tani));
   const ndryshoNe = (s: StatusiTerminit) =>
     ndrysho.mutate({
       idte: termini.idte ?? [termini.id],

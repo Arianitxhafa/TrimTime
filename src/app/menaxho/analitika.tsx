@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated from "react-native-reanimated";
 
+import { useSot } from "../../hooks/useSot";
 import { useAnalitika } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import { ikonat } from "../../components/Ikona";
 import { useStilet, useTema } from "../../context/TemaContext";
+import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import { dataISO, ngaISO, shtoDite } from "../../lib/datat";
 import { formatoCmimin } from "../../lib/formatimi";
 import type { Analitika } from "../../lib/tipet";
@@ -29,7 +30,7 @@ export default function EkraniIAnalitikes() {
   const styles = useStilet(krijoStilet);
   const lokaliIm = useLokaliIm();
   const [periudha, setPeriudha] = useState<Periudha>("d7");
-  const sot = useMemo(() => dataISO(new Date()), []);
+  const sot = useSot();
   const { nga, deri } = kufijtE(periudha, sot);
   const analitika = useAnalitika(lokaliIm.data?.lokali.id, nga, deri);
 
@@ -69,6 +70,7 @@ export default function EkraniIAnalitikes() {
 
 function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string }) {
   const { t } = useTranslation();
+  const { emriNeGjuhe } = useEmratNeGjuhe();
   const { statusetMeta } = useTema();
   const styles = useStilet(krijoStilet);
 
@@ -119,12 +121,14 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
       <View style={styles.grafiku}>
         {ditet.map((d, i) => (
           <View key={d.data} style={styles.kolonaEGrafikut}>
-            <Animated.View
-              style={[
-                styles.shtylla,
-                { height: `${Math.max(2, (d.te_ardhura / maxDite) * 100)}%`, opacity: d.te_ardhura ? 1 : 0.25, transformOrigin: "bottom" },
-              ]}
-            />
+            <View style={styles.vendiIShtylles}>
+              <View
+                style={[
+                  styles.shtylla,
+                  { height: `${Math.max(2, (d.te_ardhura / maxDite) * 100)}%`, opacity: d.te_ardhura ? 1 : 0.25 },
+                ]}
+              />
+            </View>
             {ditet.length <= 7 && <Text style={styles.etiketaEShtylles}>{ngaISO(d.data).getDate()}</Text>}
           </View>
         ))}
@@ -135,7 +139,7 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
         {a.sherbimet.map((s) => (
           <ShiritiHorizontal
             key={s.emri}
-            emri={s.emri}
+            emri={emriNeGjuhe(s.emri)}
             vlera={t("analitika.termineNumri", { numri: s.termine })}
             pjesa={s.termine / maxSherbim}
           />
@@ -162,12 +166,14 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
       <View style={styles.grafiku}>
         {a.oret.map((o) => (
           <View key={o.ora} style={styles.kolonaEGrafikut}>
-            <View
-              style={[
-                styles.shtylla,
-                { height: `${Math.max(4, (o.termine / maxOre) * 100)}%`, backgroundColor: statusetMeta.perfunduar.ngjyra },
-              ]}
-            />
+            <View style={styles.vendiIShtylles}>
+              <View
+                style={[
+                  styles.shtylla,
+                  { height: `${Math.max(4, (o.termine / maxOre) * 100)}%`, backgroundColor: statusetMeta.perfunduar.ngjyra },
+                ]}
+              />
+            </View>
             <Text style={styles.etiketaEShtylles}>{o.ora}</Text>
           </View>
         ))}
@@ -318,6 +324,12 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       height: "100%",
       justifyContent: "flex-end",
       alignItems: "center",
+    },
+    // Merr vendin mbi etiketë, që shtylla më e lartë të mos dalë jashtë kartës.
+    vendiIShtylles: {
+      flex: 1,
+      width: "100%",
+      justifyContent: "flex-end",
     },
     shtylla: {
       width: "100%",

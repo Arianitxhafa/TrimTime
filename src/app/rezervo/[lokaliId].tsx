@@ -15,6 +15,7 @@ import {
 import Animated from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSot } from "../../hooks/useSot";
 import { useLokali } from "../../api/lokalet";
 import { useSherbimet } from "../../api/sherbimet";
 import { useStafi } from "../../api/stafi";
@@ -44,7 +45,7 @@ import { GabimiIFormes } from "../../components/KornizaAuth";
 import RrjetaEOrareve from "../../components/RrjetaEOrareve";
 import ZgjedhesiIDites from "../../components/ZgjedhesiIDites";
 import { useStilet, useTema } from "../../context/TemaContext";
-import { ditetEArdhshme, formatoDaten, formatoDatenNeFjali } from "../../lib/datat";
+import { ditetEArdhshme, formatoDaten, formatoDatenNeFjali, ngaISO } from "../../lib/datat";
 import { formatoCmimin, formatoCmiminESherbimit, formatoKohezgjatjen } from "../../lib/formatimi";
 import { shtoNeKalendar } from "../../lib/kalendari";
 import { afatiIAnulimit, formatoAfatin } from "../../lib/afatiIAnulimit";
@@ -88,7 +89,8 @@ export default function Rezervo() {
   const stafi = useStafi(lokaliId);
   const rezervo = useRezervoTermin();
 
-  const ditet = useMemo(() => ditetEArdhshme(DITET_PERPARA), []);
+  const sot = useSot();
+  const ditet = useMemo(() => ditetEArdhshme(DITET_PERPARA, ngaISO(sot)), [sot]);
   const [sherbimiId, setSherbimiId] = useState<string | null>(
     sherbimiNgaParametri ?? null,
   );
@@ -98,6 +100,7 @@ export default function Rezervo() {
       ? dataNgaParametri
       : ditet[0],
   );
+  if (data < sot) setData(sot);
   const [oraEZgjedhur, setOra] = useState<OraELire | null>(null);
   const [oraNgaAsistenti, setOraNgaAsistenti] = useState<string | null>(
     oraNgaParametri ?? null,
