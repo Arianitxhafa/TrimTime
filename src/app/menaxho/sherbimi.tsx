@@ -135,9 +135,9 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
     );
   }
 
-  // 23503: shërbimi lidhet me termine ekzistuese (foreign key), ndaj nuk fshihet.
+  // 23503 (23001 nga Postgres 18): shërbimi lidhet me termine ekzistuese (foreign key), ndaj nuk fshihet.
   const gabimiFshirjes = fshi.error
-    ? (fshi.error as unknown as PostgrestError).code === "23503"
+    ? ["23503", "23001"].includes((fshi.error as unknown as PostgrestError).code)
       ? t("sherbimet.gabimNePerdorim")
       : t("pergjithshme.gabimPapritur")
     : null;
