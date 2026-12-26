@@ -52,15 +52,29 @@ async function kaLeje(kerkoNeseMungon: boolean): Promise<boolean> {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
+// Një punë në një kohë: rezervimi, Ballina dhe Terminet i prekin kujtesat njëkohësisht, dhe pa radhë
+// planifikoheshin dy herë. Dyfishi mbetej në telefon edhe pasi termini anulohej.
+let radha: Promise<unknown> = Promise.resolve();
+function neRadhe<T>(puna: () => Promise<T>): Promise<T> {
+  const rezultati = radha.then(puna);
+  radha = rezultati.catch(() => {});
+  return rezultati;
+}
+
+// Kujtesat që telefoni i ka vërtet të planifikuara, jo vetëm ato që i mban mend aplikacioni.
+async function tePlanifikuarat() {
+  const teGjitha = await Notifications.getAllScheduledNotificationsAsync();
+  return teGjitha.flatMap(({ identifier, content }) => {
+    const terminiId = content.data?.terminiId;
+    return typeof terminiId === "string" ? [{ identifier, terminiId }] : [];
+  });
+}
+
 async function anuloTeRuajturat(terminiId: string) {
-  const teRuajtura = await AsyncStorage.getItem(PARASHTESA + terminiId);
-  if (!teRuajtura) return;
-  const { idte } = JSON.parse(teRuajtura) as KujtesatERuajtura;
-  await Promise.all(
-    idte.map((id) =>
-      Notifications.cancelScheduledNotificationAsync(id).catch(() => {}),
-    ),
-  );
+  for (const kujtesa of await tePlanifikuarat()) {
+    if (kujtesa.terminiId === terminiId)
+      await Notifications.cancelScheduledNotificationAsync(kujtesa.identifier);
+  }
   await AsyncStorage.removeItem(PARASHTESA + terminiId);
 }
 
@@ -141,8 +155,10 @@ export async function planifikoKujtesat(
 ) {
   try {
     if (!(await kaLeje(true))) return;
-    await anuloTeRuajturat(termini.id);
-    await planifiko(termini, t);
+    await neRadhe(async () => {
+      await anuloTeRuajturat(termini.id);
+      await planifiko(termini, t);
+    });
   } catch {
     // Kujtesat janë ndihmë, jo pjesë e domosdoshme e rezervimit.
   }
@@ -208,7 +224,19 @@ export async function njoftoMenjehere(titulli: string, teksti: string, url: stri
 
 export async function anuloKujtesat(terminiId: string) {
   if (Platform.OS === "web") return;
-  await anuloTeRuajturat(terminiId).catch(() => {});
+  await neRadhe(() => anuloTeRuajturat(terminiId)).catch(() => {});
+}
+
+// Te dalja nga llogaria: kujtesat e saj nuk i takojnë kujt hyn pas saj në të njëjtin telefon.
+export async function hiqTeGjithaKujtesat() {
+  if (Platform.OS === "web") return;
+  await neRadhe(async () => {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    const celesat = await AsyncStorage.getAllKeys();
+    for (const celesi of celesat) {
+      if (celesi.startsWith(PARASHTESA)) await AsyncStorage.removeItem(celesi);
+    }
+  }).catch(() => {});
 }
 
 // Përputh kujtesat me terminet aktuale: shton për terminet e reja ose të zhvendosura
@@ -219,35 +247,50 @@ export async function sinkronizoKujtesat(
 ) {
   try {
     if (!(await kaLeje(false))) return;
-    for (const termini of terminet) {
-      // Vizita ka vetëm një palë kujtesa, te shërbimi i parë.
-      for (const id of termini.idte ?? []) {
-        if (id !== termini.id) await anuloTeRuajturat(id);
-      }
-      const aktiv =
-        termini.statusi === "ne_pritje" || termini.statusi === "konfirmuar";
-      const teRuajtura = await AsyncStorage.getItem(PARASHTESA + termini.id);
-      const ruajtur = teRuajtura
-        ? (JSON.parse(teRuajtura) as KujtesatERuajtura)
-        : null;
-      const fillon = ruajtur?.fillon_me ?? null;
-      const gjuhaTjeter = ruajtur?.gjuha !== gjuhaAktuale();
-      const kaKaluar = new Date(termini.fillon_me).getTime() < Date.now();
-      // Pas terminit mbetet vetëm njoftimi i vlerësimit; hiqet kur termini anulohet, klienti
-      // nuk erdhi ose e ka vlerësuar tashmë.
-      const paVleresim =
-        termini.statusi === "anuluar" ||
-        termini.statusi === "nuk_erdhi" ||
-        termini.vleresimi_yjet != null;
-
-      if (paVleresim || (!aktiv && !kaKaluar)) {
-        if (teRuajtura) await anuloTeRuajturat(termini.id);
-      } else if (!kaKaluar && (fillon !== termini.fillon_me || gjuhaTjeter)) {
-        await anuloTeRuajturat(termini.id);
-        await planifiko(termini, t);
-      }
-    }
+    await neRadhe(() => perputh(terminet, t));
   } catch {
     // Shih planifikoKujtesat.
+  }
+}
+
+async function perputh(terminet: TerminiPerKujtese[], t: TFunction) {
+  for (const termini of terminet) {
+    // Vizita ka vetëm një palë kujtesa, te shërbimi i parë.
+    for (const id of termini.idte ?? []) {
+      if (id !== termini.id) await anuloTeRuajturat(id);
+    }
+    const aktiv =
+      termini.statusi === "ne_pritje" || termini.statusi === "konfirmuar";
+    const teRuajtura = await AsyncStorage.getItem(PARASHTESA + termini.id);
+    const ruajtur = teRuajtura
+      ? (JSON.parse(teRuajtura) as KujtesatERuajtura)
+      : null;
+    const fillon = ruajtur?.fillon_me ?? null;
+    const gjuhaTjeter = ruajtur?.gjuha !== gjuhaAktuale();
+    const kaKaluar = new Date(termini.fillon_me).getTime() < Date.now();
+    // Pas terminit mbetet vetëm njoftimi i vlerësimit; hiqet kur termini anulohet, klienti
+    // nuk erdhi ose e ka vlerësuar tashmë.
+    const paVleresim =
+      termini.statusi === "anuluar" ||
+      termini.statusi === "nuk_erdhi" ||
+      termini.vleresimi_yjet != null;
+
+    if (paVleresim || (!aktiv && !kaKaluar)) {
+      if (teRuajtura) await anuloTeRuajturat(termini.id);
+    } else if (!kaKaluar && (fillon !== termini.fillon_me || gjuhaTjeter)) {
+      await anuloTeRuajturat(termini.id);
+      await planifiko(termini, t);
+    }
+  }
+  // Çka mbetet pa termin në listë, ose është dyfish i mbetur nga më parë, hiqet.
+  const teNjohura = new Set(terminet.map((termini) => termini.id));
+  for (const { identifier, terminiId } of await tePlanifikuarat()) {
+    const teRuajtura = await AsyncStorage.getItem(PARASHTESA + terminiId);
+    const idte = teRuajtura
+      ? (JSON.parse(teRuajtura) as KujtesatERuajtura).idte
+      : [];
+    if (!teNjohura.has(terminiId)) await anuloTeRuajturat(terminiId);
+    else if (!idte.includes(identifier))
+      await Notifications.cancelScheduledNotificationAsync(identifier);
   }
 }
