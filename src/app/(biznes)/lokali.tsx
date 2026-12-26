@@ -14,6 +14,7 @@ import { useOrari } from "../../api/orari";
 import { useSherbimet } from "../../api/sherbimet";
 import { useKerkesatPerStaf } from "../../api/stafi";
 import Butoni from "../../components/Butoni";
+import DialogKonfirmimi from "../../components/DialogKonfirmimi";
 import Ikona, { ikonat, type EmriIkones } from "../../components/Ikona";
 import LogoStudio from "../../components/LogoStudio";
 import { FOTO_E_LOKALIT, STUDIO_ID } from "../../lib/studio";
@@ -86,6 +87,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
   const sherbimet = useSherbimet(lokali.id);
   const orari = useOrari(lokali.id);
   const perditeso = usePerditesoLokalin(lokali.id);
+  const [pyetFshehjen, setPyetFshehjen] = useState(false);
   const perdoruesiId = useAuth().sesioni?.user.id;
   const porosite = usePorositeEStudios(true);
   const produktet = useProduktet();
@@ -156,7 +158,7 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
               <Celesi
                 value={lokali.i_publikuar}
                 disabled={perditeso.isPending || (!lokali.i_publikuar && !mundTePublikohet)}
-                onValueChange={(v) => perditeso.mutate({ i_publikuar: v })}
+                onValueChange={(v) => (v ? perditeso.mutate({ i_publikuar: true }) : setPyetFshehjen(true))}
                 accessibilityLabel={t("lokali.publikuar")}
               />
             </View>
@@ -253,6 +255,18 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
       </View>
     </Animated.ScrollView>
     {kaloiFoton ? <SfondiIOres /> : null}
+    <DialogKonfirmimi
+      iDukshem={pyetFshehjen}
+      titulli={t("lokali.fshihTitulli")}
+      mesazhi={t("lokali.fshihMesazhi")}
+      tekstiKonfirmimit={t("lokali.fshihKonfirmo")}
+      rrezik
+      onAnulo={() => setPyetFshehjen(false)}
+      onKonfirmo={() => {
+        setPyetFshehjen(false);
+        perditeso.mutate({ i_publikuar: false });
+      }}
+    />
     </>
   );
 }
