@@ -109,8 +109,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       dil: async () => {
         // Ky telefon s'merr më njoftimet push të llogarisë që po del.
         await cregjistroNjoftimetPush().catch(() => {});
+        // Vetëm në këtë telefon: llogaria mbetet e hapur në pajisjet e tjera.
+        const { error } = await supabase.auth.signOut({ scope: "local" });
+        if (error) {
+          // Pa internet dhe me sesion të skaduar Supabase s'e nxjerr dot; ndryshe dalja është kryer.
+          const { error: ndalet } = await supabase.auth.getSession();
+          if (ndalet) throw ndalet;
+        }
         await hiqTeGjithaKujtesat();
-        await supabase.auth.signOut();
       },
       fshijLlogarine: async () => {
         const id = sesioni?.user.id;

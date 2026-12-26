@@ -260,7 +260,8 @@ export default function EkraniCilesimeve() {
         onAnulo={() => setPyetja(null)}
         onKonfirmo={() => {
           setPyetja(null);
-          void dil();
+          setGabimi(null);
+          dil().catch(() => setGabimi(t("offline.duhetInterneti")));
         }}
       />
       <DialogKonfirmimi
