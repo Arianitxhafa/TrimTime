@@ -1,5 +1,6 @@
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
-import type { ColorValue, StyleProp, ViewStyle } from "react-native";
+import { Platform, View, type ColorValue, type StyleProp, type ViewStyle } from "react-native";
+import Svg, { Path } from "react-native-svg";
 
 export type EmriIkones = { ios: SFSymbol; android: AndroidSymbol };
 
@@ -11,6 +12,19 @@ type Props = {
 };
 
 export default function Ikona({ emri, madhesia = 20, ngjyra, style }: Props) {
+  // Shkronjat e ikonave në Android i kanë vetëm me vijë: ylli i plotë do të dukej si ai bosh.
+  if (Platform.OS !== "ios" && emri.android === ikonat.yll.android) {
+    return (
+      <View style={[{ width: madhesia, height: madhesia }, style]}>
+        <Svg width={madhesia} height={madhesia} viewBox="0 0 24 24">
+          <Path
+            d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+            fill={ngjyra}
+          />
+        </Svg>
+      </View>
+    );
+  }
   return (
     <SymbolView
       name={{ ios: emri.ios, android: emri.android, web: emri.android }}
