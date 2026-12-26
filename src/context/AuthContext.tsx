@@ -1,6 +1,4 @@
 import type { Session } from "@supabase/supabase-js";
-import * as Notifications from "expo-notifications";
-import { Platform } from "react-native";
 import {
   createContext,
   useContext,
@@ -11,6 +9,7 @@ import {
 } from "react";
 import { supabase } from "../lib/supabase";
 import { emriNgaLlogaria } from "../lib/pergjigjaEHyrjes";
+import { hiqTeGjithaKujtesat } from "../lib/kujtesat";
 import { cregjistroNjoftimetPush } from "../lib/njoftimetPush";
 import { eshteEmailITelefonit, telefoniNgaEmaili } from "../lib/telefoni";
 
@@ -110,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       dil: async () => {
         // Ky telefon s'merr më njoftimet push të llogarisë që po del.
         await cregjistroNjoftimetPush().catch(() => {});
+        await hiqTeGjithaKujtesat();
         await supabase.auth.signOut();
       },
       fshijLlogarine: async () => {
@@ -122,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         const { error } = await supabase.rpc("fshij_llogarine");
         if (error) throw error;
-        if (Platform.OS !== "web") await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+        await hiqTeGjithaKujtesat();
         // Llogaria s'ekziston më në server: sesioni pastrohet vetëm në këtë telefon.
         await supabase.auth.signOut({ scope: "local" });
       },
