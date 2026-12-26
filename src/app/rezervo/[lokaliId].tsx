@@ -266,7 +266,8 @@ export default function Rezervo() {
               {formatoDaten(suksesi.data, t)}
             </Text>
             <Text style={styles.biletaLokali} numberOfLines={1}>
-              {lokali.data.emri} · {sherbimi?.emri}
+              {lokali.data.emri} ·{" "}
+              {sherbimi ? emriNeGjuhe(sherbimi.emri, sherbimi.emri_en) : ""}
             </Text>
             <ShiritiIBerberit
               gjeresia={56}
@@ -295,7 +296,7 @@ export default function Rezervo() {
             onPress={() => {
               const fillon = new Date(suksesi.fillonMe);
               void shtoNeKalendar({
-                titulli: `${sherbimi?.emri ?? ""} · ${l.emri}`,
+                titulli: `${sherbimi ? emriNeGjuhe(sherbimi.emri, sherbimi.emri_en) : ""} · ${l.emri}`,
                 fillon,
                 mbaron: new Date(
                   fillon.getTime() + suksesi.kohezgjatjaMin * 60_000,
