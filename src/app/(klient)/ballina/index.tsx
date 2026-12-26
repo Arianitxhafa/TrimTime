@@ -1,6 +1,5 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,7 +23,6 @@ import {
   formatoCmiminESherbimit,
   formatoKohezgjatjen,
 } from "../../../lib/formatimi";
-import { sinkronizoKujtesat } from "../../../lib/kujtesat";
 import { prekja } from "../../../lib/prekja";
 import { EMRI_I_STUDIOS, FOTO_E_LOKALIT, STUDIO_ID } from "../../../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
@@ -45,10 +43,6 @@ export default function Ballina() {
   const hapUdhezimet = useHapUdhezimet();
   const orari = useOrari(STUDIO_ID).data ?? [];
   const terminet = useTerminetEMia();
-  // Kujtesat dhe njoftimi "Si ishte qethja?" ndjekin terminet, edhe ato të rezervuara sipas berberit.
-  useEffect(() => {
-    if (terminet.data) void sinkronizoKujtesat(terminet.data, t);
-  }, [terminet.data, t]);
   const sherbimet = (useSherbimet(STUDIO_ID).data ?? [])
     .filter((s) => s.aktiv)
     .slice(0, 4);

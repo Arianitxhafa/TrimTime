@@ -23,6 +23,7 @@ import { TemaProvider, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { useNjoftimetEPrekura } from "../hooks/useNjoftimetEPrekura";
 import { pyetPerNjoftimet } from "../lib/lejaENjoftimeve";
+import { hiqKujtesatEVjetra } from "../lib/kujtesat";
 import { regjistroNjoftimetPush } from "../lib/njoftimetPush";
 import { shkronjat } from "../theme";
 
@@ -94,6 +95,10 @@ function Navigimi() {
   useEffect(() => {
     if (gati) SplashScreen.hideAsync().catch(() => {});
   }, [gati]);
+
+  useEffect(() => {
+    void hiqKujtesatEVjetra();
+  }, []);
 
   // Pas çdo hyrjeje (dhe kur hapet aplikacioni me llogari brenda) pyetet për njoftimet: dritarja e
   // sistemit kur s'është pyetur ende; kur janë fikur më parë, pyetje që hap Cilësimet (iOS/Android

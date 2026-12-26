@@ -49,7 +49,6 @@ import { ditetEArdhshme, formatoDaten, formatoDatenNeFjali, ngaISO } from "../..
 import { formatoCmimin, formatoCmiminESherbimit, formatoKohezgjatjen } from "../../lib/formatimi";
 import { shtoNeKalendar } from "../../lib/kalendari";
 import { afatiIAnulimit, formatoAfatin } from "../../lib/afatiIAnulimit";
-import { planifikoKujtesat } from "../../lib/kujtesat";
 import type { OraELire } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
@@ -183,18 +182,6 @@ export default function Rezervo() {
               .catch(() => setGabimiFotos(true))
               .finally(() => setFotoNgarkohet(false));
           }
-          planifikoKujtesat(
-            {
-              id,
-              fillon_me: ora.fillon_me,
-              ora_lokale: ora.ora,
-              lokali_emri: lokali.data!.emri,
-              sherbimi_emri: sherbimi.emri,
-              statusi: konfirmuar ? "konfirmuar" : "ne_pritje",
-              kohezgjatja_min: sherbimi.kohezgjatja_min,
-            },
-            t,
-          );
         },
         // Ora u zu nga dikush tjetër: hiqet zgjedhja, oraret rifreskohen vetë.
         onError: () => pastroOren(),

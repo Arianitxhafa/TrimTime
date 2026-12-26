@@ -509,11 +509,7 @@ export const en: Perkthimet = {
     konfirmim: "Booking confirmed ✓",
   },
   kujtesat: {
-    kanali: "Appointment reminders",
     kanaliTerminet: "My bookings",
-    titulliNeser: "Tomorrow: {{sherbimi}}",
-    titulliSot: "In 2 hours: {{sherbimi}}",
-    teksti: "{{ora}} at {{lokali}}",
   },
   sot: {
     mirmengjes: "Good morning",
@@ -704,8 +700,6 @@ export const en: Perkthimet = {
     titulli: "Reviews",
     ngaGoogle: "From Google",
     siIshte: "How was your haircut?",
-    njoftimiTitulli: "How was your haircut?",
-    njoftimiTeksti: "Rate {{sherbimi}} at {{lokali}}: just one tap.",
     vlereso: "Rate",
     vleresoTitulli: "How was your visit?",
     vleresoTeksti: "{{sherbimi}} at {{lokali}}",

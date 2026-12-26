@@ -505,11 +505,7 @@ export const sq = {
     konfirmim: "Termini u konfirmua ✓",
   },
   kujtesat: {
-    kanali: "Kujtesat e termineve",
     kanaliTerminet: "Terminet e mia",
-    titulliNeser: "Nesër: {{sherbimi}}",
-    titulliSot: "Pas 2 orësh: {{sherbimi}}",
-    teksti: "Ora {{ora}} te {{lokali}}",
   },
   sot: {
     mirmengjes: "Mirëmëngjes",
@@ -701,8 +697,6 @@ export const sq = {
     titulli: "Vlerësimet",
     ngaGoogle: "Nga Google",
     siIshte: "Si ishte qethja?",
-    njoftimiTitulli: "Si ishte qethja?",
-    njoftimiTeksti: "Vlerëso {{sherbimi}} te {{lokali}}: vetëm një prekje.",
     vlereso: "Vlerëso",
     vleresoTitulli: "Si ishte vizita?",
     vleresoTeksti: "{{sherbimi}} te {{lokali}}",

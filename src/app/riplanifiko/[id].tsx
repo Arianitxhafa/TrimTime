@@ -17,7 +17,6 @@ import RrjetaEOrareve from "../../components/RrjetaEOrareve";
 import ZgjedhesiIDites from "../../components/ZgjedhesiIDites";
 import { useStilet } from "../../context/TemaContext";
 import { ditetEArdhshme, formatoDaten, ngaISO } from "../../lib/datat";
-import { planifikoKujtesat } from "../../lib/kujtesat";
 import type { OraELire, TerminiIKlientit } from "../../lib/tipet";
 import { hapesira, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
@@ -60,10 +59,6 @@ function Zgjedhja({ termini }: { termini: TerminiIKlientit }) {
       { terminiId: termini.id, fillonMe: ora.fillon_me },
       {
         onSuccess: () => {
-          planifikoKujtesat(
-            { ...termini, fillon_me: ora.fillon_me, ora_lokale: ora.ora },
-            t,
-          );
           router.back();
         },
         onError: () => setOra(null),

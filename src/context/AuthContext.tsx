@@ -9,7 +9,6 @@ import {
 } from "react";
 import { supabase } from "../lib/supabase";
 import { emriNgaLlogaria } from "../lib/pergjigjaEHyrjes";
-import { hiqTeGjithaKujtesat } from "../lib/kujtesat";
 import { cregjistroNjoftimetPush } from "../lib/njoftimetPush";
 import { eshteEmailITelefonit, telefoniNgaEmaili } from "../lib/telefoni";
 
@@ -116,7 +115,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const { error: ndalet } = await supabase.auth.getSession();
           if (ndalet) throw ndalet;
         }
-        await hiqTeGjithaKujtesat();
       },
       fshijLlogarine: async () => {
         const id = sesioni?.user.id;
@@ -128,7 +126,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         const { error } = await supabase.rpc("fshij_llogarine");
         if (error) throw error;
-        await hiqTeGjithaKujtesat();
         // Llogaria s'ekziston më në server: sesioni pastrohet vetëm në këtë telefon.
         await supabase.auth.signOut({ scope: "local" });
       },

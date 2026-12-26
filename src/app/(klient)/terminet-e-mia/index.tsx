@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -36,7 +36,6 @@ import { useStilet, useTema } from "../../../context/TemaContext";
 import { formatoDaten, formatoDatenNeFjali } from "../../../lib/datat";
 import { formatoCmimin } from "../../../lib/formatimi";
 import { shtoNeKalendar } from "../../../lib/kalendari";
-import { anuloKujtesat, sinkronizoKujtesat } from "../../../lib/kujtesat";
 import type { TerminiIKlientit } from "../../../lib/tipet";
 import { useHapUdhezimet } from "../../../api/udhezimet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
@@ -70,11 +69,6 @@ export default function TerminetEMia() {
       teKaluara: lista.filter((x) => !eArdhshme(x)),
     };
   }, [terminet.data, tani]);
-
-  // Kujtesat ndjekin ndryshimet që bën edhe lokali (zhvendosje, anulim).
-  useEffect(() => {
-    if (terminet.data) sinkronizoKujtesat(terminet.data, t);
-  }, [terminet.data, t]);
 
   const lista = skeda === "teArdhshme" ? teArdhshme : teKaluara;
 
@@ -212,7 +206,7 @@ export default function TerminetEMia() {
           onKonfirmo={() => {
             const id = perTeAnuluar.id;
             setPerTeAnuluar(null);
-            anulo.mutate(id, { onSuccess: () => anuloKujtesat(id) });
+            anulo.mutate(id);
           }}
         />
       )}
