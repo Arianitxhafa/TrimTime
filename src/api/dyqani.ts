@@ -55,9 +55,10 @@ const KOLONAT =
   "id, lokali_id, emri, pershkrimi, kategoria, cmimi_centa, foto_url, ne_stok, aktiv, krijuar_me";
 
 // Katalogu: klienti sheh produktet aktive; stafi edhe ato të fshehura (RLS vendos).
-export function useProduktet() {
+export function useProduktet(aktive = true) {
   const pyetja = useQuery({
     queryKey: ["produktet"],
+    enabled: aktive,
     staleTime: 60_000,
     queryFn: async () => {
       const lexo = (kolonat: string) =>
