@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
-import { gjuhaAktuale } from "../i18n";
+import { eshteGjuhe } from "../i18n/gjuha";
 import { krijoGjuhenNeServer } from "../lib/gjuhaNeServer";
 import { supabase } from "../lib/supabase";
 
@@ -15,10 +15,11 @@ const perditesoGjuhen = krijoGjuhenNeServer(async (id, gjuha) => {
 export function useGjuhaNeProfil() {
   const { i18n } = useTranslation();
   const { profili } = useAuth();
-  const gjuha = gjuhaAktuale();
+  // Nga i18n, jo nga gjuhaAktuale(): React Compiler do ta ruante gjuhën e hapjes.
+  const gjuha = i18n.language;
 
   useEffect(() => {
-    if (!profili?.gjuha) return;
+    if (!profili?.gjuha || !eshteGjuhe(gjuha)) return;
     void perditesoGjuhen(profili.id, profili.gjuha, gjuha);
-  }, [profili, gjuha, i18n.language]);
+  }, [profili, gjuha]);
 }
