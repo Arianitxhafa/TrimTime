@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { dataISO, shtoDite } from "../lib/datat";
+import { useSot } from "../hooks/useSot";
+import { shtoDite } from "../lib/datat";
 import { shkurtoOren } from "../lib/formatimi";
 import { shenoVeprimin } from "../lib/njoftimetNeApp";
 import { dergoNjoftimin } from "../lib/njoftimetPush";
@@ -40,7 +41,7 @@ const DITET_E_AFERTA = 30;
 // Çka ka të re në 30 ditët e ardhshme: kërkesat që presin konfirmim dhe terminet e anuluara në 24
 // orët e fundit. Të dyja pyetjet rifreskohen vetë kur ndryshon një termin ("terminet-e-periudhes").
 export function useNdryshimetEAfert(lokaliId: string | undefined): TerminiIKalendarit[] {
-  const sot = dataISO(new Date());
+  const sot = useSot();
   const terminet = useTerminetEPeriudhes(lokaliId, sot, shtoDite(sot, DITET_E_AFERTA));
   const anulimet = useQuery({
     queryKey: ["terminet-e-periudhes", lokaliId, "anulimet-e-fundit"],
@@ -68,7 +69,7 @@ export function useNdryshimetEAfert(lokaliId: string | undefined): TerminiIKalen
 // Terminet e 30 ditëve të ardhshme (e njëjta pyetje si më sipër), për njoftimet me aplikacion të
 // hapur: berberi sheh të vetat, pronari të gjithë Studion.
 export function useTerminetPerNjoftim(lokaliId: string | undefined, berberiId: string | undefined, ePronarit: boolean) {
-  const sot = dataISO(new Date());
+  const sot = useSot();
   const { data, dataUpdatedAt } = useTerminetEPeriudhes(lokaliId, sot, shtoDite(sot, DITET_E_AFERTA));
   const terminet = useMemo(
     () => (ePronarit ? data : data?.filter((x) => x.berberi_id === berberiId)),
